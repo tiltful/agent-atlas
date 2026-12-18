@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/schemas/resolution.schema.json",
+  "title": "Agent Atlas Resolution Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "generated_at",
+    "project",
+    "host",
+    "task",
+    "catalog_snapshot",
+    "existing",
+    "coverage",
+    "candidates",
+    "decision",
+    "safety"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-resolution"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "project": {
+      "type": "object"
+    },
+    "host": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "surface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "description",
+        "required_capabilities"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "catalog_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry_sha256",
+        "platforms_sha256",
+        "capabilities_sha256"
+      ],
+      "properties": {
+        "registry_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "platforms_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "capabilities_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "existing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "native_capabilities",
+        "installed_entries"
+      ],
+      "properties": {
+        "native_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "installed_entries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "covered_natively",
+        "covered_by_installed_components",
+        "gaps"
+      ],
+      "properties": {
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "covered_natively": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "covered_by_installed_components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    },
+    "decision": {
+      "enum": [
+        "no-additions-needed",
+        "research-required",
+        "all-candidates-blocked",
+        "no-catalog-candidate"
+      ]
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automatic_installation",
+        "approval_required",
+        "note"
+      ],
+      "properties": {
+        "automatic_installation": {
+          "const": false
+        },
+        "approval_required": {
+          "const": true
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "score",
+        "score_breakdown",
+        "matched_capabilities",
+        "matched_terms",
+        "compatibility",
+        "catalog_status",
+        "security_review",
+        "candidate_class",
+        "install_recommendation",
+        "cautions",
+        "upstream",
+        "evidence",
+        "relationships",
+        "conflicts_with_installed",
+        "conflicts_with_candidates",
+        "required_candidates",
+        "missing_dependencies",
+        "overlaps_with_installed"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score": {
+          "type": "number"
+        },
+        "score_breakdown": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "matched_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "matched_terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "level"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                "native",
+                "adapter",
+                "mcp",
+                "manual",
+                "unknown",
+                "no"
+              ]
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "surfaces": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "tested_versions": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "catalog_status": {
+          "enum": [
+            "discovered",
+            "researching",
+            "verified",
+            "deprecated",
+            "rejected"
+          ]
+        },
+        "security_review": {
+          "enum": [
+            "not-reviewed",
+            "reviewed",
+            "concerns-found",
+            "not-applicable"
+          ]
+        },
+        "candidate_class": {
+          "enum": [
+            "eligible-for-human-review",
+            "research-lead-only",
+            "blocked-by-known-conflict",
+            "blocked-by-missing-dependencies",
+            "blocked-by-incompatible-host"
+          ]
+        },
+        "install_recommendation": {
+          "const": false
+        },
+        "cautions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "upstream": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "relationships": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requires": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "conflicts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "overlaps": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "conflicts_with_installed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conflicts_with_candidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_candidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "overlaps_with_installed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
