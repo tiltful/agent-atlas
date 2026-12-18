@@ -153,12 +153,13 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(candidate["conflicts_with_candidates"], ["support-tool"])
         self.assertEqual(candidate["required_candidates"], ["support-tool"])
 
-    def test_mutually_conflicting_candidates_are_blocked_before_selection(self):
+    def test_mutually_conflicting_candidates_are_exposed_as_selection_constraints(self):
         first = dict(self.entries[0])
         first["id"] = "database-tool-a"
         first["capabilities"] = ["database-engineering"]
+        first["last_checked"] = "2026-12-19"
         first["relationships"] = {"conflicts": ["database-tool-b"]}
-        second = dict(self.entries[1])
+        second = dict(first)
         second["id"] = "database-tool-b"
         second["relationships"] = {"conflicts": ["database-tool-a"]}
 
@@ -169,11 +170,13 @@ class ResolverTests(unittest.TestCase):
         candidates = {item["id"]: item for item in result["candidates"]}
         for candidate_id, other_id in (("database-tool-a", "database-tool-b"), ("database-tool-b", "database-tool-a")):
             candidate = candidates[candidate_id]
-            self.assertEqual(candidate["candidate_class"], "blocked-by-known-conflict")
+            self.assertEqual(candidate["candidate_class"], "eligible-for-human-review")
             self.assertEqual(candidate["conflicts_with_candidates"], [other_id])
-            self.assertEqual(candidate["score_breakdown"]["candidate_conflicts"], -100)
-            self.assertIn("mutually exclusive", " ".join(candidate["cautions"]))
-        self.assertEqual(result["decision"], "all-candidates-blocked")
+            self.assertIn("cannot be selected together", " ".join(candidate["cautions"]))
+        self.assertEqual(result["selection_constraints"], [
+            {"type": "mutually-exclusive", "entries": ["database-tool-a", "database-tool-b"]}
+        ])
+        self.assertEqual(result["decision"], "research-required")
         self.validate_contract("resolution.schema.json", result)
 
     def test_known_conflict_blocks_candidate(self):
