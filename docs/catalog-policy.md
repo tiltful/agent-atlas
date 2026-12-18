@@ -54,3 +54,16 @@ Every verified record must include `last_checked` in ISO 8601 date format. Re-ch
 ## Security review model
 
 Use [the security review model](security-model.md) for threat surfaces, review states, risk levels, and minimum review procedure. A `reviewed` status is scoped to the inspected version and installation route; it is not a formal security audit. Never infer low risk from missing evidence.
+
+
+## Relationship provenance
+
+Catalog relationships are decision-affecting metadata, not informal suggestions. Every declared `requires`, `conflicts`, or `overlaps` edge must have exactly one matching `relationship_evidence` record on the declaring entry. Each record identifies the relation type, target catalog ID, and one or more HTTP(S) source URLs that directly support that specific edge.
+
+- Prefer canonical upstream documentation, package manifests, official integration guides, or source configuration over third-party summaries.
+- Cite evidence for the exact relationship, not merely a page showing that both projects exist.
+- Do not infer a dependency from co-installation examples, ecosystem popularity, naming similarity, or a tutorial's arbitrary stack choice.
+- A `requires` edge means the target is needed for the documented function or installation path; optional integrations belong in `overlaps` or prose, not `requires`.
+- A `conflicts` edge must be declared symmetrically and supported by evidence for the incompatibility.
+- Keep an edge absent when evidence is ambiguous. An empty graph is more useful than a fabricated one.
+- Evidence URLs are provenance pointers, not proof that the source remains current; re-open them before making a live installation recommendation.
