@@ -44,7 +44,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 
 ## Project status
 
-The repository contains 51 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Ten host platforms have separate capability records. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
+The repository contains 52 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Ten host platforms have separate capability records. The optional resolver can compare a supplied project inventory with native and installed capabilities, rank gap candidates with explainable factors, and snapshot explicit selections in a metadata-only lockfile. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
 
 ## Safety and evidence
 
@@ -60,11 +60,12 @@ See the [security model](docs/security-model.md), [contribution guide](CONTRIBUT
 
 ## Optional maintainer tooling
 
-The read-only Python CLI can search records, retrieve platform data, rank research leads heuristically, and emit review-only plans. It is not required for normal Atlas use and does not install or execute third-party code.
+The optional Python tools can search records, retrieve platform data, rank research leads, produce project-aware gap reports, and snapshot explicit selections. They are not required for normal Atlas use and do not install or execute third-party code.
 
     python scripts/atlas.py search "database-engineering"
     python scripts/atlas.py recommend --agent claude-code --task "Postgres schema migration" --include-researching --allow-unknown-compatibility
     python scripts/atlas.py show supabase-agent-skills
+    python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
 
 Validate registry and documentation structure with:
 
@@ -78,6 +79,8 @@ Validate registry and documentation structure with:
 - [AGENTS.md](AGENTS.md) — instructions for maintainers and agents modifying this repository.
 - [atlas.manifest.json](atlas.manifest.json) — machine-readable repository map.
 - [docs/roadmap.md](docs/roadmap.md) — known gaps and planned work.
+- [docs/resolver.md](docs/resolver.md) — project-aware discovery and metadata lockfiles.
+- [docs/evidence-and-verification.md](docs/evidence-and-verification.md) — evidence and freshness policy.
 
 ## Licensing
 
