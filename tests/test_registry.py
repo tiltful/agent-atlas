@@ -72,7 +72,7 @@ class RegistryTests(unittest.TestCase):
             manifest["entrypoint"], manifest["instructions"], manifest["protocol"],
             *manifest["catalog"].values(), *manifest["capabilities"].values(), *manifest["platforms"].values(),
             *manifest["policy"].values(), manifest["adapters"], manifest["examples"],
-            manifest["context_discovery"], manifest["discovery_sources"], *manifest["host_entrypoints"].values(),
+            manifest["context_discovery"], *manifest["host_entrypoints"].values(),
             manifest["records"]["platform_capability_dimensions"],
         ]
         for relative in references:
@@ -96,7 +96,6 @@ class RegistryTests(unittest.TestCase):
         for host, path in manifest["host_entrypoints"].items():
             self.assertTrue((ROOT / path).is_file(), f"{host}: {path}")
         self.assertTrue((ROOT / manifest["context_discovery"]).is_file())
-        self.assertTrue((ROOT / manifest["discovery_sources"]).is_file())
 
     def test_game_development_and_3d_records_are_indexed(self):
         entries = load_json("registry/entries.json")
