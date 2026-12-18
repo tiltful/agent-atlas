@@ -80,6 +80,7 @@
     "recommendation_schema": "schemas/agent-team-recommendation.schema.json",
     "adapters": "agents/adapters.json",
     "adapter_schema": "schemas/agent-adapters.schema.json",
-    "adapter_guide": "docs/agent-adapters.md"
+    "adapter_guide": "docs/agent-adapters.md",
+    "chatgpt_adapter_guide": "adapters/chatgpt/README.md"
   }
 }
