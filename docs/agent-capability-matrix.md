@@ -23,7 +23,7 @@ A positive claim must link to official documentation. A changelog or product pag
 | GitHub Copilot | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | ChatGPT | native | unknown | native | native | unknown | unknown | native | native | native | native | native | unknown | native | native |
 
-* Grok Build's persistent-memory claim is scoped to the Terminal UI (grok) in the machine-readable registry. Do not generalize it to Agents Window, Web/Cloud Agents, or mobile surfaces.
+* Grok Build's persistent-memory claim is scoped to the Agent SDK in the machine-readable registry. The SDK's default journal is shared across sessions and users; review privacy implications before enabling it in multi-user deployments. Do not generalize this feature to the Agents Window or Terminal UI.
 
 ## Evidence and details
 
