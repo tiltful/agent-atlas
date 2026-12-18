@@ -5,6 +5,7 @@
 - **ID:** `aws-agent-toolkit`
 - **Type:** integration
 - **Category:** Cloud infrastructure / DevOps / MCP
+- **Capabilities:** `cloud-infrastructure`, `workflow-automation`
 - **Status:** researching
 - **Upstream:** https://github.com/aws/agent-toolkit-for-aws
 - **License:** Apache-2.0 (upstream repository badge; verify the exact plugin/artifact license)
