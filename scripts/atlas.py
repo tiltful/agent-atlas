@@ -14,6 +14,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "registry" / "entries.json"
 PLATFORM_REGISTRY = ROOT / "platforms" / "capabilities.json"
+CAPABILITY_REGISTRY = ROOT / "registry" / "capabilities.json"
 COMPATIBLE_LEVELS = {"native", "adapter", "mcp", "manual"}
 
 
@@ -34,6 +35,16 @@ def load_platforms() -> dict[str, Any]:
         raise RuntimeError(f"cannot load platform capabilities: {exc}") from exc
     if not isinstance(data, dict) or not isinstance(data.get("platforms"), list):
         raise RuntimeError("platform capability registry must contain a platforms array")
+    return data
+
+
+def load_capabilities() -> dict[str, Any]:
+    try:
+        data = json.loads(CAPABILITY_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"cannot load capability vocabulary: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("capabilities"), list):
+        raise RuntimeError("capability vocabulary must contain a capabilities array")
     return data
 
 
