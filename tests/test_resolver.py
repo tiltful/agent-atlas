@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from datetime import date
 
 from scripts import resolve as resolver
-from scripts.resolve import assess_candidate, build_freshness_report, resolve_inventory
+from scripts.resolve import assess_candidate, build_freshness_report, capability_index, registry_digest, resolve_inventory
 
 
 class ResolverTests(unittest.TestCase):
@@ -44,6 +44,26 @@ class ResolverTests(unittest.TestCase):
             "existing": {"native_capabilities": native or [], "installed_entries": installed or []},
         }
 
+    def test_capability_aliases_are_canonicalized(self):
+        result = resolve_inventory(self.inventory(["backend", "database"], native=["backend"]), self.entries, self.platforms, self.capabilities)
+        self.assertEqual(result["task"]["required_capabilities"], ["backend-development", "database-engineering"])
+        self.assertEqual(result["coverage"]["covered_natively"], ["backend-development"])
+        self.assertEqual(result["coverage"]["gaps"], ["database-engineering"])
+
+    def test_ambiguous_capability_alias_is_rejected(self):
+        data = {"capabilities": [
+            {"id": "first-capability", "aliases": ["same alias"]},
+            {"id": "second-capability", "aliases": ["same_alias"]},
+        ]}
+        with self.assertRaisesRegex(ValueError, "ambiguous capability alias"):
+            capability_index(data)
+
+    def test_invalid_capability_input_is_reported_cleanly(self):
+        inventory = self.inventory(["backend-development"])
+        inventory["task"]["required_capabilities"] = ["backend-development", None]
+        with self.assertRaisesRegex(ValueError, "required_capabilities must contain only non-empty strings"):
+            resolve_inventory(inventory, self.entries, self.platforms, self.capabilities)
+
     def test_native_coverage_removes_gap(self):
         result = resolve_inventory(self.inventory(["backend-development"], native=["backend-development"]), self.entries, self.platforms, self.capabilities)
         self.assertEqual(result["coverage"]["gaps"], [])
@@ -65,6 +85,18 @@ class ResolverTests(unittest.TestCase):
         self.assertFalse(candidate["install_recommendation"])
         self.assertIn("compatibility is unknown", " ".join(candidate["cautions"]))
 
+    def test_candidate_relationships_are_visible_before_selection(self):
+        first = dict(self.entries[0])
+        first["id"] = "support-tool"
+        first["capabilities"] = ["database-engineering"]
+        first["relationships"] = {"conflicts": ["research-lead"]}
+        second = dict(self.entries[1])
+        second["relationships"] = {"conflicts": ["support-tool"], "requires": ["support-tool"]}
+        result = resolve_inventory(self.inventory(["database-engineering"]), [first, second], self.platforms, self.capabilities)
+        candidate = next(item for item in result["candidates"] if item["id"] == "research-lead")
+        self.assertEqual(candidate["conflicts_with_candidates"], ["support-tool"])
+        self.assertEqual(candidate["required_candidates"], ["support-tool"])
+
     def test_known_conflict_blocks_candidate(self):
         candidate = dict(self.entries[1])
         candidate["relationships"] = {"conflicts": ["native-skill"]}
@@ -79,6 +111,31 @@ class ResolverTests(unittest.TestCase):
         result = resolve_inventory(self.inventory(["database-engineering"]), [self.entries[0], candidate], self.platforms, self.capabilities)
         self.assertEqual(result["candidates"][0]["candidate_class"], "blocked-by-missing-dependencies")
         self.assertEqual(result["candidates"][0]["missing_dependencies"], ["native-skill"])
+
+    def test_surface_and_exact_version_scope_are_required_when_supplied(self):
+        entry = dict(self.entries[0])
+        entry["compatibility"] = {"codex": {
+            "level": "native", "surfaces": ["CLI"], "tested_versions": ["1.0"]
+        }}
+        result = assess_candidate(entry, "codex", {"backend-development"}, set(), date(2026, 12, 18), "CLI", "1.0")
+        self.assertEqual(result["candidate_class"], "eligible-for-human-review")
+        unscoped = assess_candidate(entry, "codex", {"backend-development"}, set(), date(2026, 12, 18), "IDE", "1.1")
+        self.assertEqual(unscoped["compatibility"]["level"], "unknown")
+        self.assertEqual(unscoped["candidate_class"], "research-lead-only")
+        self.assertTrue(any("exact host version" in item for item in unscoped["cautions"]))
+
+    def test_security_review_without_permission_and_data_flow_inventory_is_not_eligible(self):
+        entry = dict(self.entries[0])
+        entry["security"] = {
+            "review_status": "reviewed",
+            "reviewed_version": "1.0",
+            "reviewed_on": "2026-12-18",
+            "review_scope": "source review",
+        }
+        result = assess_candidate(entry, "codex", {"backend-development"}, set(), date(2026, 12, 18))
+        self.assertEqual(result["candidate_class"], "research-lead-only")
+        self.assertTrue(any("permission classes" in item for item in result["cautions"]))
+        self.assertTrue(any("data-flow assessment" in item for item in result["cautions"]))
 
     def test_unknown_capability_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown capability IDs"):
@@ -117,6 +174,7 @@ class ResolverTests(unittest.TestCase):
                 "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
                 "existing": {"installed_entries": []},
                 "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
+                "catalog_snapshot": {"registry_sha256": registry_digest([entry])},
             }
             registry_path.write_text(json.dumps([entry]), encoding="utf-8")
             resolution_path.write_text(json.dumps(report), encoding="utf-8")
@@ -146,6 +204,7 @@ class ResolverTests(unittest.TestCase):
                 "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
                 "existing": {"installed_entries": []},
                 "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
+                "catalog_snapshot": {"registry_sha256": registry_digest([entry])},
             }
             registry_path.write_text(json.dumps([entry]), encoding="utf-8")
             resolution_path.write_text(json.dumps(report), encoding="utf-8")
@@ -154,6 +213,30 @@ class ResolverTests(unittest.TestCase):
             try:
                 args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead"], output=str(root / "lock.json"), force=False)
                 with self.assertRaisesRegex(ValueError, "requires entries not installed or selected"):
+                    resolver.command_lock(args)
+            finally:
+                resolver.REGISTRY = original_registry
+
+    def test_lock_rejects_resolution_from_changed_catalog(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry_path = root / "entries.json"
+            resolution_path = root / "resolution.json"
+            entry = {"id": "research-lead", "name": "Research Lead", "status": "researching", "relationships": {}}
+            changed_entry = {**entry, "summary": "changed after resolution"}
+            registry_path.write_text(json.dumps([changed_entry]), encoding="utf-8")
+            report = {
+                "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
+                "existing": {"installed_entries": []},
+                "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
+                "catalog_snapshot": {"registry_sha256": registry_digest([entry])},
+            }
+            resolution_path.write_text(json.dumps(report), encoding="utf-8")
+            original_registry = resolver.REGISTRY
+            resolver.REGISTRY = registry_path
+            try:
+                args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead"], output=str(root / "lock.json"), force=False)
+                with self.assertRaisesRegex(ValueError, "catalog has changed"):
                     resolver.command_lock(args)
             finally:
                 resolver.REGISTRY = original_registry
