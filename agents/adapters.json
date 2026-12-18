@@ -128,21 +128,27 @@
     {
       "id": "goose",
       "name": "Goose",
-      "support": "surface-specific",
-      "file_format": "yaml-recipe",
-      "project_location": "Current working directory or a directory configured by GOOSE_RECIPE_PATH",
-      "user_location": "Directory configured by GOOSE_RECIPE_PATH",
-      "file_pattern": "*.yaml",
-      "frontmatter_fields": [],
-      "tool_access_model": "extension-allowlist",
-      "tool_defaults": "A recipe with an explicit extensions block receives only those extensions. Include the summon platform extension when the recipe needs delegate/load tools; sub_recipes may auto-inject summon.",
-      "delegation_scope": "Recipes provide reusable instructions and extension settings; Goose creates temporary subagents through its delegation mechanism.",
+      "support": "native",
+      "file_format": "markdown-yaml-frontmatter",
+      "project_location": ".agents/agents/",
+      "user_location": "~/.agents/agents/",
+      "file_pattern": "*.md",
+      "frontmatter_fields": [
+        "name",
+        "description",
+        "model"
+      ],
+      "tool_access_model": "session-extension-inheritance",
+      "tool_defaults": "Custom agent files define name, description, optional model, and instructions; they do not define a separate tool or MCP allowlist. Access follows the active session's enabled extensions. Use recipes when a reusable workflow needs explicit extension configuration; include summon when delegation tools are needed.",
+      "delegation_scope": "Custom agents can be delegated to in isolated Goose sessions when delegation tools are available. They do not automatically inherit the full parent conversation.",
       "limitations": [
+        "Custom agents and recipes are distinct: agents define role/persona; recipes define repeatable workflows, parameters, and extension settings.",
         "Subagents are disabled in manual-approval and smart-approval modes; current documentation describes autonomous mode as the default.",
-        "Subagents inherit or receive extension access according to the recipe and parent session; keep the extension set narrow.",
-        "Do not translate Goose recipes into Markdown agent files; this is a distinct format."
+        "Custom agents can delegate to other custom agents when the session exposes delegation tools, but Atlas team patterns default to one delegation level.",
+        "The agent file itself does not define a separate MCP server list or tool allowlist."
       ],
       "evidence": [
+        "https://goose-docs.ai/docs/guides/context-engineering/custom-agents",
         "https://goose-docs.ai/docs/guides/context-engineering/subagents",
         "https://goose-docs.ai/docs/guides/recipes/recipe-reference"
       ]
@@ -166,6 +172,35 @@
       ],
       "evidence": [
         "https://docs.cline.bot/features/subagents"
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Grok Build (formerly Cursor)",
+      "support": "native",
+      "file_format": "markdown-yaml-frontmatter",
+      "project_location": ".cursor/agents/",
+      "user_location": "~/.cursor/agents/",
+      "file_pattern": "*.md",
+      "frontmatter_fields": [
+        "name",
+        "description",
+        "model",
+        "readonly",
+        "is_background"
+      ],
+      "tool_access_model": "surface-specific-tool-set-with-readonly-flag",
+      "tool_defaults": "Use readonly: true for research/review roles that must not edit files. Tool availability and background behavior depend on Agents Window versus Terminal UI; use only documented fields for the chosen surface.",
+      "delegation_scope": "Agents Window supports project subagents in .cursor/agents and user subagents in ~/.cursor/agents. Terminal UI uses .grok/agents and ~/.grok/agents; built-in agents and config behavior differ.",
+      "limitations": [
+        "Agents Window, Terminal UI, Cloud Agents, and legacy CLI have different built-in agents and discovery paths.",
+        "The .grok compatibility directories require the third-party imports setting in Agents Window; do not assume they are active by default.",
+        "User-level ~/.cursor/agents files are not loaded by hosted Cloud Agents; commit project-level .cursor/agents for that use.",
+        "The readonly field restricts writes but should not be treated as a complete operating-system sandbox."
+      ],
+      "evidence": [
+        "https://docs.grok.com/build/agents-window/subagents",
+        "https://docs.grok.com/build/features/subagents"
       ]
     }
   ]
