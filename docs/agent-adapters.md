@@ -9,8 +9,6 @@ The [adapter registry](../agents/adapters.json) records the current, source-back
 | Host | Definition mechanism | Location / format | Critical constraint |
 | --- | --- | --- | --- |
 | Claude Code | Native subagent definitions | `.claude/agents/*.md`; user-level `~/.claude/agents/*.md` | Always set an explicit `tools` allowlist; host permission rules further filter tools. |
-| OpenAI Codex | Native subagent workflows and TOML custom agents | `.codex/agents/*.toml`; user-level `~/.codex/agents/*.toml` | Subagents inherit parent sandbox/approval permissions; custom agent files are not a separate security boundary. |
-| ChatGPT | Hosted subagent workflows | Runtime-only; no persistent custom-agent file format established | Availability depends on eligible account and model/intelligence level; hosted workers use parent-chat tools. |
 | OpenCode | Native custom agents | `.opencode/agents/*.md`; user-level `~/.config/opencode/agents/*.md` | Use current V2 fields and explicit permission rules; V1 frontmatter is deprecated. |
 | Gemini CLI | Native custom subagents | `.gemini/agents/*.md`; user-level `~/.gemini/agents/*.md` | Omitting `tools` inherits all parent tools; always emit an explicit allowlist. |
 | GitHub Copilot | Custom agent profiles | `.github/agents/*.agent.md` | Omitting `tools` enables all available tools; profile behavior varies by surface. |
