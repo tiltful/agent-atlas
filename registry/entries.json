@@ -1930,7 +1930,7 @@
     ],
     "summary": "Upstash documentation retrieval service and MCP integration that supplies current, version-aware library/framework documentation and code examples to AI agents.",
     "upstream": "https://github.com/upstash/context7",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
     "last_checked": "2026-12-18",
     "tags": [
@@ -1943,32 +1943,92 @@
     "compatibility": {
       "mcp-compatible-clients": {
         "level": "mcp",
-        "notes": "The upstream project provides MCP and client integrations. Verify the currently supported remote/local setup, authentication requirements, and target client's MCP configuration.",
+        "notes": "Official hosted HTTP endpoint and local stdio MCP server are documented. Exact MCP transport/auth support still depends on the client.",
         "evidence": [
-          "https://github.com/upstash/context7"
+          "https://github.com/upstash/context7/blob/master/packages/mcp/README.md",
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "claude-code": {
+        "level": "adapter",
+        "notes": "Official Context7 plugin installation documented for Claude Code; OAuth sign-in or API-key configuration.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "codex": {
+        "level": "adapter",
+        "notes": "Official Codex plugin marketplace installation documented; start a new thread after setup to load the plugin.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "cursor": {
+        "level": "adapter",
+        "notes": "Official Cursor Marketplace and remote/local MCP configuration documented.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx",
+          "https://github.com/upstash/context7/blob/master/packages/mcp/README.md"
+        ]
+      },
+      "vscode": {
+        "level": "adapter",
+        "notes": "Official Visual Studio Marketplace installation documented; requires VS Code 1.101 or later.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "chatgpt": {
+        "level": "adapter",
+        "notes": "Official ChatGPT connector/plugin installation path documented.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "devin": {
+        "level": "adapter",
+        "notes": "Official Devin Desktop connector path documented.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
         ]
       }
     },
     "install": {
-      "method": "official-upstream-installation",
-      "instructions": "https://github.com/upstash/context7",
+      "method": "official-setup-or-remote-mcp-or-local-npx",
+      "instructions": "https://context7.com/docs/installation.mdx",
       "prerequisites": [
-        "MCP-capable client or supported local CLI runtime"
+        "MCP-capable client or an officially supported connector",
+        "Node.js >=20.18.1 for local package execution; hosted remote HTTP endpoint does not require a local Node runtime",
+        "Context7 sign-in/OAuth for hosted connectors; API key optional for higher rate limits and private repositories"
       ]
     },
     "security": {
       "review_status": "not-reviewed",
-      "notes": "Documentation queries are sent to the Context7 service. Review remote endpoint identity, API key handling, query content, rate limits, and any local package execution before enabling."
+      "notes": "Official privacy documentation states that the MCP client sends a formulated query and library identifier, not the original prompt, source code, or full conversation. However, the formulated query is sent to Context7, reranked by LLM providers, and stored anonymously for benchmarking (except Enterprise teamspaces). Metadata may include API key, MCP client name/version, session ID, conversation ID when supplied, plugin, server version, and transport; hosted HTTP requests also use a short-lived client-IP assertion. Do not include secrets or proprietary code in queries. The MCP server source is public, but the API backend, parsing engine, and crawling engine are not part of this release. Atlas has not performed an independent security audit.",
+      "permissions": [
+        "Sends the formulated documentation query and library identifier to the hosted Context7 API",
+        "Queries may be reranked by LLM providers and stored anonymously for benchmarking; Enterprise teamspace queries are excluded from benchmarking",
+        "May send API key, MCP client name/version, session ID, conversation ID when supplied, plugin name, server version, and transport metadata",
+        "Hosted HTTP deployment uses a short-lived client-IP assertion for rate limiting",
+        "Local server execution requires Node.js >=20.18.1 and outbound network access"
+      ]
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "latest_release": "4.9.14",
+      "last_meaningful_update": "2026-12-17",
+      "archived": false,
+      "notes": "Latest published npm release observed: @upstash/context7-mcp 4.9.14 (2026-12-17). Repository package manifest on main reports 4.9.15, which was not yet confirmed as published. Re-check the npm release before installing."
     },
     "evidence": [
       "https://github.com/upstash/context7",
-      "https://github.com/upstash/context7"
+      "https://github.com/upstash/context7/blob/master/packages/mcp/package.json",
+      "https://github.com/upstash/context7/blob/master/packages/mcp/LICENSE",
+      "https://context7.com/docs/installation.mdx",
+      "https://context7.com/docs/security/data-privacy",
+      "https://github.com/upstash/context7/blob/master/packages/mcp/src/index.ts",
+      "https://github.com/upstash/context7/blob/master/packages/mcp/src/lib/telemetry-config.ts",
+      "https://github.com/upstash/context7/blob/master/SECURITY.md",
+      "https://github.com/upstash/context7/releases"
     ],
     "capabilities": [
       "documentation-retrieval"
