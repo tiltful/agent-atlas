@@ -3275,5 +3275,52 @@
     "capabilities": [
       "agent-platform"
     ]
+  },
+  {
+    "id": "aider",
+    "name": "Aider",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "terminal-coding-agents"
+    ],
+    "summary": "Open-source terminal-based AI pair programmer with repository-aware editing, CLI commands, and explicitly configured read-only context files.",
+    "upstream": "https://github.com/Aider-AI/aider",
+    "license": "Apache-2.0",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "aider",
+      "terminal-agent",
+      "coding-agent",
+      "conventions",
+      "context-files",
+      "cli"
+    ],
+    "compatibility": {},
+    "install": {
+      "method": "official-cli-installation",
+      "instructions": "https://aider.chat/docs/install.html"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Aider reads project files and can execute code-editing workflows in the local repository. Review command execution settings, model/provider data handling, and all explicitly loaded context files."
+    },
+    "maintenance": {
+      "latest_release": "v0.86.0",
+      "last_meaningful_update": "2026-05-22",
+      "archived": false,
+      "notes": "Latest GitHub release observed v0.86.0 from 2025-08-09; repository last pushed 2026-05-22. Re-check maintenance and provider compatibility before long-term adoption."
+    },
+    "evidence": [
+      "https://aider.chat/docs/usage/conventions.html",
+      "https://aider.chat/docs/config/aider_conf.html",
+      "https://aider.chat/docs/usage/commands.html",
+      "https://github.com/Aider-AI/aider",
+      "https://github.com/Aider-AI/aider/releases/tag/v0.86.0"
+    ],
+    "capabilities": [
+      "agent-platform"
+    ]
   }
 ]
