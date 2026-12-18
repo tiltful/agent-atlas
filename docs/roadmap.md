@@ -16,7 +16,7 @@ The product goal is a portable repository that any AI agent can read and use as 
 ## Knowledge quality and coverage
 
 - [x] Separate third-party components from native platform capabilities.
-- [x] Define schemas and CI validation for the catalog and platform registries.
+- [x] Define schemas and CI validation for the catalog, task-capability vocabulary, and platform registries.
 - [x] Add a controlled task-oriented capability vocabulary and map catalog entries to it.
 - [x] Use capability aliases in the optional CLI to improve task-to-candidate retrieval.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
