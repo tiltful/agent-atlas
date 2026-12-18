@@ -20,6 +20,34 @@ def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 class AtlasCliTests(unittest.TestCase):
+
+    def test_teams_recommends_backend_pattern_from_task_aliases(self):
+        result = run_cli("teams", "--task", "Research and implement a Postgres backend API", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertIn("database-engineering", data["matched_capabilities"])
+        self.assertIn("backend-development", data["matched_capabilities"])
+        self.assertEqual(data["execution"], "plan-only")
+        self.assertFalse(data["patterns"][0]["host_subagent_support_verified"])
+        self.assertTrue(any(item["id"] == "backend-platform" for item in data["patterns"]))
+
+    def test_teams_accepts_explicit_capabilities(self):
+        result = run_cli("teams", "--task", "custom task", "--capability", "security-review", "secure-coding", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["matched_capabilities"], ["secure-coding", "security-review"])
+        self.assertEqual(data["patterns"][0]["id"], "security-assessment")
+
+    def test_teams_rejects_unknown_capability(self):
+        result = run_cli("teams", "--task", "custom task", "--capability", "not-a-capability", "--json")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown capability ID", result.stderr)
+
+    def test_teams_rejects_non_positive_top(self):
+        result = run_cli("teams", "--task", "backend", "--top", "0", "--json")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--top must be greater than zero", result.stderr)
+
     def test_list_json_returns_registry(self):
         result = run_cli("list", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)
