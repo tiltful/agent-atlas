@@ -1,5 +1,7 @@
 # Agent Atlas
 
+[![Validate](https://github.com/tiltful/agent-atlas/actions/workflows/validate.yml/badge.svg)](https://github.com/tiltful/agent-atlas/actions/workflows/validate.yml)
+
 > The universal knowledge base for AI agent capabilities.
 
 **Discover. Compare. Verify. Integrate.**
@@ -76,7 +78,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 
 ## Catalog status
 
-The catalog registry currently contains **25 entries**. Platform capabilities are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The catalog registry currently contains **25 entries** (1 verified, 24 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
 ## CLI
 
