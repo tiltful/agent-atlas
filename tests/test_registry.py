@@ -47,6 +47,22 @@ class RegistryTests(unittest.TestCase):
                         f"{platform['id']}.{dimension} has no evidence",
                     )
 
+    def test_manifest_matches_schema_and_references_existing_paths(self):
+        manifest = load_json("atlas.manifest.json")
+        schema = load_json("atlas.schema.json")
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(manifest)), [])
+        references = [
+            manifest["entrypoint"], manifest["instructions"], manifest["protocol"],
+            *manifest["catalog"].values(), *manifest["platforms"].values(),
+            *manifest["policy"].values(), manifest["adapters"], manifest["profiles"],
+            manifest["records"]["platform_capability_dimensions"],
+        ]
+        for relative in references:
+            resolved = (ROOT / relative).resolve()
+            self.assertTrue(resolved.is_relative_to(ROOT), relative)
+            self.assertTrue(resolved.exists(), relative)
+
     def test_validator_script_passes(self):
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "validate_registry.py")],

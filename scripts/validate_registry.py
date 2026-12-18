@@ -16,6 +16,8 @@ REGISTRY = ROOT / "registry" / "entries.json"
 SCHEMA = ROOT / "registry" / "schema.json"
 PLATFORM_REGISTRY = ROOT / "platforms" / "capabilities.json"
 PLATFORM_SCHEMA = ROOT / "platforms" / "schema.json"
+MANIFEST = ROOT / "atlas.manifest.json"
+MANIFEST_SCHEMA = ROOT / "atlas.schema.json"
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
@@ -177,9 +179,50 @@ def validate_platform_registry() -> tuple[int, int]:
     return len(platforms), len(dimensions)
 
 
+
+def validate_manifest() -> bool:
+    schema = load_json(MANIFEST_SCHEMA)
+    manifest = load_json(MANIFEST)
+    validator = validate_schema_document(schema, "atlas.schema.json")
+    if not isinstance(manifest, dict):
+        fail("atlas.manifest.json must contain a JSON object")
+        return False
+    if validator is None:
+        return False
+    for error in validator.iter_errors(manifest):
+        location = ".".join(str(part) for part in error.absolute_path)
+        fail(f"atlas.manifest.json{'.' + location if location else ''}: {error.message}")
+
+    paths = [
+        manifest.get("entrypoint"),
+        manifest.get("instructions"),
+        manifest.get("protocol"),
+        *manifest.get("catalog", {}).values(),
+        *manifest.get("platforms", {}).values(),
+        *manifest.get("policy", {}).values(),
+        manifest.get("adapters"),
+        manifest.get("profiles"),
+        manifest.get("records", {}).get("platform_capability_dimensions"),
+    ]
+    for relative in paths:
+        if not isinstance(relative, str) or not relative:
+            fail(f"atlas.manifest.json contains an empty or invalid path: {relative!r}")
+            continue
+        target = (ROOT / relative).resolve()
+        try:
+            target.relative_to(ROOT)
+        except ValueError:
+            fail(f"atlas.manifest.json path escapes repository root: {relative}")
+            continue
+        if not target.exists():
+            fail(f"atlas.manifest.json references missing path: {relative}")
+    return True
+
+
 def main() -> int:
     entry_count = validate_entry_registry()
     platform_count, dimension_count = validate_platform_registry()
+    validate_manifest()
     if ERRORS:
         print("Agent Atlas validation failed:")
         for error in ERRORS:
@@ -189,7 +232,7 @@ def main() -> int:
         print(f"WARNING: {warning}")
     print(
         f"Validated {entry_count} catalog entries, {platform_count} platforms "
-        f"across {dimension_count} capability dimensions, schemas, and local catalog links."
+        f"across {dimension_count} capability dimensions, manifest references, schemas, and local catalog links."
     )
     return 0
 
