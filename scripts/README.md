@@ -1,7 +1,7 @@
 # Scripts
 
-- `atlas.py` — read-only CLI for listing, searching, inspecting, and generating review-only plans from the catalog.
-- `validate_registry.py` — validates both third-party catalog and host-native platform capability registries, their schemas, evidence URLs, and repository consistency.
+- `atlas.py` — optional read-only CLI for listing, searching, inspecting, and generating review-only plans from the catalog. Task recommendations use the controlled capability vocabulary and heuristic aliases.
+- `validate_registry.py` — validates the catalog, task capability vocabulary, and host-native platform capability registries, their schemas, evidence URLs, and repository consistency.
 
 See [the CLI guide](../docs/cli.md) for command examples and safety boundaries.
 
