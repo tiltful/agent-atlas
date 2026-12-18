@@ -193,10 +193,14 @@ def assess_candidate(
     permissions = security.get("permission_classes") or []
     if "unknown" in permissions:
         cautions.append("permission surface includes unknown")
-    if not permissions:
+    if "permission_classes" not in security:
         cautions.append("permission classes have not been assessed")
-    if not security.get("data_flows"):
+    elif not permissions:
+        cautions.append("no permission classes are declared; confirm this is an explicit assessment")
+    if "data_flows" not in security:
         cautions.append("data flows have not been assessed")
+    elif not security["data_flows"]:
+        cautions.append("no data flows are declared; confirm this is an explicit assessment")
     if entry.get("license") in (None, "", "NOASSERTION"):
         cautions.append("license is not established")
     if level == "unknown":
