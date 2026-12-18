@@ -61,7 +61,7 @@ The upstream feature matrix separately documents differences in optional fields 
 
 ## Security and privacy
 
-**Security review: concerns identified; not a security certification.**
+**Security review:** concerns found for v1.11.0, reviewed 2026-12-18. Scope: package metadata, official installation/agent-mapping docs, telemetry and audit request implementations, install/write behavior, and opt-out. This is not a full source, dependency, or runtime audit.
 
 The CLI downloads third-party content and writes it into project- or user-level agent skill directories. A skill may contain executable scripts or instructions that influence agent behavior. Review the selected skill's files, scripts, external calls, and required permissions.
 
