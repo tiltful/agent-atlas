@@ -470,28 +470,34 @@
       "method": "npx",
       "instructions": "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
       "prerequisites": [
-        "Node.js/npm or compatible npx runtime"
+        "Node.js >=22.20.0",
+        "npm/npx and network access",
+        "Review the exact source repository and selected skill contents before installation"
       ]
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "Upstream documents anonymous usage telemetry and security-audit requests. DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 disables telemetry and security-audit requests. The CLI installs third-party instructions and may place executable scripts in agent-visible directories; review skill contents and the package's current install behavior before use.",
+      "notes": "Upstream documents anonymous usage telemetry and security-audit requests. Telemetry includes source identifiers, skill names, target agents, and sanitized public skill-file URLs; set DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 to disable telemetry and security-audit requests. The CLI downloads third-party skill content and writes it into project- or user-level agent skill directories. Skills may contain executable scripts. Lockfile hashes improve reproducibility and integrity checking but do not establish trust or safety. Review the selected skill content and install diff.",
       "permissions": [
         "Downloads third-party skill files from Git repositories, URLs, or local sources",
-        "Writes into project- or user-level agent skill directories",
-        "Anonymous usage telemetry and security-audit requests are documented; opt out with DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1"
+        "Writes selected skill files into project- or user-level agent skill directories and may update lock/config files",
+        "Anonymous usage telemetry reports source, skill names, target agents, and sanitized public skill-file URLs; disable with DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1",
+        "Security-audit requests are sent to skills.sh and partner audit providers; these requests are also disabled by the documented telemetry opt-out"
       ]
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
+      "latest_release": "1.11.0",
+      "last_meaningful_update": "2026-12-17",
       "archived": false,
-      "notes": "Current README documents Node.js >=22.20, lockfile v2 with content hashes, and a supported-agent mapping. Exact release/version not pinned."
+      "notes": "Latest published release v1.11.0 (2026-12-14); main branch activity observed 2026-12-17. Current package requires Node.js >=22.20.0. Upstream documents 79 agent IDs; optional feature support varies by host."
     },
     "evidence": [
       "https://github.com/vercel-labs/skills",
+      "https://github.com/vercel-labs/skills/releases/tag/v1.11.0",
       "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
       "https://github.com/vercel-labs/skills/blob/main/docs/agents.md",
+      "https://github.com/vercel-labs/skills/blob/main/src/utils/telemetry.ts",
+      "https://github.com/vercel-labs/skills/blob/main/src/security/audit.ts",
       "https://github.com/vercel-labs/skills#telemetry"
     ],
     "capabilities": [
