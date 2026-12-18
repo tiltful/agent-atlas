@@ -4,6 +4,8 @@ Agent Atlas catalogs third-party instructions, executable tools, MCP servers, pl
 
 Optional structured `security.permission_classes` records summarize access/action classes such as filesystem writes, shell execution, credential access, and account writes. Optional `security.data_flows` records describe known inbound, outbound, and local data movement. If either field is absent, that aspect is not assessed; absence must never be interpreted as no permissions or no data leaving the environment.
 
+The controlled permission classes are `filesystem-read`, `filesystem-write`, `shell-execution`, `process-execution`, `network-egress`, `credential-access`, `account-read`, `account-write`, `browser-control`, `desktop-control`, `external-data-transfer`, `background-execution`, `database-access`, and `unknown`. They describe potential access/action categories, not a complete OS-level sandbox policy. Data-flow directions are from the user's environment: `outbound` leaves it, `inbound` enters it, and `local` stays within it.
+
 ## Threat surfaces
 
 Review the applicable surfaces for each item:
