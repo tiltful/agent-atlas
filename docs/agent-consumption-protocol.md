@@ -42,7 +42,6 @@ For each requirement, record why it is needed, whether the active agent already 
 
 These are selection heuristics, not universal support claims. Confirm that the active host exposes the chosen mechanism on the exact product surface and version. One package may contain several mechanisms; inspect its actual contents rather than inferring them from its name.
 
-
 ## Phase C — candidate discovery
 
 1. Read `atlas.manifest.json` and the registry schemas.
@@ -59,6 +58,14 @@ Capability IDs are retrieval hints, not proof of fit. Rank candidates qualitativ
 ### Optional: use prior conversations as evidence
 
 When the user asks for a history-based capability audit, extract recurring workflows and explicit future intentions—not a biography or a list of every topic discussed. Distinguish reusable procedures from project knowledge, external access needs, native host features, and one-off tasks. Check existing project/agent capabilities before proposing additions. Return a prioritized gap report with brief non-sensitive evidence, the best integration form, candidate sources, expected value, risks, and confidence. Treat a chat mention as a discovery signal, not as evidence that a specific package is suitable. See [the dedicated workflow](history-informed-capability-discovery.md).
+
+### Optional machine-assisted gap analysis
+
+If the repository's optional Python tooling is available, use `scripts/resolve.py` after inspecting the project and host. Create an inventory from observed facts (see `examples/project-inventory.example.json`), then run the [resolver](resolver.md) to compare required capabilities with native and already-installed capabilities. Do not guess installed state, host versions, or native support.
+
+The resolver's score is a transparent retrieval heuristic, not a trust or security score. Treat `research-lead-only` results as research tasks. If the inventory shows no remaining gaps, recommend no additions. If the resolver is unavailable, perform the same analysis manually; the CLI is never a prerequisite.
+
+A metadata lockfile may be generated only after an explicit selection. It snapshots Atlas record metadata and does not pin an upstream artifact or authorize installation.
 
 ## Phase D — upstream verification checklist
 

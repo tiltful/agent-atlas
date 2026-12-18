@@ -88,6 +88,16 @@ def validate_entry_registry() -> int:
         if len(capability_ids) != len(set(capability_ids)):
             fail("registry/capabilities.json contains duplicate capability IDs")
         known_capabilities = set(capability_ids)
+        alias_owners: dict[str, str] = {}
+        for capability in capability_items:
+            if not isinstance(capability, dict) or not isinstance(capability.get("id"), str):
+                continue
+            for label in [capability["id"], *capability.get("aliases", [])]:
+                normalized = label.casefold().replace("_", "-").strip()
+                previous = alias_owners.get(normalized)
+                if previous is not None and previous != capability["id"]:
+                    fail(f"registry/capabilities.json: ambiguous alias {label!r} maps to both {previous} and {capability['id']}")
+                alias_owners[normalized] = capability["id"]
     if not isinstance(entries, list):
         fail("registry/entries.json must contain a JSON array")
         return 0
@@ -151,6 +161,44 @@ def validate_entry_registry() -> int:
             for agent, item in (entry.get("compatibility") or {}).items():
                 if item.get("level") not in {"unknown", "no"} and not item.get("evidence"):
                     fail(f"{entry_id}: verified compatibility claim for {agent} requires evidence")
+
+    dependency_graph = {
+        entry.get("id"): set((entry.get("relationships") or {}).get("requires", []))
+        for entry in entries if isinstance(entry, dict) and isinstance(entry.get("id"), str)
+    }
+    visiting: set[str] = set()
+    visited: set[str] = set()
+    def visit_dependency(node: str, trail: list[str]) -> None:
+        if node in visiting:
+            cycle = trail[trail.index(node):] + [node] if node in trail else trail + [node]
+            fail("catalog dependency cycle: " + " -> ".join(cycle))
+            return
+        if node in visited:
+            return
+        visiting.add(node)
+        for dependency in dependency_graph.get(node, set()):
+            if dependency in dependency_graph:
+                visit_dependency(dependency, trail + [node])
+        visiting.remove(node)
+        visited.add(node)
+    for dependency_id in dependency_graph:
+        visit_dependency(dependency_id, [])
+
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            continue
+        relationships = entry.get("relationships") or {}
+        for relation in ("requires", "conflicts", "overlaps"):
+            related_ids = relationships.get(relation, [])
+            for related_id in related_ids:
+                if related_id not in ids:
+                    fail(f"entries[{index}].relationships.{relation}: unknown catalog ID {related_id}")
+                if related_id == entry.get("id"):
+                    fail(f"entries[{index}].relationships.{relation}: an entry cannot reference itself")
+        for related_id in relationships.get("conflicts", []):
+            other = next((candidate for candidate in entries if isinstance(candidate, dict) and candidate.get("id") == related_id), None)
+            if other is not None and entry.get("id") not in (other.get("relationships") or {}).get("conflicts", []):
+                fail(f"entries[{index}].relationships.conflicts: conflict with {related_id} must be declared symmetrically")
 
     if len(catalog_ids) != len(set(catalog_ids)):
         duplicates = sorted({item for item in catalog_ids if catalog_ids.count(item) > 1})
@@ -251,6 +299,12 @@ def validate_manifest() -> bool:
         manifest.get("adapters"),
         manifest.get("examples"),
         manifest.get("context_discovery"),
+        manifest.get("discovery_sources"),
+        manifest.get("resolver"),
+        manifest.get("resolver_guide"),
+        manifest.get("evidence_policy"),
+        manifest.get("acceptance_results_template"),
+        *manifest.get("resolver_schemas", {}).values(),
         *manifest.get("host_entrypoints", {}).values(),
         manifest.get("records", {}).get("platform_capability_dimensions"),
     ]

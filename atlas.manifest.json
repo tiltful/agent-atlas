@@ -60,5 +60,15 @@
     "cline": "AGENTS.md",
     "goose": ".goosehints"
   },
-  "discovery_sources": "docs/discovery-sources.md"
+  "discovery_sources": "docs/discovery-sources.md",
+  "resolver": "scripts/resolve.py",
+  "resolver_guide": "docs/resolver.md",
+  "evidence_policy": "docs/evidence-and-verification.md",
+  "acceptance_results_template": "docs/acceptance-results-template.md",
+  "resolver_schemas": {
+    "inventory": "schemas/project-inventory.schema.json",
+    "resolution": "schemas/resolution.schema.json",
+    "metadata_lock": "schemas/metadata-lock.schema.json",
+    "freshness_report": "schemas/freshness-report.schema.json"
+  }
 }

@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/schemas/metadata-lock.schema.json",
+  "title": "Agent Atlas Metadata Lock",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "generated_at",
+    "atlas",
+    "host",
+    "project",
+    "selection_source",
+    "entries",
+    "warnings",
+    "notice"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-lock"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "atlas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "source_revision",
+        "registry_sha256",
+        "platforms_sha256",
+        "capabilities_sha256"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "source_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "registry_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "platforms_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "capabilities_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "host": {
+      "type": "object"
+    },
+    "project": {
+      "type": "object"
+    },
+    "selection_source": {
+      "const": "explicit-human-selection"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "upstream",
+          "catalog_status",
+          "catalog_record_sha256",
+          "upstream_version",
+          "immutable_revision",
+          "reproducible_upstream_pin",
+          "license",
+          "compatibility",
+          "security_review",
+          "evidence",
+          "installable",
+          "installable_reason",
+          "dependency_only",
+          "required_for"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "upstream": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "catalog_status": {
+            "enum": [
+              "discovered",
+              "researching",
+              "verified",
+              "deprecated",
+              "rejected"
+            ]
+          },
+          "catalog_record_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "upstream_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "immutable_revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reproducible_upstream_pin": {
+            "const": false
+          },
+          "license": {
+            "type": "string"
+          },
+          "compatibility": {
+            "type": "object"
+          },
+          "security_review": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "installable": {
+            "const": false
+          },
+          "installable_reason": {
+            "type": "string"
+          },
+          "dependency_only": {
+            "type": "boolean"
+          },
+          "required_for": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notice": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
