@@ -40,7 +40,7 @@ Document permissions, code execution, filesystem/network access, secret handling
 
 ## Data flows
 
-Record known inbound, outbound, and local data movement in the registry's optional security.data_flows field. If not assessed, omit it; do not imply that absence means no data leaves the environment.
+Record known access/action classes in optional `security.permission_classes` and inbound, outbound, and local data movement in optional `security.data_flows`. If not assessed, omit the field; do not imply that absence means no permissions or no external data transfer. Any `reviewed` or `concerns-found` status must record the exact upstream version, date, and scope.
 
 ## Maintenance
 

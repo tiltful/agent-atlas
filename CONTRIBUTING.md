@@ -54,7 +54,7 @@ At minimum, inspect:
 - Network destinations and outbound requests
 - Environment variables and secret handling
 - Telemetry and data retention
-- Known inbound, outbound, and local data flows in `security.data_flows`; omit the field when unassessed
+- Known access/action classes in `security.permission_classes` and inbound, outbound, and local data flows in `security.data_flows`; omit either field when unassessed
 - Permission model and sandbox assumptions
 - Dependency provenance and release integrity
 
@@ -78,7 +78,8 @@ A security note is not a guarantee of safety. Follow [the security review model]
 - [ ] Compatibility is accurately qualified.
 - [ ] License is checked or marked unknown.
 - [ ] Security considerations and the review scope are documented.
-- [ ] Known data flows are recorded; missing data-flow metadata is not presented as evidence of no external data transfer.
+- [ ] If status is `reviewed` or `concerns-found`, the exact reviewed version, date, and scope are recorded.
+- [ ] Known permission classes and data flows are recorded; missing metadata is not presented as evidence of no permissions or no external data transfer.
 - [ ] Any compatibility claim has direct upstream evidence.
 - [ ] Both registry schemas and repository consistency checks pass.
 - [ ] Platform capability claims have official feature-level evidence.

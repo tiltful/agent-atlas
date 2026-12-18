@@ -40,6 +40,10 @@
 - Desktop Work may access local files and desktop apps only with permission; task context may still be stored in the cloud.
 - Work's agentic task execution is not evidence of a general subagent API, user-configurable parallel worker system, or Git worktree isolation.
 
+## Permission classes
+
+`network-egress`, `account-read`, `account-write`, `browser-control`, `desktop-control`, `filesystem-read`, `filesystem-write`, `external-data-transfer`, `background-execution`
+
 ## Data flows
 
 | Direction | Data | Recipient / purpose |
