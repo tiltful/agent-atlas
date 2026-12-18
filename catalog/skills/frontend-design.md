@@ -5,6 +5,7 @@
 - **ID:** `frontend-design`
 - **Type:** skill
 - **Category:** Frontend, UI, and design engineering / Design systems and interface implementation
+- **Capabilities:** `ui-design`, `frontend-engineering`
 - **Status:** researching
 - **Upstream:** https://github.com/anthropics/skills/tree/main/skills/frontend-design
 - **License:** Check the skill's current upstream license and repository license before redistribution
