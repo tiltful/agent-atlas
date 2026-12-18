@@ -1,10 +1,16 @@
 # Instructions for AI agents working in this repository
 
+## Choose your operating mode first
+
+This repository can be supplied to an AI agent as a **capability reference for another project**. If the user asks you to inspect a project, identify missing skills/tools/MCP/plugins, or install capabilities, read [`ATLAS.md`](ATLAS.md) and follow [the agent-consumption protocol](docs/agent-consumption-protocol.md) first. Do not treat this repository as a request to modify itself. Do not require the Atlas CLI.
+
+Only use the maintainer workflow below when the user asks you to develop, curate, validate, or change Agent Atlas itself.
+
 ## Mission
 
 Maintain Agent Atlas as a source-backed, compatibility-aware catalog of capabilities for AI agents. Prefer accurate, verifiable information over a large but noisy list.
 
-## Non-negotiable rules
+## Maintainer mode: non-negotiable rules
 
 1. Never invent a project, repository URL, feature, compatibility claim, version, license, install command, or maintenance status.
 2. Every catalog entry must link to its canonical upstream source and include the date it was last checked.

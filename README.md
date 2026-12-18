@@ -15,6 +15,16 @@ It is designed to answer two questions:
 
 Agent Atlas is not another giant bundle of instructions. It is a discovery and compatibility layer that helps people and agents assemble a small, relevant, maintainable capability set.
 
+## Using Agent Atlas with any AI agent
+
+Give the agent this repository (clone it, attach it, or provide its files) and ask it to assess the current project and task. It should start with [`ATLAS.md`](ATLAS.md), then follow the [consumption protocol](docs/agent-consumption-protocol.md).
+
+**Suggested request:**
+
+> Inspect this project and your current agent environment using Agent Atlas. Identify capabilities that are genuinely missing for my task, compare them with what is already available, verify candidates against current upstream documentation, and propose the smallest useful set. Do not install anything or change configuration until you show me the exact plan, permissions, data exposure, and rollback steps and I approve.
+
+Atlas is a portable knowledge base, not a required runtime or installer. The executing AI agent performs environment inspection and, after approval, uses the installation mechanisms available in its own host.
+
 ## Project status
 
 The current release target is a safe discovery-and-planning MVP. The CLI is read-only: it does not install third-party code or modify agent configuration. See the [roadmap](docs/roadmap.md) for what is implemented and what remains.
@@ -73,7 +83,8 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 - `platforms/` — machine-readable native capability matrix and JSON Schema
 - `profiles/` — curated bundles for common roles and tasks
 - `adapters/` — agent-specific installation and configuration guidance
-- `docs/` — architecture, taxonomy, compatibility, security, and portability
+- `ATLAS.md` and `atlas.manifest.json` — portable agent entry point and machine-readable map
+- `docs/` — architecture, taxonomy, compatibility, security, and agent-consumption protocol
 - `scripts/` — validation, indexing, and maintenance tooling
 
 ## Catalog status
@@ -82,7 +93,7 @@ The catalog registry currently contains **25 entries** (1 verified, 24 researchi
 
 ## CLI
 
-Use the read-only CLI to search the catalog, inspect entries, and generate an explicit review plan. It does not install or execute third-party code. See [the CLI guide](docs/cli.md).
+The CLI is optional maintenance/discovery tooling. An AI agent can use the repository directly without installing it. Use the read-only CLI to search the catalog, inspect entries, and generate an explicit review plan. It does not install or execute third-party code. See [the CLI guide](docs/cli.md).
 
 ```bash
 python scripts/atlas.py search "threat modeling"
@@ -100,6 +111,12 @@ python scripts/validate_registry.py
 ```
 
 GitHub Actions runs the same checks on pushes and pull requests. Structural validation does not replace upstream verification, runtime tests, or a scoped security review.
+
+## Licensing
+
+- Code: [MIT License](LICENSE).
+- Original documentation and original curated metadata: [CC BY 4.0](LICENSE-DATA.md).
+- Third-party projects, trademarks, assets, and copied material remain subject to their own upstream terms. See [catalog policy](docs/catalog-policy.md).
 
 ## Contributing
 

@@ -1,47 +1,52 @@
 # Roadmap
 
-Agent Atlas is being built in layers. A capability should not be marked ready merely because a repository or marketing page exists.
+The product goal is a portable repository that any AI agent can read and use as a decision reference. Atlas should not require a specific model, vendor, CLI, or runtime. The executing agent inspects the user's actual environment and carries out approved integration work using its own available tools.
 
-## Foundation — in progress
+## Portable agent handoff
 
-- [x] Separate third-party components from host-native platform capabilities.
-- [x] Define JSON Schemas for both registries.
-- [x] Keep evidence, compatibility, security review state, and check dates explicit.
-- [x] Provide read-only catalog search and inspection.
-- [x] Generate review-only installation plans with explicit uncertainty acknowledgements.
-- [x] Validate registries and local documentation links in CI.
-- [x] Test the CLI and registry structure across supported Python versions.
-- [ ] Complete feature-level platform research beyond the initial six platforms.
-- [ ] Expand the catalog across the taxonomy without sacrificing evidence quality.
-- [ ] Independently review and runtime-test high-value catalog entries.
+- [x] Add a root-level agent entry point (`ATLAS.md`) with assess → verify → propose → approve → install → verify workflow.
+- [x] Add a machine-readable repository manifest and schema.
+- [x] Separate consumer instructions from maintainer instructions.
+- [x] Define explicit consent, least-privilege, prompt-injection, and rollback requirements.
+- [x] Document the optional CLI; do not make it a prerequisite for using the knowledge base.
+- [ ] Test the handoff with multiple unrelated agent products and real project types.
+- [ ] Add concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
 
-## Resolver
+## Knowledge quality and coverage
 
-- [ ] Inspect a target repository's languages, frameworks, build tools, and deployment environment.
-- [ ] Accept a task description and derive capability requirements.
-- [ ] Rank the smallest useful set of catalog components and native platform features.
-- [ ] Explain every recommendation, dependency, compatibility decision, and rejected alternative.
-- [ ] Produce a reproducible plan with pinned versions and provenance.
+- [x] Separate third-party components from native platform capabilities.
+- [x] Define schemas and CI validation for the two registries.
+- [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
+- [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
+- [ ] Independently inspect high-value entries, install paths, and security surfaces.
+- [ ] Add freshness automation and stale-entry review reports.
+- [ ] Add provenance/pinning fields for exact package versions and commit digests.
 
-## Safe integration
+## Resolver and integration tooling (optional)
 
-- [ ] Implement platform-specific adapters with explicit installation targets.
-- [ ] Add dry-run, diff preview, approval gates, and rollback.
-- [ ] Preserve existing user configuration and never overwrite silently.
-- [ ] Require least-privilege permissions and isolate executable components where possible.
-- [ ] Add a lockfile for selected component versions and integrity metadata.
+The portable protocol is the primary integration mechanism. CLI automation is a convenience layer, not a dependency.
+
+- [x] Read-only catalog search and inspection.
+- [x] Transparent heuristic candidate ranking with explicit uncertainty filters.
+- [x] Review-only plans.
+- [ ] Add project inventory output and capability-gap reports.
+- [ ] Improve candidate ranking with explainable multi-factor scoring and dependency/conflict resolution.
+- [ ] Add lockfile generation for approved plans.
+- [ ] Consider platform-specific installer helpers only where safer and more reliable than native agent tools.
 
 ## Release readiness
 
-- [ ] Decide and add a repository license.
-- [ ] Package the CLI for installation and publish versioned releases.
-- [ ] Add release automation and migration policy for registry schema changes.
-- [ ] Establish a recurring stale-entry review process.
-- [ ] Publish a documented support matrix and security response process.
+- [x] Add code and curated-content licensing boundaries.
+- [x] Add security policy, issue templates, Dependabot, and cross-version CI.
+- [ ] Publish a tagged release and versioning/migration policy.
+- [ ] Establish contributor/reviewer expectations for verified records.
+- [ ] Document support lifecycle and deprecation policy.
 
 ## Non-goals
 
-- Installing every available skill or plugin.
-- Treating popularity, stars, or marketplace presence as a security review.
-- Claiming compatibility based only on shared file formats.
-- Automatically executing upstream installers without an explicit user approval step.
+- Installing Atlas itself as a prerequisite.
+- Forcing users to use Atlas CLI.
+- Automatically installing every item or a prebuilt mega-bundle.
+- Treating popularity, stars, or marketplace presence as evidence of safety.
+- Running installers or changing configuration without explicit approval.
+- Claiming universal compatibility or security certification.

@@ -15,8 +15,24 @@ A skill describes reusable instructions or expertise. A tool provides an executa
 
 These concepts overlap in real projects. Each catalog record therefore has one primary type and may declare related types. Host-native features (skills discovery, hooks, permissions, SDKs, and product surfaces) are not third-party catalog entries; they are tracked independently in the platform capability registry.
 
+## Portable consumption
+
+The primary user journey does not require the CLI or a running Atlas service. Any AI agent can read the repository files directly:
+
+1. Start at `ATLAS.md`.
+2. Read `atlas.manifest.json` to locate authoritative data and policy.
+3. Inspect the target project's own instructions and configuration.
+4. Compare actual host capabilities with the platform registry.
+5. Search catalog entries and verify candidates against current upstream sources.
+6. Present a minimal plan and request approval before side effects.
+7. Use the host's native tools to install and verify only approved items.
+
+The detailed contract is [the agent-consumption protocol](agent-consumption-protocol.md).
+
 ## Source of truth
 
+- `atlas.manifest.json` is the machine-readable repository map.
+- `ATLAS.md` is the portable agent-facing entry point.
 - Human-readable descriptions live in `catalog/`.
 - Machine-readable metadata lives in `registry/`.
 - JSON Schema defines the supported record shape.
