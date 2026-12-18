@@ -34,7 +34,7 @@ For each requirement, record why it is needed, whether the active agent already 
 5. Read the platform capability record for the exact target surface.
 6. Consult the corresponding adapter for installation details.
 7. Check `examples/profiles/` only when a specialized example is relevant; never treat it as a default bundle or core requirement.
-8. If Atlas has no suitable candidate, search authoritative upstream documentation, official registries, and the wider ecosystem. You may propose an external candidate without adding it to Atlas; propose a new catalog lead separately. Do not fabricate an Atlas record.
+8. Use [the federated discovery source map](discovery-sources.md) to choose authoritative search locations for the task domain and target host. Search by required outcome plus integration form (skill, agent, plugin, MCP, CLI, editor API, asset, or project-local script); inspect official marketplaces, registries, package indexes, and canonical upstream repositories as appropriate. The source map is a starting point, not an allow-list or an exhaustive directory. If Atlas and its listed sources have no suitable candidate, continue into the wider ecosystem. You may propose an external candidate without adding it to Atlas; propose a new catalog lead separately. Do not fabricate an Atlas record.
 
 Capability IDs are retrieval hints, not proof of fit. Rank candidates qualitatively by the specific gap they close, verified compatibility, evidence quality, maintenance, license, security exposure, operational cost, and overlap. Do not let popularity or an opaque aggregate score override a blocking risk.
 
