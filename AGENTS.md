@@ -14,10 +14,12 @@ Maintain Agent Atlas as a source-backed, compatibility-aware catalog of capabili
 6. Review installation scripts, permissions, network behavior, secrets access, telemetry, and data handling before assigning a positive security assessment.
 7. Do not copy upstream skill files or documentation wholesale. Summarize, link, and respect licenses.
 8. Keep human-readable catalog pages and machine-readable registry records consistent.
-9. Run `python3 scripts/validate_registry.py` after catalog or registry changes; the GitHub Actions workflow runs the same check.
+9. Run `python3 -m pip install -r requirements-dev.txt`, `python3 scripts/validate_registry.py`, and `python3 -m unittest discover -s tests -v` after relevant changes; GitHub Actions runs these checks.
 10. Profiles must reference existing registry IDs only.
 11. Prefer a small task-specific profile over installing a large collection.
 12. Mark uncertain or stale information explicitly; never silently upgrade a claim to verified.
+13. Never execute upstream installers as part of catalog discovery. The current CLI is read-only and generates review plans only.
+14. Follow `docs/security-model.md`; a registry listing or upstream security claim is not an independent review.
 
 ## Catalog workflow
 
