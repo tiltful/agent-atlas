@@ -9,7 +9,8 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Separate consumer instructions from maintainer instructions.
 - [x] Define explicit consent, least-privilege, prompt-injection, and rollback requirements.
 - [x] Document the optional CLI; do not make it a prerequisite for using the knowledge base.
-- [ ] Test the handoff with multiple unrelated agent products and real project types.
+- [x] Write a repeatable cross-agent portability acceptance-test specification.
+- [ ] Execute the handoff tests against multiple unrelated agent products and real project types.
 - [ ] Add concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
 
 ## Knowledge quality and coverage

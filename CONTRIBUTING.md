@@ -25,7 +25,7 @@ Every entry must include:
 - Evidence links and last-checked date
 - Catalog status
 
-Use [the entry template](catalog/_templates/entry.md).
+Use [the entry template](catalog/_templates/entry.md). Keep [the machine-readable manifest](atlas.manifest.json) and [agent-facing instructions](ATLAS.md) synchronized when repository structure or the consumer workflow changes. Respect the separate [code license](LICENSE) and [documentation/data license](LICENSE-DATA.md); upstream terms always take precedence for third-party material.
 
 ## Platform capability records
 
@@ -58,6 +58,15 @@ At minimum, inspect:
 - Dependency provenance and release integrity
 
 A security note is not a guarantee of safety. Follow [the security review model](docs/security-model.md), record the inspected version and installation route, and do not mark an item reviewed based only on its README or a marketplace badge.
+
+## Portable handoff checklist
+
+- [ ] A new AI agent can discover the entry point from the README and root `ATLAS.md`.
+- [ ] The consumer workflow does not require the Atlas CLI or a specific model vendor.
+- [ ] The agent is told to inspect the target project's actual stack and active host before recommending anything.
+- [ ] The workflow prefers existing/native capabilities and selects a minimal set.
+- [ ] Installation, credentials, hooks, and configuration writes require approval for concrete changes.
+- [ ] Unknown compatibility, licensing, or security details remain explicitly unknown.
 
 ## Pull request checklist
 
