@@ -1,6 +1,6 @@
 # Agent Atlas CLI
 
-The current CLI provides read-only catalog discovery and review-plan generation. It deliberately does not install third-party code or execute upstream commands.
+The optional CLI provides read-only catalog discovery and review-plan generation. It deliberately does not install third-party code or execute upstream commands. The primary portable workflow is documented in [ATLAS.md](../ATLAS.md).
 
 ## Requirements
 
@@ -9,37 +9,39 @@ The current CLI provides read-only catalog discovery and review-plan generation.
 
 ## Commands
 
-List all entries:
+List entries:
 
-```bash
-python scripts/atlas.py list
-python scripts/atlas.py list --type skill --status verified
-```
+    python scripts/atlas.py list
+    python scripts/atlas.py list --type skill --status verified
 
-Search by ID, name, summary, category, or tag:
+Search by ID, name, summary, category, tag, or task capability ID:
 
-```bash
-python scripts/atlas.py search "threat modeling"
-python scripts/atlas.py search "durable objects" --agent claude-code
-python scripts/atlas.py search "video" --type tool --json
-```
+    python scripts/atlas.py search "threat modeling"
+    python scripts/atlas.py search "database-engineering"
+    python scripts/atlas.py search "durable objects" --agent claude-code
+    python scripts/atlas.py search "video" --type tool --json
+
+Recommend candidates from a task description:
+
+    python scripts/atlas.py recommend --agent claude-code --task "Postgres schema migration"
+    python scripts/atlas.py recommend --agent claude-code --task "Postgres schema migration" --include-researching --allow-unknown-compatibility
+
+The recommendation command maps ordinary task language to aliases in [the capability vocabulary](../registry/capabilities.json), then combines those matches with keyword matches, catalog status, host compatibility, and security-review metadata. It returns matched capability IDs so the retrieval rationale is visible.
+
+By default, recommendations exclude non-verified records and unknown compatibility. The opt-in flags include research leads or unknown compatibility in the results; they do not upgrade the record's status or prove suitability. The ranking is heuristic retrieval, not semantic reasoning, an endorsement, or a security assessment. The consuming agent must inspect the project, host, and current upstream sources.
 
 Inspect a record:
 
-```bash
-python scripts/atlas.py show cloudflare-agent-skills
-```
+    python scripts/atlas.py show cloudflare-agent-skills
+
+Inspect host platforms:
+
+    python scripts/atlas.py platforms
+    python scripts/atlas.py capabilities claude-code
 
 Generate a review-only plan:
 
-```bash
-python scripts/atlas.py plan \
-  --agent claude-code \
-  --allow-unverified \
-  --acknowledge-risk \
-  --output .agent-atlas-plan.json \
-  cloudflare-agent-skills humanizer
-```
+    python scripts/atlas.py plan --agent claude-code --allow-unverified --acknowledge-risk cloudflare-agent-skills
 
 Plans are blocked by default when an entry is not verified, compatibility is unknown, or its security review is incomplete. Explicit flags acknowledge those conditions; they do not make an entry safe or verified.
 
