@@ -201,9 +201,14 @@ def validate_platform_registry() -> tuple[int, int]:
             fail(f"{platform_id}: missing capability dimensions: {', '.join(missing)}")
         if extra:
             fail(f"{platform_id}: unknown capability dimensions: {', '.join(extra)}")
+        product_surfaces = set(platform.get("product_surfaces", []))
         for dimension, capability in capabilities.items():
             support = capability.get("support") if isinstance(capability, dict) else None
             evidence = capability.get("evidence", []) if isinstance(capability, dict) else []
+            scoped_surfaces = capability.get("surfaces", []) if isinstance(capability, dict) else []
+            unknown_surfaces = sorted(set(scoped_surfaces) - product_surfaces)
+            if unknown_surfaces:
+                fail(f"{platform_id}.{dimension}: surfaces not declared by platform: {', '.join(unknown_surfaces)}")
             if support in {"native", "adapter", "mcp", "manual", "no"} and not evidence:
                 fail(f"{platform_id}.{dimension}: positive/negative support claim requires evidence")
             for url in evidence:
