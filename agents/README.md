@@ -4,6 +4,7 @@ This directory defines **what specialist agents should do** and **how to compose
 
 - [Role registry](roles.json) — portable role contracts with activation criteria, inputs, outputs, capability tags, and boundaries.
 - [Team patterns](teams.json) — task-oriented compositions with required/optional roles and phase dependencies.
+- [Recommendation output schema](../schemas/agent-team-recommendation.schema.json) — stable machine-readable output for `atlas.py teams`.
 - [Orchestration guide](../docs/agent-teams.md) — routing, delegation, safety, and host adaptation.
 - [Role schema](../schemas/agent-roles.schema.json) and [team schema](../schemas/agent-teams.schema.json).
 
