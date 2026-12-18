@@ -139,8 +139,7 @@
       "required": [
         "id",
         "name",
-        "status",
-        "reason"
+        "status"
       ],
       "properties": {
         "id": {
