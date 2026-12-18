@@ -7,8 +7,6 @@ CLIs, MCP servers, APIs, registries, and other executable or discoverable capabi
 - [OpenMontage](openmontage.md) — agentic video production and media workflows.
 - [Official MCP Registry](official-mcp-registry.md) — primary discovery source for MCP server metadata.
 
-Tool entries must document authentication, permissions, external data flows, licensing, and installation requirements. A registry listing is not a security endorsement.
-
 ## Developer tools and documentation
 - [GitHub MCP Server](github-mcp-server.md) — GitHub repository, issue, pull request, Actions, and code workflows.
 - [Context7](context7.md) — current, version-aware library and framework documentation retrieval.
@@ -19,3 +17,5 @@ Tool entries must document authentication, permissions, external data flows, lic
 
 ## Observability
 - [Sentry MCP](sentry-mcp.md) — scoped Sentry issue, error, trace, log, and performance investigation.
+
+Tool entries must document authentication, permissions, external data flows, licensing, and installation requirements. A registry listing is not a security endorsement.
