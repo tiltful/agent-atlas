@@ -17,6 +17,7 @@ PLATFORM_REGISTRY = ROOT / "platforms" / "capabilities.json"
 CAPABILITY_REGISTRY = ROOT / "registry" / "capabilities.json"
 AGENT_ROLE_REGISTRY = ROOT / "agents" / "roles.json"
 AGENT_TEAM_REGISTRY = ROOT / "agents" / "teams.json"
+AGENT_ADAPTER_REGISTRY = ROOT / "agents" / "adapters.json"
 COMPATIBLE_LEVELS = {"native", "adapter", "mcp", "manual"}
 
 
@@ -311,6 +312,24 @@ def command_teams(args: argparse.Namespace) -> int:
     emit(result, args.json)
     return 0
 
+
+def command_adapters(args: argparse.Namespace) -> int:
+    """List evidence-backed host-specific agent definition adapters."""
+    try:
+        data = json.loads(AGENT_ADAPTER_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"cannot load agent adapter registry: {exc}") from exc
+    adapters = data.get("adapters", [])
+    if args.platform:
+        adapters = [item for item in adapters if item["id"] == args.platform]
+        if not adapters:
+            print(f"Unknown platform adapter: {args.platform}", file=sys.stderr)
+            return 2
+    result = {key: value for key, value in data.items() if key != "adapters"}
+    result["adapters"] = adapters
+    emit(result, args.json)
+    return 0
+
 def command_platforms(args: argparse.Namespace) -> int:
     data = load_platforms()
     platforms = data["platforms"]
@@ -479,6 +498,11 @@ def build_parser() -> argparse.ArgumentParser:
     teams.add_argument("--top", type=int, default=5, help="Maximum number of team patterns to return")
     teams.add_argument("--json", action="store_true")
     teams.set_defaults(func=command_teams)
+
+    adapters = subparsers.add_parser("adapters", help="List host-specific agent definition formats and limits")
+    adapters.add_argument("--platform", help="Filter by platform ID, for example claude-code")
+    adapters.add_argument("--json", action="store_true")
+    adapters.set_defaults(func=command_adapters)
 
     platforms = subparsers.add_parser("platforms", help="List agent platforms and capability coverage")
     platforms.add_argument("--json", action="store_true")
