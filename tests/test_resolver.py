@@ -158,6 +158,7 @@ class ResolverTests(unittest.TestCase):
         first["id"] = "database-tool-a"
         first["capabilities"] = ["database-engineering"]
         first["last_checked"] = date.today().isoformat()
+        first["compatibility"] = {"codex": {"level": "native", "surfaces": ["CLI"], "tested_versions": ["1.0"]}}
         first["relationships"] = {"conflicts": ["database-tool-b"]}
         second = dict(first)
         second["id"] = "database-tool-b"
