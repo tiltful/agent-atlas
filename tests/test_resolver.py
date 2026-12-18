@@ -6,11 +6,18 @@ from pathlib import Path
 from types import SimpleNamespace
 from datetime import date
 
+from jsonschema import Draft202012Validator, FormatChecker
+
 from scripts import resolve as resolver
 from scripts.resolve import assess_candidate, build_freshness_report, capability_index, registry_digest, resolve_inventory
 
 
 class ResolverTests(unittest.TestCase):
+    def validate_contract(self, schema_name, instance):
+        root = Path(__file__).resolve().parents[1]
+        schema = json.loads((root / "schemas" / schema_name).read_text(encoding="utf-8"))
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(instance)
+
     def setUp(self):
         self.entries = [
             {
@@ -50,6 +57,11 @@ class ResolverTests(unittest.TestCase):
             "task": {"description": "Build a backend with database access", "required_capabilities": required},
             "existing": {"native_capabilities": native or [], "installed_entries": installed or []},
         }
+
+    def test_project_inventory_example_matches_schema(self):
+        root = Path(__file__).resolve().parents[1]
+        inventory = json.loads((root / "examples" / "project-inventory.example.json").read_text(encoding="utf-8"))
+        self.validate_contract("project-inventory.schema.json", inventory)
 
     def test_capability_aliases_are_canonicalized(self):
         result = resolve_inventory(self.inventory(["backend", "database"], native=["backend"]), self.entries, self.platforms, self.capabilities)
@@ -91,6 +103,7 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(candidate["candidate_class"], "research-lead-only")
         self.assertFalse(candidate["install_recommendation"])
         self.assertIn("compatibility is unknown", " ".join(candidate["cautions"]))
+        self.validate_contract("resolution.schema.json", result)
 
     def test_candidate_relationships_are_visible_before_selection(self):
         first = dict(self.entries[0])
@@ -207,6 +220,7 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(report["summary"]["fresh"], 1)
         self.assertEqual(report["summary"]["stale"], 1)
         self.assertEqual(report["summary"]["unknown_or_invalid"], 1)
+        self.validate_contract("freshness-report.schema.json", report)
 
     def test_metadata_lock_is_not_an_installation_lock(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -240,6 +254,7 @@ class ResolverTests(unittest.TestCase):
             self.assertFalse(lock["entries"][0]["installable"])
             self.assertIsNone(lock["entries"][0]["immutable_revision"])
             self.assertFalse(lock["entries"][0]["reproducible_upstream_pin"])
+            self.validate_contract("metadata-lock.schema.json", lock)
 
     def test_lock_rejects_unresolved_dependencies(self):
         with tempfile.TemporaryDirectory() as directory:
