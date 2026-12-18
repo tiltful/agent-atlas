@@ -15,6 +15,8 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Write a repeatable cross-agent portability acceptance-test specification.
 - [x] Define portable specialist role contracts and task-oriented team patterns, separate from concrete agent products.
 - [x] Define bounded subagent delegation, host capability checks, independent review, and manual fallback when spawning is unavailable.
+- [x] Add an evidence-backed host adapter registry for Claude Code, OpenCode, Gemini CLI, GitHub Copilot, Goose, and Cline, with a discovery CLI and validation.
+- [ ] Build safe host-specific role renderers with explicit tool allowlists and target-version checks.
 - [x] Write live agent-team handoff acceptance scenarios.\n- [ ] Execute agent-team handoff scenarios on hosts with documented subagent support.
 - [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
@@ -86,6 +88,7 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 - A weekly workflow generates date-based catalog and security-review freshness reports. It does not yet verify semantic changes in upstream sources.
 - Cross-agent acceptance scenarios and portable agent-team blueprints are documented, but have not yet been executed across multiple real host products.
 - Team blueprints are role specifications, not executable subagents; actual delegation behavior still requires live acceptance testing on supported hosts.
+- Host adapter mappings document formats and permissions but do not yet render or install native role files.
 - Dependency/conflict optimization, immutable upstream pins, broad platform coverage, and a tagged release remain open.
 
 Do not describe the repository as fully release-ready until every gate above is complete. A passing CI run validates repository consistency; it does not prove that every host integration works in a live environment.
