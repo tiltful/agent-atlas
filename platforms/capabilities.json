@@ -642,14 +642,14 @@
         },
         "persistent_memory": {
           "support": "native",
-          "details": "The Terminal UI documents dynamic memory across sessions. Do not infer the same memory behavior for the Agents Window, Web/Cloud Agents, or mobile surfaces.",
+          "details": "The Agent SDK scaffolds a memory hook by default that appends turns to a persistent journal. Hosted deployments keep the journal across redeploys; local runs require a persistent state root. This is an SDK feature, not a claim that the Agents Window or Terminal UI has built-in cross-session memory. The default journal is shared across sessions and users, so multi-user deployments need explicit privacy controls.",
           "scope": "surface-specific",
           "surfaces": [
-            "Terminal UI (grok)"
+            "Agent SDK"
           ],
           "minimum_version": null,
           "evidence": [
-            "https://docs.grok.com/build/features/memory"
+            "https://docs.grok.com/build/agents-window/agent-sdk/reference/memory.md"
           ]
         }
       },
