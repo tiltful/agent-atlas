@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""Evidence-aware, project-aware Agent Atlas resolver and metadata lockfile tool.
+
+This tool never installs, executes, or configures third-party components.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "registry" / "entries.json"
+PLATFORMS = ROOT / "platforms" / "capabilities.json"
+CAPABILITIES = ROOT / "registry" / "capabilities.json"
+STOP_WORDS = {
+    "the", "and", "for", "with", "from", "into", "using", "need", "want",
+    "для", "это", "как", "при", "над", "или", "что", "мой", "мне", "нужно", "хочу",
+}
+COMPATIBILITY_WEIGHT = {"native": 20, "adapter": 15, "mcp": 12, "manual": 6, "unknown": 0, "no": -100}
+SECURITY_WEIGHT = {"reviewed": 8, "not-applicable": 6, "not-reviewed": -10, "concerns-found": -50}
+
+
+def read_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read {path}: {exc}") from exc
+
+
+def write_json(path: Path, value: Any, force: bool = False) -> None:
+    if path.exists() and not force:
+        raise ValueError(f"refusing to overwrite {path}; pass --force")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def normalize(value: str) -> str:
+    return value.casefold().replace("_", "-").strip()
+
+
+def resolve_platform(platforms: list[dict[str, Any]], requested: str) -> dict[str, Any] | None:
+    key = normalize(requested)
+    return next((p for p in platforms if key in {normalize(p["id"]), *(normalize(a) for a in p.get("aliases", []))}), None)
+
+
+def tokens(value: str) -> set[str]:
+    return {t for t in re.findall(r"[^\W_][\w+#.-]{1,}", value.casefold(), flags=re.UNICODE) if t not in STOP_WORDS}
+
+
+def capability_index(data: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+    records = {item["id"]: item for item in data.get("capabilities", [])}
+    aliases: dict[str, str] = {}
+    for item in records.values():
+        for alias in item.get("aliases", []):
+            aliases[normalize(alias)] = item["id"]
+    return records, aliases
+
+
+def inventory_errors(data: Any) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(data, dict):
+        return ["inventory must be a JSON object"]
+    if data.get("format") != "agent-atlas-project-inventory" or data.get("format_version") != 1:
+        errors.append("format must be agent-atlas-project-inventory with format_version 1")
+    project = data.get("project")
+    host = data.get("host")
+    task = data.get("task")
+    existing = data.get("existing", {})
+    if not isinstance(project, dict) or not isinstance(project.get("name"), str) or not project["name"].strip():
+        errors.append("project.name is required")
+    if not isinstance(host, dict) or not isinstance(host.get("id"), str) or not host["id"].strip():
+        errors.append("host.id is required")
+    if not isinstance(task, dict) or not isinstance(task.get("description"), str) or not task["description"].strip():
+        errors.append("task.description is required")
+    if not isinstance(task, dict) or not isinstance(task.get("required_capabilities"), list) or not task["required_capabilities"]:
+        errors.append("task.required_capabilities must be a non-empty array of capability IDs")
+    if not isinstance(existing, dict):
+        errors.append("existing must be an object")
+    else:
+        for key in ("native_capabilities", "installed_entries"):
+            if key in existing and (not isinstance(existing[key], list) or not all(isinstance(x, str) for x in existing[key])):
+                errors.append(f"existing.{key} must be an array of strings")
+    return errors
+
+
+def assess_candidate(entry: dict[str, Any], platform_id: str, required: set[str], query_tokens: set[str], today: date) -> dict[str, Any]:
+    compatibility = entry.get("compatibility", {}).get(platform_id) or {}
+    level = compatibility.get("level", "unknown")
+    security = entry.get("security") or {}
+    review = security.get("review_status", "not-reviewed")
+    status = entry.get("status", "discovered")
+    matched_caps = sorted(required.intersection(entry.get("capabilities", [])))
+    text = " ".join([
+        entry.get("name", ""), entry.get("summary", ""),
+        " ".join(entry.get("tags", [])), " ".join(entry.get("category", [])),
+    ])
+    matched_terms = sorted(query_tokens.intersection(tokens(text)))
+    score_parts = {
+        "capability_coverage": 100 * len(matched_caps),
+        "compatibility": COMPATIBILITY_WEIGHT.get(level, 0),
+        "catalog_status": 15 if status == "verified" else (0 if status == "researching" else -5),
+        "security_review": SECURITY_WEIGHT.get(review, -10),
+        "text_relevance": min(20, 2 * len(matched_terms)),
+    }
+    cautions: list[str] = []
+    checked = entry.get("last_checked")
+    age_days = None
+    try:
+        age_days = (today - date.fromisoformat(checked)).days
+    except (TypeError, ValueError):
+        cautions.append("last_checked is missing or invalid")
+    if age_days is not None:
+        if age_days > 180:
+            score_parts["freshness"] = -20
+            cautions.append(f"catalog evidence is {age_days} days old")
+        elif age_days > 90:
+            score_parts["freshness"] = -10
+            cautions.append(f"catalog evidence is {age_days} days old")
+        else:
+            score_parts["freshness"] = 0
+    maintenance = entry.get("maintenance") or {}
+    if maintenance.get("archived") is True:
+        score_parts["maintenance"] = -100
+        cautions.append("upstream is marked archived")
+    elif maintenance.get("archived") is None:
+        score_parts["maintenance"] = -2
+        cautions.append("upstream maintenance state is unknown")
+    else:
+        score_parts["maintenance"] = 0
+    permissions = security.get("permission_classes") or []
+    if "unknown" in permissions:
+        cautions.append("permission surface includes unknown")
+    if not permissions:
+        cautions.append("permission classes have not been assessed")
+    if not security.get("data_flows"):
+        cautions.append("data flows have not been assessed")
+    if entry.get("license") in (None, "", "NOASSERTION"):
+        cautions.append("license is not established")
+    if level == "unknown":
+        cautions.append("host compatibility is unknown")
+    if status != "verified":
+        cautions.append(f"catalog status is {status}; this is a research lead")
+    if review == "concerns-found":
+        cautions.append("security review found concerns; do not install routinely")
+
+    score = sum(score_parts.values())
+    ready = (
+        status == "verified"
+        and level in {"native", "adapter", "mcp", "manual"}
+        and review in {"reviewed", "not-applicable"}
+        and entry.get("license") not in (None, "", "NOASSERTION")
+        and maintenance.get("archived") is not True
+    )
+    return {
+        "id": entry["id"],
+        "name": entry.get("name"),
+        "score": score,
+        "score_breakdown": score_parts,
+        "matched_capabilities": matched_caps,
+        "matched_terms": matched_terms,
+        "compatibility": {"level": level, "notes": compatibility.get("notes")},
+        "catalog_status": status,
+        "security_review": review,
+        "candidate_class": "eligible-for-human-review" if ready else "research-lead-only",
+        "install_recommendation": False,
+        "cautions": cautions,
+        "upstream": entry.get("upstream"),
+        "evidence": entry.get("evidence", []),
+    }
+
+
+def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], platforms_data: dict[str, Any], capabilities_data: dict[str, Any]) -> dict[str, Any]:
+    errors = inventory_errors(inventory)
+    if errors:
+        raise ValueError("\n".join(errors))
+    platforms = platforms_data.get("platforms", [])
+    platform = resolve_platform(platforms, inventory["host"]["id"])
+    if platform is None:
+        raise ValueError(f"unknown host platform: {inventory['host']['id']}")
+    known, aliases = capability_index(capabilities_data)
+    requested = inventory["task"]["required_capabilities"]
+    unknown = sorted(set(requested) - set(known))
+    if unknown:
+        raise ValueError("unknown capability IDs: " + ", ".join(unknown))
+    required = set(requested)
+    existing = inventory.get("existing", {})
+    native = set(existing.get("native_capabilities", []))
+    installed_ids = set(existing.get("installed_entries", []))
+    unknown_native = sorted(native - set(known))
+    if unknown_native:
+        raise ValueError("unknown native capability IDs: " + ", ".join(unknown_native))
+    unknown_installed = sorted(installed_ids - {e["id"] for e in entries})
+    if unknown_installed:
+        raise ValueError("unknown installed catalog IDs: " + ", ".join(unknown_installed))
+
+    installed_caps = {
+        cap for entry in entries if entry["id"] in installed_ids
+        for cap in entry.get("capabilities", [])
+    }
+    covered_native = sorted(required.intersection(native))
+    covered_installed = sorted(required.intersection(installed_caps))
+    covered = set(covered_native) | set(covered_installed)
+    gaps = sorted(required - covered)
+    query = inventory["task"]["description"] + " " + " ".join(inventory["project"].get("stack", []))
+    query_tokens = tokens(query)
+    today = date.today()
+    candidates = []
+    for entry in entries:
+        if entry.get("status") in {"deprecated", "rejected"} or entry["id"] in installed_ids:
+            continue
+        result = assess_candidate(entry, platform["id"], set(gaps), query_tokens, today)
+        if result["matched_capabilities"]:
+            candidates.append(result)
+    candidates.sort(key=lambda item: (-item["score"], item["id"]))
+    return {
+        "format": "agent-atlas-resolution",
+        "format_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "project": inventory["project"],
+        "host": {"id": platform["id"], "name": platform["name"], "version": inventory["host"].get("version"), "surface": inventory["host"].get("surface")},
+        "task": inventory["task"],
+        "coverage": {
+            "required": sorted(required),
+            "covered_natively": covered_native,
+            "covered_by_installed_components": covered_installed,
+            "gaps": gaps,
+        },
+        "candidates": candidates,
+        "decision": "no-additions-needed" if not gaps else ("research-required" if candidates else "no-catalog-candidate"),
+        "safety": {
+            "automatic_installation": False,
+            "approval_required": True,
+            "note": "Scores rank discovery candidates; they are not quality, security, or compatibility certifications. Research beyond Atlas when coverage is incomplete.",
+        },
+    }
+
+
+def command_resolve(args: argparse.Namespace) -> int:
+    inventory = read_json(Path(args.inventory).expanduser())
+    report = resolve_inventory(inventory, read_json(REGISTRY), read_json(PLATFORMS), read_json(CAPABILITIES))
+    write_json(Path(args.output).expanduser(), report, args.force)
+    print(f"Wrote resolution report to {args.output}")
+    return 0
+
+
+def command_lock(args: argparse.Namespace) -> int:
+    report = read_json(Path(args.resolution).expanduser())
+    if report.get("format") != "agent-atlas-resolution":
+        raise ValueError("input is not an Agent Atlas resolution report")
+    entries = read_json(REGISTRY)
+    by_id = {entry["id"]: entry for entry in entries}
+    selected_ids = list(dict.fromkeys(args.select))
+    if not selected_ids:
+        raise ValueError("select at least one catalog ID")
+    unknown = sorted(set(selected_ids) - set(by_id))
+    if unknown:
+        raise ValueError("unknown catalog IDs: " + ", ".join(unknown))
+    registry_bytes = REGISTRY.read_bytes()
+    locked = []
+    for entry_id in selected_ids:
+        entry = by_id[entry_id]
+        if entry_id not in {item["id"] for item in report.get("candidates", [])}:
+            raise ValueError(f"{entry_id} was not a candidate in the supplied resolution report")
+        maintenance = entry.get("maintenance") or {}
+        locked.append({
+            "id": entry_id,
+            "name": entry.get("name"),
+            "upstream": entry.get("upstream"),
+            "catalog_status": entry.get("status"),
+            "catalog_record_sha256": hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
+            "upstream_version": maintenance.get("latest_release"),
+            "immutable_revision": None,
+            "reproducible_upstream_pin": False,
+            "license": entry.get("license", "NOASSERTION"),
+            "compatibility": entry.get("compatibility", {}).get(report["host"]["id"], {"level": "unknown"}),
+            "security_review": entry.get("security", {}).get("review_status", "not-reviewed"),
+            "evidence": entry.get("evidence", []),
+            "installable": False,
+            "installable_reason": "Atlas lockfiles pin discovery metadata only; no immutable upstream artifact pin or installation authorization is implied.",
+        })
+    lock = {
+        "format": "agent-atlas-lock",
+        "format_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "atlas": {
+            "repository": "https://github.com/tiltful/agent-atlas",
+            "source_revision": None,
+            "registry_sha256": hashlib.sha256(registry_bytes).hexdigest(),
+        },
+        "host": report["host"],
+        "project": report["project"],
+        "selection_source": "explicit-human-selection",
+        "entries": locked,
+        "notice": "This is a metadata snapshot, not a package-manager lockfile. Upstream versions may be null or mutable; verify and pin exact artifacts before installation.",
+    }
+    write_json(Path(args.output).expanduser(), lock, args.force)
+    print(f"Wrote metadata lockfile to {args.output}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Resolve project capability gaps and snapshot explicit selections. No installers are executed.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    resolve = commands.add_parser("resolve", help="Compare task requirements with project-native and installed capabilities")
+    resolve.add_argument("--inventory", required=True, help="Path to a project inventory JSON file")
+    resolve.add_argument("--output", required=True, help="Path for the resolution report")
+    resolve.add_argument("--force", action="store_true")
+    resolve.set_defaults(func=command_resolve)
+    lock = commands.add_parser("lock", help="Create a metadata-only lockfile from explicitly selected resolution candidates")
+    lock.add_argument("--resolution", required=True)
+    lock.add_argument("--select", nargs="+", required=True, metavar="ENTRY_ID")
+    lock.add_argument("--output", required=True)
+    lock.add_argument("--force", action="store_true")
+    lock.set_defaults(func=command_lock)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return args.func(args)
+    except (OSError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
