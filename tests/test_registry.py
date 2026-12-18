@@ -22,6 +22,22 @@ class RegistryTests(unittest.TestCase):
         errors = [error for entry in entries for error in validator.iter_errors(entry)]
         self.assertEqual(errors, [])
 
+    def test_not_applicable_security_review_requires_a_nonempty_rationale(self):
+        schema = load_json("registry/schema.json")
+        entries = load_json("registry/entries.json")
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        entry = next(item for item in entries if item["security"]["review_status"] == "not-applicable")
+
+        missing_rationale = {**entry, "security": {"review_status": "not-applicable"}}
+        errors = list(validator.iter_errors(missing_rationale))
+        self.assertTrue(any("'notes' is a required property" in error.message for error in errors))
+
+        empty_rationale = {**entry, "security": {"review_status": "not-applicable", "notes": ""}}
+        errors = list(validator.iter_errors(empty_rationale))
+        self.assertTrue(any("should be non-empty" in error.message or "is too short" in error.message for error in errors))
+
+        self.assertEqual(list(validator.iter_errors(entry)), [])
+
     def test_capability_vocabulary_matches_schema(self):
         vocabulary = load_json("registry/capabilities.json")
         schema = load_json("registry/capabilities.schema.json")

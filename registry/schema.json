@@ -157,7 +157,8 @@
           ]
         },
         "notes": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "permissions": {
           "type": "array",
@@ -259,6 +260,23 @@
               "reviewed_version",
               "reviewed_on",
               "review_scope"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "review_status": {
+                "const": "not-applicable"
+              }
+            },
+            "required": [
+              "review_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "notes"
             ]
           }
         }
