@@ -47,12 +47,14 @@ The resolver uses deterministic, explainable heuristic factors:
 | Each declared overlap with an installed entry | -25 |
 | Unknown maintenance state | -2 |
 | Missing or unassessed permission/data-flow metadata | candidate is ineligible for human review |
+| Catalog evidence older than 90 days, missing, or future-dated | candidate is ineligible for human review |
+| Scoped security review older than 90 days, missing, or future-dated | candidate is ineligible for human review |
 | Unscoped requested host surface or exact version | compatibility becomes unknown |
 | Explicitly incompatible host | candidate is blocked |
 
 These weights order candidates; they are not probabilities, quality scores, security grades, or proof of compatibility. Exact capability coverage dominates keyword similarity. The output shows each factor so a human can challenge the result.
 
-The resolver intentionally does not silently convert missing metadata into positive evidence. Unknown compatibility, missing permission/data-flow assessments, unclear licensing, stale evidence, and research status appear as cautions.
+The resolver intentionally does not silently convert missing metadata into positive evidence. A candidate explicitly marked incompatible with the selected host is blocked; stale or future-dated catalog/security evidence prevents human-review eligibility. Unknown compatibility, missing permission/data-flow assessments, unclear licensing, stale evidence, and research status appear as cautions.
 
 Catalog records may declare optional `relationships.requires`, `relationships.conflicts`, and `relationships.overlaps` arrays. The resolver surfaces missing dependencies, blocks candidates that conflict with already-installed entries, and penalizes overlap with installed components. The metadata lock command rejects selections with unresolved dependencies or known conflicts and warns about overlap. Conflict declarations must be symmetric and all relationship IDs must exist. Unrecorded relationships remain unknown; absence is not proof of compatibility.
 
