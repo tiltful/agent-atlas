@@ -58,6 +58,14 @@ See [official installation documentation](https://context7.com/docs/installation
 
 Confirm the published package version before installation; the repository's main package manifest can be ahead of the latest npm release.
 
+## Data flows
+
+| Direction | Data | Recipient / purpose |
+| --- | --- | --- |
+| Outbound | MCP-formulated query, library ID, optional API key, and client/session metadata | Context7 hosted API for documentation retrieval, authentication, and usage analytics |
+| Outbound | Formulated query text | Context7's LLM reranking providers for result ranking |
+| Inbound | Documentation snippets, code examples, and source metadata | Returned to the MCP client and agent context |
+
 ## Security and privacy
 
 **Security review: not independently reviewed by Atlas.**
