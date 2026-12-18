@@ -7,13 +7,22 @@ Reusable instructions, procedural knowledge, and domain workflows.
 
 ## Software engineering
 - [Ponytail](ponytail.md) — minimal, deliberate coding workflows.
+- [wshobson/agents](wshobson-agent-plugins.md) — cross-harness plugins, agents, skills, and commands, including code review, testing, infrastructure, and security.
+
+## Cloud and infrastructure
+- [Cloudflare Skills](cloudflare-agent-skills.md) — first-party Workers, Agents SDK, Durable Objects, and platform guidance.
 
 ## Product discovery, strategy, and growth
 - [PM Skills Marketplace](pm-skills-marketplace.md) — product discovery, assumptions, strategy, market research, prioritization, execution, and GTM.
 - [Marketing Skills for AI Agents](marketingskills.md) — competitor profiling, customer research, marketing ideas, positioning, acquisition, conversion, and retention.
 - [Competitive Analysis Templates](competitive-analysis-templates.md) — structured competitor intelligence and positioning.
+- [Mind the Product — Agent Skills](mindtheproduct-skills.md) — decision-making practice from the product community.
+
+## Security
+- [Tech Leads Club Agent Skills](tech-leads-agent-skills.md) — security-oriented skills including repository threat modeling and web security review.
 
 ## Design and frontend
+- [Anthropic Agent Skills](anthropic-agent-skills.md) — official skill examples for documents, design, development, and enterprise workflows.
 - [Frontend Design](frontend-design.md) — distinctive interface implementation.
 - [UI UX Pro Max](ui-ux-pro-max.md) — searchable design styles, palettes, typography, and UX guidance.
 
