@@ -2,6 +2,7 @@
 
 - **ID:** `cloudflare-agent-skills`
 - **Type:** Skill collection
+- **Capabilities:** `cloudflare-development`, `cloud-infrastructure`, `backend-development`
 - **Status:** Researching
 - **Upstream:** https://github.com/cloudflare/skills
 - **License:** Apache-2.0
