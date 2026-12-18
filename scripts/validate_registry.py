@@ -187,6 +187,8 @@ def validate_platform_registry() -> tuple[int, int]:
             fail(f"duplicate platform id: {platform_id}")
         seen.add(platform_id)
         for alias in [platform_id, *platform.get("aliases", [])]:
+            if not isinstance(alias, str):
+                continue
             normalized_alias = alias.casefold().replace("_", "-")
             previous = seen_aliases.get(normalized_alias)
             if previous is not None and previous != platform_id:
