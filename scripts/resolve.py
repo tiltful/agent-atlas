@@ -14,10 +14,13 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from jsonschema import Draft202012Validator
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "registry" / "entries.json"
 PLATFORMS = ROOT / "platforms" / "capabilities.json"
 CAPABILITIES = ROOT / "registry" / "capabilities.json"
+PROJECT_INVENTORY_SCHEMA = ROOT / "schemas" / "project-inventory.schema.json"
 STOP_WORDS = {
     "the", "and", "for", "with", "from", "into", "using", "need", "want",
     "для", "это", "как", "при", "над", "или", "что", "мой", "мне", "нужно", "хочу",
@@ -124,6 +127,16 @@ def inventory_errors(data: Any) -> list[str]:
         for key in ("native_capabilities", "installed_entries"):
             if key in existing and (not isinstance(existing[key], list) or not all(isinstance(x, str) and x.strip() for x in existing[key])):
                 errors.append(f"existing.{key} must be an array of non-empty strings")
+    # Keep the executable input contract aligned with the published JSON Schema.
+    # The explicit checks above retain concise, stable diagnostics for common mistakes;
+    # schema validation additionally enforces closed objects and uniqueness constraints.
+    schema = read_json(PROJECT_INVENTORY_SCHEMA)
+    validator = Draft202012Validator(schema)
+    for error in validator.iter_errors(data):
+        location = ".".join(str(part) for part in error.absolute_path)
+        message = f"{location or 'inventory'}: {error.message}"
+        if message not in errors:
+            errors.append(message)
     return errors
 
 
