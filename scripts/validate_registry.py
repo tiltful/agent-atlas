@@ -16,6 +16,8 @@ REGISTRY = ROOT / "registry" / "entries.json"
 SCHEMA = ROOT / "registry" / "schema.json"
 PLATFORM_REGISTRY = ROOT / "platforms" / "capabilities.json"
 PLATFORM_SCHEMA = ROOT / "platforms" / "schema.json"
+CAPABILITY_REGISTRY = ROOT / "registry" / "capabilities.json"
+CAPABILITY_SCHEMA = ROOT / "registry" / "capabilities.schema.json"
 MANIFEST = ROOT / "atlas.manifest.json"
 MANIFEST_SCHEMA = ROOT / "atlas.schema.json"
 ERRORS: list[str] = []
@@ -69,13 +71,28 @@ def validate_schema_document(schema: object, label: str) -> Draft202012Validator
 def validate_entry_registry() -> int:
     schema = load_json(SCHEMA)
     entries = load_json(REGISTRY)
+    capability_schema = load_json(CAPABILITY_SCHEMA)
+    capability_data = load_json(CAPABILITY_REGISTRY)
     validator = validate_schema_document(schema, "registry/schema.json")
+    capability_validator = validate_schema_document(capability_schema, "registry/capabilities.schema.json")
+    if not isinstance(capability_data, dict):
+        fail("registry/capabilities.json must contain a JSON object")
+        known_capabilities: set[str] = set()
+    else:
+        if capability_validator is not None:
+            for error in capability_validator.iter_errors(capability_data):
+                location = ".".join(str(part) for part in error.absolute_path)
+                fail(f"registry/capabilities.json{'.' + location if location else ''}: {error.message}")
+        capability_items = capability_data.get("capabilities", [])
+        capability_ids = [item.get("id") for item in capability_items if isinstance(item, dict)]
+        if len(capability_ids) != len(set(capability_ids)):
+            fail("registry/capabilities.json contains duplicate capability IDs")
+        known_capabilities = set(capability_ids)
     if not isinstance(entries, list):
         fail("registry/entries.json must contain a JSON array")
         return 0
     if validator is None:
         return len(entries)
-
     catalog_files = [p for p in (ROOT / "catalog").rglob("*.md") if "_templates" not in p.parts]
     catalog_text = "\n".join(p.read_text(encoding="utf-8") for p in catalog_files)
     catalog_ids = [item.strip().strip("`") for item in re.findall(r"\*\*ID:\*\* (.+)", catalog_text)]
