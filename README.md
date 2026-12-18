@@ -40,6 +40,9 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 | React/Next.js performance and web design reviews | [Vercel Agent Skills](catalog/skills/vercel-agent-skills.md) |
 | Redis data modeling, search, caching, and security | [Redis Agent Skills](catalog/skills/redis-agent-skills.md) |
 | Sentry engineering review and PR workflows | [Sentry Skills](catalog/skills/sentry-skills.md) |
+| Azure SDK and Microsoft AI Foundry development | [Microsoft Agent Skills](catalog/skills/microsoft-agent-skills.md) |
+| Hugging Face models, datasets, and ML workflows | [Hugging Face Skills](catalog/skills/huggingface-skills.md) |
+| Authorized security code audits and smart-contract reviews | [Trail of Bits Skills](catalog/skills/trail-of-bits-skills.md) |
 | Cloudflare Workers, Agents SDK, and Durable Objects | [Cloudflare Skills](catalog/skills/cloudflare-agent-skills.md) |
 | Research competitors, customer reviews, feature gaps, and growth ideas | [Marketing Skills](catalog/skills/marketingskills.md) |
 | Product discovery, strategy, prioritization, and PRDs | [PM Skills Marketplace](catalog/skills/pm-skills-marketplace.md) |
@@ -99,7 +102,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 
 ## Catalog status
 
-The catalog registry currently contains **35 entries** (1 verified, 34 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The catalog registry currently contains **38 entries** (1 verified, 37 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
 ## CLI
 

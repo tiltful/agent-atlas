@@ -39,4 +39,11 @@ Reusable instructions, procedural knowledge, and domain workflows.
 ## Engineering workflows
 - [Sentry Skills](sentry-skills.md) — Sentry engineering code review, commits, PRs, and internal workflows.
 
+## Cloud, SDKs, and AI/ML
+- [Microsoft Agent Skills](microsoft-agent-skills.md) — Azure SDK and Microsoft AI Foundry skills, agents, plugins, and MCP configuration.
+- [Hugging Face Skills](huggingface-skills.md) — Hugging Face Hub CLI, models, datasets, training, and evaluation workflows.
+
+## Security engineering
+- [Trail of Bits Skills Marketplace](trail-of-bits-skills.md) — authorized code auditing, smart-contract security, and defensive testing workflows.
+
 Entries are cataloged once. Agent-specific installation details belong in compatibility matrices and adapters.

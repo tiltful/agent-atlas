@@ -2001,5 +2001,156 @@
       "https://github.com/getsentry/toolkit",
       "https://github.com/getsentry/toolkit#sentry-mcp"
     ]
+  },
+  {
+    "id": "microsoft-agent-skills",
+    "name": "Microsoft Agent Skills",
+    "type": "skill",
+    "category": [
+      "software-engineering",
+      "cloud-infrastructure",
+      "agent-platforms"
+    ],
+    "summary": "Microsoft-maintained skills, custom agents, AGENTS.md templates, plugins, and MCP configurations for Azure SDKs and Microsoft AI Foundry development.",
+    "upstream": "https://github.com/microsoft/skills",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "microsoft",
+      "azure",
+      "foundry",
+      "sdk",
+      "agent-skills",
+      "mcp"
+    ],
+    "compatibility": {
+      "official-upstream-installation": {
+        "level": "unknown",
+        "notes": "The repository documents skills CLI installation and agent-specific directories such as .github/skills. Verify current host discovery and the exact skill's maturity."
+      }
+    },
+    "install": {
+      "method": "official-upstream-installation",
+      "instructions": "https://github.com/microsoft/skills#quick-start",
+      "prerequisites": [
+        "Compatible AI agent surface and any upstream-required CLI/plugin runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "The repository includes skills, custom agents, plugins, and MCP configurations. Review each component separately; MCP configuration may expose remote services or credentials. Prefer only the narrow skill needed for the task."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/microsoft/skills",
+      "https://github.com/microsoft/skills#quick-start"
+    ]
+  },
+  {
+    "id": "trail-of-bits-skills",
+    "name": "Trail of Bits Skills Marketplace",
+    "type": "skill",
+    "category": [
+      "security",
+      "software-engineering",
+      "smart-contracts"
+    ],
+    "summary": "Trail of Bits security-focused skills and plugins for code auditing, smart-contract security, testing, vulnerability analysis, and secure development workflows.",
+    "upstream": "https://github.com/trailofbits/skills",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "trail-of-bits",
+      "security",
+      "code-audit",
+      "smart-contracts",
+      "vulnerability-analysis",
+      "plugins"
+    ],
+    "compatibility": {
+      "official-upstream-installation": {
+        "level": "unknown",
+        "notes": "The upstream documents Claude Code marketplace installation, Codex marketplace installation, and ChatGPT workspace marketplace import. Check exact plugin/skill requirements and supported surfaces."
+      }
+    },
+    "install": {
+      "method": "official-upstream-installation",
+      "instructions": "https://github.com/trailofbits/skills#installation",
+      "prerequisites": [
+        "Compatible AI agent surface and any upstream-required CLI/plugin runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Security-analysis plugins may execute scanners, parse untrusted artifacts, or interact with repositories and CI configuration. Review each plugin's commands, dependencies, permissions, and scope. Use only against authorized targets."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/trailofbits/skills",
+      "https://github.com/trailofbits/skills#installation"
+    ]
+  },
+  {
+    "id": "huggingface-skills",
+    "name": "Hugging Face Skills",
+    "type": "skill",
+    "category": [
+      "ai-ml",
+      "machine-learning",
+      "data-science"
+    ],
+    "summary": "Hugging Face Agent Skills for Hub CLI operations, dataset/model workflows, training, evaluation, and related AI/ML development tasks.",
+    "upstream": "https://github.com/huggingface/skills",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "huggingface",
+      "machine-learning",
+      "models",
+      "datasets",
+      "training",
+      "evaluation",
+      "agent-skills"
+    ],
+    "compatibility": {
+      "official-upstream-installation": {
+        "level": "unknown",
+        "notes": "The upstream documents Claude Code, Codex, Gemini CLI, and Cursor installation paths, including plugin, Agent Skills, and extension mechanisms. Verify client-specific configuration."
+      }
+    },
+    "install": {
+      "method": "official-upstream-installation",
+      "instructions": "https://github.com/huggingface/skills#installation",
+      "prerequisites": [
+        "Compatible AI agent surface and any upstream-required CLI/plugin runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Some workflows can upload/download artifacts, create jobs, or modify Hub resources. Review token scopes, repository visibility, data uploaded, generated scripts, and plugin/MCP manifests before enabling write-capable actions."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/huggingface/skills",
+      "https://github.com/huggingface/skills#installation"
+    ]
   }
 ]
