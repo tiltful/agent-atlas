@@ -65,7 +65,7 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 
 ### Current readiness snapshot (2026-12-18)
 
-- 46 catalog records, 39 task capabilities, and 7 host-platform records.
+- 46 catalog records, 39 task capabilities, and 8 host-platform records.
 - 2 catalog records are verified; 44 remain research leads and are excluded from default install recommendations.
 - Structured permission classes and data flows exist for a small set of high-value records; most catalog entries remain unassessed in those fields.
 - Cross-agent acceptance scenarios are documented, but have not yet been executed across multiple real host products.
