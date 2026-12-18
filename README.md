@@ -40,7 +40,10 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Project context discovery](docs/project-context-discovery.md) | Cross-agent instruction files, rules, skills, agents, prompts, hooks, MCP config, and memory |
 | [Game development and 3D](catalog/skills/README.md#game-development-and-3d) | Skills for Blender and game engines, plus editor integrations in [tools](catalog/tools/README.md#game-development-and-3d-tooling) |
 | [Adapters](adapters/README.md) | Platform-specific installation and configuration differences |
-| [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |\n| [Release and maintenance policy](docs/release-process.md) | Versioning, release gates, evidence freshness, and deprecation |
+| [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
+| [Project-aware resolver](docs/resolver.md) | Inventory, capability gap reports, explainable candidate ranking, metadata lockfiles |
+| [Evidence and verification](docs/evidence-and-verification.md) | Claim-scoped evidence, freshness, invalidation, and verification boundaries |
+| [Release and maintenance policy](docs/release-process.md) | Versioning, release gates, evidence freshness, and deprecation |
 
 ## Project status
 
