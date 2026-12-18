@@ -11,7 +11,7 @@ Atlas is a knowledge base, not a runtime or installer. Do not require its CLI or
 ## Workflow
 
 1. Understand the requested outcome, constraints, privacy requirements, budget, and authorization.
-2. Inventory root and nested project instructions, host-specific rules, skills, agent definitions, hooks, MCP configuration, prompts, manifests, architecture, and test/deployment workflow. Use [the project context discovery guide](docs/project-context-discovery.md) to distinguish always-on instructions from on-demand skills, memory, and executable configuration. Do not expose secrets.
+2. Inventory root and nested project instructions, host-specific rules, skills, agent definitions, hooks, MCP configuration, prompts, manifests, architecture, and test/deployment workflow. Use [the project context discovery guide](docs/project-context-discovery.md) to distinguish always-on instructions from on-demand skills, memory, and executable configuration. Do not expose secrets. If the user explicitly asks for recommendations based on prior conversations, follow [history-informed capability discovery](docs/history-informed-capability-discovery.md); never assume broad history access or store private transcripts in Atlas.
 3. Identify the actual host product, surface, version, enabled tools, integrations, and native capabilities from runtime evidence.
 4. Translate the task into required outcomes. Use the capability vocabulary in registry/capabilities.json to discover relevant records; distinguish task capability from component type.
 5. Compare requirements with existing native and installed capabilities. Exclude duplicates and project-local solutions that already solve the need.
@@ -42,6 +42,7 @@ Atlas is a knowledge base, not a runtime or installer. Do not require its CLI or
 - [Compatibility policy](docs/compatibility.md)
 - [Security model](docs/security-model.md)
 - [Project context and instruction-file discovery](docs/project-context-discovery.md)
+- [Optional history-informed capability discovery](docs/history-informed-capability-discovery.md)
 - [Platform adapters](adapters/README.md)
 
 ## Expected result
