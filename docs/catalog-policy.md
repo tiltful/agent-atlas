@@ -10,7 +10,13 @@
 | `deprecated` | Previously listed, but stale, superseded, or no longer recommended |
 | `rejected` | Reviewed and excluded, with a reason recorded |
 
-Only `verified` entries should normally appear in recommended profiles. Profiles may include other statuses only when explicitly marked experimental.
+Only `verified` entries should normally appear in recommended profiles. Profiles may include other statuses only when explicitly marked experimental. Discovery may surface `discovered` or `researching` entries as leads, but must label their status and unresolved checks.
+
+## Capability mapping
+
+Every entry must map to one or more IDs in [the controlled capability vocabulary](../registry/capabilities.json). Assign only outcomes the upstream project actually provides; do not map every adjacent use case or copy taxonomy categories into the capability field. Prefer the smallest accurate set. Keep the same IDs in the human-readable catalog page and machine-readable registry. Add a new vocabulary ID only when no existing definition fits, and include ordinary-language aliases that help an agent map task descriptions to it.
+
+Capability mapping improves retrieval. It does not establish compatibility, quality, maintenance, or security.
 
 ## Evidence quality
 
@@ -35,6 +41,10 @@ Record the SPDX identifier when confidently known. If licensing is absent or amb
 ## Security
 
 Use descriptive risk notes rather than a simplistic "safe/unsafe" label. A review is scoped to the inspected version and evidence. Never claim an item is audited unless a real audit exists and its scope is linked.
+
+## Verification threshold
+
+Before setting an entry to `verified`, inspect the canonical source and relevant official documentation, confirm the actual distribution/package identity and license, document a concrete install route and prerequisites, support every positive compatibility claim with feature-specific evidence, inspect the relevant code/scripts/permissions/data flows for the intended installation route, and record maintenance signals and unresolved limitations. If the review is incomplete, keep the entry `researching`. This status is a metadata/evidence threshold, not a security certification or proof of runtime success on every host.
 
 ## Freshness
 
