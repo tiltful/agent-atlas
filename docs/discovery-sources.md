@@ -45,6 +45,8 @@ A candidate discovered in any directory still requires the same verification pro
 | Claude Code | [Plugin documentation](https://code.claude.com/docs/en/plugins) and the in-product `/plugin` Discover view | Plugins, skills, agents, hooks, MCP servers |
 | Gemini CLI | [Extension gallery](https://geminicli.com/extensions/browse/) | Extensions bundling prompts, MCP, commands, themes, hooks, subagents, skills |
 | OpenCode | [Plugin documentation](https://opencode.ai/docs/plugins/) | npm and local plugins, tools, event handlers |
+| Cline | [Cline customization and SDK docs](https://docs.cline.bot/) | Skills, rules, MCP servers, SDK plugins, tools, hooks, subagents (surface-dependent) |
+| Goose | [Goose context engineering and extensions](https://goose-docs.ai/docs/guides/context-engineering/) | Skills, custom agents, plugins, MCP extensions, hooks, recipes, memory |
 | GitHub Copilot | [Customization guide](https://docs.github.com/en/copilot/reference/customization-cheat-sheet) | Instructions, prompts, custom agents, skills, hooks, MCP |
 | Grok Build | [Build documentation](https://docs.grok.com/build/overview) | Rules, skills, plugins, MCP servers, subagents, hooks, Agent SDK components |
 | VS Code | [Visual Studio Marketplace](https://marketplace.visualstudio.com/) | IDE extensions; review extension permissions, publisher, and update channel |
