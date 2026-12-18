@@ -1,6 +1,6 @@
 # Scripts
 
-- `atlas.py` — optional read-only CLI for catalog discovery, review-only plans, and task-to-team pattern recommendations. The `teams` command does not spawn agents.
+- `atlas.py` — optional read-only CLI for catalog discovery, review-only plans, task-to-team recommendations, and evidence-backed host adapter discovery. The `teams` command does not spawn agents; the `adapters` command does not generate or install files.
 - `resolve.py` — project-aware capability gap analysis and explicit-selection metadata lockfiles. It does not install, execute, or configure third-party components.
 - `validate_registry.py` — validates the catalog, task capability vocabulary, host-native platform capabilities, portable agent roles, task-team patterns, schemas, cross-registry references, and repository consistency.
 
