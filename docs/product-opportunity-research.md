@@ -143,4 +143,3 @@ Do not recommend a channel without explaining why the target segment can be reac
 - [PM Skills Marketplace](../catalog/skills/pm-skills-marketplace.md)
 - [Competitive Analysis Templates](../catalog/skills/competitive-analysis-templates.md)
 - [Perplexity MCP Server](../catalog/tools/perplexity-mcp.md)
-- [Firecrawl](../catalog/tools/firecrawl.md) (planned entry; verify before use)
