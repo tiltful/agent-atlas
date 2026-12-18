@@ -165,6 +165,10 @@ class RegistryTests(unittest.TestCase):
         gemini = next(item for item in adapters["adapters"] if item["id"] == "gemini-cli")
         self.assertIn("tools", gemini["frontmatter_fields"])
         self.assertIn("inherits all tools", gemini["tool_defaults"])
+        goose = next(item for item in adapters["adapters"] if item["id"] == "goose")
+        self.assertEqual(goose["file_format"], "markdown-yaml-frontmatter")
+        self.assertEqual(goose["project_location"], ".agents/agents/")
+        self.assertIn("cursor", adapter_ids)
 
     def test_agent_role_registry_matches_schema_and_capability_vocabulary(self):
         roles = load_json("agents/roles.json")
