@@ -34,6 +34,12 @@ def read_json(path: Path) -> Any:
 
 
 def write_json(path: Path, value: Any, force: bool = False) -> None:
+    destination = path.expanduser().resolve()
+    protected_roots = [ROOT / "registry", ROOT / "platforms", ROOT / "scripts", ROOT / "tests", ROOT / ".github"]
+    protected_files = [ROOT / "atlas.manifest.json", ROOT / "atlas.schema.json"]
+    if destination in {item.resolve() for item in protected_files} or any(root.resolve() in destination.parents for root in protected_roots):
+        raise ValueError(f"refusing to write generated output into protected repository metadata: {destination}")
+    path = destination
     if path.exists() and not force:
         raise ValueError(f"refusing to overwrite {path}; pass --force")
     path.parent.mkdir(parents=True, exist_ok=True)
