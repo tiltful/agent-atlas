@@ -67,7 +67,8 @@
               "markdown-yaml-frontmatter",
               "yaml-recipe",
               "runtime-delegation",
-              "none"
+              "none",
+              "toml-agent"
             ]
           },
           "project_location": {
@@ -122,6 +123,13 @@
             "items": {
               "type": "string",
               "format": "uri"
+            }
+          },
+          "config_fields": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
             }
           }
         }
