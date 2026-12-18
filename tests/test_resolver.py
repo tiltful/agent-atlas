@@ -64,6 +64,21 @@ class ResolverTests(unittest.TestCase):
         self.assertFalse(candidate["install_recommendation"])
         self.assertIn("compatibility is unknown", " ".join(candidate["cautions"]))
 
+    def test_known_conflict_blocks_candidate(self):
+        candidate = dict(self.entries[1])
+        candidate["relationships"] = {"conflicts": ["native-skill"]}
+        entries = [self.entries[0], candidate]
+        result = resolve_inventory(self.inventory(["database-engineering"], installed=["native-skill"]), entries, self.platforms, self.capabilities)
+        self.assertEqual(result["candidates"][0]["candidate_class"], "blocked-by-known-conflict")
+        self.assertEqual(result["candidates"][0]["conflicts_with_installed"], ["native-skill"])
+
+    def test_missing_dependency_is_reported(self):
+        candidate = dict(self.entries[1])
+        candidate["relationships"] = {"requires": ["native-skill"]}
+        result = resolve_inventory(self.inventory(["database-engineering"]), [self.entries[0], candidate], self.platforms, self.capabilities)
+        self.assertEqual(result["candidates"][0]["candidate_class"], "blocked-by-missing-dependencies")
+        self.assertEqual(result["candidates"][0]["missing_dependencies"], ["native-skill"])
+
     def test_unknown_capability_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown capability IDs"):
             resolve_inventory(self.inventory(["not-a-real-capability"]), self.entries, self.platforms, self.capabilities)
