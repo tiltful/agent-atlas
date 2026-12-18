@@ -5,7 +5,7 @@
 - **ID:** aider
 - **Type:** agent
 - **Category:** Agent platforms / Terminal coding agents
-- **Capabilities:** agent-platform
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://github.com/Aider-AI/aider
 - **License:** Apache-2.0
