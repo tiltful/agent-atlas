@@ -5,6 +5,7 @@
 - **ID:** `redis-agent-skills`
 - **Type:** skill
 - **Category:** backend / databases / software-engineering
+- **Capabilities:** `database-engineering`, `backend-development`, `observability`
 - **Status:** researching
 - **Upstream:** https://github.com/redis/agent-skills
 - **License:** NOASSERTION (not independently confirmed)
