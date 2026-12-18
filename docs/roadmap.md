@@ -21,6 +21,7 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Use capability aliases in the optional CLI to improve task-to-candidate retrieval.
 - [x] Add optional structured inbound/outbound/local data-flow metadata and populate it for reviewed core integrations.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
+- [x] Add initial source-backed game-development and 3D skill families plus Blender's official MCP integration.
 - [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
 - [ ] Independently inspect high-value entries, install paths, and security surfaces.
 - [ ] Add freshness automation and stale-entry review reports.
