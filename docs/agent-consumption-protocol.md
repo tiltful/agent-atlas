@@ -33,7 +33,7 @@ For each requirement, record why it is needed, whether the active agent already 
 4. Open relevant catalog pages and follow canonical upstream URLs.
 5. Read the platform capability record for the exact target surface.
 6. Consult the corresponding adapter for installation details.
-7. Check profiles as optional starting points, not fixed bundles.
+7. Check `examples/profiles/` only when a specialized example is relevant; never treat it as a default bundle or core requirement.
 8. If Atlas has no suitable candidate, search authoritative upstream documentation, official registries, and the wider ecosystem. You may propose an external candidate without adding it to Atlas; propose a new catalog lead separately. Do not fabricate an Atlas record.
 
 Capability IDs are retrieval hints, not proof of fit. Rank candidates qualitatively by the specific gap they close, verified compatibility, evidence quality, maintenance, license, security exposure, operational cost, and overlap. Do not let popularity or an opaque aggregate score override a blocking risk.

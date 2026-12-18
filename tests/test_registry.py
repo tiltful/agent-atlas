@@ -71,7 +71,7 @@ class RegistryTests(unittest.TestCase):
         references = [
             manifest["entrypoint"], manifest["instructions"], manifest["protocol"],
             *manifest["catalog"].values(), *manifest["capabilities"].values(), *manifest["platforms"].values(),
-            *manifest["policy"].values(), manifest["adapters"], manifest["profiles"],
+            *manifest["policy"].values(), manifest["adapters"], manifest["examples"],
             manifest["records"]["platform_capability_dimensions"],
         ]
         for relative in references:

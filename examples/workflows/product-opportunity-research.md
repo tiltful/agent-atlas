@@ -139,7 +139,7 @@ Do not recommend a channel without explaining why the target segment can be reac
 
 ## Catalog components that support this workflow
 
-- [Marketing Skills for AI Agents](../catalog/skills/marketingskills.md)
-- [PM Skills Marketplace](../catalog/skills/pm-skills-marketplace.md)
-- [Competitive Analysis Templates](../catalog/skills/competitive-analysis-templates.md)
-- [Perplexity MCP Server](../catalog/tools/perplexity-mcp.md)
+- [Marketing Skills for AI Agents](../../catalog/skills/marketingskills.md)
+- [PM Skills Marketplace](../../catalog/skills/pm-skills-marketplace.md)
+- [Competitive Analysis Templates](../../catalog/skills/competitive-analysis-templates.md)
+- [Perplexity MCP Server](../../catalog/tools/perplexity-mcp.md)

@@ -17,9 +17,9 @@
     "platforms",
     "policy",
     "adapters",
-    "profiles",
     "records",
-    "operation"
+    "operation",
+    "examples"
   ],
   "properties": {
     "format": {
@@ -112,9 +112,6 @@
     "adapters": {
       "type": "string"
     },
-    "profiles": {
-      "type": "string"
-    },
     "records": {
       "type": "object",
       "additionalProperties": false,
@@ -180,6 +177,9 @@
           "type": "string"
         }
       }
+    },
+    "examples": {
+      "type": "string"
     }
   }
 }
