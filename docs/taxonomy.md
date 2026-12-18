@@ -51,6 +51,7 @@ This taxonomy is intentionally broad. Add subcategories as real catalog entries 
 - Website cloning and design extraction
 - Accessibility and responsive design
 - UX research, prototyping, visual QA
+- Design systems, typography, color, motion, and brand identity
 - Humanizer, natural writing, voice/style matching, proofreading, tone adaptation
 
 ## 7. Backend, data, and distributed systems
@@ -94,6 +95,7 @@ This taxonomy is intentionally broad. Add subcategories as real catalog entries 
 - Data analysis, visualization, statistics
 - Business intelligence and market research
 - Scientific and technical research
+- Customer review mining, sentiment analysis, competitor intelligence
 
 ## 12. Writing, documents, and communication
 - Humanization and natural writing
@@ -119,6 +121,11 @@ This taxonomy is intentionally broad. Add subcategories as real catalog entries 
 - CAD and technical visualization
 
 ## 15. Product, business, and operations
+- Product discovery, ideation, assumption mapping, and validation
+- Feature prioritization, roadmaps, PRDs, and product analytics
+- Competitor analysis, market sizing, customer research, and segmentation
+- Positioning, value propositions, pricing, and monetization
+- Marketing strategy, acquisition, conversion, retention, and growth loops
 - Product management and planning
 - CRM, lead generation, and enrichment
 - Sales, marketing, and content operations
