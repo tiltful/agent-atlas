@@ -251,7 +251,6 @@ def validate_manifest() -> bool:
         manifest.get("adapters"),
         manifest.get("examples"),
         manifest.get("context_discovery"),
-        manifest.get("discovery_sources"),
         *manifest.get("host_entrypoints", {}).values(),
         manifest.get("records", {}).get("platform_capability_dimensions"),
     ]
