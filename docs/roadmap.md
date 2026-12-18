@@ -52,7 +52,8 @@ The portable protocol is the primary integration mechanism. CLI automation is a 
 - [x] Optional dependency/conflict/overlap metadata with resolver gates for declared relationships.
 - [x] Reject dependency cycles and validate relationship references and symmetric conflicts.
 - [x] Revalidate metadata lock selections against a freshly recomputed resolution instead of trusting report classifications.
-- [ ] Complete dependency/conflict graph inference and real-catalog set-level optimization validation.
+- [x] Require source-backed provenance for every dependency/conflict/overlap edge; keep unsupported relationships absent.
+- [ ] Curate evidence-backed dependency/conflict edges and validate set-level optimization against real catalog relationships.
 - [x] Add bounded deterministic set-level candidate plans with transitive dependency closure, conflict checks, explicit search limits, and truncation reporting.
 - [ ] Immutable upstream artifact lockfiles with checksums/provenance where upstream distribution supports them.
 - [ ] Consider platform-specific installer helpers only where safer and more reliable than native agent tools; installation must remain approval-gated.
@@ -82,7 +83,7 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 - 2 catalog records are marked verified; 50 remain research leads and are excluded from default install recommendations.
 - Structured permission classes and data flows exist for a limited set of high-value records; most catalog entries remain unassessed in those fields.
 - The resolver supports project inventory, canonical capability aliases, native/installed capability coverage, surface/version-scoped compatibility, explicit security metadata gates, candidate dependency/conflict visibility, bounded set-level selection plans, and metadata-only selection snapshots bound to catalog/platform/capability input digests. Lock creation validates the report schema and recomputes candidate eligibility and relationship constraints against current inputs.
-- The catalog currently declares no dependency, conflict, or overlap edges; graph behavior is covered by synthetic tests only, and real relationship curation remains open.
+- The catalog currently declares no dependency, conflict, or overlap edges. Every future edge must carry relation-specific source URLs and pass validator checks; graph behavior remains covered by synthetic tests until real upstream evidence supports curated edges.
 - A weekly workflow generates date-based catalog and security-review freshness reports. It does not yet verify semantic changes in upstream sources.
 - Cross-agent acceptance scenarios and portable agent-team blueprints are documented, but have not yet been executed across multiple real host products.
 - Team blueprints are role specifications, not executable subagents; actual delegation behavior still requires live acceptance testing on supported hosts.
