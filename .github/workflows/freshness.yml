@@ -1,0 +1,61 @@
+name: Catalog freshness
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-freshness-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    name: Generate stale-entry report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install validation dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Generate freshness report
+        run: python scripts/resolve.py freshness --stale-after 90 --output freshness-report.json
+      - name: Add summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          report = json.loads(Path("freshness-report.json").read_text(encoding="utf-8"))
+          summary = report["summary"]
+          lines = [
+              "## Catalog freshness",
+              "",
+              f"- Total records: {summary['total']}",
+              f"- Fresh: {summary['fresh']}",
+              f"- Stale: {summary['stale']}",
+              f"- Unknown/invalid dates: {summary['unknown_or_invalid']}",
+              f"- Stale security reviews: {summary['stale_security_reviews']}",
+              "",
+              "This is date-based triage only; it does not fetch upstream sources or verify claim accuracy.",
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("\n".join(lines) + "\n")
+          PY
+      - name: Upload freshness report
+        uses: actions/upload-artifact@v6
+        with:
+          name: catalog-freshness-report
+          path: freshness-report.json
+          if-no-files-found: error
+          retention-days: 30
