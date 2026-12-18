@@ -3637,5 +3637,114 @@
     "capabilities": [
       "game-development"
     ]
+  },
+  {
+    "id": "unreal-mcp",
+    "name": "Unreal MCP",
+    "type": "integration",
+    "category": [
+      "game-development",
+      "unreal-engine",
+      "editor-automation",
+      "mcp"
+    ],
+    "summary": "Epic Games' first-party, experimental MCP server embedded in Unreal Editor, exposing registered editor toolsets to compatible AI agents for scene, Blueprint, asset, profiling, and automation workflows.",
+    "upstream": "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+    "license": "Unreal Engine EULA (bundled engine plugin; no standalone SPDX license identified)",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "unreal-engine",
+      "game-development",
+      "mcp",
+      "editor-automation",
+      "blueprints",
+      "asset-authoring",
+      "profiling",
+      "automation-testing"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "versions": "Unreal Engine 5.9 documentation",
+        "notes": "Epic documents Unreal MCP as accepting MCP-compatible clients and names Claude Code, Codex, Cursor, Gemini CLI, VS Code with GitHub Copilot, and MCP Inspector as examples. Confirm the exact client, transport, and version. The feature is experimental.",
+        "evidence": [
+          "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor"
+        ]
+      },
+      "unreal-assistant-external-agent-panel": {
+        "level": "native",
+        "versions": "Unreal Engine 5.9 documentation",
+        "notes": "The Unreal Assistant panel can launch Claude Code, Codex, Cursor, OpenCode, or a custom ACP agent and connect it to the editor's Unreal MCP server. The editor requires per-user, per-project, per-command approval. This is a separate surface from connecting an external MCP client.",
+        "evidence": [
+          "https://dev.epicgames.com/documentation/unreal-engine/run-external-ai-agents-in-the-unreal-assistant-panel-in-unreal-engine"
+        ]
+      }
+    },
+    "install": {
+      "method": "built-in-unreal-engine-plugin",
+      "instructions": "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+      "prerequisites": [
+        "Unreal Engine 5.9; earlier versions are not established by the reviewed documentation",
+        "Enable the Unreal MCP plugin and either All Toolsets or only the required toolset plugins",
+        "An MCP-compatible client, or an external ACP agent supported by the Unreal Assistant panel",
+        "Review the enabled toolsets and their READ, WRITE, and EXECUTE access modes before connecting"
+      ]
+    },
+    "security": {
+      "review_status": "concerns-found",
+      "notes": "Documentation-only triage of Epic's Unreal Engine 5.9 documentation; no source audit or runtime execution was performed. Unreal MCP is explicitly experimental. The embedded server has no authentication and is intended for local use; by default it listens on loopback, but any local process and browser page served from an allowed loopback origin can call its tools. Adding allowed origins widens exposure. Toolsets can read or modify editor/project state; the PythonScriptingTools toolset includes an EXECUTE-mode Python runner. The optional Unreal Assistant panel launches a local external agent process through ACP. That agent's own provider may transmit chat/project context according to its separate policy.",
+      "permissions": [
+        "Reads editor state, levels, assets, Blueprints, and other data exposed by enabled toolsets",
+        "Enabled WRITE toolsets can modify editor state and project content",
+        "The PythonScriptingTools EXECUTE toolset can run Python scripts inside the editor process",
+        "The optional Unreal Assistant external-agent panel launches a local ACP agent process",
+        "Custom toolsets can expose additional operations; actual permissions depend on enabled toolsets"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "unknown"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "MCP requests, tool arguments, editor state, project data exposed by enabled toolsets, and tool results",
+          "recipient": "Unreal Editor's embedded MCP server over local HTTP (default http://127.0.0.1:8000/mcp; configurable)",
+          "purpose": "Expose registered Unreal Editor toolsets to connected MCP clients",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Chat messages and agent interaction context",
+          "recipient": "The external ACP agent process launched by Unreal Assistant",
+          "purpose": "Run the user's selected external AI agent inside the editor and connect it to Unreal MCP",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "Unreal Engine 5.9 documentation (Experimental)",
+      "reviewed_on": "2026-12-18",
+      "review_scope": "Documentation-only review of Epic's Unreal MCP, Unreal Assistant external-agent, and Python-with-AI-agents documentation; no source audit, package audit, or execution."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Built into Unreal Engine; no separate plugin release was identified. The reviewed documentation is for Unreal Engine 5.9 and marks Unreal MCP Experimental. Re-check the docs matching the installed engine version."
+    },
+    "evidence": [
+      "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+      "https://dev.epicgames.com/documentation/unreal-engine/run-external-ai-agents-in-the-unreal-assistant-panel-in-unreal-engine",
+      "https://dev.epicgames.com/documentation/unreal-engine/using-python-with-ai-agents-in-unreal-engine"
+    ],
+    "related": [
+      "scenario-game-engine-skills",
+      "godot-ai-mcp",
+      "unity-mcp"
+    ],
+    "capabilities": [
+      "game-development"
+    ]
   }
 ]
