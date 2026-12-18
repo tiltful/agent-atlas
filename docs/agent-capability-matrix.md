@@ -21,6 +21,7 @@ A positive claim must link to official documentation. A changelog or product pag
 | Grok Build (legacy ID: cursor) | native | native | native | unknown | native | native | native | native | native | unknown | native | native | native |
 | Gemini CLI | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 | GitHub Copilot | native | native | native | native | native | unknown | native | native | native | native | native | native | native |
+| ChatGPT | native | unknown | native | native | unknown | unknown | native | native | native | native | unknown | native | native |
 
 ## Evidence and details
 
