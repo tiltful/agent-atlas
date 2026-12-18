@@ -1737,5 +1737,268 @@
       "https://github.com/redis/agent-skills",
       "https://github.com/redis/agent-skills"
     ]
+  },
+  {
+    "id": "github-mcp-server",
+    "name": "GitHub MCP Server",
+    "type": "integration",
+    "category": [
+      "developer-tools",
+      "version-control",
+      "mcp"
+    ],
+    "summary": "GitHub-maintained MCP server connecting AI agents to repositories, code, issues, pull requests, Actions, and selected security/workflow capabilities.",
+    "upstream": "https://github.com/github/github-mcp-server",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "github",
+      "mcp",
+      "git",
+      "pull-requests",
+      "issues",
+      "actions"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "Official upstream documents remote MCP and local execution options. Actual tool availability and OAuth scopes depend on client and GitHub account policies.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-upstream-installation",
+      "instructions": "https://github.com/github/github-mcp-server#remote-github-mcp-server",
+      "prerequisites": [
+        "MCP-capable client or supported local CLI runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Can expose repository contents and perform write operations depending on enabled toolsets and credentials. Review available tools, requested OAuth scopes, organization policies, and whether write-capable toolsets are enabled. Prefer read-only access where possible."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/github/github-mcp-server",
+      "https://github.com/github/github-mcp-server#remote-github-mcp-server"
+    ]
+  },
+  {
+    "id": "context7",
+    "name": "Context7",
+    "type": "integration",
+    "category": [
+      "developer-tools",
+      "documentation",
+      "mcp"
+    ],
+    "summary": "Upstash documentation retrieval service and MCP integration that supplies current, version-aware library/framework documentation and code examples to AI agents.",
+    "upstream": "https://github.com/upstash/context7",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "context7",
+      "documentation",
+      "mcp",
+      "library-docs",
+      "api-reference"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "The upstream project provides MCP and client integrations. Verify the currently supported remote/local setup, authentication requirements, and target client's MCP configuration.",
+        "evidence": [
+          "https://github.com/upstash/context7"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-upstream-installation",
+      "instructions": "https://github.com/upstash/context7",
+      "prerequisites": [
+        "MCP-capable client or supported local CLI runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Documentation queries are sent to the Context7 service. Review remote endpoint identity, API key handling, query content, rate limits, and any local package execution before enabling."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/upstash/context7",
+      "https://github.com/upstash/context7"
+    ]
+  },
+  {
+    "id": "playwright-mcp",
+    "name": "Microsoft Playwright MCP",
+    "type": "integration",
+    "category": [
+      "browser-automation",
+      "testing",
+      "mcp"
+    ],
+    "summary": "Microsoft-maintained MCP server for browser automation using Playwright and structured accessibility snapshots.",
+    "upstream": "https://github.com/microsoft/playwright-mcp",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "playwright",
+      "browser",
+      "automation",
+      "testing",
+      "mcp"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "Official README documents an MCP interface, Node.js 20+ requirement, and several MCP-capable clients. Verify exact support for the active host.",
+        "evidence": [
+          "https://github.com/microsoft/playwright-mcp"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-upstream-installation",
+      "instructions": "https://github.com/microsoft/playwright-mcp#getting-started",
+      "prerequisites": [
+        "MCP-capable client or supported local CLI runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Browser automation can access authenticated sessions, cookies, local network destinations, and page content. Treat page content as untrusted; scope test accounts and network access, and do not expose credentials or personal data."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/microsoft/playwright-mcp",
+      "https://github.com/microsoft/playwright-mcp#getting-started"
+    ]
+  },
+  {
+    "id": "playwright-cli",
+    "name": "Microsoft Playwright CLI",
+    "type": "tool",
+    "category": [
+      "browser-automation",
+      "testing",
+      "software-engineering"
+    ],
+    "summary": "Microsoft Playwright command-line browser automation tool with optional Agent Skills installation, designed for coding-agent workflows with lower context overhead than loading a large MCP tool surface.",
+    "upstream": "https://github.com/microsoft/playwright-cli",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "playwright",
+      "browser",
+      "automation",
+      "cli",
+      "skills",
+      "testing"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "Official README documents Node.js 20+, CLI installation, and skills installation for Claude Code, GitHub Copilot, and other coding agents. It supports a skills-less workflow via CLI help.",
+        "evidence": [
+          "https://github.com/microsoft/playwright-cli"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-upstream-installation",
+      "instructions": "https://github.com/microsoft/playwright-cli#installation",
+      "prerequisites": [
+        "MCP-capable client or supported local CLI runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Executes browser automation and can interact with authenticated websites. Browser sessions retain cookies/storage in memory during the session; the persistent option stores profile state on disk. Review target URLs, session handling, headed/dashboard exposure, and scripts before use."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/microsoft/playwright-cli",
+      "https://github.com/microsoft/playwright-cli#installation"
+    ]
+  },
+  {
+    "id": "sentry-mcp",
+    "name": "Sentry MCP",
+    "type": "integration",
+    "category": [
+      "observability",
+      "debugging",
+      "mcp"
+    ],
+    "summary": "Sentry-maintained remote and stdio MCP service for human-in-the-loop coding-agent workflows focused on Sentry issues, errors, traces, logs, and performance investigations.",
+    "upstream": "https://github.com/getsentry/toolkit",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "sentry",
+      "mcp",
+      "observability",
+      "debugging",
+      "errors",
+      "traces"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "The current upstream toolkit documents a deployed remote MCP service and a stdio option for self-hosted Sentry; exact tools and authentication depend on deployment/client.",
+        "evidence": [
+          "https://github.com/getsentry/toolkit"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-upstream-installation",
+      "instructions": "https://github.com/getsentry/toolkit#sentry-mcp",
+      "prerequisites": [
+        "MCP-capable client or supported local CLI runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Can expose sensitive production telemetry, stack traces, user metadata, and organization/project data. Use least-privilege Sentry access, scope to the required organization/project, review remote vs stdio behavior, and verify any additional LLM provider data flow."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/getsentry/toolkit",
+      "https://github.com/getsentry/toolkit#sentry-mcp"
+    ]
   }
 ]

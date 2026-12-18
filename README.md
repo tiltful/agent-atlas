@@ -45,6 +45,11 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 | Product discovery, strategy, prioritization, and PRDs | [PM Skills Marketplace](catalog/skills/pm-skills-marketplace.md) |
 | Make a difficult product decision | [Mind the Product skills](catalog/skills/mindtheproduct-skills.md) |
 | Create videos with an agentic media pipeline | [OpenMontage](catalog/tools/openmontage.md) |
+| Connect GitHub repositories, issues, PRs, and Actions | [GitHub MCP Server](catalog/tools/github-mcp-server.md) |
+| Retrieve current library documentation | [Context7](catalog/tools/context7.md) |
+| Automate browser tests and UI checks | [Playwright CLI](catalog/tools/playwright-cli.md) |
+| Inspect browser sessions through MCP | [Playwright MCP](catalog/tools/playwright-mcp.md) |
+| Investigate Sentry errors and traces | [Sentry MCP](catalog/tools/sentry-mcp.md) |
 | Find MCP servers from the primary registry | [Official MCP Registry](catalog/tools/official-mcp-registry.md) |
 | Threat-model a repository and review web security | [Tech Leads Club skills](catalog/skills/tech-leads-agent-skills.md) |
 | Follow a repeatable product opportunity research process | [Product opportunity research workflow](docs/product-opportunity-research.md) |
@@ -94,7 +99,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 
 ## Catalog status
 
-The catalog registry currently contains **30 entries** (1 verified, 29 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The catalog registry currently contains **35 entries** (1 verified, 34 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
 ## CLI
 
