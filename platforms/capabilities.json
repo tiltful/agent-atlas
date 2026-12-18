@@ -247,7 +247,7 @@
         },
         "configuration": {
           "support": "native",
-          "details": "CLI configuration and MCP configuration are documented; exact settings vary by execution surface.",
+          "details": "MCP server configuration is documented for Codex CLI and IDE extension; broader settings coverage is not exhaustively mapped here.",
           "scope": "platform",
           "minimum_version": null,
           "evidence": [
@@ -480,11 +480,11 @@
         },
         "project_context_memory": {
           "support": "native",
-          "details": "Project rules and skill instructions provide project context; automatic persistent memory is not asserted.",
+          "details": "Project rules provide persistent prompt-level context and Agent Skills provide on-demand task context; automatic personal memory is not asserted.",
           "scope": "platform",
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/docs"
+            "https://cursor.com/blog/agent-best-practices"
           ]
         },
         "sandbox_permissions": {
@@ -630,11 +630,11 @@
         },
         "sdk_programmatic": {
           "support": "native",
-          "details": "Headless mode is documented as a programmatic/scripting interface.",
+          "details": "Headless mode provides a documented programmatic and scripting interface; this is a CLI automation surface, not a general-purpose SDK claim.",
           "scope": "platform",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/"
+            "https://geminicli.com/docs/cli/headless/"
           ]
         },
         "configuration": {
