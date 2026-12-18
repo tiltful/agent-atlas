@@ -252,7 +252,8 @@
         "role_schema",
         "teams",
         "team_schema",
-        "index"
+        "index",
+        "recommendation_schema"
       ],
       "properties": {
         "roles": {
@@ -268,6 +269,9 @@
           "type": "string"
         },
         "index": {
+          "type": "string"
+        },
+        "recommendation_schema": {
           "type": "string"
         }
       }
