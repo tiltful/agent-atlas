@@ -7,3 +7,5 @@
 See the [CLI guide](../docs/cli.md), [resolver guide](../docs/resolver.md), and [evidence model](../docs/evidence-and-verification.md).
 
 All tooling is advisory and read-only with respect to third-party components. The metadata lockfile snapshots Atlas records; it is not a package-manager lockfile and does not pin or install upstream artifacts. A real installer requires immutable artifact pinning, dependency resolution, provenance checks, reversible changes, and explicit approval.
+
+The resolver input/output contracts live in [schemas/](../schemas/). The test suite validates the example inventory and generated resolution, metadata-lock, and freshness documents against these JSON Schemas.
