@@ -214,6 +214,34 @@
     "acceptance_results_template": {
       "type": "string",
       "minLength": 1
+    },
+    "resolver_schemas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inventory",
+        "resolution",
+        "metadata_lock",
+        "freshness_report"
+      ],
+      "properties": {
+        "inventory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metadata_lock": {
+          "type": "string",
+          "minLength": 1
+        },
+        "freshness_report": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }
