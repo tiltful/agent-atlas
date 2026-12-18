@@ -1,37 +1,54 @@
-# Cursor
+# Grok Build (formerly Cursor)
 
-> AI-first code editor with agent workflows, skills, rules, subagents, MCP, and lifecycle hooks.
+> Coding-agent platform with a desktop Agents Window, terminal UI, web/cloud agents, and a programmatic Agent SDK.
 
-- **ID:** `cursor`
+- **ID:** `cursor` (stable Atlas ID retained for compatibility)
 - **Type:** agent
 - **Category:** Agent platforms / IDE coding agents
 - **Capabilities:** `agent-platform`
 - **Status:** researching
-- **Upstream:** https://cursor.com/docs
+- **Upstream:** https://grok.com/news/cursor-is-now-grok-build
+- **Documentation:** https://docs.grok.com/build/overview
 - **License:** Proprietary product
 - **Last checked:** 2026-12-18
 
-## Native extension surfaces
+## Current product surfaces
 
-| Capability | Status | Official documentation |
-| --- | --- | --- |
-| Skills | Native | https://cursor.com/docs/context/skills |
-| Rules | Native | https://cursor.com/docs/context/rules |
-| Subagents | Native | https://cursor.com/docs/subagents |
-| MCP | Native | https://cursor.com/docs/mcp |
-| Hooks | Native | https://cursor.com/docs/hooks |
-| Extensions / marketplace | Native | https://cursor.com/marketplace |
+| Surface | Relevant capabilities |
+| --- | --- |
+| Desktop Agents Window | Skills, plugins/marketplace, subagents, MCP, hooks, modes, approvals, project context |
+| Terminal UI (`grok`) | Skills, plugins/marketplace, subagents, MCP, hooks, slash commands, dynamic memory, headless/ACP |
+| Web / Cloud Agents | Cloud agent sessions, shared Projects, remote execution, synced/team skills |
+| Agent SDK | Define agents as code, tools, skills, subagents, MCP connections, hooks, evals, and deployment |
+| Mobile remote control | Continue steering a running TUI session remotely |
 
-## Integration notes
+The product was rebranded from Cursor to Grok Build on 2026-11-30. The original Cursor desktop product became the Grok Build desktop app; the Grok Build TUI is a separate companion terminal surface. The stable Atlas ID remains `cursor` to avoid breaking existing catalog compatibility references.
 
-Cursor's current agent feature set includes skills, custom subagents, MCP configuration, and hooks. Exact feature availability can differ between editor and CLI releases; verify the target surface before installing.
+## Surface-specific configuration
+
+- Desktop Agents Window skills: `.agents/skills/` and `.cursor/skills/`.
+- Terminal UI skills: `.grok/skills/`, `.agents/skills/`, plugin skills, and extra paths in `~/.grok/config.toml`.
+- Desktop MCP: `mcp.json`; TUI MCP: `[mcp_servers]` in `config.toml` or `grok mcp add`. TUI also reads selected legacy `.cursor/mcp.json` files.
+- Desktop hooks use `hooks.json`; TUI hooks use `.grok/hooks/*.json` and `~/.grok/hooks/*.json`, with compatibility imports for selected Claude/Cursor hook files.
+- Subagent locations and discovery differ between Agents Window, TUI, Cloud Agents, and Agent SDK. Consult the current docs before moving files between surfaces.
+- Agent SDK packages retain legacy package names such as `@cursor/sdk` and `cursor-sdk`; do not rename dependencies based only on the product rebrand.
 
 ## Security notes
 
-Review MCP server definitions, hook commands, workspace trust, and agent execution permissions. Treat project-level configuration as executable or authority-bearing content where applicable.
+Review hook shell commands and HTTP endpoints, MCP server commands/URLs/credentials, plugin bundles, skill scripts, and SDK tools before enabling them. These components can access local files, invoke processes, or transmit data to external services.
+
+The TUI documents Auto-review, Allowlist, and Run Everything modes. Run Everything removes approval prompts; Auto-review uses a classifier and sandboxing where available. Neither a natural-language allowlist nor a classifier should be treated as a hard security boundary. Keep permissions narrow and require approval for high-impact writes.
 
 ## Evidence
 
-- https://cursor.com/changelog/2-4
-- https://cursor.com/blog/agent-best-practices
-- https://cursor.com/docs
+- [Official rebrand announcement](https://grok.com/news/cursor-is-now-grok-build)
+- [Terminal UI overview](https://docs.grok.com/build/overview)
+- [Agents Window skills](https://docs.grok.com/build/agents-window/skills)
+- [Terminal UI skills and plugins](https://docs.grok.com/build/features/skills-plugins-marketplaces)
+- [Agents Window MCP](https://docs.grok.com/build/agents-window/mcp)
+- [Terminal UI MCP](https://docs.grok.com/build/features/mcp-servers)
+- [Agents Window hooks](https://docs.grok.com/build/agents-window/hooks)
+- [Terminal UI hooks](https://docs.grok.com/build/features/hooks)
+- [Subagents](https://docs.grok.com/build/agents-window/subagents)
+- [Agent SDK](https://docs.grok.com/build/agents-window/agent-sdk)
+- [Run modes](https://docs.grok.com/build/agents-window/agent/security/run-modes)
