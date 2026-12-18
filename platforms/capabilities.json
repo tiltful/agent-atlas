@@ -520,7 +520,7 @@
         },
         "subagents": {
           "support": "native",
-          "details": "Subagents run in isolated context windows and can work concurrently. Official documentation limits this feature to Cline CLI and Cline Desktop; VS Code and JetBrains extensions do not use subagents.",
+          "details": "Subagents run in isolated context windows and can work concurrently. Official documentation limits this feature to Cline CLI and Cline Desktop; VS Code and JetBrains extensions do not use subagents. Subagents do not receive MCP tools. Approving spawn_agent approves the subagent's subsequent actions, and approval settings do not apply inside the subagent.",
           "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
@@ -601,7 +601,7 @@
         },
         "sandbox_permissions": {
           "support": "native",
-          "details": "Cline provides Plan/Act modes and tool approval policies. SDK tool names not explicitly listed in toolPolicies default to enabled and auto-approved; configure policies explicitly. These are tool-approval controls, not proof of OS-level sandbox isolation.",
+          "details": "Cline provides Plan/Act modes and tool approval policies. Cline CLI documents --auto-approve as defaulting to true; SDK tool names not explicitly listed in toolPolicies also default to enabled and auto-approved. Configure policies explicitly. These are tool-approval controls, not proof of OS-level sandbox isolation.",
           "scope": "platform",
           "minimum_version": null,
           "evidence": [
