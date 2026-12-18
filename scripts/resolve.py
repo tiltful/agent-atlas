@@ -199,6 +199,8 @@ def assess_candidate(
         cautions.append("license is not established")
     if level == "unknown":
         cautions.append("host compatibility is unknown")
+    if level == "no":
+        cautions.append("the catalog explicitly marks this host as incompatible")
     if host_surface is not None and not surface_scoped:
         cautions.append(f"compatibility is not verified for the requested surface: {host_surface}")
     if host_version is not None and not version_scoped:
@@ -224,7 +226,7 @@ def assess_candidate(
         and permissions_assessed
         and data_flows_assessed
         and entry.get("license") not in (None, "", "NOASSERTION")
-        and maintenance.get("archived") is not True
+        and maintenance.get("archived") is False
     )
     return {
         "id": entry["id"],
@@ -257,6 +259,14 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
     platform = resolve_platform(platforms, inventory["host"]["id"])
     if platform is None:
         raise ValueError(f"unknown host platform: {inventory['host']['id']}")
+    requested_surface = inventory["host"].get("surface")
+    if requested_surface is not None:
+        known_surfaces = platform.get("product_surfaces", [])
+        if not any(normalize(item) == normalize(requested_surface) for item in known_surfaces):
+            raise ValueError(
+                f"unknown surface {requested_surface!r} for {platform['id']}; "
+                f"known surfaces: {', '.join(known_surfaces) or 'not recorded'}"
+            )
     _, aliases = capability_index(capabilities_data)
     requested = inventory["task"]["required_capabilities"]
     required = canonicalize_capabilities(requested, aliases, "required")
@@ -290,6 +300,8 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
             inventory["host"].get("surface"), inventory["host"].get("version"),
         )
         if result["matched_capabilities"]:
+            if result["compatibility"]["level"] == "no":
+                result["candidate_class"] = "blocked-by-incompatible-host"
             candidates.append(result)
     candidate_ids = {item["id"] for item in candidates}
     entries_by_id = {entry["id"]: entry for entry in entries}
@@ -340,7 +352,12 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
             "gaps": gaps,
         },
         "candidates": candidates,
-        "decision": "no-additions-needed" if not gaps else ("research-required" if candidates else "no-catalog-candidate"),
+        "decision": (
+            "no-additions-needed" if not gaps
+            else "research-required" if any(not item["candidate_class"].startswith("blocked-") for item in candidates)
+            else "all-candidates-blocked" if candidates
+            else "no-catalog-candidate"
+        ),
         "safety": {
             "automatic_installation": False,
             "approval_required": True,
@@ -382,7 +399,9 @@ def command_lock(args: argparse.Namespace) -> int:
         entry = by_id[entry_id]
         if entry_id not in candidate_map:
             raise ValueError(f"{entry_id} was not a candidate in the supplied resolution report")
-        if candidate_map[entry_id].get("candidate_class") in {"blocked-by-known-conflict", "blocked-by-missing-dependencies"}:
+        if candidate_map[entry_id].get("candidate_class") in {
+            "blocked-by-known-conflict", "blocked-by-missing-dependencies", "blocked-by-incompatible-host"
+        }:
             raise ValueError(f"{entry_id} is blocked by known conflicts or missing dependencies")
         relationships = entry.get("relationships") or {}
         missing = sorted(set(relationships.get("requires", [])) - installed_ids - selected_set)
