@@ -3,6 +3,7 @@
 This directory records what agent platforms provide natively or through documented integration surfaces. It is intentionally separate from the third-party component catalog.
 
 - `capabilities.json` is the source of truth.
+- Platform IDs are stable compatibility keys; use the optional `aliases` array when a product is renamed or has common alternate names.
 - `schema.json` defines its format.
 - `docs/agent-capability-matrix.md` is the human-readable snapshot.
 
