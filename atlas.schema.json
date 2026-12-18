@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/atlas.schema.json",
+  "title": "Agent Atlas Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "updated_on",
+    "purpose",
+    "entrypoint",
+    "instructions",
+    "protocol",
+    "catalog",
+    "platforms",
+    "policy",
+    "adapters",
+    "profiles",
+    "records",
+    "operation"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-manifest"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "updated_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entrypoint": {
+      "type": "string"
+    },
+    "instructions": {
+      "type": "string"
+    },
+    "protocol": {
+      "type": "string"
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data",
+        "schema",
+        "index"
+      ],
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "index": {
+          "type": "string"
+        }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data",
+        "schema",
+        "index"
+      ],
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "index": {
+          "type": "string"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog",
+        "compatibility",
+        "security",
+        "taxonomy"
+      ],
+      "properties": {
+        "catalog": {
+          "type": "string"
+        },
+        "compatibility": {
+          "type": "string"
+        },
+        "security": {
+          "type": "string"
+        },
+        "taxonomy": {
+          "type": "string"
+        }
+      }
+    },
+    "adapters": {
+      "type": "string"
+    },
+    "profiles": {
+      "type": "string"
+    },
+    "records": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog_types",
+        "platform_capability_dimensions"
+      ],
+      "properties": {
+        "catalog_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "platform_capability_dimensions": {
+          "type": "string"
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_mode",
+        "installation_requires_explicit_approval",
+        "prefer_native_capabilities",
+        "minimum_capability_set",
+        "untrusted_content_policy"
+      ],
+      "properties": {
+        "default_mode": {
+          "const": "assess-and-plan"
+        },
+        "installation_requires_explicit_approval": {
+          "const": true
+        },
+        "prefer_native_capabilities": {
+          "const": true
+        },
+        "minimum_capability_set": {
+          "const": true
+        },
+        "untrusted_content_policy": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
