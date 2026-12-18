@@ -34,6 +34,14 @@ Inspect a record:
 
     python scripts/atlas.py show cloudflare-agent-skills
 
+Recommend a specialist team for a task (this does not spawn agents):
+
+    python scripts/atlas.py teams --task "Research and implement a secure Postgres API"
+    python scripts/atlas.py teams --task "Разобраться с производительностью интерфейса" --json
+    python scripts/atlas.py teams --task "Custom workflow" --capability testing security-review
+
+The command maps task language to the controlled capability vocabulary, ranks matching team patterns, and returns required/optional role briefs with phase dependencies. It is a transparent retrieval hint, not a planner or proof of host support. The executing agent must inspect the task and project, verify that the exact host surface supports subagents, and remove irrelevant optional roles. If subagent support is unavailable or unknown, execute the roles sequentially in the primary agent.
+
 Inspect host platforms:
 
     python scripts/atlas.py platforms
