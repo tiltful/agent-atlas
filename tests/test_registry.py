@@ -114,6 +114,7 @@ class RegistryTests(unittest.TestCase):
     def test_cline_and_goose_are_catalogued_and_have_platform_records(self):
         entries = load_json("registry/entries.json")
         agents = {entry["id"]: entry for entry in entries if entry["type"] == "agent"}
+        self.assertIn("aider", agents)
         self.assertIn("cline", agents)
         self.assertIn("goose", agents)
 
