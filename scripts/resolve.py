@@ -311,7 +311,8 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
     query = inventory["task"]["description"] + " " + " ".join(inventory["project"].get("stack", []))
     query_tokens = tokens(query)
     today = date.today()
-    candidates = []
+    entries_by_id = {entry["id"]: entry for entry in entries}
+    candidates_by_id: dict[str, dict[str, Any]] = {}
     for entry in entries:
         if entry.get("status") in {"deprecated", "rejected"} or entry["id"] in installed_ids:
             continue
@@ -320,11 +321,45 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
             inventory["host"].get("surface"), inventory["host"].get("version"),
         )
         if result["matched_capabilities"]:
+            result["dependency_only"] = False
+            result["required_for"] = []
             if result["compatibility"]["level"] == "no":
                 result["candidate_class"] = "blocked-by-incompatible-host"
-            candidates.append(result)
-    candidate_ids = {item["id"] for item in candidates}
-    entries_by_id = {entry["id"]: entry for entry in entries}
+            candidates_by_id[entry["id"]] = result
+
+    # Include transitive prerequisites even when they do not directly match a task capability.
+    pending_dependencies = [
+        (dependency_id, candidate_id)
+        for candidate_id, candidate in candidates_by_id.items()
+        for dependency_id in (entries_by_id[candidate_id].get("relationships") or {}).get("requires", [])
+    ]
+    processed_edges: set[tuple[str, str]] = set()
+    while pending_dependencies:
+        dependency_id, parent_id = pending_dependencies.pop()
+        edge = (dependency_id, parent_id)
+        if edge in processed_edges or dependency_id in installed_ids:
+            continue
+        processed_edges.add(edge)
+        dependency_entry = entries_by_id.get(dependency_id)
+        if dependency_entry is None or dependency_entry.get("status") in {"deprecated", "rejected"}:
+            continue
+        if dependency_id not in candidates_by_id:
+            dependency_candidate = assess_candidate(
+                dependency_entry, platform["id"], set(), query_tokens, today,
+                inventory["host"].get("surface"), inventory["host"].get("version"),
+            )
+            dependency_candidate["dependency_only"] = True
+            dependency_candidate["required_for"] = []
+            if dependency_candidate["compatibility"]["level"] == "no":
+                dependency_candidate["candidate_class"] = "blocked-by-incompatible-host"
+            candidates_by_id[dependency_id] = dependency_candidate
+            for transitive_id in (dependency_entry.get("relationships") or {}).get("requires", []):
+                pending_dependencies.append((transitive_id, dependency_id))
+        if parent_id not in candidates_by_id[dependency_id]["required_for"]:
+            candidates_by_id[dependency_id]["required_for"].append(parent_id)
+
+    candidates = list(candidates_by_id.values())
+    candidate_ids = set(candidates_by_id)
     for candidate in candidates:
         source = entries_by_id[candidate["id"]]
         relationships = source.get("relationships") or {}
@@ -378,8 +413,11 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
         "candidates": candidates,
         "decision": (
             "no-additions-needed" if not gaps
-            else "research-required" if any(not item["candidate_class"].startswith("blocked-") for item in candidates)
-            else "all-candidates-blocked" if candidates
+            else "research-required" if any(
+                not item["candidate_class"].startswith("blocked-")
+                for item in candidates if not item["dependency_only"]
+            )
+            else "all-candidates-blocked" if any(not item["dependency_only"] for item in candidates)
             else "no-catalog-candidate"
         ),
         "safety": {
@@ -455,6 +493,8 @@ def command_lock(args: argparse.Namespace) -> int:
             "compatibility": entry.get("compatibility", {}).get(report["host"]["id"], {"level": "unknown"}),
             "security_review": entry.get("security", {}).get("review_status", "not-reviewed"),
             "evidence": entry.get("evidence", []),
+            "dependency_only": candidate_map[entry_id].get("dependency_only", False),
+            "required_for": candidate_map[entry_id].get("required_for", []),
             "installable": False,
             "installable_reason": "Atlas lockfiles pin discovery metadata only; no immutable upstream artifact pin or installation authorization is implied.",
         })
