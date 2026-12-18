@@ -11,10 +11,11 @@
     "custom_commands",
     "project_context_memory",
     "sandbox_permissions",
-    "worktrees_parallelism",
     "sdk_programmatic",
     "configuration",
-    "surfaces"
+    "surfaces",
+    "parallel_execution",
+    "worktree_isolation"
   ],
   "platforms": [
     {
@@ -34,7 +35,7 @@
         "skills": {
           "support": "native",
           "details": "On-demand skills use SKILL.md and may include supporting resources.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/skills"
@@ -43,7 +44,7 @@
         "subagents": {
           "support": "native",
           "details": "Dedicated subagents are configured with their own prompts and tool access.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/sub-agents"
@@ -52,7 +53,7 @@
         "mcp": {
           "support": "native",
           "details": "MCP client supports configured servers and tools.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/mcp"
@@ -61,7 +62,7 @@
         "plugins_extensions": {
           "support": "native",
           "details": "Plugin system packages skills, MCP servers, hooks and related resources.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/plugins/overview"
@@ -70,7 +71,7 @@
         "hooks": {
           "support": "native",
           "details": "Lifecycle hooks include command, HTTP, MCP tool, prompt and agent handlers; handlers have distinct permission implications.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/hooks"
@@ -79,7 +80,7 @@
         "custom_commands": {
           "support": "native",
           "details": "Custom slash commands and skills provide reusable invocation workflows; exact mechanisms overlap but are not identical.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/skills"
@@ -88,7 +89,7 @@
         "project_context_memory": {
           "support": "native",
           "details": "CLAUDE.md project instructions and optional auto memory are separate mechanisms.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/memory"
@@ -97,26 +98,17 @@
         "sandbox_permissions": {
           "support": "native",
           "details": "Permission modes and allow/ask/deny rules govern tool actions; do not treat these as a general OS sandbox.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/permissions",
             "https://code.claude.com/docs/en/settings"
           ]
         },
-        "worktrees_parallelism": {
-          "support": "native",
-          "details": "Worktree-related lifecycle events are documented; this cell covers the platform's worktree isolation capability, not arbitrary git worktree commands.",
-          "scope": "cli",
-          "minimum_version": null,
-          "evidence": [
-            "https://code.claude.com/docs/en/hooks"
-          ]
-        },
         "sdk_programmatic": {
           "support": "native",
           "details": "Headless/programmatic usage is documented; SDK surface and CLI flags should be tracked separately in detailed adapter docs.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/headless"
@@ -125,7 +117,7 @@
         "configuration": {
           "support": "native",
           "details": "Layered JSON settings support user, project, local and managed scopes.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/settings"
@@ -134,11 +126,31 @@
         "surfaces": {
           "support": "native",
           "details": "Official overview describes terminal, IDE, desktop and cloud execution surfaces; feature parity differs by surface.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://code.claude.com/docs/en/overview"
           ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://code.claude.com/docs/en/sub-agents",
+            "https://code.claude.com/docs/en/how-claude-code-works"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "native",
+          "details": "Claude Code supports parallel sessions in separate Git worktrees and documents worktree lifecycle hooks.",
+          "evidence": [
+            "https://code.claude.com/docs/en/how-claude-code-works",
+            "https://code.claude.com/docs/en/hooks"
+          ],
+          "scope": "platform",
+          "minimum_version": null
         }
       }
     },
@@ -158,7 +170,7 @@
         "skills": {
           "support": "native",
           "details": "Skills are reusable folders of instructions and resources; Codex supports skill invocation and discovery.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/plugins/concepts/skills"
@@ -167,14 +179,14 @@
         "subagents": {
           "support": "unknown",
           "details": "Do not infer a general CLI subagent feature from long-running task or multi-thread product descriptions.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": []
         },
         "mcp": {
           "support": "native",
           "details": "Codex CLI and IDE extension can connect to MCP servers; configuration is shared between those surfaces.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/learn/docs-mcp"
@@ -183,7 +195,7 @@
         "plugins_extensions": {
           "support": "native",
           "details": "Plugins package skills, MCP server dependencies and optional resources; some capabilities are surface-specific.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/plugins/concepts/plugins"
@@ -192,7 +204,7 @@
         "hooks": {
           "support": "native",
           "details": "Plugin architecture documents lifecycle hooks in the Codex runtime; execution availability depends on the surface.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/plugins/concepts/plugins"
@@ -201,14 +213,14 @@
         "custom_commands": {
           "support": "unknown",
           "details": "No general custom slash-command surface recorded here; skill invocation is tracked separately.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": []
         },
         "project_context_memory": {
           "support": "native",
           "details": "AGENTS.md is recognized as repository instructions; this is project context, not a claim of automatic persistent memory.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex"
@@ -217,27 +229,17 @@
         "sandbox_permissions": {
           "support": "native",
           "details": "Codex CLI documents restricted sandbox execution and explicit permission/approval modes; exact defaults are version and platform dependent.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/blog/eval-skills",
             "https://developers.openai.com/blog/openai-for-developers-2025"
           ]
         },
-        "worktrees_parallelism": {
-          "support": "native",
-          "details": "Codex app/remote workflows document isolated worktrees and parallel threads; do not assume the same orchestration surface in every client.",
-          "scope": "cli",
-          "minimum_version": null,
-          "evidence": [
-            "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex",
-            "https://developers.openai.com/blog/mastering-codex-remote-for-engineering"
-          ]
-        },
         "sdk_programmatic": {
           "support": "native",
           "details": "Codex app-server exposes a documented client protocol; this is distinct from a generic SDK claim.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/blog/codex-as-a-platform"
@@ -246,7 +248,7 @@
         "configuration": {
           "support": "native",
           "details": "CLI configuration and MCP configuration are documented; exact settings vary by execution surface.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/learn/docs-mcp"
@@ -255,12 +257,31 @@
         "surfaces": {
           "support": "native",
           "details": "Codex is documented across CLI, IDE, app, cloud and ChatGPT-related surfaces; individual capabilities are not uniform.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://developers.openai.com/blog/openai-for-developers-2025",
             "https://developers.openai.com/blog/mastering-codex-remote-for-engineering"
           ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "native",
+          "details": "Codex app and remote workflows document creation and use of isolated Git worktrees.",
+          "evidence": [
+            "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex",
+            "https://developers.openai.com/blog/mastering-codex-remote-for-engineering"
+          ],
+          "scope": "platform",
+          "minimum_version": null
         }
       }
     },
@@ -279,7 +300,7 @@
         "skills": {
           "support": "native",
           "details": "Agent Skills use SKILL.md under documented discovery paths.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/docs/skills/"
@@ -288,7 +309,7 @@
         "subagents": {
           "support": "native",
           "details": "Custom agents have independent prompts, tools and permissions; do not equate every agent definition with parallel delegation.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/docs/agents/"
@@ -297,7 +318,7 @@
         "mcp": {
           "support": "native",
           "details": "MCP servers can be configured locally or remotely.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/docs/mcp-servers"
@@ -306,7 +327,7 @@
         "plugins_extensions": {
           "support": "native",
           "details": "Plugins extend OpenCode through its plugin system.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/docs/plugins/"
@@ -315,14 +336,14 @@
         "hooks": {
           "support": "unknown",
           "details": "Plugin/event APIs exist, but this registry does not currently normalize them as a stable generic lifecycle-hook feature.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": []
         },
         "custom_commands": {
           "support": "native",
           "details": "Custom commands are documented as reusable slash commands.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/docs/commands/"
@@ -330,35 +351,26 @@
         },
         "project_context_memory": {
           "support": "native",
-          "details": "Project instructions are supported through AGENTS.md; persistent memory beyond project instructions is not asserted.",
-          "scope": "cli",
+          "details": "AGENTS.md and CLAUDE.md provide persistent project instructions; this is not a claim of automatic personal memory.",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
-            "https://opencode.ai/docs/agents/"
+            "https://opencode.ai/docs/instructions/"
           ]
         },
         "sandbox_permissions": {
           "support": "native",
           "details": "Ordered permission rules control tool/resource actions; permissions are not equivalent to OS-level sandboxing.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/docs/permissions"
           ]
         },
-        "worktrees_parallelism": {
-          "support": "native",
-          "details": "Multi-session parallel work is documented; worktree isolation semantics should be checked separately.",
-          "scope": "cli",
-          "minimum_version": null,
-          "evidence": [
-            "https://opencode.ai/"
-          ]
-        },
         "sdk_programmatic": {
           "support": "native",
           "details": "An SDK is an explicitly documented product surface.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/"
@@ -367,7 +379,7 @@
         "configuration": {
           "support": "native",
           "details": "Project and system configuration use opencode.json/jsonc with documented precedence.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/docs/config"
@@ -376,11 +388,27 @@
         "surfaces": {
           "support": "native",
           "details": "Official product documentation lists terminal, desktop, web and SDK surfaces.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://opencode.ai/"
           ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://opencode.ai/"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "unknown",
+          "details": "Parallel multi-session work is documented, but built-in Git worktree isolation is not established by the sources reviewed.",
+          "evidence": [],
+          "scope": "platform",
+          "minimum_version": null
         }
       }
     },
@@ -399,7 +427,7 @@
         "skills": {
           "support": "native",
           "details": "Agent Skills are documented for the editor and CLI; release channel and feature availability can matter.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/changelog/2-4",
@@ -409,7 +437,7 @@
         "subagents": {
           "support": "native",
           "details": "Custom and built-in subagents are documented, including parallel execution.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/changelog/2-4"
@@ -418,7 +446,7 @@
         "mcp": {
           "support": "native",
           "details": "MCP servers are configured through mcp.json and supported in Cursor agent surfaces.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/guides/coding-agent-mcp"
@@ -427,14 +455,14 @@
         "plugins_extensions": {
           "support": "unknown",
           "details": "Marketplace integrations and MCP servers are not treated as a general plugin API in this matrix.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": []
         },
         "hooks": {
           "support": "native",
           "details": "Agent lifecycle hooks are documented; hook names, availability and behavior vary by product surface/version.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/changelog/1-7",
@@ -444,7 +472,7 @@
         "custom_commands": {
           "support": "native",
           "details": "Custom slash-command workflows are documented as part of skills; not treated as a separate general command framework.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/blog/agent-best-practices"
@@ -453,7 +481,7 @@
         "project_context_memory": {
           "support": "native",
           "details": "Project rules and skill instructions provide project context; automatic persistent memory is not asserted.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/docs"
@@ -462,26 +490,17 @@
         "sandbox_permissions": {
           "support": "native",
           "details": "Sandboxed terminal execution and permission modes are documented; controls differ between editor and CLI.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/changelog/1-7",
             "https://cursor.com/changelog/2-4"
           ]
         },
-        "worktrees_parallelism": {
-          "support": "native",
-          "details": "Subagents support parallel work; Cloud Agents and isolated project environments are separate capabilities.",
-          "scope": "cli",
-          "minimum_version": null,
-          "evidence": [
-            "https://cursor.com/changelog/2-4"
-          ]
-        },
         "sdk_programmatic": {
           "support": "native",
           "details": "Cursor SDK provides programmatic agent execution.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/blog/typescript-sdk"
@@ -490,7 +509,7 @@
         "configuration": {
           "support": "native",
           "details": "Project and user configuration files are documented for MCP, hooks and agent behavior.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/guides/coding-agent-mcp",
@@ -500,12 +519,28 @@
         "surfaces": {
           "support": "native",
           "details": "Editor, CLI, cloud agent and SDK surfaces are documented; feature parity must be recorded per surface.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://cursor.com/changelog/2-4",
             "https://cursor.com/blog/typescript-sdk"
           ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://cursor.com/changelog/2-4"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "unknown",
+          "details": "Parallel subagents and isolated Cloud Agent environments are documented; built-in Git worktree management is not established here.",
+          "evidence": [],
+          "scope": "platform",
+          "minimum_version": null
         }
       }
     },
@@ -522,7 +557,7 @@
         "skills": {
           "support": "native",
           "details": "Agent Skills use the Agent Skills open standard and are discovered from documented locations.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/cli/skills/"
@@ -531,7 +566,7 @@
         "subagents": {
           "support": "native",
           "details": "Subagents are documented; the extension reference marks the feature as preview in that context.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/core/subagents/",
@@ -541,7 +576,7 @@
         "mcp": {
           "support": "native",
           "details": "Gemini CLI supports MCP servers through its configuration and extension model.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/extensions/"
@@ -550,7 +585,7 @@
         "plugins_extensions": {
           "support": "native",
           "details": "Extensions package prompts, MCP servers, commands, themes, hooks, subagents and skills.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/extensions/"
@@ -559,7 +594,7 @@
         "hooks": {
           "support": "native",
           "details": "Lifecycle hooks execute scripts/programs at documented agent-loop events.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/hooks/"
@@ -568,7 +603,7 @@
         "custom_commands": {
           "support": "native",
           "details": "Extensions can bundle custom commands in a commands directory.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/extensions/reference/"
@@ -576,33 +611,27 @@
         },
         "project_context_memory": {
           "support": "native",
-          "details": "GEMINI.md provides project context; checkpointing/session history are distinct from persistent memory.",
-          "scope": "cli",
+          "details": "GEMINI.md files provide hierarchical project instructions and durable memory; distinguish project context from user memory tiers.",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/"
+            "https://geminicli.com/docs/cli/gemini-md/",
+            "https://geminicli.com/docs/tools/memory/"
           ]
         },
         "sandbox_permissions": {
           "support": "native",
           "details": "Sandboxing can be enabled for command execution; it is disabled by default according to current configuration docs.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/reference/configuration/"
           ]
         },
-        "worktrees_parallelism": {
-          "support": "unknown",
-          "details": "No general built-in Git worktree orchestration claim recorded.",
-          "scope": "cli",
-          "minimum_version": null,
-          "evidence": []
-        },
         "sdk_programmatic": {
           "support": "native",
           "details": "Headless mode is documented as a programmatic/scripting interface.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/"
@@ -611,7 +640,7 @@
         "configuration": {
           "support": "native",
           "details": "settings.json and extension configuration are documented.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/reference/configuration/",
@@ -621,11 +650,27 @@
         "surfaces": {
           "support": "native",
           "details": "This record covers the Gemini CLI and its extension ecosystem, not the Gemini web app.",
-          "scope": "cli",
+          "scope": "platform",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/"
           ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://geminicli.com/docs/core/subagents/"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "unknown",
+          "details": "No built-in Git worktree isolation claim is established by the sources reviewed.",
+          "evidence": [],
+          "scope": "platform",
+          "minimum_version": null
         }
       }
     }

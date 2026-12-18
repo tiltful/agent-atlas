@@ -39,7 +39,7 @@ class AtlasCliTests(unittest.TestCase):
         data = json.loads(result.stdout)
         self.assertEqual(data["id"], "gemini-cli")
         self.assertEqual(data["capabilities"]["skills"]["support"], "native")
-        self.assertEqual(data["capabilities"]["worktrees_parallelism"]["support"], "unknown")
+        self.assertEqual(data["capabilities"]["worktree_isolation"]["support"], "unknown")
 
     def test_unknown_platform_fails(self):
         result = run_cli("capabilities", "not-a-platform")

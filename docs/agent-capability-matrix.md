@@ -13,13 +13,13 @@ A positive claim must link to official documentation. A changelog or product pag
 
 ## Snapshot (checked 2026-12-18)
 
-| Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project context / memory | Sandbox / permissions | Worktrees / parallel | SDK / programmatic | Configuration | Surfaces |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Claude Code | native | native | native | native | native | native | native | native | native | native | native | native |
-| OpenAI Codex | native | unknown | native | native | native | unknown | native | native | native | native | native | native |
-| OpenCode | native | native | native | native | unknown | native | native | native | native | native | native | native |
-| Cursor | native | native | native | unknown | native | native | native | native | native | native | native | native |
-| Gemini CLI | native | native | native | native | native | native | native | native | unknown | native | native | native |
+| Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project context / memory | Sandbox / permissions | Parallel execution | Worktree isolation | SDK / programmatic | Configuration | Surfaces |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native |
+| OpenAI Codex | native | unknown | native | native | native | unknown | native | native | native | native | native | native | native |
+| OpenCode | native | native | native | native | unknown | native | native | native | native | unknown | native | native | native |
+| Cursor | native | native | native | unknown | native | native | native | native | native | unknown | native | native | native |
+| Gemini CLI | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 
 ## Evidence and details
 
@@ -33,5 +33,6 @@ The exact evidence URLs, scope notes, limitations, and per-platform checked date
 4. Use `unknown` when evidence is missing or ambiguous; never infer support from naming similarity.
 5. Record a minimum version only when an official source states it.
 6. Mark preview/beta status and plan/edition restrictions in the cell details.
-7. Do not infer persistent memory from project instruction files such as `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`.
+7. Do not infer persistent memory from project instruction files such as `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md` unless the source explicitly documents their memory behavior.
 8. Do not equate custom agents with parallel subagent orchestration, MCP client support with server compatibility, or permissions with OS sandboxing.
+9. Track parallel delegation and Git worktree isolation as separate capabilities.
