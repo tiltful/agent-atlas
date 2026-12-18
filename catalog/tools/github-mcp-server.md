@@ -53,6 +53,10 @@ Official upstream installation guides are available for VS Code, Claude applicat
 - Configure a minimum toolset or individual-tool allow-list rather than enabling everything.
 - Use `--read-only` / `GITHUB_READ_ONLY=1` locally or the remote `/readonly` endpoint / `X-MCP-Readonly` header when write access is not required.
 
+## Permission classes
+
+`network-egress`, `credential-access`, `account-read`, `account-write`, `external-data-transfer`
+
 ## Data flows
 
 | Direction | Data | Recipient / purpose |
