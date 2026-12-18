@@ -49,6 +49,8 @@ These weights order candidates; they are not probabilities, quality scores, secu
 
 The resolver intentionally does not silently convert missing metadata into positive evidence. Unknown compatibility, missing permission/data-flow assessments, unclear licensing, stale evidence, and research status appear as cautions.
 
+Catalog records may declare optional `relationships.requires`, `relationships.conflicts`, and `relationships.overlaps` arrays. The resolver surfaces missing dependencies, blocks candidates that conflict with already-installed entries, and penalizes overlap with installed components. The metadata lock command rejects selections with unresolved dependencies or known conflicts and warns about overlap. Conflict declarations must be symmetric and all relationship IDs must exist. Unrecorded relationships remain unknown; absence is not proof of compatibility.
+
 ## Candidate classes
 
 - \`eligible-for-human-review\`: the record is verified, compatibility is documented, security review is \`reviewed\` or \`not-applicable\`, license is identified, and upstream is not marked archived. This is eligibility for further review, not an install recommendation.
@@ -78,7 +80,7 @@ The weekly [freshness workflow](../.github/workflows/freshness.yml) uploads this
 
 - Inventory quality determines gap-analysis quality. An incomplete inventory can create false gaps or false coverage.
 - Capability mappings are curated and may be broad; inspect the candidate's actual feature set.
-- The resolver does not infer dependencies or guarantee that candidates are mutually compatible.
+- Dependency/conflict handling is only as complete as the optional relationship metadata maintained in the catalog; it does not infer undeclared relationships or guarantee that candidates are mutually compatible.
 - It does not crawl upstream sources, run compatibility tests, or perform security audits.
 - It does not search the entire internet. Agents must search beyond Atlas when coverage is incomplete.
 - The scoring model is versioned by source code, not a learned ranking model. Review changes to weights through tests and maintainer review.
