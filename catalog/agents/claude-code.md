@@ -5,6 +5,7 @@
 - **ID:** `claude-code`
 - **Type:** agent
 - **Category:** Agent platforms / Coding agents
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://code.claude.com/docs/en/overview
 - **License:** Proprietary product
