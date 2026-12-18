@@ -2,7 +2,7 @@
 
 > Open-source coding-agent ecosystem with IDE extensions, CLI, Desktop, SDK, MCP, skills, rules, and surface-specific subagents.
 
-- **ID:** cline
+- **ID:** `cline`
 - **Type:** agent
 - **Category:** Agent platforms / Coding agents
 - **Capabilities:** `agent-platform`
