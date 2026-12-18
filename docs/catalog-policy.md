@@ -39,3 +39,8 @@ Use descriptive risk notes rather than a simplistic "safe/unsafe" label. A revie
 ## Freshness
 
 Every verified record must include `last_checked` in ISO 8601 date format. Re-check volatile facts such as supported agent versions, install commands, and release status before recommending installation.
+
+
+## Security review model
+
+Use [the security review model](security-model.md) for threat surfaces, review states, risk levels, and minimum review procedure. A `reviewed` status is scoped to the inspected version and installation route; it is not a formal security audit. Never infer low risk from missing evidence.
