@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/registry/schema.json",
+  "title": "Agent Atlas Catalog Entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "type", "category", "summary", "upstream", "status", "last_checked", "compatibility", "evidence"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "type": { "enum": ["skill", "tool", "agent", "memory", "extension", "integration"] },
+    "category": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "upstream": { "type": "string", "format": "uri" },
+    "license": { "type": "string", "default": "NOASSERTION" },
+    "status": { "enum": ["discovered", "researching", "verified", "deprecated", "rejected"] },
+    "last_checked": { "type": "string", "format": "date" },
+    "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level"],
+        "properties": {
+          "level": { "enum": ["native", "adapter", "mcp", "manual", "unknown", "no"] },
+          "versions": { "type": "string" },
+          "notes": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "string", "format": "uri" } }
+        }
+      }
+    },
+    "install": {
+      "type": "object",
+      "properties": {
+        "method": { "type": "string" },
+        "instructions": { "type": "string", "format": "uri" },
+        "prerequisites": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "review_status": { "enum": ["not-reviewed", "reviewed", "concerns-found", "not-applicable"] },
+        "notes": { "type": "string" },
+        "permissions": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "maintenance": {
+      "type": "object",
+      "properties": {
+        "latest_release": { "type": ["string", "null"] },
+        "last_meaningful_update": { "type": ["string", "null"], "format": "date" },
+        "archived": { "type": ["boolean", "null"] },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "evidence": { "type": "array", "items": { "type": "string", "format": "uri" }, "minItems": 1 },
+    "related": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+  }
+}
