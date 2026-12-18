@@ -66,6 +66,14 @@ This produces an **Atlas metadata lockfile**, not a package-manager lockfile. It
 
 The lock command does not install anything and does not imply user approval to install. It refuses IDs that were not candidates in the supplied resolution report. Before any real installation, separately verify and pin the exact upstream artifact and use the host's supported installation mechanism.
 
+## Freshness report
+
+Run a date-based report over catalog records and scoped security reviews:
+
+    python scripts/resolve.py freshness --stale-after 90 --output freshness-report.json
+
+The weekly [freshness workflow](../.github/workflows/freshness.yml) uploads this report as an artifact. It separates fresh, stale, and unknown/invalid dates and flags old security reviews. This is a triage signal only: it does not contact upstream sources, detect semantic changes, or automatically downgrade records.
+
 ## Limitations
 
 - Inventory quality determines gap-analysis quality. An incomplete inventory can create false gaps or false coverage.
