@@ -18,7 +18,7 @@ A positive claim must link to official documentation. A changelog or product pag
 | Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native |
 | OpenAI Codex | native | unknown | native | native | native | unknown | native | native | native | native | native | native | native |
 | OpenCode | native | native | native | native | unknown | native | native | native | native | unknown | native | native | native |
-| Cursor | native | native | native | unknown | native | native | native | native | native | unknown | native | native | native |
+| Grok Build (legacy ID: cursor) | native | native | native | unknown | native | native | native | native | native | unknown | native | native | native |
 | Gemini CLI | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 | GitHub Copilot | native | native | native | native | native | unknown | native | native | native | native | native | native | native |
 
