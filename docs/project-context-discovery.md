@@ -80,4 +80,6 @@ Inspect these when relevant; they are not all instruction files.
 - `GEMINI.md` imports the shared entry points for Gemini CLI's default context filename.
 - `.github/copilot-instructions.md` provides the small Copilot-specific entry point.
 - `.aider.conf.yml` explicitly loads the shared instructions for Aider.
+- `.goosehints` is Goose's default project context file and points back to the shared instructions.
+- Cline reads `AGENTS.md` directly; no separate `.clinerules/` wrapper is needed for this repository.
 - No root `CLAUDE.md` is needed: current Claude Code documentation supports using repository `AGENTS.md` as project instructions. Add Claude-specific rules only if a real Claude-only requirement appears.
