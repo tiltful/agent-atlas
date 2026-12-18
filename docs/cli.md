@@ -52,7 +52,7 @@ A plan records:
 - Target agent and selected catalog IDs
 - Upstream source and installation documentation
 - Declared compatibility level and evidence
-- Security review state, notes, and declared permissions
+- Security review state, notes, declared permissions, structured permission classes, and known data flows
 - Warnings and an explicit approval requirement
 
 The output is a review artifact, not a lockfile and not an installer. It does not pin upstream versions, copy skills, modify agent configuration, or run shell commands.
