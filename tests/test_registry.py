@@ -110,6 +110,21 @@ class RegistryTests(unittest.TestCase):
         capability_ids = {item["id"] for item in vocabulary["capabilities"]}
         self.assertTrue({"game-development", "3d-content-creation", "game-asset-pipeline"} <= capability_ids)
 
+
+    def test_cline_and_goose_are_catalogued_and_have_platform_records(self):
+        entries = load_json("registry/entries.json")
+        agents = {entry["id"]: entry for entry in entries if entry["type"] == "agent"}
+        self.assertIn("cline", agents)
+        self.assertIn("goose", agents)
+
+        platforms = load_json("platforms/capabilities.json")
+        platform_ids = {platform["id"] for platform in platforms["platforms"]}
+        self.assertTrue({"cline", "goose"} <= platform_ids)
+
+        manifest = load_json("atlas.manifest.json")
+        self.assertEqual(manifest["host_entrypoints"]["cline"], "AGENTS.md")
+        self.assertEqual(manifest["host_entrypoints"]["goose"], ".goosehints")
+
     def test_validator_script_passes(self):
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "validate_registry.py")],
