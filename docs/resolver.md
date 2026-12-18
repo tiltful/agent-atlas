@@ -78,7 +78,7 @@ This produces an **Atlas metadata lockfile**, not a package-manager lockfile. It
 
 Pairwise candidate conflicts are also emitted as structured `selection_constraints`. A conflict means the alternatives cannot be selected together; it does not make either candidate unusable on its own. The metadata lock command independently rejects a selection that contains both sides of a conflict.
 
-The lock command verifies that the catalog, platform matrix, and capability vocabulary have not changed since the resolution report was generated. If any resolver input has changed, regenerate the report before locking. The lock command does not install anything and does not imply user approval to install. It refuses IDs that were not candidates in the supplied resolution report. Before any real installation, separately verify and pin the exact upstream artifact and use the host's supported installation mechanism.
+The lock command validates the resolution-report schema, verifies that the catalog, platform matrix, and capability vocabulary have not changed, then reconstructs the original inventory and reruns the resolver against current data. It does not trust candidate classifications or dependency summaries copied into the report. It also checks conflicts in either direction against both selected and already-installed entries. If any resolver input has changed, regenerate the report before locking. The lock command does not install anything and does not imply user approval to install. It refuses IDs that were not candidates in the supplied report and are no longer candidates after recomputation. Before any real installation, separately verify and pin the exact upstream artifact and use the host's supported installation mechanism.
 
 ## Freshness report
 
