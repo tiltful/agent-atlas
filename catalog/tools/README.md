@@ -28,6 +28,5 @@ Tool entries must document authentication, permissions, external data flows, lic
 ## Game development and 3D
 - [Blender Lab MCP Server](blender-lab-mcp-server.md) — official Blender MCP integration; high-impact arbitrary Python execution warning.
 
-## 3D and creative tooling
 ## Cloud infrastructure
 - [Agent Toolkit for AWS](aws-agent-toolkit.md) — AWS MCP server, skills, plugins, and IAM-oriented guardrails.
