@@ -5,7 +5,7 @@
 - **ID:** cline
 - **Type:** agent
 - **Category:** Agent platforms / Coding agents
-- **Capabilities:** agent-platform
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://github.com/cline/cline
 - **License:** Apache-2.0
