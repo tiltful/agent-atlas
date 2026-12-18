@@ -506,7 +506,15 @@
           "purpose": "Retrieve advisory audit results sourced from partner providers",
           "optional": true
         }
-      ]
+      ],
+      "permission_classes": [
+        "filesystem-write",
+        "network-egress",
+        "external-data-transfer"
+      ],
+      "reviewed_version": "1.11.0",
+      "reviewed_on": "2026-12-18",
+      "review_scope": "Scoped review of the v1.11.0 package metadata, official installation/agent-mapping documentation, telemetry implementation, security-audit request implementation, install/write behavior, and documented opt-out. This is not a full source, dependency, or runtime audit; concerns remain about installing untrusted skill content and external telemetry/audit requests."
     },
     "maintenance": {
       "latest_release": "1.11.0",
@@ -1577,6 +1585,10 @@
           "purpose": "Discover and evaluate MCP server candidates; returned data is untrusted",
           "optional": false
         }
+      ],
+      "permission_classes": [
+        "network-egress",
+        "external-data-transfer"
       ]
     },
     "maintenance": {
@@ -2045,6 +2057,13 @@
           "purpose": "Provide GitHub context and operation results",
           "optional": false
         }
+      ],
+      "permission_classes": [
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer"
       ]
     },
     "maintenance": {
@@ -2182,6 +2201,11 @@
           "purpose": "Provide current library documentation and examples",
           "optional": false
         }
+      ],
+      "permission_classes": [
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
       ]
     },
     "maintenance": {
@@ -2856,6 +2880,17 @@
           "purpose": "Provide context and task results; treat retrieved content as untrusted input",
           "optional": true
         }
+      ],
+      "permission_classes": [
+        "network-egress",
+        "account-read",
+        "account-write",
+        "browser-control",
+        "desktop-control",
+        "filesystem-read",
+        "filesystem-write",
+        "external-data-transfer",
+        "background-execution"
       ]
     },
     "evidence": [
