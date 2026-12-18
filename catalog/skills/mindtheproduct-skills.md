@@ -2,6 +2,7 @@
 
 - **ID:** `mindtheproduct-skills`
 - **Type:** Skill collection
+- **Capabilities:** `decision-support`, `product-discovery`, `product-strategy`
 - **Status:** Researching
 - **Upstream:** https://github.com/mindtheproduct/skills
 - **License:** MIT
