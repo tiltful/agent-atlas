@@ -21,8 +21,7 @@
     "operation",
     "examples",
     "context_discovery",
-    "host_entrypoints",
-    "discovery_sources"
+    "host_entrypoints"
   ],
   "properties": {
     "format": {

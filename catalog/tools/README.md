@@ -25,7 +25,7 @@ Tool entries must document authentication, permissions, external data flows, lic
 - [Exa MCP Server](exa-mcp-server.md) — Exa web search and content retrieval.
 - [Tavily MCP Server](tavily-mcp-server.md) — web search, extraction, mapping, and crawling.
 
-## 3D and creative tooling
+## Game development and 3D
 - [Blender Lab MCP Server](blender-lab-mcp-server.md) — official Blender MCP integration; high-impact arbitrary Python execution warning.
 
 ## Cloud infrastructure

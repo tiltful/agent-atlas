@@ -139,6 +139,9 @@ Taxonomy categories organize the ecosystem; they are not the task resolver. Each
 - iOS and Android
 - Desktop applications
 - Game engines and game tooling
+- Game programming, gameplay systems, multiplayer, and engine automation
+- Digital content creation (Blender, Maya, Houdini, 3ds Max)
+- Game-ready assets, rigging, animation, materials, UVs, LODs, and export pipelines
 - Cross-platform application development
 - App distribution and release
 

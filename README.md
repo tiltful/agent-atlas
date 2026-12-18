@@ -36,14 +36,15 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Capability vocabulary](registry/capabilities.json) | Controlled task/outcome labels for discovery |
 | [Platform capabilities](platforms/README.md) | Native host features and extension surfaces |
 | [Compatibility model](docs/compatibility.md) | Native, adapter, MCP, manual, unknown, and incompatible states |
-| [Project context discovery](docs/project-context-discovery.md) | Cross-agent instruction files, rules, skills, agents, prompts, hooks, MCP config, and memory |
 | [Discovery sources](docs/discovery-sources.md) | Official registries, host marketplaces, package indexes, and game/3D ecosystems |
+| [Project context discovery](docs/project-context-discovery.md) | Cross-agent instruction files, rules, skills, agents, prompts, hooks, MCP config, and memory |
+| [Game development and 3D skills](catalog/skills/README.md#game-development-and-3d) | Blender, Godot, Unity, Unreal Engine, Roblox Studio, and game-asset workflows |
 | [Adapters](adapters/README.md) | Platform-specific installation and configuration differences |
 | [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
 
 ## Project status
 
-The repository contains 46 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Seven host platforms have separate capability records. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
+The repository contains 46 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Eight host platforms have separate capability records. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
 
 ## Safety and evidence
 
