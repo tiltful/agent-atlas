@@ -12,7 +12,8 @@ Official documentation:
 - Project instructions: `AGENTS.md` at the repository root and nested directories.
 - Skills: `.agents/skills/<skill-name>/SKILL.md`.
 - MCP and other host settings: Codex configuration; inspect the active user/project scope.
-- Subagents and plugins: use documented Codex-native configuration and packaging.
+- Subagents: Atlas currently records support as unknown for the exact Codex surfaces in scope. Do not generate persistent subagent definitions or infer orchestration from long-running tasks until official documentation establishes the supported format and behavior.
+- Plugins: a separate packaging mechanism; do not treat plugins as subagent definitions.
 - Do not infer persistent automatic memory from `AGENTS.md`.
 
 ## Integration notes
