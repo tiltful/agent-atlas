@@ -795,5 +795,529 @@
       "https://geminicli.com/docs/extensions/",
       "https://github.com/google-gemini/gemini-cli"
     ]
+  },
+  {
+    "id": "wshobson-agent-plugins",
+    "name": "wshobson/agents",
+    "type": "extension",
+    "category": [
+      "agent-platforms",
+      "skills",
+      "subagents",
+      "code-review",
+      "testing",
+      "devops",
+      "security",
+      "multi-agent"
+    ],
+    "summary": "Large multi-harness collection of plugins, agents, skills, and commands with generated adapters, capability mapping, validation, and evaluation workflows.",
+    "upstream": "https://github.com/wshobson/agents",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "multi-harness",
+      "plugins",
+      "agents",
+      "skills",
+      "commands",
+      "code-review",
+      "testing",
+      "security",
+      "devops"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Upstream provides a Claude Code plugin marketplace.",
+        "evidence": [
+          "https://github.com/wshobson/agents"
+        ]
+      },
+      "codex": {
+        "level": "adapter",
+        "notes": "Codex marketplace and generated artifact routes; component parity varies.",
+        "evidence": [
+          "https://github.com/wshobson/agents/blob/main/docs/harnesses.md"
+        ]
+      },
+      "cursor": {
+        "level": "native",
+        "notes": "Upstream documents Cursor plugin installation.",
+        "evidence": [
+          "https://github.com/wshobson/agents"
+        ]
+      },
+      "opencode": {
+        "level": "adapter",
+        "notes": "Generated artifacts and dedicated install target; permissions and component types are translated.",
+        "evidence": [
+          "https://github.com/wshobson/agents/blob/main/docs/harnesses.md"
+        ]
+      },
+      "github-copilot": {
+        "level": "adapter",
+        "notes": "Generated agent profiles and skills; commands are mapped to skills.",
+        "evidence": [
+          "https://github.com/wshobson/agents/blob/main/docs/harnesses.md"
+        ]
+      },
+      "pi": {
+        "level": "adapter",
+        "notes": "Generated skills and prompt templates; subagent use requires an extension.",
+        "evidence": [
+          "https://github.com/wshobson/agents/blob/main/docs/harnesses.md"
+        ]
+      }
+    },
+    "install": {
+      "method": "upstream-plugin-marketplace-or-generated-adapters",
+      "instructions": "https://github.com/wshobson/agents#multi-harness-support",
+      "prerequisites": [
+        "Supported coding-agent harness",
+        "Review component and permission mapping"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Large third-party bundle. Inspect each plugin's agents, skills, commands, hooks, MCP configuration, generated permission mappings, scripts, and external services.",
+      "permissions": [
+        "May add agent instructions and executable commands",
+        "Some plugins configure hooks or MCP servers"
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Updated 2026-12-18; upstream describes CI validation and evaluation. Release/version not pinned."
+    },
+    "evidence": [
+      "https://github.com/wshobson/agents",
+      "https://github.com/wshobson/agents/blob/main/docs/harnesses.md",
+      "https://github.com/wshobson/agents/blob/main/ARCHITECTURE.md"
+    ]
+  },
+  {
+    "id": "cloudflare-agent-skills",
+    "name": "Cloudflare Skills",
+    "type": "skill",
+    "category": [
+      "cloud",
+      "cloudflare",
+      "workers",
+      "agents-sdk",
+      "durable-objects",
+      "serverless",
+      "devops"
+    ],
+    "summary": "Official Cloudflare-maintained Agent Skills for Workers, Agents SDK, Durable Objects, frameworks on Workers, storage, and the wider Cloudflare developer platform.",
+    "upstream": "https://github.com/cloudflare/skills",
+    "license": "Apache-2.0",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "cloudflare",
+      "workers",
+      "agents-sdk",
+      "durable-objects",
+      "wrangler",
+      "cloud"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Official plugin marketplace installation is documented.",
+        "evidence": [
+          "https://github.com/cloudflare/skills"
+        ]
+      },
+      "codex": {
+        "level": "native",
+        "notes": "Official Codex plugin marketplace installation is documented.",
+        "evidence": [
+          "https://github.com/cloudflare/skills"
+        ]
+      },
+      "github-copilot": {
+        "level": "native",
+        "notes": "VS Code plugin-from-source installation is documented.",
+        "evidence": [
+          "https://github.com/cloudflare/skills"
+        ]
+      },
+      "cursor": {
+        "level": "native",
+        "notes": "Cursor Marketplace and remote-rule routes are documented.",
+        "evidence": [
+          "https://github.com/cloudflare/skills"
+        ]
+      },
+      "opencode": {
+        "level": "manual",
+        "notes": "Upstream lists the standard OpenCode skill directory for clone/copy installation.",
+        "evidence": [
+          "https://github.com/cloudflare/skills"
+        ]
+      },
+      "pi": {
+        "level": "manual",
+        "notes": "Upstream lists the Pi skill directory for clone/copy installation.",
+        "evidence": [
+          "https://github.com/cloudflare/skills"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-plugin-marketplace-or-agent-skills-cli",
+      "instructions": "https://github.com/cloudflare/skills#installing",
+      "prerequisites": [
+        "Cloudflare account or API credentials for tasks accessing Cloudflare resources",
+        "Review MCP permissions and credential scope"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Official first-party content may also configure Cloudflare MCP. Review OAuth/API scopes, account access, network calls, and project changes.",
+      "permissions": [
+        "May access Cloudflare APIs through MCP",
+        "May modify Cloudflare resources when authorized"
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Updated 2026-12-18; versioned skill release not recorded."
+    },
+    "evidence": [
+      "https://github.com/cloudflare/skills",
+      "https://github.com/cloudflare/skills#skills"
+    ]
+  },
+  {
+    "id": "anthropic-agent-skills",
+    "name": "Anthropic Agent Skills",
+    "type": "skill",
+    "category": [
+      "agent-skills",
+      "document-generation",
+      "creative-design",
+      "development",
+      "enterprise-workflows",
+      "standards"
+    ],
+    "summary": "Anthropic's public collection of example and production-oriented skill packages covering document creation, creative and design tasks, development, and enterprise workflows.",
+    "upstream": "https://github.com/anthropics/skills",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "anthropic",
+      "skills",
+      "documents",
+      "pdf",
+      "docx",
+      "xlsx",
+      "pptx",
+      "frontend",
+      "creative"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Anthropic documents its plugin marketplace and direct plugin installation.",
+        "evidence": [
+          "https://github.com/anthropics/skills"
+        ]
+      },
+      "agent-skills-compatible-clients": {
+        "level": "unknown",
+        "notes": "Repository describes this as Anthropic's implementation; format readability does not establish runtime compatibility."
+      }
+    },
+    "install": {
+      "method": "claude-code-plugin-marketplace",
+      "instructions": "https://github.com/anthropics/skills#try-in-claude-code-claudeai-and-the-api",
+      "prerequisites": [
+        "Review the license of the specific subdirectory",
+        "Test skills outside their intended host"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Upstream frames the collection as demonstration and educational material. Some skills include scripts and document-processing dependencies.",
+      "permissions": [
+        "Some skills process local files",
+        "Some skills may execute scripts or invoke external APIs"
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Updated 2026-12-18; README notes Apache-2.0 for many skills, not necessarily every subdirectory."
+    },
+    "evidence": [
+      "https://github.com/anthropics/skills",
+      "https://github.com/anthropics/skills#disclaimer",
+      "https://github.com/anthropics/skills#skill-sets"
+    ]
+  },
+  {
+    "id": "mindtheproduct-skills",
+    "name": "Mind the Product — Agent Skills",
+    "type": "skill",
+    "category": [
+      "product-management",
+      "decision-making",
+      "product-discovery",
+      "product-strategy"
+    ],
+    "summary": "A compact Agent Skills collection from the Mind the Product community, currently including a structured practice for clarifying and stress-testing product decisions.",
+    "upstream": "https://github.com/mindtheproduct/skills",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "product-management",
+      "decision-making",
+      "make-the-call",
+      "agent-skills"
+    ],
+    "compatibility": {
+      "agent-skills-compatible-clients": {
+        "level": "adapter",
+        "notes": "Upstream says intended for Claude, Cursor, Codex, ChatGPT, Gemini, Cline, Windsurf, Roo, and others; individual runtime testing is not recorded.",
+        "evidence": [
+          "https://github.com/mindtheproduct/skills"
+        ]
+      }
+    },
+    "install": {
+      "method": "skills-cli",
+      "instructions": "https://github.com/mindtheproduct/skills#install",
+      "prerequisites": [
+        "Node.js/npm or compatible npx runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Currently described workflow is instruction-oriented. Review skill content and linked tools before supplying confidential product/customer information.",
+      "permissions": [
+        "Reads user-provided product context and decision materials"
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-08-23",
+      "archived": false,
+      "notes": "GitHub metadata showed last update on 2026-08-23; README says additional skills are in development."
+    },
+    "evidence": [
+      "https://github.com/mindtheproduct/skills",
+      "https://github.com/mindtheproduct/skills/blob/main/make-the-call"
+    ]
+  },
+  {
+    "id": "openmontage",
+    "name": "OpenMontage",
+    "type": "tool",
+    "category": [
+      "video",
+      "multimedia",
+      "image-generation",
+      "audio",
+      "motion-graphics",
+      "3d",
+      "creative-automation"
+    ],
+    "summary": "Open-source agentic video-production system that coordinates research, scripting, media generation, voiceovers, editing, motion graphics, and final rendering from natural-language requests.",
+    "upstream": "https://github.com/OpenMontageInc/OpenMontage",
+    "license": "AGPL-3.0",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "video-editing",
+      "video-generation",
+      "ffmpeg",
+      "remotion",
+      "3d",
+      "audio",
+      "creative-agents"
+    ],
+    "compatibility": {
+      "coding-agents": {
+        "level": "manual",
+        "notes": "Upstream describes integration with AI coding assistants through skills and a local toolchain; verify exact host setup and required services.",
+        "evidence": [
+          "https://github.com/OpenMontageInc/OpenMontage"
+        ]
+      }
+    },
+    "install": {
+      "method": "desktop-app-or-self-hosted-setup",
+      "instructions": "https://github.com/OpenMontageInc/OpenMontage#quick-start",
+      "prerequisites": [
+        "Review AGPL-3.0 obligations",
+        "Local runtime and media dependencies",
+        "Optional credentials for external media-generation providers"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Complex media pipeline with local tools, scripts, external providers, generated assets, and optional credentials. Review provider routing, filesystem access, command execution, and asset provenance.",
+      "permissions": [
+        "May read/write media files",
+        "May invoke local media tools and scripts",
+        "May send prompts/assets to configured external providers"
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Updated 2026-12-18; exact release/version not pinned."
+    },
+    "evidence": [
+      "https://github.com/OpenMontageInc/OpenMontage",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/main/docs/PROVIDERS.md",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/main/LICENSE"
+    ]
+  },
+  {
+    "id": "tech-leads-agent-skills",
+    "name": "Tech Leads Club Agent Skills",
+    "type": "skill",
+    "category": [
+      "security",
+      "secure-coding",
+      "threat-modeling",
+      "code-review",
+      "agent-skills"
+    ],
+    "summary": "A multi-agent skill registry with security-focused workflows such as repository-grounded threat modeling, web security review, and code-quality checks, plus an installer for multiple coding agents.",
+    "upstream": "https://github.com/tech-leads-club/agent-skills",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "security",
+      "threat-modeling",
+      "appsec",
+      "secure-coding",
+      "installer",
+      "multi-agent"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "adapter",
+        "notes": "Upstream installer documents a Claude Code skill target.",
+        "evidence": [
+          "https://github.com/tech-leads-club/agent-skills"
+        ]
+      },
+      "cursor": {
+        "level": "adapter",
+        "notes": "Upstream installer documents a Cursor skill target.",
+        "evidence": [
+          "https://github.com/tech-leads-club/agent-skills"
+        ]
+      },
+      "github-copilot": {
+        "level": "adapter",
+        "notes": "Upstream installer documents a GitHub Copilot skill target.",
+        "evidence": [
+          "https://github.com/tech-leads-club/agent-skills"
+        ]
+      },
+      "windsurf": {
+        "level": "adapter",
+        "notes": "Upstream installer documents a Windsurf skill target.",
+        "evidence": [
+          "https://github.com/tech-leads-club/agent-skills"
+        ]
+      }
+    },
+    "install": {
+      "method": "npm-installer",
+      "instructions": "https://github.com/tech-leads-club/agent-skills",
+      "prerequisites": [
+        "Node.js 22 or newer",
+        "Review individual skill source and installer behavior"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Upstream describes its library as secure and validated, but Agent Atlas has not independently reproduced those checks. Review scripts, hooks, network access, package provenance, and scan reports.",
+      "permissions": [
+        "May inspect repository source and configuration",
+        "Some skills may invoke security tools or shell commands"
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Updated 2026-12-18; version not pinned."
+    },
+    "evidence": [
+      "https://github.com/tech-leads-club/agent-skills",
+      "https://github.com/tech-leads-club/agent-skills/blob/main/README.md",
+      "https://agent-skills.techleads.club/skills/security-threat-model/"
+    ]
+  },
+  {
+    "id": "official-mcp-registry",
+    "name": "Official Model Context Protocol Registry",
+    "type": "integration",
+    "category": [
+      "mcp",
+      "discovery",
+      "registry",
+      "distribution"
+    ],
+    "summary": "The official public registry for discovering and publishing MCP servers; useful as a primary source for server identity, package metadata, versions, and distribution information.",
+    "upstream": "https://registry.modelcontextprotocol.io/",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "mcp",
+      "registry",
+      "discovery",
+      "server-catalog",
+      "metadata"
+    ],
+    "compatibility": {
+      "mcp-ecosystem": {
+        "level": "manual",
+        "notes": "Registry metadata describes MCP server packages; it is not itself an MCP client or compatibility guarantee.",
+        "evidence": [
+          "https://registry.modelcontextprotocol.io/"
+        ]
+      }
+    },
+    "install": {
+      "method": "web-registry-or-registry-api",
+      "instructions": "https://registry.modelcontextprotocol.io/"
+    },
+    "security": {
+      "review_status": "not-applicable",
+      "notes": "A registry listing is discovery metadata, not a security certification. Inspect package provenance, publisher identity, source, permissions, and transport endpoints independently.",
+      "permissions": [
+        "Reads public registry metadata"
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Live registry showed recently updated server records on 2026-12-18."
+    },
+    "evidence": [
+      "https://registry.modelcontextprotocol.io/",
+      "https://github.com/modelcontextprotocol/registry"
+    ]
   }
 ]
