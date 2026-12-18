@@ -55,10 +55,11 @@ def relationship_errors(entries: list[object]) -> list[str]:
         entry["id"]: entry for entry in entries
         if isinstance(entry, dict) and isinstance(entry.get("id"), str)
     }
-    graph = {
-        entry_id: set((entry.get("relationships") or {}).get("requires", []))
-        for entry_id, entry in by_id.items()
-    }
+    graph: dict[str, set[str]] = {}
+    for entry_id, entry in by_id.items():
+        relationships = entry.get("relationships")
+        requires = relationships.get("requires", []) if isinstance(relationships, dict) else []
+        graph[entry_id] = {item for item in requires if isinstance(item, str)} if isinstance(requires, list) else set()
 
     visiting: list[str] = []
     visited: set[str] = set()
@@ -86,7 +87,8 @@ def relationship_errors(entries: list[object]) -> list[str]:
         visit(entry_id)
 
     for entry_id, entry in by_id.items():
-        relationships = entry.get("relationships") or {}
+        raw_relationships = entry.get("relationships")
+        relationships = raw_relationships if isinstance(raw_relationships, dict) else {}
         for relation in ("requires", "conflicts", "overlaps"):
             related_ids = relationships.get(relation, [])
             if not isinstance(related_ids, list):
@@ -98,9 +100,12 @@ def relationship_errors(entries: list[object]) -> list[str]:
                     errors.append(f"{entry_id}.relationships.{relation}: unknown catalog ID {related_id}")
                 if related_id == entry_id:
                     errors.append(f"{entry_id}.relationships.{relation}: an entry cannot reference itself")
-        for related_id in relationships.get("conflicts", []):
+        conflicts = relationships.get("conflicts", [])
+        for related_id in conflicts if isinstance(conflicts, list) else []:
             other = by_id.get(related_id)
-            if other is not None and entry_id not in (other.get("relationships") or {}).get("conflicts", []):
+            other_relationships = other.get("relationships") if isinstance(other, dict) else None
+            other_conflicts = other_relationships.get("conflicts", []) if isinstance(other_relationships, dict) else []
+            if other is not None and entry_id not in other_conflicts:
                 errors.append(f"{entry_id}.relationships.conflicts: conflict with {related_id} must be declared symmetrically")
     return errors
 
