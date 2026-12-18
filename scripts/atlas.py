@@ -81,7 +81,7 @@ def command_search(args: argparse.Namespace) -> int:
     for entry in entries:
         searchable = " ".join([
             entry.get("id", ""), entry.get("name", ""), entry.get("summary", ""),
-            " ".join(entry.get("tags", [])), " ".join(entry.get("category", [])),
+            " ".join(entry.get("tags", [])), " ".join(entry.get("category", [])), " ".join(entry.get("capabilities", [])),
         ]).casefold()
         if query not in searchable:
             continue
@@ -118,6 +118,13 @@ def command_recommend(args: argparse.Namespace) -> int:
         print("Task description must contain searchable terms.", file=sys.stderr)
         return 2
 
+    capability_records = load_capabilities()["capabilities"]
+    matched_capability_ids = {
+        capability["id"]
+        for capability in capability_records
+        if any(alias.casefold() in query_text.casefold() for alias in capability.get("aliases", []))
+    }
+
     ranked: list[dict[str, Any]] = []
     for entry in entries:
         status = entry.get("status", "discovered")
@@ -141,9 +148,11 @@ def command_recommend(args: argparse.Namespace) -> int:
             "summary": summary.casefold(),
             "tags": " ".join(tags).casefold(),
             "category": " ".join(categories).casefold(),
+            "capabilities": " ".join(entry.get("capabilities", [])).casefold(),
         }
         matched = sorted(token for token in tokens if any(token in value for value in fields.values()))
-        if not matched:
+        capability_matches = sorted(matched_capability_ids.intersection(entry.get("capabilities", [])))
+        if not matched and not capability_matches:
             continue
 
         score = 0
@@ -156,6 +165,7 @@ def command_recommend(args: argparse.Namespace) -> int:
                 score += 2
             if token in fields["summary"]:
                 score += 1
+        score += 4 * len(capability_matches)
         score += {"native": 5, "adapter": 4, "mcp": 3, "manual": 2, "unknown": 0}.get(level, 0)
         if status == "verified":
             score += 2
@@ -175,6 +185,7 @@ def command_recommend(args: argparse.Namespace) -> int:
             "compatibility": {"level": level, "notes": compatibility.get("notes") if compatibility else None},
             "security_review": review,
             "matched_terms": matched,
+            "matched_capabilities": capability_matches,
             "summary": summary,
             "upstream": entry.get("upstream"),
             "evidence": entry.get("evidence", []),
