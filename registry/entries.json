@@ -1518,7 +1518,7 @@
     "summary": "The official public registry for discovering and publishing MCP servers; useful as a primary source for server identity, package metadata, versions, and distribution information.",
     "upstream": "https://registry.modelcontextprotocol.io/",
     "license": "NOASSERTION",
-    "status": "researching",
+    "status": "verified",
     "last_checked": "2026-12-18",
     "tags": [
       "mcp",
@@ -1530,34 +1530,59 @@
     "compatibility": {
       "mcp-ecosystem": {
         "level": "manual",
-        "notes": "Registry metadata describes MCP server packages; it is not itself an MCP client or compatibility guarantee.",
+        "notes": "The registry is a metadata discovery API, not an MCP client or runtime. Consumers read server.json metadata and must independently assess the referenced server and installation route.",
         "evidence": [
-          "https://registry.modelcontextprotocol.io/"
+          "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/about.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/api/official-registry-api.md"
         ]
       }
     },
     "install": {
-      "method": "web-registry-or-registry-api",
-      "instructions": "https://registry.modelcontextprotocol.io/"
+      "method": "public-registry-api-or-web-directory",
+      "instructions": "https://registry.modelcontextprotocol.io/docs",
+      "prerequisites": [
+        "Network access to the public registry API or web directory"
+      ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "A registry listing is not a security endorsement. The upstream project documents namespace ownership checks for publishing, but its AI Catalog endpoint explicitly does not contact remote servers or verify ownership of their URLs. Inspect package provenance, publisher identity, source, permissions, and transport endpoints independently.",
+      "review_status": "not-applicable",
+      "notes": "This entry describes a public metadata registry, not an installable server or executable component. Registry namespace authentication establishes control of the published name, but does not necessarily verify ownership of a remote endpoint URL. For remote-only entries, the registry does not verify control of the URL; it does not contact remote servers or scan their code. Package scanning is delegated to underlying registries and downstream aggregators. Treat all returned metadata, descriptions, URLs, and package references as untrusted discovery data.",
       "permissions": [
-        "Reads public registry metadata",
-        "Returned server endpoints and package metadata require independent verification"
+        "Reads public MCP server metadata and package/remote endpoint references",
+        "Search requests may send the requested server name or search terms to the public registry API"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Server name, search terms, and API query parameters",
+          "recipient": "registry.modelcontextprotocol.io public API",
+          "purpose": "Search or retrieve MCP server metadata",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "server.json metadata, publisher namespace, package identifiers, remote URLs, transports, headers, and installation configuration",
+          "recipient": "Atlas consumer/agent",
+          "purpose": "Discover and evaluate MCP server candidates; returned data is untrusted",
+          "optional": false
+        }
       ]
     },
     "maintenance": {
-      "latest_release": null,
+      "latest_release": "v1.8.37",
       "last_meaningful_update": "2026-12-18",
       "archived": false,
-      "notes": "Production registry is live. API and registry metadata evolve; do not assume listings are safety-certified or that every remote endpoint has been validated."
+      "notes": "Latest repository/publisher release observed: v1.8.37 (2026-12-18). The hosted MCP Registry is still documented as a preview; breaking changes or data resets may occur before general availability."
     },
     "evidence": [
       "https://registry.modelcontextprotocol.io/",
+      "https://registry.modelcontextprotocol.io/docs",
       "https://github.com/modelcontextprotocol/registry",
-      "https://github.com/modelcontextprotocol/registry#experimental-ai-catalog"
+      "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.37",
+      "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/about.mdx",
+      "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/remote-servers.mdx",
+      "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/api/official-registry-api.md",
+      "https://github.com/modelcontextprotocol/registry/blob/main/LICENSE"
     ],
     "capabilities": [
       "mcp-discovery"
