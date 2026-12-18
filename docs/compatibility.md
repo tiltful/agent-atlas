@@ -13,13 +13,20 @@ Compatibility is recorded independently for each capability and target platform.
 | `unknown` | Not verified; this is not equivalent to `no` |
 | `no` | Known incompatibility supported by direct evidence |
 
+## Surface and version scope
+
+- A platform's `product_surfaces` lists its overall surfaces, not the surfaces on which every feature is available.
+- A capability-level `surfaces` array identifies only the surfaces supported by feature-specific evidence.
+- If the capability-level array is absent, its surface applicability is unspecified. Never interpret absence as support on all surfaces.
+- `minimum_version` must be set only when a source establishes an exact minimum. A null value means unknown/not established, not "all versions".
+- Plan/edition restrictions, preview status, and differing behavior belong in the capability's details.
+
 ## Important distinctions
 
 - A markdown instruction file is not automatically a portable skill.
 - Similar directory names do not prove format compatibility.
 - MCP client support does not guarantee every MCP server tool works correctly.
 - A skill may be portable in content but require an agent-specific installer or metadata wrapper.
-- Version-sensitive features must include a documented or tested version range; otherwise leave the version unknown.
 - Product surfaces (CLI, IDE, desktop, cloud, SDK) are separate compatibility targets.
 - Project instructions, automatic memory, session history, and checkpointing are distinct capabilities.
 
