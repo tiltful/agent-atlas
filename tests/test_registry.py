@@ -105,6 +105,8 @@ class RegistryTests(unittest.TestCase):
             "blender-lab-mcp-server",
             "scenario-blender-expert-skills",
             "scenario-game-engine-skills",
+            "godot-ai-mcp",
+            "unity-mcp",
         ):
             self.assertIn(entry_id, by_id)
         vocabulary = load_json("registry/capabilities.json")
