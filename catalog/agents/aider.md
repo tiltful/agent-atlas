@@ -2,7 +2,7 @@
 
 > Open-source terminal-based AI pair programmer that edits a local codebase through repository-aware chat and configured read-only context files.
 
-- **ID:** aider
+- **ID:** `aider`
 - **Type:** agent
 - **Category:** Agent platforms / Terminal coding agents
 - **Capabilities:** `agent-platform`
