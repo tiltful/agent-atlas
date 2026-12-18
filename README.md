@@ -36,6 +36,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Capability vocabulary](registry/capabilities.json) | Controlled task/outcome labels for discovery |
 | [Platform capabilities](platforms/README.md) | Native host features and extension surfaces |
 | [Compatibility model](docs/compatibility.md) | Native, adapter, MCP, manual, unknown, and incompatible states |
+| [Project context discovery](docs/project-context-discovery.md) | Cross-agent instruction files, rules, skills, agents, prompts, hooks, MCP config, and memory |
 | [Adapters](adapters/README.md) | Platform-specific installation and configuration differences |
 | [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
 
