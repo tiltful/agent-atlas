@@ -6,7 +6,7 @@ Adapters capture only the differences that matter when integrating a portable ca
 
 - [Claude Code](claude-code/README.md)
 - [OpenAI Codex](codex/README.md)
-- [Cursor](cursor/README.md)
+- [Grok Build (formerly Cursor)](cursor/README.md)
 - [OpenCode](opencode/README.md)
 - [Gemini CLI](gemini-cli/README.md)
 - [GitHub Copilot](github-copilot/README.md)
