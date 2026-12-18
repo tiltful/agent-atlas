@@ -50,6 +50,28 @@ The portable protocol is the primary integration mechanism. CLI automation is a 
 - [ ] Establish contributor/reviewer expectations for verified records.
 - [ ] Document support lifecycle and deprecation policy.
 
+## Release readiness gate
+
+Agent Atlas is **not considered fully ready for broad use** until all of the following are true:
+
+1. **Portable workflow tested:** run the handoff scenarios against at least three unrelated host products (including one general-purpose assistant and two coding-agent surfaces) and at least two real project types. Record product versions, surface, task, outcome, and limitations.
+2. **Platform claims scoped:** every positive capability claim has official feature-level evidence; exact product surfaces and minimum versions are recorded where known. Unspecified surfaces remain explicitly unknown.
+3. **Recommendation quality:** entries marked `researching` are never presented as verified install recommendations. Any item proposed for installation must be verified for the exact upstream version, license, installation route, permissions, data flows, and rollback.
+4. **Versioned security reviews:** every `reviewed` or `concerns-found` record names the exact reviewed version, date, and scope. Missing permission/data-flow metadata is treated as unassessed.
+5. **Freshness:** stale evidence is detected automatically and reviewed before a release; no outdated compatibility or version claim is silently presented as current.
+6. **Approval and rollback:** acceptance tests confirm that no installer, credential grant, hook, service, or configuration write occurs before explicit approval, and that the proposed rollback is actionable.
+7. **Maintainer quality:** schema validation and tests pass across the supported Python matrix, and a tagged release documents versioning and migration policy.
+
+### Current readiness snapshot (2026-12-18)
+
+- 46 catalog records, 39 task capabilities, and 7 host-platform records.
+- 2 catalog records are verified; 44 remain research leads and are excluded from default install recommendations.
+- Structured permission classes and data flows exist for a small set of high-value records; most catalog entries remain unassessed in those fields.
+- Cross-agent acceptance scenarios are documented, but have not yet been executed across multiple real host products.
+- Freshness automation, broad platform coverage, and a tagged release remain open.
+
+Do not describe the repository as fully release-ready until every gate above is complete. A passing CI run validates repository consistency; it does not prove that every host integration works in a live environment.
+
 ## Non-goals
 
 - Installing Atlas itself as a prerequisite.
