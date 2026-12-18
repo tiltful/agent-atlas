@@ -72,6 +72,7 @@ class RegistryTests(unittest.TestCase):
             manifest["entrypoint"], manifest["instructions"], manifest["protocol"],
             *manifest["catalog"].values(), *manifest["capabilities"].values(), *manifest["platforms"].values(),
             *manifest["policy"].values(), manifest["adapters"], manifest["examples"],
+            manifest["discovery_sources"],
             manifest["context_discovery"], *manifest["host_entrypoints"].values(),
             manifest["records"]["platform_capability_dimensions"],
         ]
