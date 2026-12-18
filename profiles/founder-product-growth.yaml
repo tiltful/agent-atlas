@@ -10,7 +10,6 @@ capabilities:
   optional:
     - competitive-analysis-templates
     - perplexity-mcp
-    - firecrawl
     - frontend-design
     - ui-ux-pro-max
 
