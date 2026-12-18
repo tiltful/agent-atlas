@@ -5,6 +5,7 @@
 - **ID:** `firecrawl-mcp-server`
 - **Type:** integration
 - **Category:** research / web-search / browser-automation / mcp
+- **Capabilities:** `web-research`, `data-extraction`, `browser-automation`
 - **Status:** researching
 - **Upstream:** https://github.com/firecrawl/firecrawl-mcp-server
 - **License:** NOASSERTION (not independently confirmed)
