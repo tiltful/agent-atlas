@@ -36,7 +36,7 @@
           ]
         },
         {
-          "role": "domain-specialist",
+          "role": "technical-architect",
           "required": true,
           "phase": 2,
           "depends_on": [
@@ -48,7 +48,7 @@
           "required": true,
           "phase": 3,
           "depends_on": [
-            "domain-specialist"
+            "technical-architect"
           ]
         },
         {
@@ -118,6 +118,14 @@
         {
           "role": "domain-specialist",
           "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "performance-engineer",
+          "required": false,
           "phase": 2,
           "depends_on": [
             "task-planner"
@@ -234,6 +242,14 @@
           ]
         },
         {
+          "role": "browser-researcher",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
           "role": "data-analyst",
           "required": false,
           "phase": 3,
@@ -290,7 +306,7 @@
           ]
         },
         {
-          "role": "domain-specialist",
+          "role": "frontend-engineer",
           "required": true,
           "phase": 3,
           "depends_on": [
@@ -298,27 +314,27 @@
           ]
         },
         {
-          "role": "implementer",
+          "role": "accessibility-reviewer",
           "required": true,
           "phase": 4,
           "depends_on": [
-            "domain-specialist"
+            "frontend-engineer"
           ]
         },
         {
           "role": "test-engineer",
           "required": true,
-          "phase": 5,
+          "phase": 4,
           "depends_on": [
-            "implementer"
+            "frontend-engineer"
           ]
         },
         {
           "role": "code-reviewer",
           "required": false,
-          "phase": 5,
+          "phase": 4,
           "depends_on": [
-            "implementer"
+            "frontend-engineer"
           ]
         }
       ],
@@ -354,7 +370,7 @@
           ]
         },
         {
-          "role": "domain-specialist",
+          "role": "technical-architect",
           "required": true,
           "phase": 2,
           "depends_on": [
@@ -362,43 +378,51 @@
           ]
         },
         {
-          "role": "sre-incident-responder",
-          "required": false,
+          "role": "backend-engineer",
+          "required": true,
           "phase": 3,
           "depends_on": [
-            "domain-specialist"
+            "technical-architect"
           ]
         },
         {
-          "role": "implementer",
-          "required": true,
-          "phase": 4,
+          "role": "database-engineer",
+          "required": false,
+          "phase": 3,
           "depends_on": [
-            "domain-specialist"
+            "technical-architect"
+          ]
+        },
+        {
+          "role": "devops-engineer",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "technical-architect"
           ]
         },
         {
           "role": "test-engineer",
           "required": true,
-          "phase": 5,
+          "phase": 4,
           "depends_on": [
-            "implementer"
+            "backend-engineer"
           ]
         },
         {
           "role": "security-reviewer",
           "required": true,
-          "phase": 5,
+          "phase": 4,
           "depends_on": [
-            "implementer"
+            "backend-engineer"
           ]
         },
         {
           "role": "code-reviewer",
           "required": true,
-          "phase": 5,
+          "phase": 4,
           "depends_on": [
-            "implementer"
+            "backend-engineer"
           ]
         }
       ],
@@ -427,6 +451,14 @@
         {
           "role": "sre-incident-responder",
           "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "devops-engineer",
+          "required": false,
           "phase": 2,
           "depends_on": [
             "task-planner"
@@ -526,6 +558,77 @@
       "notes": [
         "Customer interviews and analytics must not be fabricated when unavailable.",
         "Separate observed demand from inferred opportunity."
+      ]
+    },
+    {
+      "id": "game-development",
+      "name": "Game development and 3D pipeline",
+      "summary": "Design and implement game systems or engine-ready 3D assets with focused validation.",
+      "match_capabilities": [
+        "game-development",
+        "3d-content-creation",
+        "game-asset-pipeline"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "researcher",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "game-engineer",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "3d-content-specialist",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "implementer",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "game-engineer"
+          ]
+        },
+        {
+          "role": "test-engineer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "game-engineer"
+          ]
+        },
+        {
+          "role": "code-reviewer",
+          "required": false,
+          "phase": 4,
+          "depends_on": [
+            "game-engineer"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Select the 3D role only when asset creation or export is in scope.",
+        "Verify exact engine version, target platform, and asset format before proposing tools."
       ]
     }
   ]
