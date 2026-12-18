@@ -28,7 +28,7 @@ For each requirement, record why it is needed, whether the active agent already 
 ## Phase C — candidate discovery
 
 1. Read `atlas.manifest.json` and the registry schemas.
-2. Translate task outcomes into one or more IDs from [the capability vocabulary](../registry/capabilities.json). Use aliases to map ordinary task language to canonical capabilities.
+2. Translate task outcomes into one or more IDs from [the capability vocabulary](../registry/capabilities.json). Use aliases to map ordinary task language to canonical capabilities; aliases currently include English and Russian phrases. Interpret the task semantically when no literal alias matches rather than treating that as proof that no capability exists.
 3. Search `registry/entries.json` by capability IDs, task concepts, categories, and tags.
 4. Open relevant catalog pages and follow canonical upstream URLs.
 5. Read the platform capability record for the exact target surface.
