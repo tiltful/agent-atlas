@@ -22,6 +22,7 @@ A positive claim must link to official documentation. A changelog or product pag
 | Gemini CLI | native | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 | GitHub Copilot | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | ChatGPT | native | unknown | native | native | unknown | unknown | native | native | native | native | native | unknown | native | native |
+| Aider | unknown | unknown | unknown | unknown | unknown | unknown | native | unknown | unknown | unknown | unknown | unknown | native | native |
 
 * Grok Build's persistent-memory claim is scoped to the Agent SDK in the machine-readable registry. The SDK's default journal is shared across sessions and users; review privacy implications before enabling it in multi-user deployments. Do not generalize this feature to the Agents Window or Terminal UI.
 
