@@ -49,7 +49,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 
 ## Project status
 
-The repository contains 52 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Ten host platforms have separate capability records. Atlas also defines 25 portable specialist role contracts and 9 task-oriented team patterns, with a plan-only CLI for matching task capabilities to team blueprints. The optional resolver can compare a supplied project inventory with native and installed capabilities, normalize capability aliases, require surface/version-scoped compatibility and explicit security metadata for human-review eligibility, rank dependency-aware candidates with explainable factors, and snapshot explicit selections in a metadata-only lockfile bound to the catalog and platform/capability inputs. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
+The repository contains 52 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Ten host platforms have separate capability records. Atlas also defines 25 portable specialist role contracts, 9 task-oriented team patterns, and 9 evidence-backed host adapters, with CLI commands for matching tasks to teams and inspecting host-specific agent formats. The optional resolver can compare a supplied project inventory with native and installed capabilities, normalize capability aliases, require surface/version-scoped compatibility and explicit security metadata for human-review eligibility, rank dependency-aware candidates with explainable factors, and snapshot explicit selections in a metadata-only lockfile bound to the catalog and platform/capability inputs. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
 
 ## Agent teams and subagents
 
@@ -75,6 +75,7 @@ The optional Python tools can search records, retrieve platform data, rank resea
     python scripts/atlas.py recommend --agent claude-code --task "Postgres schema migration" --include-researching --allow-unknown-compatibility
     python scripts/atlas.py show supabase-agent-skills
     python scripts/atlas.py teams --task "Research and implement a secure Postgres API"
+    python scripts/atlas.py adapters --platform claude-code --json
     python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
 
 Validate registry and documentation structure with:

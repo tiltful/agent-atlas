@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent Atlas host adapter registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "updated_on",
+    "description",
+    "adapters"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-agent-adapters"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "updated_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "support",
+          "file_format",
+          "project_location",
+          "user_location",
+          "file_pattern",
+          "frontmatter_fields",
+          "tool_access_model",
+          "tool_defaults",
+          "delegation_scope",
+          "limitations",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "support": {
+            "enum": [
+              "native",
+              "surface-specific",
+              "unknown"
+            ]
+          },
+          "file_format": {
+            "enum": [
+              "markdown-yaml-frontmatter",
+              "yaml-recipe",
+              "runtime-delegation",
+              "none",
+              "toml-agent"
+            ]
+          },
+          "project_location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user_location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_pattern": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "frontmatter_fields": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "tool_access_model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tool_defaults": {
+            "type": "string",
+            "minLength": 1
+          },
+          "delegation_scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "config_fields": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

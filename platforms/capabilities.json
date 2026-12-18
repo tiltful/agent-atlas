@@ -1,7 +1,7 @@
 {
   "format": "agent-atlas-platform-capabilities",
   "format_version": 1,
-  "checked_on": "2026-12-18",
+  "checked_on": "2026-12-19",
   "capability_dimensions": [
     "skills",
     "subagents",
@@ -174,13 +174,12 @@
           ]
         },
         "subagents": {
-          "support": "unknown",
-          "details": "Work can carry out multi-step tasks using tools and connected apps, but a user-facing subagent delegation interface or portable subagent format is not established in the current official documentation.",
+          "support": "native",
+          "details": "Official documentation now describes hosted ChatGPT subagent workflows for eligible accounts. Users can request parallel subagents explicitly at most intelligence levels; eligible Ultra sessions can delegate proactively. Subagents run in the hosted ChatGPT environment and use tools available to the parent chat; this is not a persistent custom-agent file format.",
           "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
-            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+            "https://developers.openai.com/codex/agent-configuration/subagents"
           ]
         },
         "mcp": {
@@ -298,13 +297,12 @@
           ]
         },
         "parallel_execution": {
-          "support": "unknown",
-          "details": "Work can execute longer multi-step tasks and scheduled tasks, but explicit parallel subagent orchestration and user-controlled parallel worker limits are not established in the cited docs.",
+          "support": "native",
+          "details": "Official ChatGPT subagent workflows support parallel delegated agents for eligible accounts. Most intelligence levels require explicit user request; eligible Ultra sessions can delegate proactively.",
           "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
-            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+            "https://developers.openai.com/codex/agent-configuration/subagents"
           ]
         },
         "worktree_isolation": {
@@ -683,11 +681,19 @@
           ]
         },
         "subagents": {
-          "support": "unknown",
-          "details": "Do not infer a general CLI subagent feature from long-running task or multi-thread product descriptions.",
-          "scope": "platform",
+          "support": "native",
+          "details": "Current Codex releases document subagent workflows in the Codex app, CLI, and IDE extension. Custom agents use standalone TOML files in .codex/agents/ (project) or ~/.codex/agents/ (personal). They inherit parent permissions, provider, and MCP servers; custom agent files cannot override sandbox or approval settings. Multi-agent tools are enabled by default unless disabled in [agents].",
+          "scope": "surface-specific",
           "minimum_version": null,
-          "evidence": []
+          "evidence": [
+            "https://developers.openai.com/codex/agent-configuration/subagents",
+            "https://developers.openai.com/codex/config-sample"
+          ],
+          "surfaces": [
+            "Codex app",
+            "CLI",
+            "IDE extension"
+          ]
         },
         "mcp": {
           "support": "native",
@@ -763,11 +769,12 @@
         },
         "parallel_execution": {
           "support": "native",
-          "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
-          "scope": "platform",
+          "details": "Codex can run multiple subagents in parallel and consolidate results; this is separate from Git worktree isolation. Concurrent thread limits are configurable under [agents].",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex"
+            "https://developers.openai.com/codex/agent-configuration/subagents",
+            "https://developers.openai.com/codex/config-sample"
           ]
         },
         "worktree_isolation": {

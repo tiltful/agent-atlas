@@ -11,24 +11,24 @@ This file is a human-readable view of `platforms/capabilities.json`. The JSON re
 
 A positive claim must link to official documentation. A changelog or product page can establish that a feature exists, but does not automatically establish version coverage, availability on every surface, or parity across products. Exact versions are left unset until an explicit minimum version is documented.
 
-## Snapshot (checked 2026-12-18)
+## Snapshot (checked 2026-12-19)
 
 | Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project instructions | Persistent memory | Sandbox / permissions | Parallel execution | Worktree isolation | SDK / programmatic | Configuration | Surfaces |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aider | unknown | unknown | unknown | unknown | unknown | unknown | native | unknown | unknown | unknown | unknown | unknown | native | native |
 | Cline | native | native | native | native | native | native | native | unknown | native | native | unknown | native | native | native |
 | Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native | native |
-| OpenAI Codex | native | unknown | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
+| OpenAI Codex | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | Goose | native | native | native | native | native | native | native | native | native | native | unknown | unknown | native | native |
 | OpenCode | native | native | native | native | unknown | native | native | unknown | native | native | unknown | native | native | native |
 | Grok Build (legacy ID: cursor) | native | native | native | unknown | native | native | native | native* | native | native | unknown | native | native | native |
 | Gemini CLI | native | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 | GitHub Copilot | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
-| ChatGPT | native | unknown | native | native | unknown | unknown | native | native | native | native | native | unknown | native | native |
+| ChatGPT | native | native | native | native | unknown | unknown | native | native | native | native | unknown | unknown | native | native |
 
 * Grok Build's persistent-memory claim is scoped to the Agent SDK in the machine-readable registry. The SDK's default journal is shared across sessions and users; review privacy implications before enabling it in multi-user deployments. Do not generalize this feature to the Agents Window or Terminal UI.
 
-Cline's subagent capability is limited to CLI and Desktop; subagents do not receive MCP tools, and approving spawn_agent authorizes their later tool calls. Cline CLI currently documents auto-approval as enabled by default. Its plugin and hook authoring surfaces are SDK-related, not equivalent to IDE extension support. Goose's permission modes include autonomous operation by default; neither platform's tool approval controls should be mistaken for OS-level sandboxing.
+Codex subagents are now documented for the Codex app, CLI, and IDE extension, with custom TOML agents in project `.codex/agents/` and user `~/.codex/agents/`. They inherit parent sandbox/approval settings, so custom agent prompts do not create an independent permission boundary. ChatGPT documents hosted subagent workflows for eligible accounts; explicit delegation is required at most intelligence levels, while eligible Ultra sessions may delegate proactively. This does not establish a persistent ChatGPT custom-agent file format.\n\nCline's subagent capability is limited to CLI and Desktop; subagents do not receive MCP tools, and approving spawn_agent authorizes their later tool calls. Cline CLI currently documents auto-approval as enabled by default. Its plugin and hook authoring surfaces are SDK-related, not equivalent to IDE extension support. Goose's permission modes include autonomous operation by default; neither platform's tool approval controls should be mistaken for OS-level sandboxing.
 
 ## Evidence and details
 

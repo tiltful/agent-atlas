@@ -24,6 +24,26 @@ def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
 class AtlasCliTests(unittest.TestCase):
 
 
+
+    def test_adapters_lists_documented_host_formats(self):
+        result = run_cli("adapters", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["format"], "agent-atlas-agent-adapters")
+        self.assertIn("claude-code", [item["id"] for item in data["adapters"]])
+        self.assertIn("cline", [item["id"] for item in data["adapters"]])
+
+    def test_adapters_filters_by_platform(self):
+        result = run_cli("adapters", "--platform", "gemini-cli", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual([item["id"] for item in data["adapters"]], ["gemini-cli"])
+
+    def test_adapters_rejects_unknown_platform(self):
+        result = run_cli("adapters", "--platform", "not-a-platform", "--json")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown platform adapter", result.stderr)
+
     def test_teams_no_match_returns_stable_schema_valid_output(self):
         result = run_cli("teams", "--task", "a task with no capability aliases", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)

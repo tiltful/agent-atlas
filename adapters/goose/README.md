@@ -18,7 +18,8 @@ Official documentation:
 - Global hints: ~/.config/goose/.goosehints.
 - Cross-agent instruction files such as AGENTS.md can be included through the CONTEXT_FILE_NAMES environment variable; do not assume they are loaded unless configured.
 - Skills: .agents/skills/<name>/SKILL.md; legacy .goose/skills/ and selected Claude skill paths are also discovered.
-- Custom agents: .agents/agents/<name>.md and ~/.agents/agents/<name>.md.
+- Custom agents: `.agents/agents/<name>.md` and `~/.agents/agents/<name>.md`; these are reusable role definitions that can be delegated to when delegation tools are available.
+- Recipes: separate YAML workflow packages for repeatable steps, parameters, and extension configuration. Include the `summon` platform extension in an explicit extension list when a recipe needs delegation.
 - Plugins: project .agents/plugins/<name>/ or user ~/.agents/plugins/<name>/.
 - Plugin hooks: hooks/hooks.json; hook commands execute locally.
 - Memory extension: project .goose/memory/ or global ~/.config/goose/memory/.

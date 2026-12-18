@@ -149,6 +149,33 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(manifest["host_entrypoints"]["goose"], ".goosehints")
 
 
+
+    def test_agent_adapter_registry_matches_schema_and_platforms(self):
+        adapters = load_json("agents/adapters.json")
+        schema = load_json("schemas/agent-adapters.schema.json")
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(adapters)), [])
+        platform_ids = {item["id"] for item in load_json("platforms/capabilities.json")["platforms"]}
+        adapter_ids = [item["id"] for item in adapters["adapters"]]
+        self.assertEqual(len(adapter_ids), len(set(adapter_ids)))
+        self.assertTrue(set(adapter_ids).issubset(platform_ids))
+        cline = next(item for item in adapters["adapters"] if item["id"] == "cline")
+        self.assertEqual(cline["file_format"], "runtime-delegation")
+        self.assertIsNone(cline["project_location"])
+        gemini = next(item for item in adapters["adapters"] if item["id"] == "gemini-cli")
+        self.assertIn("tools", gemini["frontmatter_fields"])
+        self.assertIn("inherits all tools", gemini["tool_defaults"])
+        goose = next(item for item in adapters["adapters"] if item["id"] == "goose")
+        self.assertEqual(goose["file_format"], "markdown-yaml-frontmatter")
+        self.assertEqual(goose["project_location"], ".agents/agents/")
+        self.assertIn("cursor", adapter_ids)
+        codex = next(item for item in adapters["adapters"] if item["id"] == "codex")
+        self.assertEqual(codex["file_format"], "toml-agent")
+        self.assertIn("developer_instructions", codex["config_fields"])
+        chatgpt = next(item for item in adapters["adapters"] if item["id"] == "chatgpt")
+        self.assertEqual(chatgpt["file_format"], "runtime-delegation")
+        self.assertIsNone(chatgpt["project_location"])
+
     def test_agent_role_registry_matches_schema_and_capability_vocabulary(self):
         roles = load_json("agents/roles.json")
         schema = load_json("schemas/agent-roles.schema.json")
