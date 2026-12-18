@@ -26,7 +26,7 @@ Recommend candidates from a task description:
     python scripts/atlas.py recommend --agent claude-code --task "Postgres schema migration"
     python scripts/atlas.py recommend --agent claude-code --task "Нужны миграции базы данных PostgreSQL" --include-researching --allow-unknown-compatibility
 
-The recommendation command maps ordinary English or Russian task language to aliases in [the capability vocabulary](../registry/capabilities.json), then combines those matches with keyword matches, catalog status, host compatibility, and security-review metadata. It returns matched capability IDs so the retrieval rationale is visible.
+The recommendation command accepts stable platform IDs or product aliases (for example, `cursor` or `grok-build`) and maps ordinary English or Russian task language to aliases in [the capability vocabulary](../registry/capabilities.json), then combines those matches with keyword matches, catalog status, host compatibility, and security-review metadata. It returns matched capability IDs so the retrieval rationale is visible.
 
 By default, recommendations exclude non-verified records and unknown compatibility. The opt-in flags include research leads or unknown compatibility in the results; they do not upgrade the record's status or prove suitability. The ranking is heuristic retrieval, not semantic reasoning, an endorsement, or a security assessment. The consuming agent must inspect the project, host, and current upstream sources.
 
@@ -38,6 +38,7 @@ Inspect host platforms:
 
     python scripts/atlas.py platforms
     python scripts/atlas.py capabilities claude-code
+python scripts/atlas.py capabilities grok-build
 
 Generate a review-only plan:
 
