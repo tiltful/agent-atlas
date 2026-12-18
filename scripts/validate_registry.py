@@ -436,7 +436,7 @@ def validate_agent_adapter_registry() -> int:
         if file_format == "runtime-delegation":
             if adapter.get("project_location") is not None or adapter.get("file_pattern") is not None:
                 fail(f"agent adapter {adapter_id}: runtime-only adapter must not claim a persistent file location")
-        elif file_format in {"markdown-yaml-frontmatter", "yaml-recipe"}:
+        elif file_format in {"markdown-yaml-frontmatter", "yaml-recipe", "toml-agent"}:
             if not adapter.get("project_location") or not adapter.get("file_pattern"):
                 fail(f"agent adapter {adapter_id}: file-backed adapter requires a project location and file pattern")
         if file_format == "markdown-yaml-frontmatter" and not adapter.get("frontmatter_fields"):
