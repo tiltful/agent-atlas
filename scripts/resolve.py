@@ -167,18 +167,20 @@ def assess_candidate(
         age_days = (today - date.fromisoformat(checked)).days
     except (TypeError, ValueError):
         cautions.append("last_checked is missing or invalid")
-    if age_days is not None:
-        if age_days < 0:
-            score_parts["freshness"] = -20
-            cautions.append("last_checked is future-dated")
-        elif age_days > 180:
-            score_parts["freshness"] = -20
-            cautions.append(f"catalog evidence is {age_days} days old")
-        elif age_days > 90:
-            score_parts["freshness"] = -10
-            cautions.append(f"catalog evidence is {age_days} days old")
-        else:
-            score_parts["freshness"] = 0
+    evidence_fresh = age_days is not None and 0 <= age_days <= 90
+    if age_days is None:
+        score_parts["freshness"] = -20
+    elif age_days < 0:
+        score_parts["freshness"] = -20
+        cautions.append("last_checked is future-dated")
+    elif age_days > 180:
+        score_parts["freshness"] = -20
+        cautions.append(f"catalog evidence is {age_days} days old")
+    elif age_days > 90:
+        score_parts["freshness"] = -10
+        cautions.append(f"catalog evidence is {age_days} days old")
+    else:
+        score_parts["freshness"] = 0
     maintenance = entry.get("maintenance") or {}
     if maintenance.get("archived") is True:
         score_parts["maintenance"] = -100
@@ -207,6 +209,19 @@ def assess_candidate(
         cautions.append(f"compatibility is not verified for the exact host version: {host_version}")
     if status != "verified":
         cautions.append(f"catalog status is {status}; this is a research lead")
+    security_review_fresh = review == "not-applicable"
+    if review == "reviewed":
+        reviewed_on = security.get("reviewed_on")
+        try:
+            review_age = (today - date.fromisoformat(reviewed_on)).days
+            security_review_fresh = 0 <= review_age <= 90
+        except (TypeError, ValueError):
+            security_review_fresh = False
+        if not security_review_fresh:
+            score_parts["security_review_freshness"] = -20
+            cautions.append("security review date is missing, future-dated, or older than 90 days")
+        else:
+            score_parts["security_review_freshness"] = 0
     if review == "concerns-found":
         cautions.append("security review found concerns; do not install routinely")
 
@@ -223,6 +238,8 @@ def assess_candidate(
         and (host_surface is None or surface_scoped)
         and (host_version is None or version_scoped)
         and review in {"reviewed", "not-applicable"}
+        and evidence_fresh
+        and security_review_fresh
         and permissions_assessed
         and data_flows_assessed
         and entry.get("license") not in (None, "", "NOASSERTION")
