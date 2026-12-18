@@ -2,6 +2,10 @@
 
 Adapters capture only the differences that matter when integrating a portable capability with a particular host. They are not separate catalogs and do not imply that every upstream component works on every platform.
 
+## Shared context-file discovery
+
+Before recommending or creating project instruction files, consult [project context discovery](../docs/project-context-discovery.md). It documents host-specific filenames, scoped rules, skills, agents, prompts, hooks, MCP configuration, and memory. Prefer the existing shared `AGENTS.md` where supported; add thin host-specific entry points only where the host requires them.
+
 ## Platform guides
 
 - [Claude Code](claude-code/README.md)
