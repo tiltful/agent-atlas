@@ -15,7 +15,7 @@ Atlas is a knowledge base, not a runtime or installer. Do not require its CLI or
 3. Identify the actual host product, surface, version, enabled tools, integrations, and native capabilities from runtime evidence.
 4. Translate the task into required outcomes. Use the capability vocabulary in registry/capabilities.json to discover relevant records; distinguish task capability from component type.
 5. Compare requirements with existing native and installed capabilities. Exclude duplicates and project-local solutions that already solve the need.
-6. Search Atlas, verify promising candidates against current canonical upstream documentation, and search authoritative external sources if Atlas has no suitable option.
+6. Search Atlas, then use [the federated discovery source map](docs/discovery-sources.md) to search the target host's official marketplace, domain-specific registries, package indexes, and upstream projects. Search by task outcome and integration form (skill, agent, plugin, MCP, CLI, editor API, asset, or project-local script), not by popularity or filename alone. Verify promising candidates against current canonical upstream documentation, and continue beyond the listed sources when they do not cover the task.
 7. Compare compatibility for the exact host surface, version, permissions, data exposure, license, maintenance, operational cost, conflicts, and removal path. Mark unknowns explicitly.
 8. Present the smallest justified plan, including rejected alternatives and exact proposed changes.
 9. Do not install, execute installers, change configuration, add credentials/scopes, enable hooks, or transmit private project data until the user approves those concrete actions.
