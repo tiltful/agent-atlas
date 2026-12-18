@@ -73,7 +73,7 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 - 52 catalog records, 39 task capabilities, and 10 host-platform records.
 - 2 catalog records are marked verified; 50 remain research leads and are excluded from default install recommendations.
 - Structured permission classes and data flows exist for a limited set of high-value records; most catalog entries remain unassessed in those fields.
-- The resolver now supports project inventory, native/installed capability coverage, explainable gap candidate ranking, and metadata-only selection snapshots.
+- The resolver supports project inventory, canonical capability aliases, native/installed capability coverage, surface/version-scoped compatibility, explicit security metadata gates, candidate dependency/conflict visibility, and metadata-only selection snapshots bound to catalog/platform/capability input digests.
 - A weekly workflow generates date-based catalog and security-review freshness reports. It does not yet verify semantic changes in upstream sources.
 - Cross-agent acceptance scenarios are documented, but have not yet been executed across multiple real host products.
 - Dependency/conflict optimization, immutable upstream pins, broad platform coverage, and a tagged release remain open.
