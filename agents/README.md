@@ -10,7 +10,7 @@ This directory defines **what specialist agents should do** and **how to compose
 - [Host adapter guide](../docs/agent-adapters.md) — host-specific formats, tool permissions, and current limitations.
 - [Role schema](../schemas/agent-roles.schema.json) and [team schema](../schemas/agent-teams.schema.json).
 
-The current registry contains 25 portable role contracts, 9 task-team patterns, and 7 host adapter mappings. See [live host acceptance scenarios](../docs/agent-team-acceptance-tests.md) before treating delegation as tested.
+The current registry contains 25 portable role contracts, 9 task-team patterns, and 9 host adapter mappings. See [live host acceptance scenarios](../docs/agent-team-acceptance-tests.md) before treating delegation as tested.
 
 Roles are blueprints, not executable subagents. A host must document and expose a real subagent/custom-agent mechanism before the orchestrator can spawn one. If it does not, the primary agent should execute the same role sequence itself, request a manual handoff, or explain the limitation.
 
