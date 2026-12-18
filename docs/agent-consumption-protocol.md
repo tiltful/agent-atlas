@@ -42,6 +42,10 @@ For each requirement, record why it is needed, whether the active agent already 
 
 These are selection heuristics, not universal support claims. Confirm that the active host exposes the chosen mechanism on the exact product surface and version. One package may contain several mechanisms; inspect its actual contents rather than inferring them from its name.
 
+### Decide whether to delegate
+
+For tasks with separable workstreams, meaningful parallelism, or a need for independent review, consult [the agent roles and team patterns](agent-teams.md). The primary agent remains the orchestrator and chooses the smallest useful team. Confirm subagent support, context isolation, available tools, and approval behavior for the exact host surface before spawning. If unsupported or unknown, perform the role sequence in the primary context or provide a manual handoff; do not claim a subagent was run. Use bounded briefs and keep the default delegation depth to one.
+
 ## Phase C — candidate discovery
 
 1. Read `atlas.manifest.json` and the registry schemas.
