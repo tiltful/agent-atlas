@@ -31,7 +31,8 @@ The table is a discovery checklist, not a universal support guarantee. Check the
 | GitHub Copilot | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`, `.github/agents/*.md`, `.github/prompts/*.prompt.md` | Repository-wide instructions, path-specific instructions, custom agents, and prompt files are distinct. Support differs by IDE and Copilot surface. |
 | Cursor / Grok Build | `AGENTS.md`; Agents Window: `.cursor/rules/*.mdc`; Terminal UI: `.grok/rules/*.md` | Agents Window and Terminal UI rule formats differ. A plain `.md` in `.cursor/rules` is not an Agents Window `.mdc` rule. The Terminal UI also reads `AGENTS.md`, `AGENT.md`, `CLAUDE.md`, and `CLAUDE.local.md`. |
 | OpenCode | `AGENTS.md` in the workspace and nested directories; global OpenCode `AGENTS.md`; configured `instructions` entries | If no `AGENTS.md` exists in a directory, OpenCode can fall back to `CLAUDE.md`; a directory's `AGENTS.md` takes precedence. The `instructions` setting can add files, globs, or URLs alongside discovered files. |
-| Cline | `.clinerules/`, `.cline/rules/`, and `AGENTS.md` | Cline also recognizes selected Cursor and Windsurf legacy rule formats. |
+| Cline | `.clinerules/`, `.cline/rules/`, `AGENTS.md`, `~/.agents/AGENTS.md` | Cline also recognizes selected Cursor and Windsurf legacy rule formats. Skills use `SKILL.md` packages; check the target Cline surface before assuming identical discovery behavior. |
+| Goose | `.goosehints`, `AGENTS.md` (when included via `CONTEXT_FILE_NAMES`) | `.goosehints` supports global, project, and nested directory context; the Developer extension must be enabled. Skills, agents, plugins, hooks, and memory use separate `.agents/` and `.goose/` paths. |
 | Aider | `CONVENTIONS.md` or another read-only instruction file, configured through `.aider.conf.yml` (`read:`) | Aider's conventions file is included explicitly; do not assume automatic AGENTS.md discovery. |
 | Devin Local | `AGENTS.md`, `.devin/rules/*.md`, `.devin/global_rules.md` | Rule triggers and loading behavior are Devin-specific; imported Windsurf paths are compatibility behavior, not a general standard. |
 
@@ -79,4 +80,6 @@ Inspect these when relevant; they are not all instruction files.
 - `GEMINI.md` imports the shared entry points for Gemini CLI's default context filename.
 - `.github/copilot-instructions.md` provides the small Copilot-specific entry point.
 - `.aider.conf.yml` explicitly loads the shared instructions for Aider.
+- `.goosehints` is Goose's default project context file and points back to the shared instructions.
+- Cline reads `AGENTS.md` directly; no separate `.clinerules/` wrapper is needed for this repository.
 - No root `CLAUDE.md` is needed: current Claude Code documentation supports using repository `AGENTS.md` as project instructions. Add Claude-specific rules only if a real Claude-only requirement appears.

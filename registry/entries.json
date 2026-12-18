@@ -3157,5 +3157,170 @@
       "game-development",
       "game-asset-pipeline"
     ]
+  },
+  {
+    "id": "cline",
+    "name": "Cline",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "coding-agents"
+    ],
+    "summary": "Open-source coding-agent ecosystem with IDE extensions, CLI, Desktop, SDK, skills, project rules, MCP, plugins, and surface-specific subagents.",
+    "upstream": "https://github.com/cline/cline",
+    "license": "Apache-2.0",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "cline",
+      "coding-agent",
+      "skills",
+      "rules",
+      "mcp",
+      "subagents",
+      "sdk",
+      "plugins",
+      "hooks"
+    ],
+    "compatibility": {},
+    "install": {
+      "method": "official-ide-extension-or-cli",
+      "instructions": "https://docs.cline.bot/usage/cli-overview",
+      "prerequisites": [
+        "Cline IDE extension, Desktop, or CLI according to the intended surface",
+        "Node.js 22 or later for the Cline SDK"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Cline can execute shell commands, modify files, and call MCP servers. CLI auto-approval can run autonomously; SDK tool policies default unlisted tools to enabled and auto-approved. Review MCP servers and SDK plugins, and configure explicit approval for shell and write tools."
+    },
+    "maintenance": {
+      "latest_release": "v4.1.30",
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Latest GitHub release observed v4.1.30, published 2026-12-16. Cline's documentation notes a Replit transition; re-check current product and service lifecycle before adopting hosted features."
+    },
+    "evidence": [
+      "https://docs.cline.bot/",
+      "https://docs.cline.bot/features/skills",
+      "https://docs.cline.bot/features/subagents",
+      "https://docs.cline.bot/customization/cline-rules",
+      "https://docs.cline.bot/mcp/mcp-overview",
+      "https://docs.cline.bot/sdk/overview",
+      "https://docs.cline.bot/sdk/plugins",
+      "https://docs.cline.bot/sdk/guides/permission-handling",
+      "https://github.com/cline/cline/releases/tag/v4.1.30"
+    ],
+    "capabilities": [
+      "agent-platform"
+    ]
+  },
+  {
+    "id": "goose",
+    "name": "Goose",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "terminal-coding-agents",
+      "desktop-coding-agents"
+    ],
+    "summary": "Open-source, model-agnostic coding agent with skills, custom agents, MCP-based extensions, plugins, hooks, recipes, and persistent memory.",
+    "upstream": "https://goose-docs.ai/docs/",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "goose",
+      "coding-agent",
+      "skills",
+      "agents",
+      "mcp",
+      "extensions",
+      "plugins",
+      "hooks",
+      "recipes",
+      "memory"
+    ],
+    "compatibility": {},
+    "install": {
+      "method": "official-desktop-or-cli-installation",
+      "instructions": "https://goose-docs.ai/docs/getting-started/installation",
+      "prerequisites": [
+        "goose CLI or Desktop",
+        "A configured model provider or supported local model"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Completely Autonomous mode is the default and allows file modification/deletion and extension use without approval. Plugins can execute local hook commands, and MCP extensions expose external tools. Prefer Manual Approval or Smart Approval for untrusted projects and inspect plugin scripts before enabling."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Official documentation and product surfaces were checked on 2026-12-18; a current release tag and repository license were not independently established in this pass."
+    },
+    "evidence": [
+      "https://goose-docs.ai/docs/guides/context-engineering/",
+      "https://goose-docs.ai/docs/guides/context-engineering/using-goosehints",
+      "https://goose-docs.ai/docs/guides/context-engineering/using-skills/",
+      "https://goose-docs.ai/docs/guides/context-engineering/custom-agents",
+      "https://goose-docs.ai/docs/guides/context-engineering/plugins",
+      "https://goose-docs.ai/docs/guides/context-engineering/hooks",
+      "https://goose-docs.ai/docs/getting-started/using-extensions",
+      "https://goose-docs.ai/docs/mcp/memory-mcp",
+      "https://goose-docs.ai/docs/guides/managing-tools/goose-permissions"
+    ],
+    "capabilities": [
+      "agent-platform"
+    ]
+  },
+  {
+    "id": "aider",
+    "name": "Aider",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "terminal-coding-agents"
+    ],
+    "summary": "Open-source terminal-based AI pair programmer with repository-aware editing, CLI commands, and explicitly configured read-only context files.",
+    "upstream": "https://github.com/Aider-AI/aider",
+    "license": "Apache-2.0",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "aider",
+      "terminal-agent",
+      "coding-agent",
+      "conventions",
+      "context-files",
+      "cli"
+    ],
+    "compatibility": {},
+    "install": {
+      "method": "official-cli-installation",
+      "instructions": "https://aider.chat/docs/install.html"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Aider reads project files and can execute code-editing workflows in the local repository. Review command execution settings, model/provider data handling, and all explicitly loaded context files."
+    },
+    "maintenance": {
+      "latest_release": "v0.86.0",
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Latest GitHub release observed v0.86.0 from 2025-08-09; repository last pushed 2026-05-22. Re-check maintenance and provider compatibility before long-term adoption."
+    },
+    "evidence": [
+      "https://aider.chat/docs/usage/conventions.html",
+      "https://aider.chat/docs/config/aider_conf.html",
+      "https://aider.chat/docs/usage/commands.html",
+      "https://github.com/Aider-AI/aider",
+      "https://github.com/Aider-AI/aider/releases/tag/v0.86.0"
+    ],
+    "capabilities": [
+      "agent-platform"
+    ]
   }
 ]

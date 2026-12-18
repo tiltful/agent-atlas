@@ -15,6 +15,8 @@ Before recommending or creating project instruction files, consult [project cont
 - [Gemini CLI](gemini-cli/README.md)
 - [GitHub Copilot](github-copilot/README.md)
 - [Aider](aider/README.md)
+- [Cline](cline/README.md)
+- [Goose](goose/README.md)
 
 ## Shared integration procedure
 

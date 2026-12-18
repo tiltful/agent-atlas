@@ -56,7 +56,9 @@
     "cursor-and-grok-build": "AGENTS.md",
     "gemini-cli": "GEMINI.md",
     "github-copilot": ".github/copilot-instructions.md",
-    "aider": ".aider.conf.yml"
+    "aider": ".aider.conf.yml",
+    "cline": "AGENTS.md",
+    "goose": ".goosehints"
   },
   "discovery_sources": "docs/discovery-sources.md"
 }
