@@ -2,7 +2,7 @@
 
 > Open-source model-agnostic agent with skills, custom agents, MCP-based extensions, plugins, hooks, recipes, and persistent memory.
 
-- **ID:** goose
+- **ID:** `goose`
 - **Type:** agent
 - **Category:** Agent platforms / Terminal and desktop agents
 - **Capabilities:** `agent-platform`
