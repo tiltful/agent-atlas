@@ -2,6 +2,7 @@
 
 - **ID:** `official-mcp-registry`
 - **Type:** Public registry / discovery integration
+- **Capabilities:** `mcp-discovery`
 - **Status:** Researching
 - **Upstream:** https://registry.modelcontextprotocol.io/
 - **License:** NOASSERTION
