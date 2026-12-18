@@ -250,6 +250,8 @@ def validate_manifest() -> bool:
         *manifest.get("policy", {}).values(),
         manifest.get("adapters"),
         manifest.get("examples"),
+        manifest.get("context_discovery"),
+        *manifest.get("host_entrypoints", {}).values(),
         manifest.get("records", {}).get("platform_capability_dimensions"),
     ]
     for relative in paths:
