@@ -4,10 +4,10 @@
 
 Agent Atlas has four layers:
 
-1. **Discovery layer** — human-readable catalog pages and searchable metadata.
-2. **Knowledge layer** — normalized records describing capabilities, sources, compatibility, and evidence.
-3. **Selection layer** — profiles and future tooling for matching capabilities to a project, agent, and task.
-4. **Integration layer** — adapters and installation guidance for supported agents.
+1. **Discovery layer** — task-oriented capability vocabulary, human-readable catalog pages, and searchable metadata.
+2. **Knowledge layer** — normalized records describing component type, capabilities provided, upstream sources, compatibility, and evidence.
+3. **Selection layer** — the consuming agent maps task outcomes to capability IDs, compares them with existing host/project functionality, and filters candidates.
+4. **Integration layer** — platform capability records and adapters describe concrete installation/configuration differences.
 
 ## Core distinction: capability vs. integration
 
@@ -27,7 +27,7 @@ The primary user journey does not require the CLI or a running Atlas service. An
 6. Present a minimal plan and request approval before side effects.
 7. Use the host's native tools to install and verify only approved items.
 
-The detailed contract is [the agent-consumption protocol](agent-consumption-protocol.md).
+The controlled capability IDs and task-language aliases live in [registry/capabilities.json](../registry/capabilities.json). The detailed contract is [the agent-consumption protocol](agent-consumption-protocol.md).
 
 ## Source of truth
 
@@ -44,12 +44,13 @@ The detailed contract is [the agent-consumption protocol](agent-consumption-prot
 1. Inspect the target repository and identify stack, languages, tooling, architecture, constraints, and task.
 2. Identify the target agent and its version/capabilities.
 3. Convert the request into capability requirements.
-4. Search the registry and rank candidates by relevance, compatibility, maintenance, evidence quality, security, and cost.
-5. Resolve prerequisites and conflicts.
-6. Present a proposed plan with reasons and risks.
-7. Require explicit approval before installing or changing project configuration.
-8. Install only selected items and verify the result.
-9. Record the selected versions and configuration in a lockfile.
+4. Map task language to the controlled capability vocabulary, then search the registry for matching records. Search outside Atlas when no useful candidate exists.
+5. Filter and rank candidates by relevance, compatibility, maintenance, evidence quality, security, and cost.
+6. Resolve prerequisites and conflicts.
+7. Present a proposed plan with reasons and risks.
+8. Require explicit approval before installing or changing project configuration.
+9. Install only selected items and verify the result.
+10. Record the selected versions and configuration where useful; a future lockfile is optional.
 
 ## Non-goals
 
