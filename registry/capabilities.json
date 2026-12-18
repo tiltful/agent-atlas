@@ -13,7 +13,11 @@
         "agent platform",
         "ai agent",
         "cli agent",
-        "ide agent"
+        "ide agent",
+        "кодовый агент",
+        "платформа агента",
+        "среда агента",
+        "ии агент"
       ]
     },
     {
@@ -26,7 +30,12 @@
         "install skills",
         "skill registry",
         "skill marketplace",
-        "skill package manager"
+        "skill package manager",
+        "поиск навыков",
+        "найти навыки",
+        "каталог навыков",
+        "установка навыков",
+        "поиск скиллов"
       ]
     },
     {
@@ -37,7 +46,10 @@
         "portable skills",
         "cross agent skills",
         "skill format",
-        "skills compatibility"
+        "skills compatibility",
+        "переносимость навыков",
+        "совместимость навыков",
+        "кроссплатформенные навыки"
       ]
     },
     {
@@ -50,7 +62,11 @@
         "proofreading",
         "humanize text",
         "natural writing",
-        "rewrite"
+        "rewrite",
+        "написание текстов",
+        "редактирование текста",
+        "вычитка",
+        "улучшение текста"
       ]
     },
     {
@@ -63,7 +79,11 @@
         "online research",
         "search the web",
         "deep research",
-        "source research"
+        "source research",
+        "поиск в интернете",
+        "веб поиск",
+        "исследование в интернете",
+        "поиск источников"
       ]
     },
     {
@@ -76,7 +96,11 @@
         "crawl websites",
         "content extraction",
         "extract web pages",
-        "site mapping"
+        "site mapping",
+        "парсинг сайтов",
+        "скрейпинг",
+        "извлечение данных",
+        "сбор данных с сайтов"
       ]
     },
     {
@@ -88,7 +112,11 @@
         "competitive analysis",
         "competitor research",
         "market intelligence",
-        "competitive intelligence"
+        "competitive intelligence",
+        "анализ конкурентов",
+        "конкурентный анализ",
+        "исследование конкурентов",
+        "анализ рынка"
       ]
     },
     {
@@ -101,7 +129,11 @@
         "user research",
         "customer interviews",
         "customer insights",
-        "voice of customer"
+        "voice of customer",
+        "исследование пользователей",
+        "отзывы клиентов",
+        "анализ отзывов",
+        "обратная связь клиентов"
       ]
     },
     {
@@ -113,7 +145,10 @@
         "feature ideas",
         "opportunity discovery",
         "problem discovery",
-        "product opportunities"
+        "product opportunities",
+        "продуктовые гипотезы",
+        "поиск возможностей продукта",
+        "поиск проблем пользователей"
       ]
     },
     {
@@ -126,7 +161,10 @@
         "roadmap",
         "go to market",
         "gtm",
-        "product management"
+        "product management",
+        "продуктовая стратегия",
+        "приоритизация",
+        "дорожная карта продукта"
       ]
     },
     {
@@ -138,7 +176,9 @@
         "decision framework",
         "make a decision",
         "trade offs",
-        "decision support"
+        "decision support",
+        "помощь в принятии решений",
+        "анализ компромиссов"
       ]
     },
     {
@@ -151,7 +191,11 @@
         "acquisition",
         "conversion optimization",
         "retention",
-        "positioning"
+        "positioning",
+        "маркетинг",
+        "привлечение пользователей",
+        "конверсия",
+        "удержание пользователей"
       ]
     },
     {
@@ -165,7 +209,11 @@
         "design system",
         "typography",
         "color palette",
-        "interface design"
+        "interface design",
+        "дизайн интерфейсов",
+        "дизайн пользовательского интерфейса",
+        "дизайн ui",
+        "дизайн ux"
       ]
     },
     {
@@ -178,7 +226,10 @@
         "react",
         "nextjs",
         "web development",
-        "interface implementation"
+        "interface implementation",
+        "фронтенд",
+        "разработка интерфейса",
+        "веб разработка"
       ]
     },
     {
@@ -190,7 +241,10 @@
         "react performance",
         "nextjs performance",
         "frontend performance",
-        "core web vitals"
+        "core web vitals",
+        "производительность сайта",
+        "оптимизация производительности",
+        "скорость сайта"
       ]
     },
     {
@@ -202,7 +256,10 @@
         "back end",
         "api development",
         "server side",
-        "service development"
+        "service development",
+        "бэкенд",
+        "серверная разработка",
+        "разработка api"
       ]
     },
     {
@@ -218,7 +275,12 @@
         "redis",
         "database schema",
         "data modeling",
-        "row level security"
+        "row level security",
+        "база данных",
+        "базы данных",
+        "постгрес",
+        "миграции базы данных",
+        "моделирование данных"
       ]
     },
     {
@@ -233,7 +295,11 @@
         "serverless",
         "kubernetes",
         "aws",
-        "azure"
+        "azure",
+        "облачная инфраструктура",
+        "девопс",
+        "деплой",
+        "развертывание инфраструктуры"
       ]
     },
     {
@@ -245,7 +311,9 @@
         "workers",
         "durable objects",
         "agents sdk",
-        "wrangler"
+        "wrangler",
+        "разработка на cloudflare",
+        "cloudflare workers"
       ]
     },
     {
@@ -258,7 +326,10 @@
         "expo",
         "ios",
         "android",
-        "eas"
+        "eas",
+        "мобильная разработка",
+        "разработка ios",
+        "разработка android"
       ]
     },
     {
@@ -272,7 +343,12 @@
         "traces",
         "logs",
         "error tracking",
-        "incident response"
+        "incident response",
+        "наблюдаемость",
+        "мониторинг",
+        "трейсы",
+        "логи",
+        "отслеживание ошибок"
       ]
     },
     {
@@ -286,7 +362,11 @@
         "issues",
         "github actions",
         "repository automation",
-        "git workflows"
+        "git workflows",
+        "автоматизация github",
+        "пулл реквест",
+        "пулл реквесты",
+        "автоматизация github actions"
       ]
     },
     {
@@ -299,7 +379,11 @@
         "api reference",
         "library documentation",
         "framework docs",
-        "current docs"
+        "current docs",
+        "поиск документации",
+        "актуальная документация",
+        "документация библиотек",
+        "справка по api"
       ]
     },
     {
@@ -311,7 +395,9 @@
         "automate browser",
         "browser control",
         "web automation",
-        "playwright"
+        "playwright",
+        "автоматизация браузера",
+        "управление браузером"
       ]
     },
     {
@@ -324,7 +410,11 @@
         "test automation",
         "browser testing",
         "e2e tests",
-        "end to end testing"
+        "end to end testing",
+        "тестирование",
+        "автоматические тесты",
+        "e2e тесты",
+        "контроль качества"
       ]
     },
     {
@@ -336,7 +426,11 @@
         "refactoring",
         "code quality",
         "maintainability",
-        "engineering practices"
+        "engineering practices",
+        "качество кода",
+        "ревью кода",
+        "проверка кода",
+        "рефакторинг"
       ]
     },
     {
@@ -349,7 +443,11 @@
         "threat modeling",
         "vulnerability analysis",
         "appsec",
-        "smart contract audit"
+        "smart contract audit",
+        "аудит безопасности",
+        "проверка безопасности",
+        "моделирование угроз",
+        "поиск уязвимостей"
       ]
     },
     {
@@ -360,7 +458,9 @@
         "secure coding",
         "application security",
         "security fixes",
-        "secure development"
+        "secure development",
+        "безопасная разработка",
+        "безопасное программирование"
       ]
     },
     {
@@ -372,7 +472,10 @@
         "persistent memory",
         "session memory",
         "long term memory",
-        "conversation memory"
+        "conversation memory",
+        "память агента",
+        "долговременная память",
+        "память между сессиями"
       ]
     },
     {
@@ -384,7 +487,10 @@
         "knowledge graphs",
         "graph rag",
         "temporal graph",
-        "graph database"
+        "graph database",
+        "граф знаний",
+        "граф знаний rag",
+        "временной граф знаний"
       ]
     },
     {
@@ -396,7 +502,10 @@
         "find mcp servers",
         "discover mcp",
         "model context protocol",
-        "mcp server discovery"
+        "mcp server discovery",
+        "поиск mcp серверов",
+        "реестр mcp",
+        "каталог mcp серверов"
       ]
     },
     {
@@ -407,7 +516,10 @@
         "workflow automation",
         "automate workflows",
         "agent workflows",
-        "task automation"
+        "task automation",
+        "автоматизация процессов",
+        "автоматизация рабочих процессов",
+        "автоматизация задач"
       ]
     },
     {
@@ -420,7 +532,11 @@
         "docx",
         "spreadsheets",
         "presentations",
-        "office documents"
+        "office documents",
+        "генерация документов",
+        "создание pdf",
+        "генерация docx",
+        "создание презентаций"
       ]
     },
     {
@@ -433,7 +549,10 @@
         "video production",
         "motion graphics",
         "multimedia",
-        "ffmpeg"
+        "ffmpeg",
+        "монтаж видео",
+        "генерация видео",
+        "видеопроизводство"
       ]
     },
     {
@@ -447,7 +566,11 @@
         "models",
         "datasets",
         "model training",
-        "model evaluation"
+        "model evaluation",
+        "машинное обучение",
+        "разработка ии",
+        "обучение моделей",
+        "работа с датасетами"
       ]
     },
     {
@@ -459,7 +582,10 @@
         "data analysis",
         "analytics",
         "statistics",
-        "dataset analysis"
+        "dataset analysis",
+        "анализ данных",
+        "аналитика данных",
+        "статистика"
       ]
     }
   ]
