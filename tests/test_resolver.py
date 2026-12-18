@@ -425,6 +425,32 @@ class ResolverTests(unittest.TestCase):
             finally:
                 resolver.REGISTRY = original_registry
 
+    def test_lock_rejects_one_sided_conflict_with_installed_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry_path = root / "entries.json"
+            resolution_path = root / "resolution.json"
+            installed = {
+                "id": "already-installed", "name": "Already Installed", "status": "verified",
+                "capabilities": ["frontend-engineering"], "relationships": {"conflicts": ["research-lead"]},
+            }
+            candidate = {
+                "id": "research-lead", "name": "Research Lead", "status": "researching",
+                "capabilities": ["backend-development"], "relationships": {},
+            }
+            entries = [installed, candidate]
+            report = self.lock_resolution(entries, installed=["already-installed"])
+            registry_path.write_text(json.dumps(entries), encoding="utf-8")
+            resolution_path.write_text(json.dumps(report), encoding="utf-8")
+            original_registry = resolver.REGISTRY
+            resolver.REGISTRY = registry_path
+            try:
+                args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead"], output=str(root / "lock.json"), force=False)
+                with self.assertRaisesRegex(ValueError, "conflicts with installed or selected entries"):
+                    resolver.command_lock(args)
+            finally:
+                resolver.REGISTRY = original_registry
+
     def test_lock_rejects_resolution_from_changed_catalog(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
