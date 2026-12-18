@@ -396,6 +396,9 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
             candidate["candidate_class"] = "blocked-by-missing-dependencies"
             candidate["cautions"].append("required entries are not installed or present as candidates: " + ", ".join(missing_dependencies))
         if conflicts_with_candidates:
+            candidate["score_breakdown"]["candidate_conflicts"] = -100 * len(conflicts_with_candidates)
+            candidate["score"] -= 100 * len(conflicts_with_candidates)
+            candidate["candidate_class"] = "blocked-by-known-conflict"
             candidate["cautions"].append("mutually exclusive with other candidates: " + ", ".join(conflicts_with_candidates))
         if required_candidates:
             candidate["cautions"].append("requires selecting these candidate entries too: " + ", ".join(required_candidates))
