@@ -4,7 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.resolve import assess_candidate, resolve_inventory
+from datetime import date
+
+from scripts.resolve import assess_candidate, build_freshness_report, resolve_inventory
 
 
 class ResolverTests(unittest.TestCase):
@@ -71,6 +73,17 @@ class ResolverTests(unittest.TestCase):
         inventory["host"]["id"] = "unknown-host"
         with self.assertRaisesRegex(ValueError, "unknown host platform"):
             resolve_inventory(inventory, self.entries, self.platforms, self.capabilities)
+
+    def test_freshness_report_separates_stale_and_unknown_dates(self):
+        entries = [
+            {"id": "fresh", "name": "Fresh", "status": "verified", "last_checked": "2026-12-01"},
+            {"id": "stale", "name": "Stale", "status": "researching", "last_checked": "2026-01-01"},
+            {"id": "unknown", "name": "Unknown", "status": "researching", "last_checked": None},
+        ]
+        report = build_freshness_report(entries, 90, date(2026, 12, 18))
+        self.assertEqual(report["summary"]["fresh"], 1)
+        self.assertEqual(report["summary"]["stale"], 1)
+        self.assertEqual(report["summary"]["unknown_or_invalid"], 1)
 
     def test_candidate_score_has_explainable_factors(self):
         result = assess_candidate(self.entries[1], "codex", {"database-engineering"}, {"database", "access"}, __import__("datetime").date(2099, 1, 1))
