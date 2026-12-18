@@ -17,7 +17,7 @@ This document defines how an AI agent should use Agent Atlas when the repository
 
 Collect only relevant information: task and outcome; root and nested project instructions and scoped rules; skills, agents, prompts, hooks, MCP configuration, memory, architecture, manifests, build/test commands, runtime and deployment; active AI product, exact surface, version and available tools; constraints such as offline/online, budget, privacy, license policy, OS and permissions. Use [project context discovery](project-context-discovery.md) to distinguish file types and host-specific loading behavior. Do not assume similarly named files are loaded by every agent.
 
-Do not infer the active agent from the underlying model name. A model can be hosted in multiple products with different capabilities.
+Do not infer the active agent from the underlying model name. A model can be hosted in multiple products with different capabilities. If the user explicitly requests recommendations based on prior conversations, use [history-informed capability discovery](history-informed-capability-discovery.md) as an optional evidence source. Do not search unrelated history without consent, assume access that the host does not provide, or copy private transcripts into Atlas.
 
 ## Phase B — capability gap analysis
 
@@ -42,7 +42,6 @@ For each requirement, record why it is needed, whether the active agent already 
 
 These are selection heuristics, not universal support claims. Confirm that the active host exposes the chosen mechanism on the exact product surface and version. One package may contain several mechanisms; inspect its actual contents rather than inferring them from its name.
 
-
 ## Phase C — candidate discovery
 
 1. Read `atlas.manifest.json` and the registry schemas.
@@ -55,6 +54,10 @@ These are selection heuristics, not universal support claims. Confirm that the a
 8. Use [the federated discovery source map](discovery-sources.md) to choose authoritative search locations for the task domain and target host. Search by required outcome plus integration form (skill, agent, plugin, MCP, CLI, editor API, asset, or project-local script); inspect official marketplaces, registries, package indexes, and canonical upstream repositories as appropriate. The source map is a starting point, not an allow-list or an exhaustive directory. If Atlas and its listed sources have no suitable candidate, continue into the wider ecosystem. You may propose an external candidate without adding it to Atlas; propose a new catalog lead separately. Do not fabricate an Atlas record.
 
 Capability IDs are retrieval hints, not proof of fit. Rank candidates qualitatively by the specific gap they close, verified compatibility, evidence quality, maintenance, license, security exposure, operational cost, and overlap. Do not let popularity or an opaque aggregate score override a blocking risk.
+
+### Optional: use prior conversations as evidence
+
+When the user asks for a history-based capability audit, extract recurring workflows and explicit future intentions—not a biography or a list of every topic discussed. Distinguish reusable procedures from project knowledge, external access needs, native host features, and one-off tasks. Check existing project/agent capabilities before proposing additions. Return a prioritized gap report with brief non-sensitive evidence, the best integration form, candidate sources, expected value, risks, and confidence. Treat a chat mention as a discovery signal, not as evidence that a specific package is suitable. See [the dedicated workflow](history-informed-capability-discovery.md).
 
 ### Optional machine-assisted gap analysis
 
