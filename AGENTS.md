@@ -20,7 +20,7 @@ Maintain Agent Atlas as a source-backed, compatibility-aware catalog of capabili
 6. Review installation scripts, permissions, network behavior, secrets access, telemetry, and data handling before assigning a positive security assessment.
 7. Do not copy upstream skill files or documentation wholesale. Summarize, link, and respect licenses.
 8. Keep human-readable catalog pages and machine-readable registry records consistent.
-9. Run `python3 -m pip install -r requirements-dev.txt`, `python3 scripts/validate_registry.py`, and `python3 -m unittest discover -s tests -v` after relevant changes. The validator checks both catalog and platform registries.
+9. Run `python3 -m pip install -r requirements-dev.txt`, `python3 scripts/validate_registry.py`, and `python3 -m unittest discover -s tests -v` after relevant changes. The validator checks the catalog, task-capability vocabulary, and platform registries.
 10. Every catalog entry must map to one or more existing task-oriented capability IDs from `registry/capabilities.json`; capability IDs describe outcomes, not component types or taxonomy categories.
 11. Profiles must reference existing registry IDs only.
 12. Prefer a small task-specific profile over installing a large collection.
