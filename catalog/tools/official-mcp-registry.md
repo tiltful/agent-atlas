@@ -31,6 +31,10 @@ The hosted registry is currently in preview. Breaking changes or data resets may
 - Security scanning is delegated to underlying package registries and downstream aggregators; the registry itself focuses on metadata and namespace authentication.
 - Registry metadata may change. Resolve the publisher's canonical source and pin package versions before recommending an installation.
 
+## Permission classes
+
+`network-egress`, `external-data-transfer`
+
 ## Data flows
 
 | Direction | Data | Recipient / purpose |
