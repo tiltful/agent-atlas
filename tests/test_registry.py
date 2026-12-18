@@ -89,6 +89,7 @@ class RegistryTests(unittest.TestCase):
         references = [
             manifest["entrypoint"], manifest["instructions"], manifest["protocol"],
             *manifest["catalog"].values(), *manifest["capabilities"].values(), *manifest["platforms"].values(),
+            *manifest["agents"].values(),
             *manifest["policy"].values(), manifest["adapters"], manifest["examples"],
             manifest["discovery_sources"],
             manifest["context_discovery"], *manifest["host_entrypoints"].values(),
@@ -146,6 +147,40 @@ class RegistryTests(unittest.TestCase):
         manifest = load_json("atlas.manifest.json")
         self.assertEqual(manifest["host_entrypoints"]["cline"], "AGENTS.md")
         self.assertEqual(manifest["host_entrypoints"]["goose"], ".goosehints")
+
+
+    def test_agent_role_registry_matches_schema_and_capability_vocabulary(self):
+        roles = load_json("agents/roles.json")
+        schema = load_json("schemas/agent-roles.schema.json")
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(roles)), [])
+        capability_ids = {item["id"] for item in load_json("registry/capabilities.json")["capabilities"]}
+        role_ids = [item["id"] for item in roles["roles"]]
+        self.assertEqual(len(role_ids), len(set(role_ids)))
+        for role in roles["roles"]:
+            self.assertTrue(set(role["capabilities"]).issubset(capability_ids), role["id"])
+            self.assertFalse(role["may_delegate"], role["id"])
+
+    def test_team_patterns_reference_known_roles_and_form_acyclic_phase_dependencies(self):
+        teams = load_json("agents/teams.json")
+        schema = load_json("schemas/agent-teams.schema.json")
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(teams)), [])
+        role_ids = {item["id"] for item in load_json("agents/roles.json")["roles"]}
+        capability_ids = {item["id"] for item in load_json("registry/capabilities.json")["capabilities"]}
+        team_ids = [item["id"] for item in teams["patterns"]]
+        self.assertEqual(len(team_ids), len(set(team_ids)))
+        for team in teams["patterns"]:
+            assignments = {item["role"]: item for item in team["roles"]}
+            self.assertIn("task-planner", assignments)
+            self.assertTrue(assignments["task-planner"]["required"])
+            self.assertTrue(set(team["match_capabilities"]).issubset(capability_ids))
+            for assignment in team["roles"]:
+                self.assertIn(assignment["role"], role_ids)
+                for dependency in assignment["depends_on"]:
+                    self.assertIn(dependency, assignments)
+                    self.assertLess(assignments[dependency]["phase"], assignment["phase"])
+            self.assertLessEqual(team["max_parallel_agents"], teams["defaults"]["max_parallel_agents"])
 
     def test_relationship_graph_accepts_transitive_acyclic_dependencies(self):
         entries = [

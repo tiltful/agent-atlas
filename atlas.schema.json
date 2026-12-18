@@ -21,7 +21,8 @@
     "operation",
     "examples",
     "context_discovery",
-    "host_entrypoints"
+    "host_entrypoints",
+    "agents"
   ],
   "properties": {
     "format": {
@@ -240,6 +241,38 @@
         "freshness_report": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roles",
+        "role_schema",
+        "teams",
+        "team_schema",
+        "index",
+        "recommendation_schema"
+      ],
+      "properties": {
+        "roles": {
+          "type": "string"
+        },
+        "role_schema": {
+          "type": "string"
+        },
+        "teams": {
+          "type": "string"
+        },
+        "team_schema": {
+          "type": "string"
+        },
+        "index": {
+          "type": "string"
+        },
+        "recommendation_schema": {
+          "type": "string"
         }
       }
     }

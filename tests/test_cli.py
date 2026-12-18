@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from jsonschema import Draft202012Validator
+
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "scripts" / "atlas.py"
 
@@ -20,6 +22,48 @@ def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 class AtlasCliTests(unittest.TestCase):
+
+
+    def test_teams_no_match_returns_stable_schema_valid_output(self):
+        result = run_cli("teams", "--task", "a task with no capability aliases", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        output_schema = json.loads((ROOT / "schemas" / "agent-team-recommendation.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(Draft202012Validator(output_schema).iter_errors(data)), [])
+        self.assertEqual(data["patterns"], [])
+        self.assertEqual(data["execution"], "plan-only")
+
+    def test_teams_recommends_backend_pattern_from_task_aliases(self):
+        result = run_cli("teams", "--task", "Research and implement a Postgres backend API", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertIn("database-engineering", data["matched_capabilities"])
+        self.assertIn("backend-development", data["matched_capabilities"])
+        self.assertEqual(data["execution"], "plan-only")
+        output_schema = json.loads((ROOT / "schemas" / "agent-team-recommendation.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(Draft202012Validator(output_schema).iter_errors(data)), [])
+        self.assertFalse(data["patterns"][0]["host_subagent_support_verified"])
+        self.assertTrue(any(item["id"] == "backend-platform" for item in data["patterns"]))
+
+    def test_teams_accepts_explicit_capabilities(self):
+        result = run_cli("teams", "--task", "custom task", "--capability", "security-review", "secure-coding", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["matched_capabilities"], ["secure-coding", "security-review"])
+        output_schema = json.loads((ROOT / "schemas" / "agent-team-recommendation.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(Draft202012Validator(output_schema).iter_errors(data)), [])
+        self.assertEqual(data["patterns"][0]["id"], "security-assessment")
+
+    def test_teams_rejects_unknown_capability(self):
+        result = run_cli("teams", "--task", "custom task", "--capability", "not-a-capability", "--json")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown capability ID", result.stderr)
+
+    def test_teams_rejects_non_positive_top(self):
+        result = run_cli("teams", "--task", "backend", "--top", "0", "--json")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--top must be greater than zero", result.stderr)
+
     def test_list_json_returns_registry(self):
         result = run_cli("list", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)

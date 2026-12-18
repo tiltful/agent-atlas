@@ -6,7 +6,7 @@
 
 **Understand the task. Find the gap. Verify the fit. Integrate only with approval.**
 
-Agent Atlas helps an AI agent inspect a project and its actual host environment, identify missing capabilities, compare native features with external components, and propose the smallest useful set of additions.
+Agent Atlas helps an AI agent inspect a project and its actual host environment, identify missing capabilities, compare native features with external components, assemble a minimal compatible team of specialist roles when useful, and propose the smallest justified additions.
 
 It is a repository of knowledge and decision guidance, not a required runtime, hosted service, installer, or prebuilt bundle. Any AI agent can read it and use its own tools to research and carry out approved changes.
 
@@ -38,6 +38,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Compatibility model](docs/compatibility.md) | Native, adapter, MCP, manual, unknown, and incompatible states |
 | [Discovery sources](docs/discovery-sources.md) | Official registries, host marketplaces, package indexes, and game/3D ecosystems |
 | [Project context discovery](docs/project-context-discovery.md) | Cross-agent instruction files, rules, skills, agents, prompts, hooks, MCP config, and memory |
+| [Agent roles and teams](docs/agent-teams.md) | Portable specialist role contracts, task-oriented team patterns, and safe subagent orchestration |
 | [Game development and 3D](catalog/skills/README.md#game-development-and-3d) | Skills for Blender and game engines, plus editor integrations in [tools](catalog/tools/README.md#game-development-and-3d-tooling) |
 | [Adapters](adapters/README.md) | Platform-specific installation and configuration differences |
 | [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
@@ -48,7 +49,11 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 
 ## Project status
 
-The repository contains 52 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Ten host platforms have separate capability records. The optional resolver can compare a supplied project inventory with native and installed capabilities, normalize capability aliases, require surface/version-scoped compatibility and explicit security metadata for human-review eligibility, rank dependency-aware candidates with explainable factors, and snapshot explicit selections in a metadata-only lockfile bound to the catalog and platform/capability inputs. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
+The repository contains 52 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Ten host platforms have separate capability records. Atlas also defines 25 portable specialist role contracts and 9 task-oriented team patterns, with a plan-only CLI for matching task capabilities to team blueprints. The optional resolver can compare a supplied project inventory with native and installed capabilities, normalize capability aliases, require surface/version-scoped compatibility and explicit security metadata for human-review eligibility, rank dependency-aware candidates with explainable factors, and snapshot explicit selections in a metadata-only lockfile bound to the catalog and platform/capability inputs. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
+
+## Agent teams and subagents
+
+Atlas separates concrete agent products from portable specialist roles and task-oriented team patterns. The role and team registries describe responsibilities and handoffs; they do not create executable agents or imply that a host supports subagent spawning. The active agent must verify the exact host surface and use one agent when delegation adds no material value. See [the orchestration protocol](docs/agent-teams.md).
 
 ## Safety and evidence
 
@@ -69,6 +74,7 @@ The optional Python tools can search records, retrieve platform data, rank resea
     python scripts/atlas.py search "database-engineering"
     python scripts/atlas.py recommend --agent claude-code --task "Postgres schema migration" --include-researching --allow-unknown-compatibility
     python scripts/atlas.py show supabase-agent-skills
+    python scripts/atlas.py teams --task "Research and implement a secure Postgres API"
     python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
 
 Validate registry and documentation structure with:

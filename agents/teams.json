@@ -1,0 +1,635 @@
+{
+  "format": "agent-atlas-team-patterns",
+  "format_version": 1,
+  "updated_on": "2026-12-19",
+  "description": "Task-to-team blueprints referencing portable role IDs. The active host must confirm whether isolated or parallel subagents are available.",
+  "defaults": {
+    "max_delegation_depth": 1,
+    "max_parallel_agents": 3,
+    "spawn_requires_host_support": true,
+    "spawn_requires_user_authorization_for_side_effects": true
+  },
+  "patterns": [
+    {
+      "id": "feature-delivery",
+      "name": "Feature delivery",
+      "summary": "Plan, implement, test, review, and document a bounded product or code change.",
+      "match_capabilities": [
+        "backend-development",
+        "frontend-engineering",
+        "database-engineering",
+        "workflow-automation"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "researcher",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "technical-architect",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "implementer",
+          "required": true,
+          "phase": 3,
+          "depends_on": [
+            "technical-architect"
+          ]
+        },
+        {
+          "role": "test-engineer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "implementer"
+          ]
+        },
+        {
+          "role": "code-reviewer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "implementer"
+          ]
+        },
+        {
+          "role": "security-reviewer",
+          "required": false,
+          "phase": 4,
+          "depends_on": [
+            "implementer"
+          ]
+        },
+        {
+          "role": "documentation-writer",
+          "required": false,
+          "phase": 5,
+          "depends_on": [
+            "test-engineer",
+            "code-reviewer"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Run tests and code review independently after implementation.",
+        "Include security review when trust boundaries, credentials, data handling, or privileged operations change."
+      ]
+    },
+    {
+      "id": "bug-investigation",
+      "name": "Bug investigation",
+      "summary": "Reproduce a defect, isolate its cause, implement a minimal fix, and verify regression coverage.",
+      "match_capabilities": [
+        "testing",
+        "code-quality",
+        "observability"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "researcher",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "domain-specialist",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "performance-engineer",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "implementer",
+          "required": true,
+          "phase": 3,
+          "depends_on": [
+            "domain-specialist"
+          ]
+        },
+        {
+          "role": "test-engineer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "implementer"
+          ]
+        },
+        {
+          "role": "code-reviewer",
+          "required": false,
+          "phase": 4,
+          "depends_on": [
+            "implementer"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Keep reproduction and root-cause evidence separate from hypotheses.",
+        "Prefer a regression test that fails before the fix."
+      ]
+    },
+    {
+      "id": "security-assessment",
+      "name": "Security assessment",
+      "summary": "Review an application, integration, or proposed change for exploitable risks and practical mitigations.",
+      "match_capabilities": [
+        "security-review",
+        "secure-coding"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "researcher",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "security-reviewer",
+          "required": true,
+          "phase": 3,
+          "depends_on": [
+            "researcher"
+          ]
+        },
+        {
+          "role": "domain-specialist",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "fact-checker",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "security-reviewer"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Scope testing to explicit authorization.",
+        "Do not perform destructive or intrusive testing without explicit scope and approval."
+      ]
+    },
+    {
+      "id": "research-synthesis",
+      "name": "Research and synthesis",
+      "summary": "Answer a complex question using multiple sources, structured analysis, and independent claim verification.",
+      "match_capabilities": [
+        "web-research",
+        "documentation-retrieval",
+        "competitive-intelligence",
+        "customer-research"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "researcher",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "browser-researcher",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "data-analyst",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "researcher"
+          ]
+        },
+        {
+          "role": "fact-checker",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "researcher"
+          ]
+        },
+        {
+          "role": "documentation-writer",
+          "required": true,
+          "phase": 5,
+          "depends_on": [
+            "fact-checker"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Parallelize independent source collection, not duplicate searches with no distinct question.",
+        "Preserve citations and label evidence gaps."
+      ]
+    },
+    {
+      "id": "frontend-experience",
+      "name": "Frontend experience",
+      "summary": "Design and implement a user-facing flow with accessibility and browser-level verification.",
+      "match_capabilities": [
+        "ui-design",
+        "frontend-engineering",
+        "web-performance",
+        "browser-automation"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "ux-designer",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "frontend-engineer",
+          "required": true,
+          "phase": 3,
+          "depends_on": [
+            "ux-designer"
+          ]
+        },
+        {
+          "role": "accessibility-reviewer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "frontend-engineer"
+          ]
+        },
+        {
+          "role": "test-engineer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "frontend-engineer"
+          ]
+        },
+        {
+          "role": "code-reviewer",
+          "required": false,
+          "phase": 4,
+          "depends_on": [
+            "frontend-engineer"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Accessibility checks are part of acceptance, not optional polish.",
+        "Use browser automation only when the host actually provides it or an approved tool is configured."
+      ]
+    },
+    {
+      "id": "backend-platform",
+      "name": "Backend and platform engineering",
+      "summary": "Design and deliver a service or infrastructure change with operational and security review.",
+      "match_capabilities": [
+        "backend-development",
+        "database-engineering",
+        "cloud-infrastructure",
+        "observability"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "researcher",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "technical-architect",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "backend-engineer",
+          "required": true,
+          "phase": 3,
+          "depends_on": [
+            "technical-architect"
+          ]
+        },
+        {
+          "role": "database-engineer",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "technical-architect"
+          ]
+        },
+        {
+          "role": "devops-engineer",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "technical-architect"
+          ]
+        },
+        {
+          "role": "test-engineer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "backend-engineer"
+          ]
+        },
+        {
+          "role": "security-reviewer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "backend-engineer"
+          ]
+        },
+        {
+          "role": "code-reviewer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "backend-engineer"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Use the SRE role for operationally significant changes, not every ordinary endpoint.",
+        "Treat production access and deployment as separate approval gates."
+      ]
+    },
+    {
+      "id": "incident-response",
+      "name": "Incident response",
+      "summary": "Triage a reliability or production incident, propose reversible mitigation, and verify recovery.",
+      "match_capabilities": [
+        "observability",
+        "cloud-infrastructure",
+        "web-performance"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "sre-incident-responder",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "devops-engineer",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "domain-specialist",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "security-reviewer",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "sre-incident-responder"
+          ]
+        },
+        {
+          "role": "documentation-writer",
+          "required": false,
+          "phase": 4,
+          "depends_on": [
+            "sre-incident-responder"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Start with read-only evidence collection.",
+        "Do not run production-changing commands without explicit approval."
+      ]
+    },
+    {
+      "id": "product-discovery",
+      "name": "Product discovery",
+      "summary": "Turn a product question into a prioritized, evidence-backed opportunity or decision.",
+      "match_capabilities": [
+        "product-discovery",
+        "product-strategy",
+        "customer-research",
+        "competitive-intelligence",
+        "growth-marketing"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "researcher",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "product-analyst",
+          "required": true,
+          "phase": 3,
+          "depends_on": [
+            "researcher"
+          ]
+        },
+        {
+          "role": "data-analyst",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "researcher"
+          ]
+        },
+        {
+          "role": "fact-checker",
+          "required": false,
+          "phase": 4,
+          "depends_on": [
+            "product-analyst"
+          ]
+        },
+        {
+          "role": "documentation-writer",
+          "required": true,
+          "phase": 5,
+          "depends_on": [
+            "product-analyst"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Customer interviews and analytics must not be fabricated when unavailable.",
+        "Separate observed demand from inferred opportunity."
+      ]
+    },
+    {
+      "id": "game-development",
+      "name": "Game development and 3D pipeline",
+      "summary": "Design and implement game systems or engine-ready 3D assets with focused validation.",
+      "match_capabilities": [
+        "game-development",
+        "3d-content-creation",
+        "game-asset-pipeline"
+      ],
+      "roles": [
+        {
+          "role": "task-planner",
+          "required": true,
+          "phase": 1,
+          "depends_on": []
+        },
+        {
+          "role": "researcher",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "game-engineer",
+          "required": true,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "3d-content-specialist",
+          "required": false,
+          "phase": 2,
+          "depends_on": [
+            "task-planner"
+          ]
+        },
+        {
+          "role": "implementer",
+          "required": false,
+          "phase": 3,
+          "depends_on": [
+            "game-engineer"
+          ]
+        },
+        {
+          "role": "test-engineer",
+          "required": true,
+          "phase": 4,
+          "depends_on": [
+            "game-engineer"
+          ]
+        },
+        {
+          "role": "code-reviewer",
+          "required": false,
+          "phase": 4,
+          "depends_on": [
+            "game-engineer"
+          ]
+        }
+      ],
+      "max_parallel_agents": 3,
+      "notes": [
+        "Select the 3D role only when asset creation or export is in scope.",
+        "Verify exact engine version, target platform, and asset format before proposing tools."
+      ]
+    }
+  ]
+}
