@@ -67,3 +67,24 @@ Do not treat a catalog entry as safe merely because it exists in the registry. B
 5. Record the selected version and verify behavior after installation.
 
 Future installer work must add version pinning, dependency/conflict resolution, reversible changes, provenance checks, and explicit approval before execution.
+
+
+## Project-aware resolver
+
+For a project-specific capability gap report, create an inventory from observed facts and run:
+
+    python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
+
+The report separates capabilities already covered by the host/project and installed entries from remaining gaps. Candidate rankings include an explicit score breakdown and cautions. The resolver is advisory; it does not install or execute anything. See the [resolver guide](resolver.md) for the inventory contract and scoring model.
+
+After reviewing candidates, snapshot an explicit selection:
+
+    python scripts/resolve.py lock --resolution atlas-resolution.json --select <entry-id> --output atlas.lock.json
+
+This is a metadata-only lockfile. It records catalog and registry digests but does not guarantee an immutable upstream pin or authorize installation.
+
+Generate a date-based stale-entry report:
+
+    python scripts/resolve.py freshness --stale-after 90 --output freshness-report.json
+
+The scheduled [catalog freshness workflow](../.github/workflows/freshness.yml) uploads the report weekly. Age-based checks flag records for human review; they do not fetch upstream sources or verify claim accuracy.
