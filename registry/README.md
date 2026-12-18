@@ -1,20 +1,13 @@
 # Registry
 
-This directory contains machine-readable metadata for third-party catalog entries. Host-native agent features are maintained separately in [the platform registry](../platforms/README.md).
+The registry contains machine-readable records for distributable or installable agent capabilities.
 
-- `schema.json` defines the record format.
-- `entries.json` is the normalized catalog source of truth.
-- Profiles reference stable `id` values rather than duplicating metadata.
+- [Catalog entries](entries.json) — upstream projects, capability mappings, compatibility, evidence, install metadata, and security notes.
+- [Capability vocabulary](capabilities.json) — controlled problem-oriented capability IDs used to connect user tasks to catalog records.
+- [Entry schema](schema.json) and [capability schema](capabilities.schema.json) — structural contracts.
 
-Keep the registry synchronized with the human-readable pages in `catalog/`. Do not add speculative entries as verified.
+## Discovery model
 
-## Validation
+Each entry has one or more capability IDs describing what it helps an agent accomplish. These are distinct from type (what kind of component it is) and category (where it belongs in the taxonomy). Search should start from the user's task and required outcomes, map them to capabilities, then filter candidates by actual host compatibility, evidence, security, cost, and overlap.
 
-Run:
-
-```bash
-python -m pip install -r requirements-dev.txt
-python scripts/validate_registry.py
-```
-
-The validator checks JSON Schema conformance, cross-file IDs, evidence URLs, status semantics, and freshness warnings. A successful validation proves structural consistency, not that upstream claims or security reviews are correct.
+Capability labels are retrieval hints, not endorsements or proof that an item meets a requirement. Verify every serious candidate against its current upstream source.
