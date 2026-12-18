@@ -5,6 +5,7 @@
 - **ID:** `vercel-agent-skills`
 - **Type:** skill
 - **Category:** frontend / software-engineering / web-development
+- **Capabilities:** `frontend-engineering`, `web-performance`, `ui-design`
 - **Status:** researching
 - **Upstream:** https://github.com/vercel-labs/agent-skills
 - **License:** NOASSERTION (not independently confirmed)
