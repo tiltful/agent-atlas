@@ -47,6 +47,14 @@ The upstream feature matrix separately documents differences in optional fields 
 - Prefer named skills and explicit agent targets over bulk installation.
 - Review the resulting file and lockfile diffs before accepting them.
 
+## Data flows
+
+| Direction | Data | Recipient / purpose |
+| --- | --- | --- |
+| Inbound | Selected skill files, optional scripts/assets, repository metadata | Written to the chosen project/user skill directory and lockfile |
+| Outbound | Source ID, skill names, target agents, CLI version, sanitized public skill-file URLs | skills.sh anonymous telemetry; optional via documented opt-out |
+| Outbound | Public repository ID and selected skill slugs | skills.sh security-audit lookup; optional via documented opt-out |
+
 ## Security and privacy
 
 **Security review: concerns identified; not a security certification.**
