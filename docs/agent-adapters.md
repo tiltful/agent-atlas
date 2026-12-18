@@ -14,9 +14,11 @@ The [adapter registry](../agents/adapters.json) records the current, source-back
 | GitHub Copilot | Custom agent profiles | `.github/agents/*.agent.md` | Omitting `tools` enables all available tools; profile behavior varies by surface. |
 | Grok Build | Native subagent definitions | Agents Window: `.cursor/agents/*.md`; Terminal UI: `.grok/agents/*.md` | Discovery paths, built-ins, and home-directory behavior differ between surfaces. |
 | Goose | Native custom-agent definitions | `.agents/agents/*.md`; user-level `~/.agents/agents/*.md` | Role files do not define a separate tool allowlist; recipes are a distinct workflow format. Subagent availability depends on delegation tools and permission mode. |
+| OpenAI Codex | Native subagent workflows and TOML custom agents | `.codex/agents/*.toml`; user-level `~/.codex/agents/*.toml` | Subagents inherit parent sandbox/approval permissions; custom agent files are not a separate security boundary. |
+| ChatGPT | Hosted subagent workflows | Runtime-only; no persistent custom-agent file format established | Availability depends on eligible account and model/intelligence level; hosted workers use parent-chat tools. |
 | Cline | Runtime delegation | No persistent custom-subagent file format established | `spawn_agent` is available only in Cline CLI and Desktop; subagents do not receive MCP tools. |
 
-The full frontmatter fields, tool-access model, delegation scope, limitations, and canonical evidence URLs are in the machine-readable registry. Do not infer support for Codex, ChatGPT, Aider, or another host merely because it can read Markdown; add an adapter only after official documentation establishes the format and behavior.
+The full frontmatter fields, tool-access model, delegation scope, limitations, and canonical evidence URLs are in the machine-readable registry. Do not infer support for Aider or another host merely because it can read Markdown; add an adapter only after official documentation establishes the format and behavior.
 
 ## Rendering and installation policy
 
