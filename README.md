@@ -75,6 +75,7 @@ The optional Python tools can search records, retrieve platform data, rank resea
     python scripts/atlas.py recommend --agent claude-code --task "Postgres schema migration" --include-researching --allow-unknown-compatibility
     python scripts/atlas.py show supabase-agent-skills
     python scripts/atlas.py teams --task "Research and implement a secure Postgres API"
+    python scripts/atlas.py adapters --platform claude-code --json
     python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
 
 Validate registry and documentation structure with:
