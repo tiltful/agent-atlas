@@ -43,7 +43,8 @@ The resolver uses deterministic, explainable heuristic factors:
 | Verified catalog status | +15 |
 | Security review: reviewed / not-applicable / not-reviewed / concerns-found | +8 / +6 / -10 / -50 |
 | Text relevance | +2 per matched term, capped at +20 |
-| Catalog evidence older than 90 / 180 days | -10 / -20 |
+| Catalog evidence older than 90 / 180 days; missing or future-dated | -10 / -20 / -20 |
+| Scoped security review older than 90 days, missing, or future-dated | -20 |
 | Upstream marked archived | -100 |
 | Each declared conflict with an installed entry | -100 |
 | Each declared overlap with an installed entry | -25 |
@@ -73,7 +74,7 @@ After reviewing a resolution report, an operator can snapshot an explicit select
 
     python scripts/resolve.py lock --resolution atlas-resolution.json --select context7 cloudflare-agent-skills --output atlas.lock.json
 
-This produces an **Atlas metadata lockfile**, not a package-manager lockfile. It records the selected catalog IDs, catalog-record digests, upstream URLs, the registry snapshot digest, known release labels, evidence, and review metadata. If the upstream does not expose an immutable version or commit, the pin remains null and \`reproducible_upstream_pin\` remains false.
+This produces an **Atlas metadata lockfile**, not a package-manager lockfile. It records the selected catalog IDs, catalog-record digests, upstream URLs, digests of the catalog, platform matrix, and capability vocabulary, known release labels, evidence, and review metadata. If the upstream does not expose an immutable version or commit, the pin remains null and \`reproducible_upstream_pin\` remains false.
 
 The lock command verifies that the catalog, platform matrix, and capability vocabulary have not changed since the resolution report was generated. If any resolver input has changed, regenerate the report before locking. The lock command does not install anything and does not imply user approval to install. It refuses IDs that were not candidates in the supplied resolution report. Before any real installation, separately verify and pin the exact upstream artifact and use the host's supported installation mechanism.
 
