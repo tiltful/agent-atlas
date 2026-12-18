@@ -186,9 +186,67 @@
               }
             }
           }
+        },
+        "permission_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "filesystem-read",
+              "filesystem-write",
+              "shell-execution",
+              "process-execution",
+              "network-egress",
+              "credential-access",
+              "account-read",
+              "account-write",
+              "browser-control",
+              "desktop-control",
+              "external-data-transfer",
+              "background-execution",
+              "database-access",
+              "unknown"
+            ]
+          }
+        },
+        "reviewed_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "review_scope": {
+          "type": "string",
+          "minLength": 1
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "review_status": {
+                "enum": [
+                  "reviewed",
+                  "concerns-found"
+                ]
+              }
+            },
+            "required": [
+              "review_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "reviewed_version",
+              "reviewed_on",
+              "review_scope"
+            ]
+          }
+        }
+      ]
     },
     "maintenance": {
       "type": "object",
@@ -239,7 +297,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
       }
     }
   }
