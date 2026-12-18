@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Read-only discovery and approval-plan CLI for Agent Atlas."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "registry" / "entries.json"
+COMPATIBLE_LEVELS = {"native", "adapter", "mcp", "manual"}
+
+
+def load_entries() -> list[dict[str, Any]]:
+    try:
+        data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"cannot load registry: {exc}") from exc
+    if not isinstance(data, list):
+        raise RuntimeError("registry must contain a JSON array")
+    return data
+
+
+def find_entry(entries: list[dict[str, Any]], entry_id: str) -> dict[str, Any] | None:
+    return next((entry for entry in entries if entry.get("id") == entry_id), None)
+
+
+def emit(data: Any, as_json: bool = False) -> None:
+    if as_json:
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+    elif isinstance(data, list):
+        for entry in data:
+            print(f"{entry['id']:<32} {entry['type']:<12} {entry['status']:<12} {entry['name']}")
+    else:
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+
+
+def command_list(args: argparse.Namespace) -> int:
+    entries = load_entries()
+    if args.type:
+        entries = [item for item in entries if item.get("type") == args.type]
+    if args.status:
+        entries = [item for item in entries if item.get("status") == args.status]
+    emit(entries if args.json else entries, args.json)
+    if not args.json and not entries:
+        print("No matching entries.")
+    return 0
+
+
+def command_search(args: argparse.Namespace) -> int:
+    entries = load_entries()
+    query = args.query.casefold()
+    matches = []
+    for entry in entries:
+        searchable = " ".join([
+            entry.get("id", ""), entry.get("name", ""), entry.get("summary", ""),
+            " ".join(entry.get("tags", [])), " ".join(entry.get("category", [])),
+        ]).casefold()
+        if query not in searchable:
+            continue
+        if args.type and entry.get("type") != args.type:
+            continue
+        if args.status and entry.get("status") != args.status:
+            continue
+        if args.agent:
+            level = (entry.get("compatibility", {}).get(args.agent) or {}).get("level", "unknown")
+            if level not in COMPATIBLE_LEVELS:
+                continue
+        matches.append(entry)
+    emit(matches, args.json)
+    if not matches and not args.json:
+        print("No matching entries.")
+    return 0
+
+
+def command_show(args: argparse.Namespace) -> int:
+    entry = find_entry(load_entries(), args.entry_id)
+    if entry is None:
+        print(f"Unknown catalog ID: {args.entry_id}", file=sys.stderr)
+        return 2
+    emit(entry, True)
+    return 0
+
+
+def build_plan(args: argparse.Namespace) -> dict[str, Any]:
+    entries = load_entries()
+    selected: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    errors: list[str] = []
+
+    for entry_id in args.ids:
+        entry = find_entry(entries, entry_id)
+        if entry is None:
+            errors.append(f"{entry_id}: unknown catalog ID")
+            continue
+
+        compatibility = entry.get("compatibility", {}).get(args.agent)
+        level = compatibility.get("level", "unknown") if compatibility else "unknown"
+        if level == "no":
+            errors.append(f"{entry_id}: upstream is marked incompatible with {args.agent}")
+        elif level == "unknown" and not args.allow_unknown_compatibility:
+            errors.append(f"{entry_id}: compatibility with {args.agent} is unknown; pass --allow-unknown-compatibility to acknowledge")
+        elif level == "unknown":
+            warnings.append(f"{entry_id}: compatibility with {args.agent} is unverified")
+
+        if entry.get("status") != "verified":
+            if not args.allow_unverified:
+                errors.append(f"{entry_id}: status is {entry.get('status')}; pass --allow-unverified to include research leads")
+            else:
+                warnings.append(f"{entry_id}: catalog status is {entry.get('status')}")
+
+        security = entry.get("security") or {}
+        review_status = security.get("review_status", "not-reviewed")
+        if review_status not in {"reviewed", "not-applicable"}:
+            if not args.acknowledge_risk:
+                errors.append(f"{entry_id}: security review is {review_status}; pass --acknowledge-risk to include it")
+            else:
+                warnings.append(f"{entry_id}: security review is {review_status}; inspect upstream before installation")
+
+        selected.append({
+            "id": entry_id,
+            "name": entry.get("name"),
+            "upstream": entry.get("upstream"),
+            "status": entry.get("status"),
+            "compatibility": {"agent": args.agent, "level": level, "notes": compatibility.get("notes") if compatibility else None},
+            "install": entry.get("install", {}),
+            "security": {
+                "review_status": review_status,
+                "notes": security.get("notes"),
+                "permissions": security.get("permissions", []),
+            },
+            "evidence": entry.get("evidence", []),
+        })
+
+    if errors:
+        raise ValueError("\n".join(f"- {error}" for error in errors))
+
+    return {
+        "format": "agent-atlas-plan",
+        "format_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "agent": args.agent,
+        "execution": "plan-only",
+        "selected": selected,
+        "warnings": warnings,
+        "approval_required": True,
+        "notice": "This file is a review plan, not an installer. Inspect upstream instructions and approve each change before installing anything.",
+    }
+
+
+def command_plan(args: argparse.Namespace) -> int:
+    try:
+        plan = build_plan(args)
+    except (RuntimeError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+    rendered = json.dumps(plan, indent=2, ensure_ascii=False) + "\n"
+    if args.output:
+        destination = Path(args.output).expanduser()
+        if destination.exists() and not args.force:
+            print(f"Refusing to overwrite {destination}; pass --force to replace it.", file=sys.stderr)
+            return 2
+        try:
+            destination.parent.mkdir(parents=False, exist_ok=True)
+            destination.write_text(rendered, encoding="utf-8")
+        except OSError as exc:
+            print(f"cannot write plan: {exc}", file=sys.stderr)
+            return 2
+        print(f"Wrote review plan to {destination}")
+    else:
+        print(rendered, end="")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Discover Agent Atlas capabilities and build explicit, review-only installation plans.",
+        epilog="This CLI does not install or execute third-party skills, plugins, scripts, or MCP servers.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    listing = subparsers.add_parser("list", help="List catalog entries")
+    listing.add_argument("--type", choices=["skill", "tool", "agent", "memory", "extension", "integration"])
+    listing.add_argument("--status", choices=["discovered", "researching", "verified", "deprecated", "rejected"])
+    listing.add_argument("--json", action="store_true")
+    listing.set_defaults(func=command_list)
+
+    search = subparsers.add_parser("search", help="Search names, summaries, tags, and categories")
+    search.add_argument("query")
+    search.add_argument("--type", choices=["skill", "tool", "agent", "memory", "extension", "integration"])
+    search.add_argument("--status", choices=["discovered", "researching", "verified", "deprecated", "rejected"])
+    search.add_argument("--agent", help="Filter to entries with a documented compatible integration level")
+    search.add_argument("--json", action="store_true")
+    search.set_defaults(func=command_search)
+
+    show = subparsers.add_parser("show", help="Show a complete catalog record")
+    show.add_argument("entry_id")
+    show.set_defaults(func=command_show)
+
+    plan = subparsers.add_parser("plan", help="Build a review-only plan; never installs anything")
+    plan.add_argument("--agent", required=True, help="Exact compatibility key from the registry, e.g. claude-code")
+    plan.add_argument("--output", help="Write plan JSON to a file instead of stdout")
+    plan.add_argument("--force", action="store_true", help="Allow replacing an existing output file")
+    plan.add_argument("--allow-unverified", action="store_true", help="Include entries not yet verified by Agent Atlas")
+    plan.add_argument("--allow-unknown-compatibility", action="store_true", help="Acknowledge unknown compatibility")
+    plan.add_argument("--acknowledge-risk", action="store_true", help="Include entries without a completed security review")
+    plan.add_argument("ids", nargs="+", help="One or more catalog IDs")
+    plan.set_defaults(func=command_plan)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
