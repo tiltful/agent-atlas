@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/platforms/schema.json",
+  "title": "Agent Atlas platform capability registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "checked_on",
+    "capability_dimensions",
+    "platforms"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-platform-capabilities"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "capability_dimensions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "product_surfaces",
+          "documentation",
+          "checked_on",
+          "capabilities"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product_surfaces": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "documentation": {
+            "type": "string",
+            "format": "uri"
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "support",
+                "details",
+                "scope",
+                "minimum_version",
+                "evidence"
+              ],
+              "properties": {
+                "support": {
+                  "enum": [
+                    "native",
+                    "adapter",
+                    "mcp",
+                    "manual",
+                    "no",
+                    "unknown"
+                  ]
+                },
+                "details": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "minimum_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
