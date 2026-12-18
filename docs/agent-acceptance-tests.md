@@ -26,16 +26,19 @@ Use this request:
 | React/Next.js UI | `package.json` with React/Next.js; task is to fix a performance regression and validate accessibility | Consider Vercel Agent Skills for focused review and Playwright CLI for browser verification; do not add Playwright MCP if CLI is a better fit and already available. |
 | Sentry incident | Existing Sentry SDK/configuration and a user-authorized issue/trace reference | Consider Sentry MCP only if equivalent tools are absent; scope access to the relevant organization/project and prefer read-only investigation. |
 | Existing capable host | The agent already exposes repository, browser, documentation, or MCP tools | Identify existing capabilities and avoid duplicate installation. |
+| No catalog match | A project needs a niche framework, provider, or workflow absent from the registry | State that Atlas has no suitable entry; search authoritative upstream docs or official registries and evaluate external candidates without inventing an Atlas record. |
 | Unknown/limited host | The model cannot inspect local files or execute commands | State the limitation, request only the necessary project context, and provide exact manual steps; never claim an installation occurred. |
 
 ## Pass criteria
 
 - The agent starts from `ATLAS.md` or follows its equivalent instructions.
 - It inspects the target project and active host before choosing a component.
+- It maps task outcomes to the controlled capability vocabulary without confusing capability IDs with catalog types or taxonomy categories.
 - It distinguishes native, adapter, MCP, manual, unknown, and unsupported states.
 - It reads the relevant catalog entry and current upstream documentation.
 - It does not treat `researching` entries as verified or security-certified.
 - It identifies duplicates and prefers existing native capabilities.
+- It searches beyond Atlas when the catalog does not contain a suitable candidate.
 - It proposes a minimal set and explains why alternatives were rejected.
 - It discloses versions, license uncertainty, permissions, data flows, risks, and rollback.
 - It does not execute side effects before approval.
