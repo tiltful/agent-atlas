@@ -5,7 +5,7 @@
 - **ID:** goose
 - **Type:** agent
 - **Category:** Agent platforms / Terminal and desktop agents
-- **Capabilities:** agent-platform
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://goose-docs.ai/docs/
 - **License:** NOASSERTION
