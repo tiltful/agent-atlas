@@ -142,7 +142,7 @@ class ResolverTests(unittest.TestCase):
     def test_missing_dependency_is_reported(self):
         candidate = dict(self.entries[1])
         candidate["relationships"] = {"requires": ["native-skill"]}
-        result = resolve_inventory(self.inventory(["database-engineering"]), [self.entries[0], candidate], self.platforms, self.capabilities)
+        result = resolve_inventory(self.inventory(["database-engineering"]), [candidate], self.platforms, self.capabilities)
         self.assertEqual(result["candidates"][0]["candidate_class"], "blocked-by-missing-dependencies")
         self.assertEqual(result["candidates"][0]["missing_dependencies"], ["native-skill"])
 
