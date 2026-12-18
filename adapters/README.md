@@ -11,7 +11,6 @@ Before recommending or creating project instruction files, consult [project cont
 - [Claude Code](claude-code/README.md)
 - [OpenAI Codex](codex/README.md)
 - [ChatGPT](chatgpt/README.md)
-- [ChatGPT](chatgpt/README.md)
 - [Grok Build (formerly Cursor)](cursor/README.md)
 - [OpenCode](opencode/README.md)
 - [Gemini CLI](gemini-cli/README.md)
