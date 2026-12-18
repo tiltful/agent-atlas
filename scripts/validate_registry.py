@@ -96,6 +96,17 @@ def validate_entry_registry() -> int:
     catalog_files = [p for p in (ROOT / "catalog").rglob("*.md") if "_templates" not in p.parts]
     catalog_text = "\n".join(p.read_text(encoding="utf-8") for p in catalog_files)
     catalog_ids = [item.strip().strip("`") for item in re.findall(r"\*\*ID:\*\* (.+)", catalog_text)]
+    catalog_capabilities: dict[str, list[str]] = {}
+    for catalog_path in catalog_files:
+        page = catalog_path.read_text(encoding="utf-8")
+        page_id = re.search(r"\*\*ID:\*\*\s+`([a-z0-9-]+)`", page)
+        if not page_id:
+            continue
+        page_capabilities = re.search(r"\*\*Capabilities:\*\*\s+(.+)", page)
+        if not page_capabilities:
+            fail(f"{catalog_path.relative_to(ROOT)}: missing task capability mapping")
+            continue
+        catalog_capabilities[page_id.group(1)] = re.findall(r"`([a-z0-9-]+)`", page_capabilities.group(1))
     ids: set[str] = set()
     today = date.today()
 
@@ -117,6 +128,8 @@ def validate_entry_registry() -> int:
             ids.add(entry_id)
             if entry_id not in catalog_ids:
                 fail(f"{prefix}: no catalog page declares ID {entry_id}")
+            elif catalog_capabilities.get(entry_id) != entry.get("capabilities"):
+                fail(f"{prefix}: catalog page capability mapping differs from registry")
         checked = entry.get("last_checked")
         try:
             checked_date = date.fromisoformat(checked)
