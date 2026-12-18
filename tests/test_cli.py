@@ -77,6 +77,27 @@ class AtlasCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("Unknown platform ID", result.stderr)
 
+    def test_plan_includes_structured_security_metadata(self):
+        result = run_cli(
+            "plan", "--agent", "claude-code", "--allow-unverified", "--allow-unknown-compatibility", "--acknowledge-risk", "skills-cli",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plan = json.loads(result.stdout)
+        selected = next(item for item in plan["selected"] if item["id"] == "skills-cli")
+        self.assertIn("filesystem-write", selected["security"]["permission_classes"])
+        self.assertTrue(selected["security"]["data_flows"])
+
+    def test_recommend_exposes_structured_security_metadata(self):
+        result = run_cli(
+            "recommend", "--agent", "claude-code", "--task", "install skills",
+            "--include-researching", "--allow-unknown-compatibility", "--json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        item = next(item for item in data if item["id"] == "skills-cli")
+        self.assertIn("filesystem-write", item["permission_classes"])
+        self.assertTrue(item["data_flows"])
+
     def test_plan_rejects_unknown_platform(self):
         result = run_cli(
             "plan", "--agent", "not-a-platform", "--allow-unverified",

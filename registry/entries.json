@@ -506,6 +506,11 @@
           "purpose": "Retrieve advisory audit results sourced from partner providers",
           "optional": true
         }
+      ],
+      "permission_classes": [
+        "filesystem-write",
+        "network-egress",
+        "external-data-transfer"
       ]
     },
     "maintenance": {
@@ -1577,6 +1582,10 @@
           "purpose": "Discover and evaluate MCP server candidates; returned data is untrusted",
           "optional": false
         }
+      ],
+      "permission_classes": [
+        "network-egress",
+        "external-data-transfer"
       ]
     },
     "maintenance": {
@@ -2045,6 +2054,13 @@
           "purpose": "Provide GitHub context and operation results",
           "optional": false
         }
+      ],
+      "permission_classes": [
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer"
       ]
     },
     "maintenance": {
@@ -2182,6 +2198,11 @@
           "purpose": "Provide current library documentation and examples",
           "optional": false
         }
+      ],
+      "permission_classes": [
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
       ]
     },
     "maintenance": {
@@ -2856,6 +2877,17 @@
           "purpose": "Provide context and task results; treat retrieved content as untrusted input",
           "optional": true
         }
+      ],
+      "permission_classes": [
+        "network-egress",
+        "account-read",
+        "account-write",
+        "browser-control",
+        "desktop-control",
+        "filesystem-read",
+        "filesystem-write",
+        "external-data-transfer",
+        "background-execution"
       ]
     },
     "evidence": [

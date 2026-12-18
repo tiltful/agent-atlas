@@ -47,6 +47,10 @@ The upstream feature matrix separately documents differences in optional fields 
 - Prefer named skills and explicit agent targets over bulk installation.
 - Review the resulting file and lockfile diffs before accepting them.
 
+## Permission classes
+
+`filesystem-write`, `network-egress`, `external-data-transfer`
+
 ## Data flows
 
 | Direction | Data | Recipient / purpose |
