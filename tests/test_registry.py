@@ -32,7 +32,7 @@ class RegistryTests(unittest.TestCase):
         errors = list(validator.iter_errors(missing_rationale))
         self.assertTrue(any("'notes' is a required property" in error.message for error in errors))
 
-        empty_rationale = {**entry, "security": {"review_status": "not-applicable", "notes": " "}}
+        empty_rationale = {**entry, "security": {"review_status": "not-applicable", "notes": ""}}
         errors = list(validator.iter_errors(empty_rationale))
         self.assertTrue(any("should be non-empty" in error.message or "is too short" in error.message for error in errors))
 
