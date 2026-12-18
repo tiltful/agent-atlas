@@ -5,6 +5,7 @@
 - **ID:** `context7`
 - **Type:** integration
 - **Category:** developer-tools / documentation / mcp
+- **Capabilities:** `documentation-retrieval`
 - **Status:** researching
 - **Upstream:** https://github.com/upstash/context7
 - **License:** NOASSERTION (not independently confirmed)
