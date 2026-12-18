@@ -138,12 +138,14 @@ def assess_candidate(
 ) -> dict[str, Any]:
     compatibility = entry.get("compatibility", {}).get(platform_id) or {}
     level = compatibility.get("level", "unknown")
+    declared_level = level
     surface_scoped = host_surface is None or any(normalize(item) == normalize(host_surface) for item in compatibility.get("surfaces", []))
     version_scoped = host_version is None or host_version in compatibility.get("tested_versions", [])
-    if host_surface is not None and not surface_scoped:
-        level = "unknown"
-    if host_version is not None and not version_scoped:
-        level = "unknown"
+    if declared_level != "no":
+        if host_surface is not None and not surface_scoped:
+            level = "unknown"
+        if host_version is not None and not version_scoped:
+            level = "unknown"
     security = entry.get("security") or {}
     review = security.get("review_status", "not-reviewed")
     status = entry.get("status", "discovered")
