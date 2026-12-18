@@ -298,5 +298,63 @@
       "https://agentskills.io/specification",
       "https://github.com/agentskills/agentskills"
     ]
+  },
+  {
+    "id": "skills-cli",
+    "name": "Skills CLI",
+    "type": "tool",
+    "category": [
+      "skills",
+      "portability",
+      "discovery",
+      "package-manager"
+    ],
+    "summary": "CLI for discovering and installing open agent skills into documented supported coding-agent targets, with lockfile restore support.",
+    "upstream": "https://github.com/vercel-labs/skills",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "skills",
+      "installer",
+      "cross-agent",
+      "lockfile"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Listed in upstream supported-agent documentation."
+      },
+      "codex": {
+        "level": "native",
+        "notes": "Listed in upstream supported-agent documentation."
+      },
+      "opencode": {
+        "level": "native",
+        "notes": "Listed in upstream supported-agent documentation."
+      }
+    },
+    "install": {
+      "method": "npx",
+      "instructions": "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
+      "prerequisites": [
+        "Node.js/npm or compatible npx runtime"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Installs third-party instructions and potentially executable files; inspect source before installation."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not checked."
+    },
+    "evidence": [
+      "https://github.com/vercel-labs/skills",
+      "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
+      "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+    ]
   }
 ]
