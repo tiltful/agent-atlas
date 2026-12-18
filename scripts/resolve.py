@@ -290,9 +290,6 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
     existing = inventory.get("existing", {})
     native = canonicalize_capabilities(existing.get("native_capabilities", []), aliases, "native")
     installed_ids = set(existing.get("installed_entries", []))
-    unknown_native = sorted(native - set(known))
-    if unknown_native:
-        raise ValueError("unknown native capability IDs: " + ", ".join(unknown_native))
     unknown_installed = sorted(installed_ids - {e["id"] for e in entries})
     if unknown_installed:
         raise ValueError("unknown installed catalog IDs: " + ", ".join(unknown_installed))
