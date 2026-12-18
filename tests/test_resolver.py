@@ -28,7 +28,7 @@ class ResolverTests(unittest.TestCase):
                 "maintenance": {"archived": None}, "evidence": ["https://example.test/source"],
             },
         ]
-        self.platforms = {"platforms": [{"id": "codex", "name": "Codex", "aliases": ["openai-codex"]}]}
+        self.platforms = {"platforms": [{"id": "codex", "name": "Codex", "aliases": ["openai-codex"], "product_surfaces": ["CLI", "IDE"]}]}
         self.capabilities = {"capabilities": [
             {"id": "backend-development", "aliases": ["backend"]},
             {"id": "database-engineering", "aliases": ["database"]},
@@ -140,6 +140,25 @@ class ResolverTests(unittest.TestCase):
     def test_unknown_capability_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown capability IDs"):
             resolve_inventory(self.inventory(["not-a-real-capability"]), self.entries, self.platforms, self.capabilities)
+
+    def test_unknown_surface_is_rejected(self):
+        inventory = self.inventory(["backend-development"])
+        inventory["host"]["surface"] = "Mobile"
+        with self.assertRaisesRegex(ValueError, "unknown surface"):
+            resolve_inventory(inventory, self.entries, self.platforms, self.capabilities)
+
+    def test_explicit_incompatibility_blocks_candidate(self):
+        entry = dict(self.entries[1])
+        entry["compatibility"] = {"codex": {"level": "no"}}
+        result = resolve_inventory(self.inventory(["database-engineering"]), [self.entries[0], entry], self.platforms, self.capabilities)
+        self.assertEqual(result["decision"], "all-candidates-blocked")
+        self.assertEqual(result["candidates"][0]["candidate_class"], "blocked-by-incompatible-host")
+
+    def test_unknown_maintenance_state_prevents_eligibility(self):
+        entry = dict(self.entries[0])
+        entry["maintenance"] = {"archived": None}
+        result = assess_candidate(entry, "codex", {"backend-development"}, set(), date(2026, 12, 18))
+        self.assertEqual(result["candidate_class"], "research-lead-only")
 
     def test_unknown_platform_is_rejected(self):
         inventory = self.inventory(["backend-development"])
