@@ -5,6 +5,7 @@
 - **ID:** `cursor`
 - **Type:** agent
 - **Category:** Agent platforms / IDE coding agents
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://cursor.com/docs
 - **License:** Proprietary product
