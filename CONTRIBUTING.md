@@ -78,6 +78,7 @@ A security note is not a guarantee of safety. Follow [the security review model]
 - [ ] Compatibility is accurately qualified.
 - [ ] License is checked or marked unknown.
 - [ ] Security considerations and the review scope are documented.
+- [ ] If status is `reviewed` or `concerns-found`, the exact reviewed version, date, and scope are recorded.
 - [ ] Known permission classes and data flows are recorded; missing metadata is not presented as evidence of no permissions or no external data transfer.
 - [ ] Any compatibility claim has direct upstream evidence.
 - [ ] Both registry schemas and repository consistency checks pass.
