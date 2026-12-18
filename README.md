@@ -86,6 +86,7 @@ Use the read-only CLI to search the catalog, inspect entries, and generate an ex
 
 ```bash
 python scripts/atlas.py search "threat modeling"
+python scripts/atlas.py recommend --agent claude-code --task "threat modeling web security" --include-researching
 python scripts/atlas.py show cloudflare-agent-skills
 ```
 

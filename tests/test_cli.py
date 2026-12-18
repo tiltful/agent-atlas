@@ -26,6 +26,34 @@ class AtlasCliTests(unittest.TestCase):
         data = json.loads(result.stdout)
         self.assertGreaterEqual(len(data), 24)
 
+    def test_recommend_finds_cloudflare_skill_with_explicit_research_opt_in(self):
+        result = run_cli(
+            "recommend", "--agent", "claude-code", "--task", "Cloudflare Workers",
+            "--include-researching", "--json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertTrue(any(item["id"] == "cloudflare-agent-skills" for item in data))
+        self.assertTrue(all("matched_terms" in item for item in data))
+
+    def test_recommend_excludes_unverified_by_default(self):
+        result = run_cli("recommend", "--agent", "claude-code", "--task", "Cloudflare Workers", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [])
+
+    def test_recommend_excludes_unknown_compatibility_by_default(self):
+        result = run_cli(
+            "recommend", "--agent", "codex", "--task", "temporal knowledge graph",
+            "--include-researching", "--json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [])
+
+    def test_recommend_rejects_non_positive_top(self):
+        result = run_cli("recommend", "--agent", "claude-code", "--task", "cloudflare", "--top", "0")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--top must be greater than zero", result.stderr)
+
     def test_platforms_lists_native_platforms(self):
         result = run_cli("platforms", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)

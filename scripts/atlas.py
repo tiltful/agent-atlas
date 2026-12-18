@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -85,6 +86,91 @@ def command_search(args: argparse.Namespace) -> int:
     emit(matches, args.json)
     if not matches and not args.json:
         print("No matching entries.")
+    return 0
+
+
+def command_recommend(args: argparse.Namespace) -> int:
+    if args.top < 1:
+        print("--top must be greater than zero.", file=sys.stderr)
+        return 2
+    entries = load_entries()
+    query_text = " ".join([args.task, *(args.stack or [])])
+    tokens = {
+        token for token in re.findall(r"[a-z0-9][a-z0-9+#.-]{1,}", query_text.casefold())
+        if token not in {"the", "and", "for", "with", "from", "into", "using", "need", "want"}
+    }
+    if not tokens:
+        print("Task description must contain searchable terms.", file=sys.stderr)
+        return 2
+
+    ranked: list[dict[str, Any]] = []
+    for entry in entries:
+        status = entry.get("status", "discovered")
+        if status in {"deprecated", "rejected"}:
+            continue
+        if status != "verified" and not args.include_researching:
+            continue
+        compatibility = entry.get("compatibility", {}).get(args.agent)
+        level = compatibility.get("level", "unknown") if compatibility else "unknown"
+        if level == "no":
+            continue
+        if level == "unknown" and not args.allow_unknown_compatibility:
+            continue
+
+        name = entry.get("name", "")
+        summary = entry.get("summary", "")
+        tags = entry.get("tags", [])
+        categories = entry.get("category", [])
+        fields = {
+            "name": name.casefold(),
+            "summary": summary.casefold(),
+            "tags": " ".join(tags).casefold(),
+            "category": " ".join(categories).casefold(),
+        }
+        matched = sorted(token for token in tokens if any(token in value for value in fields.values()))
+        if not matched:
+            continue
+
+        score = 0
+        for token in matched:
+            if token in fields["name"]:
+                score += 5
+            if token in fields["tags"]:
+                score += 3
+            if token in fields["category"]:
+                score += 2
+            if token in fields["summary"]:
+                score += 1
+        score += {"native": 5, "adapter": 4, "mcp": 3, "manual": 2, "unknown": 0}.get(level, 0)
+        if status == "verified":
+            score += 2
+        security = entry.get("security") or {}
+        review = security.get("review_status", "not-reviewed")
+        if review == "reviewed":
+            score += 1
+        elif review == "concerns-found":
+            score -= 1
+
+        ranked.append({
+            "id": entry.get("id"),
+            "name": name,
+            "score": score,
+            "status": status,
+            "agent": args.agent,
+            "compatibility": {"level": level, "notes": compatibility.get("notes") if compatibility else None},
+            "security_review": review,
+            "matched_terms": matched,
+            "summary": summary,
+            "upstream": entry.get("upstream"),
+            "evidence": entry.get("evidence", []),
+            "recommendation_note": "Heuristic keyword match only; review evidence, compatibility, security, and upstream before selection.",
+        })
+
+    ranked.sort(key=lambda item: (-item["score"], item["id"]))
+    ranked = ranked[:args.top]
+    emit(ranked, args.json)
+    if not ranked and not args.json:
+        print("No candidates matched the task under the selected verification and compatibility filters.")
     return 0
 
 
@@ -230,6 +316,16 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="This CLI does not install or execute third-party skills, plugins, scripts, or MCP servers.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    recommend = subparsers.add_parser("recommend", help="Rank catalog candidates using transparent keyword matching")
+    recommend.add_argument("--agent", required=True, help="Exact platform ID, e.g. claude-code")
+    recommend.add_argument("--task", required=True, help="Task description used for keyword matching")
+    recommend.add_argument("--stack", nargs="*", default=[], help="Optional stack terms, e.g. go postgres grpc")
+    recommend.add_argument("--top", type=int, default=10, help="Maximum number of candidates to return")
+    recommend.add_argument("--include-researching", action="store_true", help="Include research leads; they are not verified recommendations")
+    recommend.add_argument("--allow-unknown-compatibility", action="store_true", help="Include candidates with unknown compatibility")
+    recommend.add_argument("--json", action="store_true")
+    recommend.set_defaults(func=command_recommend)
 
     platforms = subparsers.add_parser("platforms", help="List agent platforms and capability coverage")
     platforms.add_argument("--json", action="store_true")
