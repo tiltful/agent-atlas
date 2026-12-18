@@ -71,8 +71,8 @@ class ResolverTests(unittest.TestCase):
 
     def test_ambiguous_capability_alias_is_rejected(self):
         data = {"capabilities": [
-            {"id": "first-capability", "aliases": ["same alias"]},
-            {"id": "second-capability", "aliases": ["same_alias"]},
+            {"id": "first-capability", "aliases": ["same_alias"]},
+            {"id": "second-capability", "aliases": ["same-alias"]},
         ]}
         with self.assertRaisesRegex(ValueError, "ambiguous capability alias"):
             capability_index(data)
@@ -182,7 +182,7 @@ class ResolverTests(unittest.TestCase):
         self.assertTrue(any("data-flow assessment" in item for item in result["cautions"]))
 
     def test_unknown_capability_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "unknown capability IDs"):
+        with self.assertRaisesRegex(ValueError, "unknown required capability IDs"):
             resolve_inventory(self.inventory(["not-a-real-capability"]), self.entries, self.platforms, self.capabilities)
 
     def test_unknown_surface_is_rejected(self):
@@ -269,7 +269,7 @@ class ResolverTests(unittest.TestCase):
                 "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
                 "existing": {"installed_entries": []},
                 "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
-                "catalog_snapshot": {"registry_sha256": registry_digest([entry])},
+                "catalog_snapshot": self.snapshot([entry]),
             }
             registry_path.write_text(json.dumps([entry]), encoding="utf-8")
             resolution_path.write_text(json.dumps(report), encoding="utf-8")
