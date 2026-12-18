@@ -2,7 +2,8 @@
 
 > Coding-agent platform with a desktop Agents Window, terminal UI, web/cloud agents, and a programmatic Agent SDK.
 
-- **ID:** `cursor` (stable Atlas ID retained for compatibility)
+- **ID:** `cursor`
+- **Compatibility note:** stable Atlas ID retained for existing compatibility references
 - **Type:** agent
 - **Category:** Agent platforms / IDE coding agents
 - **Capabilities:** `agent-platform`
