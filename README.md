@@ -44,6 +44,12 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 | [Profiles](profiles/README.md) | Curated bundles for common roles, stacks, and tasks |
 | [Adapters](adapters/README.md) | Agent-specific installation and configuration guidance |
 
+## Contributing and security
+
+- [Contribution guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Agent instructions](AGENTS.md)
+
 ## Design principles
 
 - **Agent-agnostic first:** keep reusable knowledge separate from agent-specific packaging.

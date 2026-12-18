@@ -1,0 +1,68 @@
+name: Catalog proposal
+description: Propose a third-party skill, tool, MCP server, plugin, agent, or workflow.
+title: "[Catalog] "
+labels: ["catalog", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a real upstream project. Do not submit a generic list or unsupported claims.
+  - type: input
+    id: name
+    attributes:
+      label: Project name
+      placeholder: Canonical upstream name
+    validations:
+      required: true
+  - type: input
+    id: upstream
+    attributes:
+      label: Canonical upstream URL
+      placeholder: https://github.com/owner/repository
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Capability type
+      options:
+        - skill
+        - tool
+        - integration
+        - mcp-server
+        - plugin
+        - agent
+        - memory
+        - workflow
+        - extension
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: What does it do, and when is it useful?
+      description: Include a concrete task or workflow.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Agent compatibility evidence
+      description: Link official documentation. Mark uncertain targets as unknown.
+    validations:
+      required: false
+  - type: textarea
+    id: license_security
+    attributes:
+      label: License and security notes
+      description: Include known license, installation scripts, permissions, network access, and data handling.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and duplicates
+      description: Existing catalog items that overlap, and what this adds.
+    validations:
+      required: false

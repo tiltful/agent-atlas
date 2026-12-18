@@ -19,7 +19,7 @@ class RegistryTests(unittest.TestCase):
         schema = load_json("registry/schema.json")
         entries = load_json("registry/entries.json")
         validator = Draft202012Validator(schema, format_checker=FormatChecker())
-        errors = list(validator.iter_errors(entries))
+        errors = [error for entry in entries for error in validator.iter_errors(entry)]
         self.assertEqual(errors, [])
 
     def test_platform_registry_matches_schema(self):
