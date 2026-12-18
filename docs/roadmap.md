@@ -25,6 +25,7 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
 - [x] Add initial source-backed game-development and 3D skill families plus Blender's official MCP integration.
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.
+- [x] Add an initial game-development, 3D creation, and game-asset-pipeline discovery vocabulary and source-backed candidate families.
 - [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
 - [ ] Independently inspect high-value entries, install paths, and security surfaces.
 - [ ] Add freshness automation and stale-entry review reports.
