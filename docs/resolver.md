@@ -105,3 +105,8 @@ The weekly [freshness workflow](../.github/workflows/freshness.yml) uploads this
 - It does not crawl upstream sources, run compatibility tests, or perform security audits.
 - It does not search the entire internet. Agents must search beyond Atlas when coverage is incomplete.
 - The scoring model is versioned by source code, not a learned ranking model. Review changes to weights through tests and maintainer review.
+
+
+### Relationship evidence
+
+The registry validator requires every declared dependency, conflict, and overlap edge to have one `relationship_evidence` record containing the relation type, target ID, and at least one HTTP(S) source URL. Evidence must support that specific edge; URLs are not automatically re-fetched by CI and must be rechecked before a live recommendation. The resolver consumes only relationships that pass registry validation. Missing evidence is a validation failure, not a reason to guess.
