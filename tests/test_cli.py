@@ -49,6 +49,19 @@ class AtlasCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), [])
 
+    def test_recommend_rejects_unknown_platform(self):
+        result = run_cli("recommend", "--agent", "not-a-platform", "--task", "cloudflare", "--json")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown platform ID", result.stderr)
+
+    def test_plan_rejects_unknown_platform(self):
+        result = run_cli(
+            "plan", "--agent", "not-a-platform", "--allow-unverified",
+            "--allow-unknown-compatibility", "--acknowledge-risk", "cloudflare-agent-skills",
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown platform ID", result.stderr)
+
     def test_recommend_rejects_non_positive_top(self):
         result = run_cli("recommend", "--agent", "claude-code", "--task", "cloudflare", "--top", "0")
         self.assertEqual(result.returncode, 2)

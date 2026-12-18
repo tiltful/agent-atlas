@@ -90,6 +90,10 @@ def command_search(args: argparse.Namespace) -> int:
 
 
 def command_recommend(args: argparse.Namespace) -> int:
+    known_platforms = {item["id"] for item in load_platforms()["platforms"]}
+    if args.agent not in known_platforms:
+        print(f"Unknown platform ID: {args.agent}", file=sys.stderr)
+        return 2
     if args.top < 1:
         print("--top must be greater than zero.", file=sys.stderr)
         return 2
@@ -214,6 +218,9 @@ def command_show(args: argparse.Namespace) -> int:
 
 
 def build_plan(args: argparse.Namespace) -> dict[str, Any]:
+    known_platforms = {item["id"] for item in load_platforms()["platforms"]}
+    if args.agent not in known_platforms:
+        raise ValueError(f"Unknown platform ID: {args.agent}")
     entries = load_entries()
     selected: list[dict[str, Any]] = []
     warnings: list[str] = []
