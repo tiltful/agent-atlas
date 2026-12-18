@@ -167,6 +167,77 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(parent_candidate["missing_dependencies"], [])
         self.assertEqual(support_candidate["missing_dependencies"], [])
 
+    def test_selection_plan_combines_candidates_to_cover_all_gaps(self):
+        first = dict(self.entries[0])
+        first["id"] = "database-tool"
+        first["capabilities"] = ["database-engineering"]
+        first["last_checked"] = date.today().isoformat()
+        first["compatibility"] = {"codex": {"level": "native", "surfaces": ["CLI"], "tested_versions": ["1.0"]}}
+        second = dict(first)
+        second["id"] = "backend-tool"
+        second["capabilities"] = ["backend-development"]
+        result = resolve_inventory(
+            self.inventory(["database-engineering", "backend-development"]),
+            [first, second], self.platforms, self.capabilities,
+        )
+        self.assertTrue(result["selection_plans"])
+        plan = result["selection_plans"][0]
+        self.assertEqual(plan["root_entries"], ["backend-tool", "database-tool"])
+        self.assertEqual(plan["covered_capabilities"], ["backend-development", "database-engineering"])
+        self.assertEqual(plan["review_status"], "eligible-for-human-review")
+        self.assertFalse(result["selection_search"]["truncated"])
+        self.validate_contract("resolution.schema.json", result)
+
+    def test_selection_plan_includes_transitive_dependencies(self):
+        runtime = dict(self.entries[0])
+        runtime["id"] = "runtime-tool"
+        runtime["capabilities"] = []
+        support = dict(runtime)
+        support["id"] = "support-tool"
+        support["relationships"] = {"requires": ["runtime-tool"]}
+        parent = dict(self.entries[1])
+        parent["relationships"] = {"requires": ["support-tool"]}
+        result = resolve_inventory(
+            self.inventory(["database-engineering"]),
+            [runtime, support, parent], self.platforms, self.capabilities,
+        )
+        plan = result["selection_plans"][0]
+        self.assertEqual(plan["root_entries"], ["research-lead"])
+        self.assertEqual(plan["dependency_entries"], ["runtime-tool", "support-tool"])
+        self.assertEqual(plan["entries"], ["research-lead", "runtime-tool", "support-tool"])
+        self.assertEqual(plan["review_status"], "research-lead-only")
+
+    def test_selection_plan_never_combines_mutually_exclusive_candidates(self):
+        first = dict(self.entries[0])
+        first["id"] = "database-tool-a"
+        first["capabilities"] = ["database-engineering"]
+        first["last_checked"] = date.today().isoformat()
+        first["compatibility"] = {"codex": {"level": "native", "surfaces": ["CLI"], "tested_versions": ["1.0"]}}
+        first["relationships"] = {"conflicts": ["database-tool-b"]}
+        second = dict(first)
+        second["id"] = "database-tool-b"
+        second["capabilities"] = ["backend-development"]
+        second["relationships"] = {"conflicts": ["database-tool-a"]}
+        result = resolve_inventory(
+            self.inventory(["database-engineering", "backend-development"]),
+            [first, second], self.platforms, self.capabilities,
+        )
+        self.assertEqual(result["selection_plans"], [])
+
+    def test_selection_search_reports_truncation_at_state_limit(self):
+        candidates = []
+        for suffix in ("a", "b", "c"):
+            candidates.append({
+                "id": f"tool-{suffix}", "score": 1, "candidate_class": "research-lead-only",
+                "dependency_only": False, "matched_capabilities": ["database-engineering"],
+                "relationships": {}, "missing_dependencies": [], "conflicts_with_installed": [],
+                "conflicts_with_candidates": [],
+            })
+        plans, search = resolver.build_selection_plans(candidates, ["database-engineering"], set(), max_states=1)
+        self.assertEqual(search["explored_states"], 1)
+        self.assertTrue(search["truncated"])
+        self.assertEqual(plans, [])
+
     def test_candidate_relationships_are_visible_before_selection(self):
         first = dict(self.entries[0])
         first["id"] = "support-tool"

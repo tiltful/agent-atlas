@@ -17,14 +17,16 @@
     "candidates",
     "selection_constraints",
     "decision",
-    "safety"
+    "safety",
+    "selection_plans",
+    "selection_search"
   ],
   "properties": {
     "format": {
       "const": "agent-atlas-resolution"
     },
     "format_version": {
-      "const": 1
+      "const": 2
     },
     "generated_at": {
       "type": "string",
@@ -169,15 +171,22 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["type", "entries"],
+        "required": [
+          "type",
+          "entries"
+        ],
         "properties": {
-          "type": {"const": "mutually-exclusive"},
+          "type": {
+            "const": "mutually-exclusive"
+          },
           "entries": {
             "type": "array",
             "minItems": 2,
             "maxItems": 2,
             "uniqueItems": true,
-            "items": {"type": "string"}
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
@@ -207,6 +216,90 @@
         },
         "note": {
           "type": "string"
+        }
+      }
+    },
+    "selection_plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "root_entries",
+          "entries",
+          "dependency_entries",
+          "covered_capabilities",
+          "score",
+          "review_status",
+          "explanation"
+        ],
+        "properties": {
+          "root_entries": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "dependency_entries": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "covered_capabilities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "score": {
+            "type": "number"
+          },
+          "review_status": {
+            "enum": [
+              "eligible-for-human-review",
+              "research-lead-only"
+            ]
+          },
+          "explanation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "selection_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "state_limit",
+        "explored_states",
+        "truncated"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "bounded-deterministic-depth-first"
+        },
+        "state_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "explored_states": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
         }
       }
     }
