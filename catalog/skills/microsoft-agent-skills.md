@@ -5,6 +5,7 @@
 - **ID:** `microsoft-agent-skills`
 - **Type:** skill
 - **Category:** software-engineering / cloud-infrastructure / agent-platforms
+- **Capabilities:** `cloud-infrastructure`, `backend-development`, `ai-ml-development`
 - **Status:** researching
 - **Upstream:** https://github.com/microsoft/skills
 - **License:** NOASSERTION (not independently confirmed)
