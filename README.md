@@ -13,17 +13,29 @@ It is designed to answer two questions:
 
 Agent Atlas is not another giant bundle of instructions. It is a discovery and compatibility layer that helps people and agents assemble a small, relevant, maintainable capability set.
 
+## Start here
+
+| Need | Start with |
+| --- | --- |
+| Find and install cross-agent skills | [Skills CLI](catalog/tools/skills-cli.md) |
+| Research competitors, customer reviews, feature gaps, and growth ideas | [Marketing Skills](catalog/skills/marketingskills.md) |
+| Product discovery, strategy, prioritization, and PRDs | [PM Skills Marketplace](catalog/skills/pm-skills-marketplace.md) |
+| Structured competitor deep dives | [Competitive Analysis Templates](catalog/skills/competitive-analysis-templates.md) |
+| Build distinctive interfaces | [Frontend Design](catalog/skills/frontend-design.md) |
+| Explore design systems, palettes, and UI styles | [UI UX Pro Max](catalog/skills/ui-ux-pro-max.md) |
+| Persistent and graph-based agent memory | [Memory catalog](catalog/memory/README.md) |
+| Compare agent-native capabilities | [Agent capability matrix](docs/agent-capability-matrix.md) |
+
 ## What belongs here?
 
 | Catalog | What it covers |
 | --- | --- |
 | [Skills](catalog/skills/README.md) | Reusable instructions, procedures, domain expertise, and workflows |
-| Tools & MCP | External capabilities, MCP servers, APIs, CLIs, and integrations |
-| Agents | Coding agents, subagents, specialized and autonomous agents |
-| Memory | Persistent memory, knowledge bases, Graph RAG, temporal graphs |
-| Extensions | Plugins, hooks, commands, rules, IDE extensions, and adapters |
-| Profiles | Curated capability sets for roles, stacks, and tasks |
-| Adapters | Agent-specific installation and configuration formats |
+| [Tools & MCP](catalog/tools/README.md) | External capabilities, APIs, CLIs, and integrations |
+| [Agents](catalog/agents/README.md) | Coding agents and their native extension surfaces |
+| [Memory](catalog/memory/README.md) | Persistent memory, knowledge bases, Graph RAG, temporal graphs |
+| [Profiles](profiles/README.md) | Curated capability sets for roles, stacks, and tasks |
+| [Adapters](adapters/README.md) | Agent-specific installation and configuration formats |
 
 ## Design principles
 
@@ -33,15 +45,15 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 - **Security-conscious:** review permissions, execution behavior, network access, and data handling before recommending installation.
 - **Minimal by default:** recommend the smallest useful set, not every available extension.
 - **Transparent status:** research leads are not presented as verified recommendations.
-- **Respect upstream:** do not mirror third-party code or content unless its license explicitly permits it.
+- **Respect upstream:** do not mirror third-party projects or content unless their licenses explicitly permit it.
 
 ## Repository map
 
 - `catalog/` — human-readable entries grouped by capability type
-- `registry/` — machine-readable catalog and schemas
+- `registry/` — machine-readable catalog and JSON Schema
 - `profiles/` — curated bundles for common roles and tasks
-- `adapters/` — agent-specific format and installation guidance
-- `docs/` — architecture, taxonomy, compatibility, security, and contribution policy
+- `adapters/` — agent-specific installation and configuration guidance
+- `docs/` — architecture, taxonomy, compatibility, security, and portability
 - `scripts/` — validation, indexing, and maintenance tooling
 
 ## Catalog status
@@ -54,6 +66,6 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md), use the [entry template](catalog/
 
 ## Scope
 
-The catalog spans software engineering, frontend and design, security, DevOps, research, writing, data, browser automation, multimedia, 3D, business workflows, and other domains where agents can gain useful capabilities.
+The catalog spans software engineering, frontend and design, security, DevOps, research, writing, data, browser automation, multimedia, 3D, product management, marketing, business workflows, and other domains where agents can gain useful capabilities.
 
 Agent Atlas aims to be broad, but it does not claim that every item works with every agent or that every upstream project has been security-audited.
