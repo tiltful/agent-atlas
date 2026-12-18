@@ -43,6 +43,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
 | [Project-aware resolver](docs/resolver.md) | Inventory, capability gap reports, explainable candidate ranking, metadata lockfiles |
 | [Evidence and verification](docs/evidence-and-verification.md) | Claim-scoped evidence, freshness, invalidation, and verification boundaries |
+| [Resolver schemas](schemas/) | Machine-readable inventory, resolution, metadata lock, and freshness contracts |
 | [Release and maintenance policy](docs/release-process.md) | Versioning, release gates, evidence freshness, and deprecation |
 
 ## Project status
