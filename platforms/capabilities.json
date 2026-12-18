@@ -1,7 +1,7 @@
 {
   "format": "agent-atlas-platform-capabilities",
   "format_version": 1,
-  "checked_on": "2026-12-18",
+  "checked_on": "2026-12-19",
   "capability_dimensions": [
     "skills",
     "subagents",
@@ -158,7 +158,7 @@
         "Apps SDK"
       ],
       "documentation": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
-      "checked_on": "2026-12-18",
+      "checked_on": "2026-12-19",
       "capabilities": {
         "skills": {
           "support": "native",
@@ -174,13 +174,12 @@
           ]
         },
         "subagents": {
-          "support": "unknown",
-          "details": "Work can carry out multi-step tasks using tools and connected apps, but a user-facing subagent delegation interface or portable subagent format is not established in the current official documentation.",
+          "support": "native",
+          "details": "Official documentation now describes hosted ChatGPT subagent workflows for eligible accounts. Users can request parallel subagents explicitly at most intelligence levels; eligible Ultra sessions can delegate proactively. Subagents run in the hosted ChatGPT environment and use tools available to the parent chat; this is not a persistent custom-agent file format.",
           "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
-            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+            "https://developers.openai.com/codex/agent-configuration/subagents"
           ]
         },
         "mcp": {
@@ -671,7 +670,7 @@
         "ChatGPT surfaces"
       ],
       "documentation": "https://developers.openai.com/codex",
-      "checked_on": "2026-12-18",
+      "checked_on": "2026-12-19",
       "capabilities": {
         "skills": {
           "support": "native",
@@ -683,11 +682,19 @@
           ]
         },
         "subagents": {
-          "support": "unknown",
-          "details": "Do not infer a general CLI subagent feature from long-running task or multi-thread product descriptions.",
-          "scope": "platform",
+          "support": "native",
+          "details": "Current Codex releases document subagent workflows in the Codex app, CLI, and IDE extension. Custom agents use standalone TOML files in .codex/agents/ (project) or ~/.codex/agents/ (personal). They inherit parent permissions, provider, and MCP servers; custom agent files cannot override sandbox or approval settings. Multi-agent tools are enabled by default unless disabled in [agents].",
+          "scope": "surface-specific",
           "minimum_version": null,
-          "evidence": []
+          "evidence": [
+            "https://developers.openai.com/codex/agent-configuration/subagents",
+            "https://developers.openai.com/codex/config-sample"
+          ],
+          "surfaces": [
+            "Codex app",
+            "CLI",
+            "IDE extension"
+          ]
         },
         "mcp": {
           "support": "native",
