@@ -1,0 +1,24 @@
+{
+  "format": "agent-atlas-project-inventory",
+  "format_version": 1,
+  "project": {
+    "name": "example-service",
+    "stack": ["Go", "PostgreSQL", "gRPC"]
+  },
+  "host": {
+    "id": "codex",
+    "version": "record-the-installed-version",
+    "surface": "CLI"
+  },
+  "task": {
+    "description": "Review and implement a PostgreSQL schema migration in a Go backend service",
+    "required_capabilities": [
+      "backend-development",
+      "database-engineering"
+    ]
+  },
+  "existing": {
+    "native_capabilities": [],
+    "installed_entries": []
+  }
+}
