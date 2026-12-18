@@ -122,7 +122,10 @@ def assess_candidate(entry: dict[str, Any], platform_id: str, required: set[str]
     except (TypeError, ValueError):
         cautions.append("last_checked is missing or invalid")
     if age_days is not None:
-        if age_days > 180:
+        if age_days < 0:
+            score_parts["freshness"] = -20
+            cautions.append("last_checked is future-dated")
+        elif age_days > 180:
             score_parts["freshness"] = -20
             cautions.append(f"catalog evidence is {age_days} days old")
         elif age_days > 90:
