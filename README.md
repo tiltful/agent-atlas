@@ -13,6 +13,10 @@ It is designed to answer two questions:
 
 Agent Atlas is not another giant bundle of instructions. It is a discovery and compatibility layer that helps people and agents assemble a small, relevant, maintainable capability set.
 
+## Project status
+
+The current release target is a safe discovery-and-planning MVP. The CLI is read-only: it does not install third-party code or modify agent configuration. See the [roadmap](docs/roadmap.md) for what is implemented and what remains.
+
 ## Start here
 
 | Need | Start with |
