@@ -483,6 +483,29 @@
         "Writes selected skill files into project- or user-level agent skill directories and may update lock/config files",
         "Anonymous usage telemetry reports source, skill names, target agents, and sanitized public skill-file URLs; disable with DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1",
         "Security-audit requests are sent to skills.sh, which returns audit data sourced from partner providers; these requests are also disabled by the documented telemetry opt-out"
+      ],
+      "data_flows": [
+        {
+          "direction": "inbound",
+          "data": "Selected skill files, optional scripts/assets, and repository metadata",
+          "recipient": "Project- or user-level agent skill directory and lockfile",
+          "purpose": "Install the user-selected skill package",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Source identifier, skill names, target agent IDs, CLI version, and sanitized public skill-file URLs",
+          "recipient": "skills.sh telemetry endpoint",
+          "purpose": "Anonymous usage telemetry",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Public repository identifier and selected skill slugs",
+          "recipient": "skills.sh security-audit endpoint",
+          "purpose": "Retrieve advisory audit results sourced from partner providers",
+          "optional": true
+        }
       ]
     },
     "maintenance": {
@@ -2011,6 +2034,29 @@
         "May send API key, MCP client name/version, session ID, conversation ID when supplied, plugin name, server version, and transport metadata",
         "Hosted HTTP deployment uses a short-lived client-IP assertion for rate limiting",
         "Local server execution requires Node.js >=20.18.1 and outbound network access"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "MCP-formulated query, library identifier, optional API key, and client/session metadata (including conversation ID when provided)",
+          "recipient": "Context7 hosted API",
+          "purpose": "Resolve libraries and retrieve documentation; authenticate requests and group usage analytics",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP-formulated query text",
+          "recipient": "Context7's LLM reranking providers",
+          "purpose": "Rerank retrieved documentation for relevance",
+          "optional": false
+        },
+        {
+          "direction": "inbound",
+          "data": "Documentation snippets, code examples, and metadata from indexed repositories or websites",
+          "recipient": "MCP client and agent context",
+          "purpose": "Provide current library documentation and examples",
+          "optional": false
+        }
       ]
     },
     "maintenance": {
