@@ -2799,5 +2799,91 @@
       "cloud-infrastructure",
       "workflow-automation"
     ]
+  },
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "general-purpose-assistants"
+    ],
+    "summary": "OpenAI assistant platform with Projects, Work agentic tasks, cloud browser, plugins/apps, custom MCP connections, Skills for eligible workspaces, and the Apps SDK.",
+    "upstream": "https://chatgpt.com",
+    "license": "Proprietary",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "chatgpt",
+      "work",
+      "projects",
+      "mcp",
+      "plugins",
+      "apps-sdk",
+      "cloud-browser",
+      "skills"
+    ],
+    "compatibility": {},
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Feature availability depends on plan, region, workspace policy, and role. Work can use a remote cloud browser with its own cookies/sessions; desktop Work may access local files and apps with permission. Connected apps and custom MCP servers can expose write/modify actions. Review tool schemas, workspace permissions, and each server's data handling before connecting or publishing.",
+      "permissions": [
+        "Work sends task prompts, project context, and selected files to OpenAI services for model processing",
+        "Cloud browser accesses websites in a separate remote session with its own cookies and signed-in state",
+        "Desktop Work can access local files and desktop apps only with user permission",
+        "Connected apps and custom MCP servers may read or modify external systems according to granted permissions",
+        "Projects retain chats, files, and instructions according to project and account data controls"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Prompts, task context, project instructions, selected files, and user-provided data",
+          "recipient": "OpenAI ChatGPT services",
+          "purpose": "Model inference, Work task execution, and project context",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Tool arguments, selected records, and authorized read/write actions",
+          "recipient": "Connected app providers or custom MCP server endpoints",
+          "purpose": "Retrieve external information or perform user-authorized actions",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Website content, connected-app results, MCP tool outputs, and downloaded files",
+          "recipient": "ChatGPT conversation and agent context",
+          "purpose": "Provide context and task results; treat retrieved content as untrusted input",
+          "optional": true
+        }
+      ]
+    },
+    "evidence": [
+      "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+      "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt",
+      "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+      "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+      "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+      "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk",
+      "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+    ],
+    "capabilities": [
+      "agent-platform"
+    ],
+    "install": {
+      "method": "built-in-product",
+      "instructions": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+      "prerequisites": [
+        "Signed-in ChatGPT account",
+        "Plan, region, workspace, and role eligibility for the specific feature",
+        "Workspace administrator approval for custom MCP app publishing where required"
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Chat and Work unified on 2026-12-14; Codex remains a separate desktop view. Skills are generally available to Enterprise and Edu users through Plugins; custom MCP publishing and Apps SDK access depend on workspace policy and preview status."
+    }
   }
 ]

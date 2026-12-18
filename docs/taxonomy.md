@@ -148,4 +148,5 @@ Taxonomy categories organize the ecosystem; they are not the task resolver. Each
 - Aider, Goose, OpenHands, Kiro, Amp, Zed, Pi
 - Qwen Code, Kimi Code CLI, Mistral Vibe, Antigravity
 - Hosted/autonomous coding platforms
+- General-purpose assistant platforms and agentic workspaces
 - MCP servers, plugins, hooks, and external integrations

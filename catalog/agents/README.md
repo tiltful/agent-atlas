@@ -3,6 +3,7 @@
 This section documents host agents and their native extension surfaces. Keep platform features separate from third-party skills.
 
 ## Documented platforms
+- [ChatGPT](chatgpt.md) — Projects, Work, apps/plugins, custom MCP, and Apps SDK.
 - [Claude Code](claude-code.md) — skills, subagents, MCP, hooks, and plugins.
 - [OpenAI Codex](codex.md) — skills, AGENTS.md, MCP, subagents, and plugin packaging.
 - [Grok Build (formerly Cursor)](cursor.md) — skills, rules, subagents, MCP, and hooks.
