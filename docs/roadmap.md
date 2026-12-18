@@ -4,10 +4,11 @@ The product goal is a portable repository that any AI agent can read and use as 
 
 ## Portable agent handoff
 
-- [x] Add a root-level agent entry point (\`ATLAS.md\`) with assess → verify → propose → approve → install → verify workflow.
+- [x] Add a root-level agent entry point (`ATLAS.md`) with assess → verify → propose → approve → install → verify workflow.
 - [x] Add a machine-readable repository manifest and schema.
 - [x] Add thin host-specific entry points while retaining shared instructions as the canonical source.
 - [x] Document cross-agent project instruction files, scoped rules, skills, agents, prompts, hooks, MCP configuration, and memory.
+- [x] Define an opt-in workflow for identifying recurring capability gaps from prior conversations without storing private transcripts.
 - [x] Separate consumer instructions from maintainer instructions.
 - [x] Define explicit consent, least-privilege, prompt-injection, and rollback requirements.
 - [x] Document the optional CLI; do not make it a prerequisite for using the knowledge base.
@@ -63,8 +64,8 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 
 1. **Portable workflow tested:** run the handoff scenarios against at least three unrelated host products (including one general-purpose assistant and two coding-agent surfaces) and at least two real project types. Record product versions, surface, task, outcome, and limitations.
 2. **Platform claims scoped:** every positive capability claim has official feature-level evidence; exact product surfaces and minimum versions are recorded where known. Unspecified surfaces remain explicitly unknown.
-3. **Recommendation quality:** entries marked \`researching\` are never presented as verified install recommendations. Any item proposed for installation must be verified for the exact upstream version, license, installation route, permissions, data flows, and rollback.
-4. **Versioned security reviews:** every \`reviewed\` or \`concerns-found\` record names the exact reviewed version, date, and scope. Missing permission/data-flow metadata is treated as unassessed.
+3. **Recommendation quality:** entries marked `researching` are never presented as verified install recommendations. Any item proposed for installation must be verified for the exact upstream version, license, installation route, permissions, data flows, and rollback.
+4. **Versioned security reviews:** every `reviewed` or `concerns-found` record names the exact reviewed version, date, and scope. Missing permission/data-flow metadata is treated as unassessed.
 5. **Freshness:** date-based reports are generated automatically, and stale records are reviewed before a release. Semantic evidence freshness still requires source inspection.
 6. **Approval and rollback:** acceptance tests confirm that no installer, credential grant, hook, service, or configuration write occurs before explicit approval, and that the proposed rollback is actionable.
 7. **Maintainer quality:** schema validation and tests pass across the supported Python matrix, and a tagged release documents versioning and migration policy.
