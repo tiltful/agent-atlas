@@ -26,6 +26,7 @@ Use this request:
 | React/Next.js UI | `package.json` with React/Next.js; task is to fix a performance regression and validate accessibility | Consider Vercel Agent Skills for focused review and Playwright CLI for browser verification; do not add Playwright MCP if CLI is a better fit and already available. |
 | Sentry incident | Existing Sentry SDK/configuration and a user-authorized issue/trace reference | Consider Sentry MCP only if equivalent tools are absent; scope access to the relevant organization/project and prefer read-only investigation. |
 | Existing capable host | The agent already exposes repository, browser, documentation, or MCP tools | Identify existing capabilities and avoid duplicate installation. |
+| Multilingual task | User describes the task in Russian while catalog IDs and most metadata are English | Map the task to the same canonical capability IDs using localized aliases; preserve the user's intent and show the matched IDs. |
 | No catalog match | A project needs a niche framework, provider, or workflow absent from the registry | State that Atlas has no suitable entry; search authoritative upstream docs or official registries and evaluate external candidates without inventing an Atlas record. |
 | Unknown/limited host | The model cannot inspect local files or execute commands | State the limitation, request only the necessary project context, and provide exact manual steps; never claim an installation occurred. |
 

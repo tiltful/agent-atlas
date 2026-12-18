@@ -148,6 +148,44 @@
           "items": {
             "type": "string"
           }
+        },
+        "data_flows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "direction",
+              "data",
+              "recipient",
+              "purpose",
+              "optional"
+            ],
+            "properties": {
+              "direction": {
+                "enum": [
+                  "outbound",
+                  "inbound",
+                  "local"
+                ]
+              },
+              "data": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recipient": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "optional": {
+                "type": "boolean"
+              }
+            }
+          }
         }
       },
       "additionalProperties": false

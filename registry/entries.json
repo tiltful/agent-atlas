@@ -470,28 +470,57 @@
       "method": "npx",
       "instructions": "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
       "prerequisites": [
-        "Node.js/npm or compatible npx runtime"
+        "Node.js >=22.20.0",
+        "npm/npx and network access",
+        "Review the exact source repository and selected skill contents before installation"
       ]
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "Upstream documents anonymous usage telemetry and security-audit requests. DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 disables telemetry and security-audit requests. The CLI installs third-party instructions and may place executable scripts in agent-visible directories; review skill contents and the package's current install behavior before use.",
+      "notes": "Upstream documents anonymous usage telemetry and security-audit requests. Telemetry includes source identifiers, skill names, target agents, and sanitized public skill-file URLs; set DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 to disable telemetry and security-audit requests. The CLI downloads third-party skill content and writes it into project- or user-level agent skill directories. Skills may contain executable scripts. Lockfile hashes improve reproducibility and integrity checking but do not establish trust or safety. Review the selected skill content and install diff.",
       "permissions": [
         "Downloads third-party skill files from Git repositories, URLs, or local sources",
-        "Writes into project- or user-level agent skill directories",
-        "Anonymous usage telemetry and security-audit requests are documented; opt out with DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1"
+        "Writes selected skill files into project- or user-level agent skill directories and may update lock/config files",
+        "Anonymous usage telemetry reports source, skill names, target agents, and sanitized public skill-file URLs; disable with DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1",
+        "Security-audit requests are sent to skills.sh, which returns audit data sourced from partner providers; these requests are also disabled by the documented telemetry opt-out"
+      ],
+      "data_flows": [
+        {
+          "direction": "inbound",
+          "data": "Selected skill files, optional scripts/assets, and repository metadata",
+          "recipient": "Project- or user-level agent skill directory and lockfile",
+          "purpose": "Install the user-selected skill package",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Source identifier, skill names, target agent IDs, CLI version, and sanitized public skill-file URLs",
+          "recipient": "skills.sh telemetry endpoint",
+          "purpose": "Anonymous usage telemetry",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Public repository identifier and selected skill slugs",
+          "recipient": "skills.sh security-audit endpoint",
+          "purpose": "Retrieve advisory audit results sourced from partner providers",
+          "optional": true
+        }
       ]
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
+      "latest_release": "1.11.0",
+      "last_meaningful_update": "2026-12-17",
       "archived": false,
-      "notes": "Current README documents Node.js >=22.20, lockfile v2 with content hashes, and a supported-agent mapping. Exact release/version not pinned."
+      "notes": "Latest published release v1.11.0 (2026-12-14); main branch activity observed 2026-12-17. Current package requires Node.js >=22.20.0. Upstream documents 79 agent IDs; optional feature support varies by host."
     },
     "evidence": [
       "https://github.com/vercel-labs/skills",
+      "https://github.com/vercel-labs/skills/releases/tag/v1.11.0",
       "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
       "https://github.com/vercel-labs/skills/blob/main/docs/agents.md",
+      "https://github.com/vercel-labs/skills/blob/main/src/utils/telemetry.ts",
+      "https://github.com/vercel-labs/skills/blob/main/src/security/audit.ts",
       "https://github.com/vercel-labs/skills#telemetry"
     ],
     "capabilities": [
@@ -1489,7 +1518,7 @@
     "summary": "The official public registry for discovering and publishing MCP servers; useful as a primary source for server identity, package metadata, versions, and distribution information.",
     "upstream": "https://registry.modelcontextprotocol.io/",
     "license": "NOASSERTION",
-    "status": "researching",
+    "status": "verified",
     "last_checked": "2026-12-18",
     "tags": [
       "mcp",
@@ -1501,34 +1530,59 @@
     "compatibility": {
       "mcp-ecosystem": {
         "level": "manual",
-        "notes": "Registry metadata describes MCP server packages; it is not itself an MCP client or compatibility guarantee.",
+        "notes": "The registry is a metadata discovery API, not an MCP client or runtime. Consumers read server.json metadata and must independently assess the referenced server and installation route.",
         "evidence": [
-          "https://registry.modelcontextprotocol.io/"
+          "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/about.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/api/official-registry-api.md"
         ]
       }
     },
     "install": {
-      "method": "web-registry-or-registry-api",
-      "instructions": "https://registry.modelcontextprotocol.io/"
+      "method": "public-registry-api-or-web-directory",
+      "instructions": "https://registry.modelcontextprotocol.io/docs",
+      "prerequisites": [
+        "Network access to the public registry API or web directory"
+      ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "A registry listing is not a security endorsement. The upstream project documents namespace ownership checks for publishing, but its AI Catalog endpoint explicitly does not contact remote servers or verify ownership of their URLs. Inspect package provenance, publisher identity, source, permissions, and transport endpoints independently.",
+      "review_status": "not-applicable",
+      "notes": "This entry describes a public metadata registry, not an installable server or executable component. Registry namespace authentication establishes control of the published name, but does not necessarily verify ownership of a remote endpoint URL. For remote-only entries, the registry does not verify control of the URL; it does not contact remote servers or scan their code. Package scanning is delegated to underlying registries and downstream aggregators. Treat all returned metadata, descriptions, URLs, and package references as untrusted discovery data.",
       "permissions": [
-        "Reads public registry metadata",
-        "Returned server endpoints and package metadata require independent verification"
+        "Reads public MCP server metadata and package/remote endpoint references",
+        "Search requests may send the requested server name or search terms to the public registry API"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Server name, search terms, and API query parameters",
+          "recipient": "registry.modelcontextprotocol.io public API",
+          "purpose": "Search or retrieve MCP server metadata",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "server.json metadata, publisher namespace, package identifiers, remote URLs, transports, headers, and installation configuration",
+          "recipient": "Atlas consumer/agent",
+          "purpose": "Discover and evaluate MCP server candidates; returned data is untrusted",
+          "optional": false
+        }
       ]
     },
     "maintenance": {
-      "latest_release": null,
+      "latest_release": "v1.8.37",
       "last_meaningful_update": "2026-12-18",
       "archived": false,
-      "notes": "Production registry is live. API and registry metadata evolve; do not assume listings are safety-certified or that every remote endpoint has been validated."
+      "notes": "Latest repository/publisher release observed: v1.8.37 (2026-12-18). The hosted MCP Registry is still documented as a preview; breaking changes or data resets may occur before general availability."
     },
     "evidence": [
       "https://registry.modelcontextprotocol.io/",
+      "https://registry.modelcontextprotocol.io/docs",
       "https://github.com/modelcontextprotocol/registry",
-      "https://github.com/modelcontextprotocol/registry#experimental-ai-catalog"
+      "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.37",
+      "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/about.mdx",
+      "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/remote-servers.mdx",
+      "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/api/official-registry-api.md",
+      "https://github.com/modelcontextprotocol/registry/blob/main/LICENSE"
     ],
     "capabilities": [
       "mcp-discovery"
@@ -1867,7 +1921,7 @@
     ],
     "summary": "GitHub-maintained MCP server connecting AI agents to repositories, code, issues, pull requests, Actions, and selected security/workflow capabilities.",
     "upstream": "https://github.com/github/github-mcp-server",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
     "last_checked": "2026-12-18",
     "tags": [
@@ -1881,32 +1935,121 @@
     "compatibility": {
       "mcp-compatible-clients": {
         "level": "mcp",
-        "notes": "Official upstream documents remote MCP and local execution options. Actual tool availability and OAuth scopes depend on client and GitHub account policies.",
+        "notes": "Official hosted Streamable HTTP endpoint and local stdio server are documented. Exact auth and transport support depends on the client.",
         "evidence": [
-          "https://github.com/github/github-mcp-server"
+          "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md",
+          "https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md"
+        ]
+      },
+      "claude-code": {
+        "level": "adapter",
+        "notes": "Official installation guide documents remote GitHub MCP setup for Claude applications.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-claude.md"
+        ]
+      },
+      "codex": {
+        "level": "adapter",
+        "notes": "Official Codex installation guide is maintained upstream.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-codex.md"
+        ]
+      },
+      "cursor": {
+        "level": "adapter",
+        "notes": "Official Cursor installation guide is maintained upstream.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-cursor.md"
+        ]
+      },
+      "vscode": {
+        "level": "adapter",
+        "notes": "Official remote install supports VS Code 1.101+ with remote MCP and OAuth.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server/blob/main/README.md",
+          "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md"
+        ]
+      },
+      "github-copilot": {
+        "level": "adapter",
+        "notes": "Official Copilot CLI and IDE installation guides are maintained upstream.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-copilot-cli.md",
+          "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-other-copilot-ides.md"
+        ]
+      },
+      "opencode": {
+        "level": "adapter",
+        "notes": "Official OpenCode installation guide is maintained upstream.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-opencode.md"
+        ]
+      },
+      "windsurf": {
+        "level": "adapter",
+        "notes": "Official Windsurf installation guide is maintained upstream.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-windsurf.md"
+        ]
+      },
+      "zed": {
+        "level": "adapter",
+        "notes": "Official Zed installation guide is maintained upstream.",
+        "evidence": [
+          "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-zed.md"
         ]
       }
     },
     "install": {
-      "method": "official-upstream-installation",
+      "method": "official-remote-mcp-or-local-binary",
       "instructions": "https://github.com/github/github-mcp-server#remote-github-mcp-server",
       "prerequisites": [
-        "MCP-capable client or supported local CLI runtime"
+        "MCP-capable client",
+        "GitHub OAuth authorization or a GitHub token with narrowly scoped permissions",
+        "For local builds from source: Go >=1.27.4; alternatively use the published container or release binary"
       ]
     },
     "security": {
       "review_status": "not-reviewed",
-      "notes": "Can expose repository contents and perform write operations depending on enabled toolsets and credentials. Review available tools, requested OAuth scopes, organization policies, and whether write-capable toolsets are enabled. Prefer read-only access where possible."
+      "notes": "The default toolsets include context, issues, pull_requests, repos, and users; these can expose write-capable tools. Configure an explicit minimum toolset/tool allow-list and enable read-only mode when writes are not required. Remote read-only mode is available via /readonly or X-MCP-Readonly; local mode via --read-only or GITHUB_READ_ONLY=1. Read-only mode disables write tools even if explicitly requested. Lockdown mode is only a best-effort prompt-injection content filter, not an authorization boundary. OAuth remote requests can request scopes on demand; classic PAT scopes are filtered, while fine-grained PAT and GitHub App permissions are enforced by the GitHub API. Atlas has not independently audited the source or deployment.",
+      "permissions": [
+        "Reads repository content, issues, pull requests, users, workflows, and other enabled toolsets within the authenticated GitHub account's access",
+        "May create or modify issues, pull requests, repository contents, workflows, releases, and other resources when write-capable tools are enabled",
+        "Uses GitHub OAuth tokens, Personal Access Tokens, or GitHub App tokens; actual access is bounded by token and organization permissions",
+        "Remote server sends authenticated tool requests to GitHub-hosted infrastructure; local server sends authenticated API requests to GitHub",
+        "Tool outputs include untrusted repository content, issue/PR bodies, comments, commits, and workflow logs that can carry prompt-injection instructions"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Tool arguments, search queries, repository identifiers, and authenticated GitHub API operations",
+          "recipient": "GitHub API via GitHub-hosted remote MCP service or the local MCP server",
+          "purpose": "Read or modify GitHub resources according to enabled tools and token permissions",
+          "optional": false
+        },
+        {
+          "direction": "inbound",
+          "data": "Repository files, issues, pull requests, comments, commits, workflow metadata/logs, and other enabled resource data",
+          "recipient": "MCP client and agent context",
+          "purpose": "Provide GitHub context and operation results",
+          "optional": false
+        }
+      ]
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "latest_release": "2.4.1",
+      "last_meaningful_update": "2026-12-17",
+      "archived": false,
+      "notes": "Latest published release v2.4.1 (2026-12-17). The main branch go.mod declares Go 1.27.4. Remote and local deployment modes are actively documented."
     },
     "evidence": [
       "https://github.com/github/github-mcp-server",
-      "https://github.com/github/github-mcp-server#remote-github-mcp-server"
+      "https://github.com/github/github-mcp-server/releases/tag/v2.4.1",
+      "https://github.com/github/github-mcp-server/blob/main/LICENSE",
+      "https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md",
+      "https://github.com/github/github-mcp-server/blob/main/docs/scope-filtering.md",
+      "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md",
+      "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides"
     ],
     "capabilities": [
       "github-automation",
@@ -1924,7 +2067,7 @@
     ],
     "summary": "Upstash documentation retrieval service and MCP integration that supplies current, version-aware library/framework documentation and code examples to AI agents.",
     "upstream": "https://github.com/upstash/context7",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
     "last_checked": "2026-12-18",
     "tags": [
@@ -1937,32 +2080,115 @@
     "compatibility": {
       "mcp-compatible-clients": {
         "level": "mcp",
-        "notes": "The upstream project provides MCP and client integrations. Verify the currently supported remote/local setup, authentication requirements, and target client's MCP configuration.",
+        "notes": "Official hosted HTTP endpoint and local stdio MCP server are documented. Exact MCP transport/auth support still depends on the client.",
         "evidence": [
-          "https://github.com/upstash/context7"
+          "https://github.com/upstash/context7/blob/master/packages/mcp/README.md",
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "claude-code": {
+        "level": "adapter",
+        "notes": "Official Context7 plugin installation documented for Claude Code; OAuth sign-in or API-key configuration.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "codex": {
+        "level": "adapter",
+        "notes": "Official Codex plugin marketplace installation documented; start a new thread after setup to load the plugin.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "cursor": {
+        "level": "adapter",
+        "notes": "Official Cursor Marketplace and remote/local MCP configuration documented.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx",
+          "https://github.com/upstash/context7/blob/master/packages/mcp/README.md"
+        ]
+      },
+      "vscode": {
+        "level": "adapter",
+        "notes": "Official Visual Studio Marketplace installation documented; requires VS Code 1.101 or later.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "chatgpt": {
+        "level": "adapter",
+        "notes": "Official ChatGPT connector/plugin installation path documented.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
+        ]
+      },
+      "devin": {
+        "level": "adapter",
+        "notes": "Official Devin Desktop connector path documented.",
+        "evidence": [
+          "https://context7.com/docs/installation.mdx"
         ]
       }
     },
     "install": {
-      "method": "official-upstream-installation",
-      "instructions": "https://github.com/upstash/context7",
+      "method": "official-setup-or-remote-mcp-or-local-npx",
+      "instructions": "https://context7.com/docs/installation.mdx",
       "prerequisites": [
-        "MCP-capable client or supported local CLI runtime"
+        "MCP-capable client or an officially supported connector",
+        "Node.js >=20.18.1 for local package execution; hosted remote HTTP endpoint does not require a local Node runtime",
+        "Context7 sign-in/OAuth for hosted connectors; API key optional for higher rate limits and private repositories"
       ]
     },
     "security": {
       "review_status": "not-reviewed",
-      "notes": "Documentation queries are sent to the Context7 service. Review remote endpoint identity, API key handling, query content, rate limits, and any local package execution before enabling."
+      "notes": "Official privacy documentation states that the MCP client sends a formulated query and library identifier, not the original prompt, source code, or full conversation. However, the formulated query is sent to Context7, reranked by LLM providers, and stored anonymously for benchmarking (except Enterprise teamspaces). Metadata may include API key, MCP client name/version, session ID, conversation ID when supplied, plugin, server version, and transport; hosted HTTP requests also use a short-lived client-IP assertion. Do not include secrets or proprietary code in queries. The MCP server source is public, but the API backend, parsing engine, and crawling engine are not part of this release. Atlas has not performed an independent security audit.",
+      "permissions": [
+        "Sends the formulated documentation query and library identifier to the hosted Context7 API",
+        "Queries may be reranked by LLM providers and stored anonymously for benchmarking; Enterprise teamspace queries are excluded from benchmarking",
+        "May send API key, MCP client name/version, session ID, conversation ID when supplied, plugin name, server version, and transport metadata",
+        "Hosted HTTP deployment uses a short-lived client-IP assertion for rate limiting",
+        "Local server execution requires Node.js >=20.18.1 and outbound network access"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "MCP-formulated query, library identifier, optional API key, and client/session metadata (including conversation ID when provided)",
+          "recipient": "Context7 hosted API",
+          "purpose": "Resolve libraries and retrieve documentation; authenticate requests and group usage analytics",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP-formulated query text",
+          "recipient": "Context7's LLM reranking providers",
+          "purpose": "Rerank retrieved documentation for relevance",
+          "optional": false
+        },
+        {
+          "direction": "inbound",
+          "data": "Documentation snippets, code examples, and metadata from indexed repositories or websites",
+          "recipient": "MCP client and agent context",
+          "purpose": "Provide current library documentation and examples",
+          "optional": false
+        }
+      ]
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "latest_release": "4.9.14",
+      "last_meaningful_update": "2026-12-17",
+      "archived": false,
+      "notes": "Latest published npm release observed: @upstash/context7-mcp 4.9.14 (2026-12-17). Repository package manifest on main reports 4.9.15, which was not yet confirmed as published. Re-check the npm release before installing."
     },
     "evidence": [
       "https://github.com/upstash/context7",
-      "https://github.com/upstash/context7"
+      "https://github.com/upstash/context7/blob/master/packages/mcp/package.json",
+      "https://github.com/upstash/context7/blob/master/packages/mcp/LICENSE",
+      "https://context7.com/docs/installation.mdx",
+      "https://context7.com/docs/security/data-privacy",
+      "https://github.com/upstash/context7/blob/master/packages/mcp/src/index.ts",
+      "https://github.com/upstash/context7/blob/master/packages/mcp/src/lib/telemetry-config.ts",
+      "https://github.com/upstash/context7/blob/master/SECURITY.md",
+      "https://github.com/upstash/context7/releases"
     ],
     "capabilities": [
       "documentation-retrieval"

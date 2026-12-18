@@ -38,6 +38,10 @@ List prerequisites and link to the upstream installation instructions. Do not in
 
 Document permissions, code execution, filesystem/network access, secret handling, telemetry, and other relevant risks. State what was and was not inspected.
 
+## Data flows
+
+Record known inbound, outbound, and local data movement in the registry's optional security.data_flows field. If not assessed, omit it; do not imply that absence means no data leaves the environment.
+
 ## Maintenance
 
 - Latest release:
