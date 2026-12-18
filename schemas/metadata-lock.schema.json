@@ -88,7 +88,9 @@
           "security_review",
           "evidence",
           "installable",
-          "installable_reason"
+          "installable_reason",
+          "dependency_only",
+          "required_for"
         ],
         "properties": {
           "id": {
@@ -155,6 +157,15 @@
           },
           "installable_reason": {
             "type": "string"
+          },
+          "dependency_only": {
+            "type": "boolean"
+          },
+          "required_for": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
