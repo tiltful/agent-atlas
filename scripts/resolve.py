@@ -257,7 +257,7 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
     platform = resolve_platform(platforms, inventory["host"]["id"])
     if platform is None:
         raise ValueError(f"unknown host platform: {inventory['host']['id']}")
-    known, aliases = capability_index(capabilities_data)
+    _, aliases = capability_index(capabilities_data)
     requested = inventory["task"]["required_capabilities"]
     required = canonicalize_capabilities(requested, aliases, "required")
     existing = inventory.get("existing", {})
