@@ -27,3 +27,16 @@ Reusable instructions, procedural knowledge, and domain workflows.
 - [UI UX Pro Max](ui-ux-pro-max.md) — searchable design styles, palettes, typography, and UX guidance.
 
 Entries are cataloged once. Agent-specific installation details belong in compatibility matrices and adapters.
+
+## Databases and backend
+- [Supabase Agent Skills](supabase-agent-skills.md) — Supabase products, client libraries, Auth, migrations, RLS, and Postgres practices.
+- [Redis Agent Skills](redis-agent-skills.md) — Redis data modeling, search, caching, clustering, security, and observability.
+
+## Mobile development
+- [Expo Skills](expo-skills.md) — Expo and React Native SDK, Router, EAS, and native application workflows.
+
+## Frontend and web
+- [Vercel Agent Skills](vercel-agent-skills.md) — React/Next.js performance, web design reviews, deployment, and Vercel optimization.
+
+## Engineering workflows
+- [Sentry Skills](sentry-skills.md) — Sentry engineering code review, commits, PRs, and internal workflows.

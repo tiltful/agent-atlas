@@ -35,6 +35,11 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 | --- | --- |
 | Find and install cross-agent skills | [Skills CLI](catalog/tools/skills-cli.md) |
 | Browse broad coding-agent plugin collections | [wshobson/agents](catalog/skills/wshobson-agent-plugins.md) |
+| Supabase projects, Auth, migrations, and Postgres/RLS | [Supabase Agent Skills](catalog/skills/supabase-agent-skills.md) |
+| Expo and React Native application development | [Expo Skills](catalog/skills/expo-skills.md) |
+| React/Next.js performance and web design reviews | [Vercel Agent Skills](catalog/skills/vercel-agent-skills.md) |
+| Redis data modeling, search, caching, and security | [Redis Agent Skills](catalog/skills/redis-agent-skills.md) |
+| Sentry engineering review and PR workflows | [Sentry Skills](catalog/skills/sentry-skills.md) |
 | Cloudflare Workers, Agents SDK, and Durable Objects | [Cloudflare Skills](catalog/skills/cloudflare-agent-skills.md) |
 | Research competitors, customer reviews, feature gaps, and growth ideas | [Marketing Skills](catalog/skills/marketingskills.md) |
 | Product discovery, strategy, prioritization, and PRDs | [PM Skills Marketplace](catalog/skills/pm-skills-marketplace.md) |
@@ -89,7 +94,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 
 ## Catalog status
 
-The catalog registry currently contains **25 entries** (1 verified, 24 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The catalog registry currently contains **30 entries** (1 verified, 29 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
 ## CLI
 
