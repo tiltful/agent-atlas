@@ -15,6 +15,7 @@ A positive claim must link to official documentation. A changelog or product pag
 
 | Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project instructions | Persistent memory | Sandbox / permissions | Parallel execution | Worktree isolation | SDK / programmatic | Configuration | Surfaces |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Aider | unknown | unknown | unknown | unknown | unknown | unknown | native | unknown | unknown | unknown | unknown | unknown | native | native |
 | Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native | native |
 | OpenAI Codex | native | unknown | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | OpenCode | native | native | native | native | unknown | native | native | unknown | native | native | unknown | native | native | native |
@@ -22,7 +23,6 @@ A positive claim must link to official documentation. A changelog or product pag
 | Gemini CLI | native | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 | GitHub Copilot | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | ChatGPT | native | unknown | native | native | unknown | unknown | native | native | native | native | native | unknown | native | native |
-| Aider | unknown | unknown | unknown | unknown | unknown | unknown | native | unknown | unknown | unknown | unknown | unknown | native | native |
 
 * Grok Build's persistent-memory claim is scoped to the Agent SDK in the machine-readable registry. The SDK's default journal is shared across sessions and users; review privacy implications before enabling it in multi-user deployments. Do not generalize this feature to the Agents Window or Terminal UI.
 
