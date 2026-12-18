@@ -42,6 +42,7 @@ The portable protocol is the primary integration mechanism. CLI automation is a 
 - [x] Transparent heuristic candidate ranking with explicit uncertainty filters.
 - [x] Review-only plans.
 - [x] Project inventory input and explicit gap reports against required task capabilities.
+- [x] JSON Schemas for inventory, resolution reports, metadata lockfiles, and freshness reports; tests validate representative inputs and outputs.
 - [x] Explainable multi-factor candidate scoring with visible cautions and confidence gates.
 - [x] Metadata-only lockfile generation for explicit selections, including catalog-record and registry digests.
 - [x] Optional dependency/conflict/overlap metadata with resolver gates for declared relationships.
