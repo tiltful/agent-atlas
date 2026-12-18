@@ -496,6 +496,171 @@
       }
     },
     {
+      "id": "cline",
+      "name": "Cline",
+      "product_surfaces": [
+        "VS Code extension",
+        "JetBrains extension",
+        "Cline CLI",
+        "Cline Desktop",
+        "Cline SDK",
+        "Cline Kanban"
+      ],
+      "documentation": "https://docs.cline.bot/",
+      "checked_on": "2026-12-18",
+      "capabilities": {
+        "skills": {
+          "support": "native",
+          "details": "Agent Skills are loaded progressively from skill directories. Cline exposes a Skills UI and can activate skills by description or explicit slash command. The exact skill discovery locations should be checked for the target Cline surface and version.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/features/skills"
+          ]
+        },
+        "subagents": {
+          "support": "native",
+          "details": "Subagents run in isolated context windows and can work concurrently. Official documentation limits this feature to Cline CLI and Cline Desktop; VS Code and JetBrains extensions do not use subagents.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/features/subagents"
+          ],
+          "surfaces": [
+            "Cline CLI",
+            "Cline Desktop"
+          ]
+        },
+        "mcp": {
+          "support": "native",
+          "details": "Cline supports local STDIO and remote HTTP/SSE MCP servers. CLI configuration is stored in ~/.cline/data/settings/cline_mcp_settings.json by default; IDE extensions expose MCP configuration through their UI. Remote transport defaults and OAuth/headers must be checked per server.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/mcp/mcp-overview"
+          ]
+        },
+        "plugins_extensions": {
+          "support": "native",
+          "details": "The Cline SDK defines plugins that can bundle tools, hooks, commands, rules, providers, and events. Custom plugin tools are documented for Cline SDK, CLI, and Kanban; do not assume the same plugin authoring surface in VS Code or JetBrains extensions.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/sdk/plugins"
+          ],
+          "surfaces": [
+            "Cline SDK",
+            "Cline CLI",
+            "Cline Kanban"
+          ]
+        },
+        "hooks": {
+          "support": "native",
+          "details": "Lifecycle hooks are available through the Cline SDK plugin architecture (before/after run, model, tool, and external events). This is not evidence that arbitrary hook scripts are available on every IDE extension surface.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/sdk/plugins"
+          ],
+          "surfaces": [
+            "Cline SDK",
+            "Cline CLI",
+            "Cline Kanban"
+          ]
+        },
+        "custom_commands": {
+          "support": "native",
+          "details": "Cline supports built-in slash commands, skill invocation through slash commands, and custom slash commands registered by SDK plugins. Command registration and availability differ by surface.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/features/skills",
+            "https://docs.cline.bot/customization/cline-rules"
+          ],
+          "surfaces": [
+            "Cline SDK",
+            "Cline CLI",
+            "Cline Desktop"
+          ]
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "Workspace rules can live in .clinerules/ or .cline/rules/. Cline also recognizes AGENTS.md, ~/.agents/AGENTS.md, and selected Cursor/Windsurf legacy rule formats. Rule files are combined, and workspace rules take precedence over global rules.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/customization/cline-rules"
+          ]
+        },
+        "persistent_memory": {
+          "support": "unknown",
+          "details": "Atlas has not established a distinct built-in cross-session memory store separate from project rules, session history, or SDK persistence.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": []
+        },
+        "sandbox_permissions": {
+          "support": "native",
+          "details": "Cline provides Plan/Act modes and tool approval policies. SDK tool names not explicitly listed in toolPolicies default to enabled and auto-approved; configure policies explicitly. These are tool-approval controls, not proof of OS-level sandbox isolation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/sdk/guides/permission-handling",
+            "https://docs.cline.bot/usage/cli-overview"
+          ]
+        },
+        "sdk_programmatic": {
+          "support": "native",
+          "details": "The @cline/sdk packages expose ClineCore, Agent, providers, tools, persistence, plugins, and automation for embedding the agent runtime. Requires Node.js 22 or later according to the current SDK overview.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/sdk/overview"
+          ]
+        },
+        "configuration": {
+          "support": "native",
+          "details": "Configuration includes IDE settings, CLI commands, and the MCP JSON settings file. Cline CLI provides auth, config, mcp, doctor, history, schedule, hub, and kanban commands.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/mcp/mcp-overview",
+            "https://docs.cline.bot/customization/cline-rules"
+          ]
+        },
+        "surfaces": {
+          "support": "native",
+          "details": "Documented surfaces include VS Code and JetBrains extensions, Cline CLI, Cline Desktop, Cline SDK, and Cline Kanban. Feature parity is not implied across them.",
+          "scope": "product-level",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/sdk/overview",
+            "https://docs.cline.bot/usage/cli-overview"
+          ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Subagent execution can run multiple focused agents concurrently, but the feature is documented for Cline CLI and Desktop only.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.cline.bot/features/subagents"
+          ],
+          "surfaces": [
+            "Cline CLI",
+            "Cline Desktop"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "unknown",
+          "details": "Atlas has not established a built-in Git worktree isolation contract for Cline subagents or other surfaces.",
+          "scope": "product-level",
+          "minimum_version": null,
+          "evidence": []
+        }
+      }
+    },
+    {
       "id": "codex",
       "name": "OpenAI Codex",
       "product_surfaces": [
@@ -1152,6 +1317,191 @@
           "support": "unknown",
           "details": "The documented custom-instruction system is persistent project context, not proof of an automatic personal memory store. Atlas has not established a distinct built-in persistent memory capability across Copilot surfaces.",
           "scope": "platform",
+          "minimum_version": null,
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "product_surfaces": [
+        "goose CLI",
+        "goose Desktop"
+      ],
+      "documentation": "https://goose-docs.ai/docs/",
+      "checked_on": "2026-12-18",
+      "capabilities": {
+        "skills": {
+          "support": "native",
+          "details": "Agent Skills are progressively discovered and loaded by description. Recommended paths include .agents/skills/ for projects and ~/.agents/skills/ globally; legacy Goose and Claude skill paths are also supported.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/using-skills/"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "subagents": {
+          "support": "native",
+          "details": "Goose can create independent subagents, delegate focused work, and run sequential or parallel tasks. Subagents inherit selected session context and extension access; some approval modes disable autonomous delegation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/subagents"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "mcp": {
+          "support": "native",
+          "details": "Goose extensions are based on MCP and connect local or remote tools. Built-in extensions include Developer and Memory; external extensions can be configured through Goose settings and CLI.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/getting-started/using-extensions"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "plugins_extensions": {
+          "support": "native",
+          "details": "Goose plugins package reusable skills and hooks under .agents/plugins/. MCP extensions are a separate integration mechanism; do not conflate an Open Plugins package with an MCP server.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/plugins"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "hooks": {
+          "support": "native",
+          "details": "Hooks are supplied by plugins through hooks/hooks.json and run local shell commands on lifecycle events. Project plugins load when Goose starts in that project. Review scripts before activation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/hooks"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "custom_commands": {
+          "support": "native",
+          "details": "Recipes package prompts, extensions, parameters, and settings; custom slash commands invoke recipes in Goose Desktop and CLI. Commands are reusable workflows, not the same thing as skills.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/slash-commands",
+            "https://goose-docs.ai/docs/guides/recipes/"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "Project context uses .goosehints files, with nested directory discovery and global hints under ~/.config/goose/.goosehints. CONTEXT_FILE_NAMES can include other rule files such as AGENTS.md. Developer extension must be enabled for hints-file support.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/using-goosehints"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "persistent_memory": {
+          "support": "native",
+          "details": "The built-in Memory extension stores local project memories in .goose/memory/ and global user memories under ~/.config/goose/memory/. Memories are loaded at session start; this is separate from .goosehints instructions.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/mcp/memory-mcp"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "sandbox_permissions": {
+          "support": "native",
+          "details": "Goose provides Completely Autonomous, Manual Approval, and Smart Approval modes, plus granular tool permissions. Autonomous mode is the default and can modify or delete files without approval. These controls are not proof of OS-level sandboxing.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/managing-tools/goose-permissions"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "sdk_programmatic": {
+          "support": "unknown",
+          "details": "Atlas has not established a supported public SDK/programmatic embedding contract for the Goose product surfaces represented here.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": []
+        },
+        "configuration": {
+          "support": "native",
+          "details": "Configuration is available through Goose Desktop settings, CLI configuration, environment variables, and YAML config. Extension, hint, permission, and recipe settings have separate scopes.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/using-goosehints",
+            "https://goose-docs.ai/docs/getting-started/using-extensions"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "surfaces": {
+          "support": "native",
+          "details": "The official documentation describes Goose CLI and Goose Desktop. Some feature workflows and settings differ between these surfaces.",
+          "scope": "product-level",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/using-skills/",
+            "https://goose-docs.ai/docs/guides/recipes/"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Goose subagents can execute independent tasks concurrently; recipe subrecipes also support parallel workflows.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://goose-docs.ai/docs/guides/context-engineering/subagents"
+          ],
+          "surfaces": [
+            "goose CLI",
+            "goose Desktop"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "unknown",
+          "details": "Atlas has not established a built-in Git worktree isolation contract for Goose subagents or recipes.",
+          "scope": "product-level",
           "minimum_version": null,
           "evidence": []
         }
