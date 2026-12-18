@@ -58,6 +58,10 @@ See [official installation documentation](https://context7.com/docs/installation
 
 Confirm the published package version before installation; the repository's main package manifest can be ahead of the latest npm release.
 
+## Permission classes
+
+`network-egress`, `credential-access`, `external-data-transfer`
+
 ## Data flows
 
 | Direction | Data | Recipient / purpose |
