@@ -206,7 +206,7 @@ class RegistryTests(unittest.TestCase):
     def test_relationship_graph_requires_symmetric_conflict_declarations(self):
         entries = [
             {"id": "database-a", "relationships": {"conflicts": ["database-b"]}, "relationship_evidence": [{"relationship": "conflicts", "target": "database-b", "evidence": ["https://example.com/database-conflict"]}]},
-            {"id": "database-b", "relationships": {"conflicts": ["database-a"]}, "relationship_evidence": [{"relationship": "conflicts", "target": "database-a", "evidence": ["https://example.com/database-conflict"]}]},
+            {"id": "database-b", "relationships": {}},
         ]
         errors = relationship_errors(entries)
         self.assertEqual(len(errors), 1)
