@@ -28,7 +28,7 @@ The official page describes MCP as compatible with a range of clients and provid
 
 ## Security warning
 
-<badge>High-impact local execution</badge>
+**High-impact local execution:**
 
 Blender's own documentation explicitly warns that the server executes LLM-generated code inside Blender without guards that protect data from deletion or remote transmission. This is effectively arbitrary Python execution with the Blender process user's permissions.
 
