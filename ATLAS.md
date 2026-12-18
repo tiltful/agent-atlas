@@ -19,7 +19,12 @@ Atlas is a knowledge base, not a runtime or installer. Do not require its CLI or
 7. Compare compatibility for the exact host surface, version, permissions, data exposure, license, maintenance, operational cost, conflicts, and removal path. Mark unknowns explicitly.
 8. Present the smallest justified plan, including rejected alternatives and exact proposed changes.
 9. Do not install, execute installers, change configuration, add credentials/scopes, enable hooks, or transmit private project data until the user approves those concrete actions.
-10. After approval, use the host's supported mechanisms, preserve existing configuration, inspect diffs, install narrowly, run relevant tests, and verify the capability is actually available.
+10. When work benefits from distinct contexts or independent review, select the smallest suitable team pattern from [the agent-team registry](agents/teams.json), check actual subagent support for the active host, and delegate using bounded briefs. If spawning is unsupported or unknown, execute the roles sequentially in the primary agent instead.
+11. After approval, use the host's supported mechanisms, preserve existing configuration, inspect diffs, install narrowly, run relevant tests, and verify the capability is actually available.
+
+## Agent teams and subagents
+
+Use [the orchestration guide](docs/agent-teams.md) and [role registry](agents/roles.json) to select task specialists. The primary agent remains accountable for planning, user consent, synthesis, and final verification. Do not spawn by default; do not assume that role files create subagents; do not delegate recursively.
 
 ## Non-negotiable rules
 
@@ -36,6 +41,7 @@ Atlas is a knowledge base, not a runtime or installer. Do not require its CLI or
 ## Read next
 
 - [Detailed consumption protocol](docs/agent-consumption-protocol.md)
+- [Agent roles and subagent orchestration](docs/agent-teams.md)
 - [Machine-readable repository map](atlas.manifest.json)
 - [Catalog records and schemas](registry/README.md)
 - [Platform capabilities](platforms/capabilities.json)
