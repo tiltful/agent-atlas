@@ -42,7 +42,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 
 ## Project status
 
-The repository contains 43 catalog records and 36 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Seven host platforms have separate capability records. See [catalog policy](docs/catalog-policy.md) and [the roadmap](docs/roadmap.md).
+The repository contains 46 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Seven host platforms have separate capability records. See [catalog policy](docs/catalog-policy.md) and [the roadmap](docs/roadmap.md).
 
 ## Safety and evidence
 
