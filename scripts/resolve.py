@@ -86,8 +86,8 @@ def canonicalize_capabilities(values: list[str], aliases: dict[str, str], field:
     return canonical
 
 
-def registry_digest(entries: list[dict[str, Any]]) -> str:
-    payload = json.dumps(entries, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+def registry_digest(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -343,7 +343,11 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
         "project": inventory["project"],
         "host": {"id": platform["id"], "name": platform["name"], "version": inventory["host"].get("version"), "surface": inventory["host"].get("surface")},
         "task": {**inventory["task"], "required_capabilities": sorted(required)},
-        "catalog_snapshot": {"registry_sha256": registry_digest(entries)},
+        "catalog_snapshot": {
+            "registry_sha256": registry_digest(entries),
+            "platforms_sha256": registry_digest(platforms_data),
+            "capabilities_sha256": registry_digest(capabilities_data),
+        },
         "existing": {"native_capabilities": sorted(native), "installed_entries": sorted(installed_ids)},
         "coverage": {
             "required": sorted(required),
@@ -386,10 +390,14 @@ def command_lock(args: argparse.Namespace) -> int:
     unknown = sorted(set(selected_ids) - set(by_id))
     if unknown:
         raise ValueError("unknown catalog IDs: " + ", ".join(unknown))
-    current_registry_digest = registry_digest(entries)
-    expected_registry_digest = (report.get("catalog_snapshot") or {}).get("registry_sha256")
-    if not expected_registry_digest or expected_registry_digest != current_registry_digest:
-        raise ValueError("resolution report is missing a valid catalog snapshot digest or the catalog has changed; regenerate the report")
+    current_snapshot = {
+        "registry_sha256": registry_digest(entries),
+        "platforms_sha256": registry_digest(read_json(PLATFORMS)),
+        "capabilities_sha256": registry_digest(read_json(CAPABILITIES)),
+    }
+    expected_snapshot = report.get("catalog_snapshot") or {}
+    if any(expected_snapshot.get(key) != value for key, value in current_snapshot.items()):
+        raise ValueError("resolution report is missing a valid Atlas snapshot digest or catalog/platform/capability metadata has changed; regenerate the report")
     candidate_map = {item["id"]: item for item in report.get("candidates", [])}
     installed_ids = set(report.get("existing", {}).get("installed_entries", []))
     selected_set = set(selected_ids)
@@ -437,7 +445,7 @@ def command_lock(args: argparse.Namespace) -> int:
         "atlas": {
             "repository": "https://github.com/tiltful/agent-atlas",
             "source_revision": None,
-            "registry_sha256": current_registry_digest,
+            **current_snapshot,
         },
         "host": report["host"],
         "project": report["project"],
