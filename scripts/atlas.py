@@ -189,7 +189,7 @@ def command_recommend(args: argparse.Namespace) -> int:
             "summary": summary,
             "upstream": entry.get("upstream"),
             "evidence": entry.get("evidence", []),
-            "recommendation_note": "Heuristic keyword match only; review evidence, compatibility, security, and upstream before selection.",
+            "recommendation_note": "Heuristic keyword and capability-alias match only; this is not a compatibility or quality verdict. Review evidence, security, and upstream before selection.",
         })
 
     ranked.sort(key=lambda item: (-item["score"], item["id"]))
