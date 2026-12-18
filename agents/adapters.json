@@ -1,0 +1,172 @@
+{
+  "format": "agent-atlas-agent-adapters",
+  "format_version": 1,
+  "updated_on": "2026-12-19",
+  "description": "Evidence-backed mapping from portable Agent Atlas role contracts to host-specific custom-agent or subagent definition mechanisms. A format mapping is not a generated file or proof of runtime availability.",
+  "adapters": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "support": "native",
+      "file_format": "markdown-yaml-frontmatter",
+      "project_location": ".claude/agents/",
+      "user_location": "~/.claude/agents/",
+      "file_pattern": "*.md",
+      "frontmatter_fields": [
+        "name",
+        "description",
+        "tools",
+        "model",
+        "maxTurns",
+        "disallowedTools",
+        "permissionMode",
+        "skills",
+        "memory"
+      ],
+      "tool_access_model": "tool-allowlist-and-disallowlist",
+      "tool_defaults": "Always emit an explicit tools allowlist for generated roles. If omitted, the subagent inherits the tools available to subagents; the effective pool is further filtered by host rules and execution mode.",
+      "delegation_scope": "Agent tool within a session; background agents and agent teams are separate execution models.",
+      "limitations": [
+        "The agent file defines a prompt and tool configuration; it does not guarantee that the current session can spawn it.",
+        "Host permission rules and the available tool pool still constrain the subagent.",
+        "Nested delegation is a separate host capability and is disabled by the Atlas default team policy."
+      ],
+      "evidence": [
+        "https://code.claude.com/docs/en/sub-agents"
+      ]
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "support": "native",
+      "file_format": "markdown-yaml-frontmatter",
+      "project_location": ".opencode/agents/",
+      "user_location": "~/.config/opencode/agents/",
+      "file_pattern": "*.md",
+      "frontmatter_fields": [
+        "name",
+        "description",
+        "mode",
+        "model",
+        "permissions"
+      ],
+      "tool_access_model": "permission-rules",
+      "tool_defaults": "Use mode: subagent and explicit permission rules. Child agents use their own configured permissions; the parent subagent permission controls which agents may be launched.",
+      "delegation_scope": "Child sessions; subagents run in the background and report back to the parent.",
+      "limitations": [
+        "Use current V2 frontmatter; V1 frontmatter fields are deprecated.",
+        "A custom agent file is not automatically a team plan; the parent must choose and invoke it.",
+        "Permission rules are host-specific and must be reviewed before generation or installation."
+      ],
+      "evidence": [
+        "https://opencode.ai/docs/agents/"
+      ]
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "support": "native",
+      "file_format": "markdown-yaml-frontmatter",
+      "project_location": ".gemini/agents/",
+      "user_location": "~/.gemini/agents/",
+      "file_pattern": "*.md",
+      "frontmatter_fields": [
+        "name",
+        "description",
+        "kind",
+        "tools",
+        "mcpServers",
+        "model",
+        "temperature",
+        "max_turns",
+        "timeout_mins"
+      ],
+      "tool_access_model": "explicit-tool-allowlist",
+      "tool_defaults": "Always emit an explicit tools array. If tools is omitted, the subagent inherits all tools from the parent session. Use only tool names actually available in the target Gemini CLI session.",
+      "delegation_scope": "Named subagent tools within the main session; each subagent has its own context loop.",
+      "limitations": [
+        "Tool names depend on the active Gemini CLI version and enabled extensions.",
+        "MCP servers can be scoped to a subagent; do not copy credentials or server configuration without explicit approval.",
+        "Remote subagents and extension subagents have separate configuration and trust implications."
+      ],
+      "evidence": [
+        "https://geminicli.com/docs/core/subagents/"
+      ]
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "support": "surface-specific",
+      "file_format": "markdown-yaml-frontmatter",
+      "project_location": ".github/agents/",
+      "user_location": null,
+      "file_pattern": "*.agent.md",
+      "frontmatter_fields": [
+        "name",
+        "description",
+        "target",
+        "tools",
+        "model",
+        "disable-model-invocation",
+        "user-invocable",
+        "mcp-servers",
+        "metadata"
+      ],
+      "tool_access_model": "explicit-tool-allowlist",
+      "tool_defaults": "Always emit an explicit tools list. Omitting tools enables all available tools. Tool aliases and supported frontmatter properties vary by Copilot environment.",
+      "delegation_scope": "Custom-agent profiles are available across multiple Copilot environments, but delegated subagent invocation is a Copilot CLI capability; do not infer identical behavior across IDE, cloud, and app surfaces.",
+      "limitations": [
+        "Custom-agent properties can behave differently or be ignored between environments.",
+        "JetBrains, Eclipse, and Xcode support is documented as public preview in the current reference.",
+        "MCP server configuration is not used by VS Code and other IDE custom agents."
+      ],
+      "evidence": [
+        "https://docs.github.com/en/copilot/concepts/customizations/custom-agents",
+        "https://docs.github.com/en/copilot/reference/custom-agents-configuration"
+      ]
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "support": "surface-specific",
+      "file_format": "yaml-recipe",
+      "project_location": "Current working directory or a directory configured by GOOSE_RECIPE_PATH",
+      "user_location": "Directory configured by GOOSE_RECIPE_PATH",
+      "file_pattern": "*.yaml",
+      "frontmatter_fields": [],
+      "tool_access_model": "extension-allowlist",
+      "tool_defaults": "A recipe with an explicit extensions block receives only those extensions. Include the summon platform extension when the recipe needs delegate/load tools; sub_recipes may auto-inject summon.",
+      "delegation_scope": "Recipes provide reusable instructions and extension settings; Goose creates temporary subagents through its delegation mechanism.",
+      "limitations": [
+        "Subagents are disabled in manual-approval and smart-approval modes; current documentation describes autonomous mode as the default.",
+        "Subagents inherit or receive extension access according to the recipe and parent session; keep the extension set narrow.",
+        "Do not translate Goose recipes into Markdown agent files; this is a distinct format."
+      ],
+      "evidence": [
+        "https://goose-docs.ai/docs/guides/context-engineering/subagents",
+        "https://goose-docs.ai/docs/guides/recipes/recipe-reference"
+      ]
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "support": "surface-specific",
+      "file_format": "runtime-delegation",
+      "project_location": null,
+      "user_location": null,
+      "file_pattern": null,
+      "frontmatter_fields": [],
+      "tool_access_model": "mode-dependent-builtin-tools",
+      "tool_defaults": "No persistent custom-subagent file format is established by the cited subagent documentation. The main agent supplies the task and prompt to spawn_agent; access depends on Cline mode and host approval settings.",
+      "delegation_scope": "Runtime subagents are documented for Cline CLI and Cline Desktop, not VS Code or JetBrains extensions.",
+      "limitations": [
+        "Subagents do not receive MCP tools.",
+        "In Act mode, subagents can edit files and run commands; Plan mode is not a complete OS sandbox.",
+        "The host documentation allows nested subagent spawning, but Atlas team plans default to one delegation level."
+      ],
+      "evidence": [
+        "https://docs.cline.bot/features/subagents"
+      ]
+    }
+  ]
+}
