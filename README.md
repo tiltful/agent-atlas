@@ -49,6 +49,9 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 | Make a difficult product decision | [Mind the Product skills](catalog/skills/mindtheproduct-skills.md) |
 | Create videos with an agentic media pipeline | [OpenMontage](catalog/tools/openmontage.md) |
 | Connect GitHub repositories, issues, PRs, and Actions | [GitHub MCP Server](catalog/tools/github-mcp-server.md) |
+| Search, scrape, and crawl the web | [Firecrawl MCP Server](catalog/tools/firecrawl-mcp-server.md) |
+| Search and retrieve web content with Exa | [Exa MCP Server](catalog/tools/exa-mcp-server.md) |
+| Search, extract, map, and crawl with Tavily | [Tavily MCP Server](catalog/tools/tavily-mcp-server.md) |
 | Retrieve current library documentation | [Context7](catalog/tools/context7.md) |
 | Automate browser tests and UI checks | [Playwright CLI](catalog/tools/playwright-cli.md) |
 | Inspect browser sessions through MCP | [Playwright MCP](catalog/tools/playwright-mcp.md) |
@@ -102,7 +105,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 
 ## Catalog status
 
-The catalog registry currently contains **38 entries** (1 verified, 37 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The catalog registry currently contains **41 entries** (1 verified, 40 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
 ## CLI
 

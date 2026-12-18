@@ -19,3 +19,8 @@ CLIs, MCP servers, APIs, registries, and other executable or discoverable capabi
 - [Sentry MCP](sentry-mcp.md) — scoped Sentry issue, error, trace, log, and performance investigation.
 
 Tool entries must document authentication, permissions, external data flows, licensing, and installation requirements. A registry listing is not a security endorsement.
+
+## Research and web retrieval
+- [Firecrawl MCP Server](firecrawl-mcp-server.md) — web search, scraping, crawling, browser interaction, and structured research.
+- [Exa MCP Server](exa-mcp-server.md) — Exa web search and content retrieval.
+- [Tavily MCP Server](tavily-mcp-server.md) — web search, extraction, mapping, and crawling.

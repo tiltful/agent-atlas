@@ -2152,5 +2152,167 @@
       "https://github.com/huggingface/skills",
       "https://github.com/huggingface/skills#installation"
     ]
+  },
+  {
+    "id": "firecrawl-mcp-server",
+    "name": "Firecrawl MCP Server",
+    "type": "integration",
+    "category": [
+      "research",
+      "web-search",
+      "browser-automation",
+      "mcp"
+    ],
+    "summary": "Firecrawl-maintained MCP server for web search, page scraping, crawling, mapping, browser interaction, document parsing, multi-source research, and monitoring.",
+    "upstream": "https://github.com/firecrawl/firecrawl-mcp-server",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "firecrawl",
+      "web-search",
+      "scraping",
+      "browser",
+      "research",
+      "mcp"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "The upstream describes support for MCP clients and both cloud and self-hosted use. Verify the currently supported transport, authentication, and client configuration.",
+        "evidence": [
+          "https://github.com/firecrawl/firecrawl-mcp-server"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-remote-or-local-mcp-setup",
+      "instructions": "https://github.com/firecrawl/firecrawl-mcp-server",
+      "prerequisites": [
+        "MCP-capable client",
+        "Provider account/API access if required"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Web search, scraping, crawling, and browser interaction send requests to external sites and may process private URLs or content. Review credentials, data handling, egress, browser access, usage limits, and billing. Treat fetched page content as untrusted prompt-injection material."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/firecrawl/firecrawl-mcp-server",
+      "https://github.com/firecrawl/firecrawl-mcp-server"
+    ]
+  },
+  {
+    "id": "exa-mcp-server",
+    "name": "Exa MCP Server",
+    "type": "integration",
+    "category": [
+      "research",
+      "web-search",
+      "mcp"
+    ],
+    "summary": "Exa-maintained MCP server connecting agents to Exa web search, content fetching, and multi-step research tools.",
+    "upstream": "https://github.com/exa-labs/exa-mcp-server",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "exa",
+      "web-search",
+      "research",
+      "content-extraction",
+      "mcp"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "The upstream documents remote MCP and integrations for several agent clients, including Cursor, VS Code, Claude, and Codex/ChatGPT plugin surfaces. Re-check the current client list.",
+        "evidence": [
+          "https://github.com/exa-labs/exa-mcp-server"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-remote-or-local-mcp-setup",
+      "instructions": "https://github.com/exa-labs/exa-mcp-server",
+      "prerequisites": [
+        "MCP-capable client",
+        "Provider account/API access if required"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Queries and fetched content are processed by Exa's service. Review API key/OAuth requirements, data handling, rate limits, and the remote endpoint. Treat returned web content as untrusted."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/exa-labs/exa-mcp-server",
+      "https://github.com/exa-labs/exa-mcp-server"
+    ]
+  },
+  {
+    "id": "tavily-mcp-server",
+    "name": "Tavily MCP Server",
+    "type": "integration",
+    "category": [
+      "research",
+      "web-search",
+      "mcp"
+    ],
+    "summary": "Tavily-maintained MCP server exposing web search, extraction, site mapping, and crawling tools to MCP clients.",
+    "upstream": "https://github.com/tavily-ai/tavily-mcp",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "tavily",
+      "web-search",
+      "extraction",
+      "crawl",
+      "research",
+      "mcp"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "The upstream documents a remote MCP endpoint and client-specific setup, including Claude Code and Cursor. Confirm whether the active host supports the documented authentication flow.",
+        "evidence": [
+          "https://github.com/tavily-ai/tavily-mcp"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-remote-or-local-mcp-setup",
+      "instructions": "https://github.com/tavily-ai/tavily-mcp",
+      "prerequisites": [
+        "MCP-capable client",
+        "Provider account/API access if required"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Requires Tavily API access. The upstream documents API-key-in-URL and authorization-header/OAuth options; avoid URL-based secrets when a safer supported method exists. Review query data, remote endpoint identity, billing, and permissions."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not independently checked; re-verify before installation."
+    },
+    "evidence": [
+      "https://github.com/tavily-ai/tavily-mcp",
+      "https://github.com/tavily-ai/tavily-mcp"
+    ]
   }
 ]
