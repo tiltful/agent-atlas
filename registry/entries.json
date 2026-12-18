@@ -2935,6 +2935,17 @@
         "Executes generated Python code inside the active Blender process with that process user's permissions",
         "Can inspect and modify the open Blender scene and files accessible to Blender",
         "A generated script may delete user data or transmit data to a remote location"
+      ],
+      "reviewed_version": "v1.0.3",
+      "reviewed_on": "2026-12-18",
+      "review_scope": "Documentation-only triage of the official Blender Lab MCP page and linked release information; no source audit or execution was performed.",
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "network-egress",
+        "external-data-transfer",
+        "unknown"
       ]
     },
     "maintenance": {
@@ -3005,6 +3016,11 @@
         "Reads and modifies Blender scenes through bpy and the configured execution bridge",
         "Runs bundled Python scripts locally in Blender",
         "Can write rendered images and exported 3D assets to configured paths"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution"
       ]
     },
     "maintenance": {
@@ -3080,6 +3096,11 @@
         "Reads and modifies local game project files and engine/editor state as directed by the selected skill",
         "May execute local scripts, build/test commands, and engine automation",
         "May create or export game assets and build artifacts"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution"
       ]
     },
     "maintenance": {
