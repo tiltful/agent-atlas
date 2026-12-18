@@ -194,7 +194,7 @@ class RegistryTests(unittest.TestCase):
         entries = [
             {"id": "alpha", "relationships": {"requires": ["beta"]}, "relationship_evidence": [{"relationship": "requires", "target": "beta", "evidence": ["https://example.com/alpha-beta"]}]},
             {"id": "beta", "relationships": {"requires": ["gamma"]}, "relationship_evidence": [{"relationship": "requires", "target": "gamma", "evidence": ["https://example.com/beta-gamma"]}]},
-            {"id": "gamma", "relationships": {"requires": ["alpha"]}, "relationship_evidence": [{"relationship": "requires", "target": "alpha", "evidence": ["https://example.com/gamma-alpha"]}],
+            {"id": "gamma", "relationships": {"requires": ["alpha"]}, "relationship_evidence": [{"relationship": "requires", "target": "alpha", "evidence": ["https://example.com/gamma-alpha"]}]},
         ]
         errors = relationship_errors(entries)
         self.assertEqual(len(errors), 1)
@@ -206,11 +206,31 @@ class RegistryTests(unittest.TestCase):
     def test_relationship_graph_requires_symmetric_conflict_declarations(self):
         entries = [
             {"id": "database-a", "relationships": {"conflicts": ["database-b"]}, "relationship_evidence": [{"relationship": "conflicts", "target": "database-b", "evidence": ["https://example.com/database-conflict"]}]},
-            {"id": "database-b", "relationships": {}},
+            {"id": "database-b", "relationships": {"conflicts": ["database-a"]}, "relationship_evidence": [{"relationship": "conflicts", "target": "database-a", "evidence": ["https://example.com/database-conflict"]}]},
         ]
         errors = relationship_errors(entries)
         self.assertEqual(len(errors), 1)
         self.assertIn("must be declared symmetrically", errors[0])
+
+    def test_relationship_evidence_schema_requires_relation_target_and_source(self):
+        schema = load_json("registry/schema.json")
+        entry = next(item for item in load_json("registry/entries.json") if item["id"] == "skills-cli")
+        entry = {
+            **entry,
+            "relationships": {"requires": ["provider"]},
+            "relationship_evidence": [{"relationship": "requires", "target": "provider", "evidence": ["https://example.com/provider-docs"]}],
+        }
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(entry)), [])
+        malformed = {**entry, "relationship_evidence": [{"relationship": "unknown", "target": "provider", "evidence": []}]}
+        self.assertTrue(list(validator.iter_errors(malformed)))
+
+    def test_relationship_graph_handles_malformed_relationship_arrays(self):
+        entries = [
+            {"id": "component", "relationships": {"requires": "not-an-array"}},
+        ]
+        errors = relationship_errors(entries)
+        self.assertEqual(errors, [])
 
     def test_relationship_graph_requires_source_evidence_for_every_edge(self):
         entries = [
