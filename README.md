@@ -37,6 +37,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Platform capabilities](platforms/README.md) | Native host features and extension surfaces |
 | [Compatibility model](docs/compatibility.md) | Native, adapter, MCP, manual, unknown, and incompatible states |
 | [Project context discovery](docs/project-context-discovery.md) | Cross-agent instruction files, rules, skills, agents, prompts, hooks, MCP config, and memory |
+| [Game development and 3D skills](catalog/skills/README.md#game-development-and-3d) | Blender, Godot, Unity, Unreal Engine, Roblox Studio, and game-asset workflows |
 | [Adapters](adapters/README.md) | Platform-specific installation and configuration differences |
 | [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
 
