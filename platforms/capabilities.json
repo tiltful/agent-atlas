@@ -894,6 +894,199 @@
           ]
         }
       }
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "aliases": [
+        "ChatGPT",
+        "ChatGPT Work",
+        "OpenAI ChatGPT"
+      ],
+      "product_surfaces": [
+        "Web",
+        "Desktop app (Windows/macOS)",
+        "Mobile app (iOS/Android)",
+        "Cloud browser",
+        "Plugins / Apps",
+        "Apps SDK"
+      ],
+      "documentation": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+      "checked_on": "2026-12-18",
+      "capabilities": {
+        "skills": {
+          "support": "native",
+          "details": "Reusable Skills are available through the Plugin Directory for Enterprise and Edu users. Availability for other plans, workspace roles, and surfaces is not established by the current official release note; do not assume every ChatGPT user can install or run Skills.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+          ]
+        },
+        "subagents": {
+          "support": "unknown",
+          "details": "Work can carry out multi-step tasks using tools and connected apps, but a user-facing subagent delegation interface or portable subagent format is not established in the current official documentation.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+          ]
+        },
+        "mcp": {
+          "support": "native",
+          "details": "Custom MCP servers can be connected as plugins/apps. Business workspace admins/owners can create and publish them; Enterprise/Edu admins and authorized developers can test and publish with role-based access controls. MCP tools may expose read and write/modify actions; review tool metadata and permissions before publishing.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+            "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
+          ]
+        },
+        "plugins_extensions": {
+          "support": "native",
+          "details": "The Plugin Directory supports first-party and third-party plugins/apps, custom MCP servers, Skills, and app templates. Availability, publishing rights, and discovery surfaces depend on plan, region, and workspace policy.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)",
+            "Mobile app (iOS/Android)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+            "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+            "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
+          ]
+        },
+        "hooks": {
+          "support": "unknown",
+          "details": "No general-purpose user-configurable lifecycle hook system for ChatGPT conversations or Work tasks is established in the cited official documentation.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+            "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
+          ]
+        },
+        "custom_commands": {
+          "support": "unknown",
+          "details": "Projects, scheduled tasks, and app invocation exist, but no general slash-command or custom-command extension format is established in the cited documentation.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt"
+          ]
+        },
+        "project_context_memory": {
+          "support": "native",
+          "details": "Projects group chats, files, and instructions and can reuse them across devices; project memory and account memory are separate controls. Connected apps and project sources can be used as context subject to permissions and plan/workspace settings.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)",
+            "Mobile app (iOS/Android)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+          ]
+        },
+        "sandbox_permissions": {
+          "support": "native",
+          "details": "Cloud browser runs on a separate remote computer with its own cookies and sessions. Desktop Work can access local files and desktop apps with permission. App/MCP connections have workspace roles and permission controls; ChatGPT may request confirmation for write/modify or consequential actions. These controls are not a general OS sandbox policy for arbitrary code.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)",
+            "Mobile app (iOS/Android)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+            "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+          ]
+        },
+        "sdk_programmatic": {
+          "support": "native",
+          "details": "The Apps SDK is an open-source preview for building ChatGPT apps using MCP plus an interactive UI. Developers provide their own app logic and backend; availability and publication are subject to developer guidelines and review.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Apps SDK"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
+          ]
+        },
+        "configuration": {
+          "support": "native",
+          "details": "Project instructions, data controls, connected-app permissions, custom MCP app permissions, workspace roles/RBAC, and scheduled-task settings are configurable. Exact controls vary by plan and workspace.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)",
+            "Mobile app (iOS/Android)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+            "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+            "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt"
+          ]
+        },
+        "surfaces": {
+          "support": "native",
+          "details": "ChatGPT is available on web, desktop, and mobile. Work's cloud browser runs remotely; desktop can also use local files and desktop apps with permission. Codex remains a separate desktop view and is tracked as its own platform.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)",
+            "Mobile app (iOS/Android)",
+            "Cloud browser",
+            "Plugins / Apps",
+            "Apps SDK"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt",
+            "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+            "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+          ]
+        },
+        "parallel_execution": {
+          "support": "unknown",
+          "details": "Work can execute longer multi-step tasks and scheduled tasks, but explicit parallel subagent orchestration and user-controlled parallel worker limits are not established in the cited docs.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "unknown",
+          "details": "ChatGPT Work cloud browser uses a separate remote computer; this is not evidence of Git worktree isolation. Codex worktree behavior is tracked separately.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+          ]
+        }
+      }
     }
   ]
 }
