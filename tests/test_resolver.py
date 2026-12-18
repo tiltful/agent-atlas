@@ -157,7 +157,7 @@ class ResolverTests(unittest.TestCase):
         first = dict(self.entries[0])
         first["id"] = "database-tool-a"
         first["capabilities"] = ["database-engineering"]
-        first["last_checked"] = "2026-12-19"
+        first["last_checked"] = date.today().isoformat()
         first["relationships"] = {"conflicts": ["database-tool-b"]}
         second = dict(first)
         second["id"] = "database-tool-b"
