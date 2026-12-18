@@ -111,8 +111,11 @@ def command_recommend(args: argparse.Namespace) -> int:
     entries = load_entries()
     query_text = " ".join([args.task, *(args.stack or [])])
     tokens = {
-        token for token in re.findall(r"[a-z0-9][a-z0-9+#.-]{1,}", query_text.casefold())
-        if token not in {"the", "and", "for", "with", "from", "into", "using", "need", "want"}
+        token for token in re.findall(r"[^\\W_][\\w+#.-]{1,}", query_text.casefold(), flags=re.UNICODE)
+        if token not in {
+            "the", "and", "for", "with", "from", "into", "using", "need", "want",
+            "для", "это", "как", "при", "над", "или", "что", "мой", "мне", "нужно", "хочу",
+        }
     }
     if not tokens:
         print("Task description must contain searchable terms.", file=sys.stderr)
