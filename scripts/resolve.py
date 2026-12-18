@@ -217,6 +217,29 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
         result = assess_candidate(entry, platform["id"], set(gaps), query_tokens, today)
         if result["matched_capabilities"]:
             candidates.append(result)
+    candidate_ids = {item["id"] for item in candidates}
+    for candidate in candidates:
+        source = next(entry for entry in entries if entry["id"] == candidate["id"])
+        relationships = source.get("relationships") or {}
+        conflicts = sorted(set(relationships.get("conflicts", [])) & installed_ids)
+        missing_dependencies = sorted(set(relationships.get("requires", [])) - installed_ids - candidate_ids)
+        overlaps = sorted(set(relationships.get("overlaps", [])) & installed_ids)
+        candidate["relationships"] = relationships
+        candidate["conflicts_with_installed"] = conflicts
+        candidate["missing_dependencies"] = missing_dependencies
+        candidate["overlaps_with_installed"] = overlaps
+        if conflicts:
+            candidate["score_breakdown"]["known_conflicts"] = -100 * len(conflicts)
+            candidate["score"] -= 100 * len(conflicts)
+            candidate["candidate_class"] = "blocked-by-known-conflict"
+            candidate["cautions"].append("conflicts with already-installed entries: " + ", ".join(conflicts))
+        elif missing_dependencies:
+            candidate["candidate_class"] = "blocked-by-missing-dependencies"
+            candidate["cautions"].append("required entries are not installed or present as candidates: " + ", ".join(missing_dependencies))
+        if overlaps:
+            candidate["score_breakdown"]["overlap_with_installed"] = -25 * len(overlaps)
+            candidate["score"] -= 25 * len(overlaps)
+            candidate["cautions"].append("overlaps with already-installed entries: " + ", ".join(overlaps))
     candidates.sort(key=lambda item: (-item["score"], item["id"]))
     return {
         "format": "agent-atlas-resolution",
@@ -225,6 +248,7 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
         "project": inventory["project"],
         "host": {"id": platform["id"], "name": platform["name"], "version": inventory["host"].get("version"), "surface": inventory["host"].get("surface")},
         "task": inventory["task"],
+        "existing": {"native_capabilities": sorted(native), "installed_entries": sorted(installed_ids)},
         "coverage": {
             "required": sorted(required),
             "covered_natively": covered_native,
@@ -262,11 +286,27 @@ def command_lock(args: argparse.Namespace) -> int:
     if unknown:
         raise ValueError("unknown catalog IDs: " + ", ".join(unknown))
     registry_bytes = REGISTRY.read_bytes()
+    candidate_map = {item["id"]: item for item in report.get("candidates", [])}
+    installed_ids = set(report.get("existing", {}).get("installed_entries", []))
+    selected_set = set(selected_ids)
+    warnings: list[str] = []
     locked = []
     for entry_id in selected_ids:
         entry = by_id[entry_id]
-        if entry_id not in {item["id"] for item in report.get("candidates", [])}:
+        if entry_id not in candidate_map:
             raise ValueError(f"{entry_id} was not a candidate in the supplied resolution report")
+        if candidate_map[entry_id].get("candidate_class") in {"blocked-by-known-conflict", "blocked-by-missing-dependencies"}:
+            raise ValueError(f"{entry_id} is blocked by known conflicts or missing dependencies")
+        relationships = entry.get("relationships") or {}
+        missing = sorted(set(relationships.get("requires", [])) - installed_ids - selected_set)
+        conflicts = sorted(set(relationships.get("conflicts", [])) & (installed_ids | selected_set))
+        overlaps = sorted(set(relationships.get("overlaps", [])) & (installed_ids | selected_set))
+        if missing:
+            raise ValueError(f"{entry_id} requires entries not installed or selected: {', '.join(missing)}")
+        if conflicts:
+            raise ValueError(f"{entry_id} conflicts with installed or selected entries: {', '.join(conflicts)}")
+        if overlaps:
+            warnings.append(f"{entry_id} overlaps with installed or selected entries: {', '.join(overlaps)}")
         maintenance = entry.get("maintenance") or {}
         locked.append({
             "id": entry_id,
@@ -297,6 +337,7 @@ def command_lock(args: argparse.Namespace) -> int:
         "project": report["project"],
         "selection_source": "explicit-human-selection",
         "entries": locked,
+        "warnings": warnings,
         "notice": "This is a metadata snapshot, not a package-manager lockfile. Upstream versions may be null or mutable; verify and pin exact artifacts before installation.",
     }
     write_json(Path(args.output).expanduser(), lock, args.force)
