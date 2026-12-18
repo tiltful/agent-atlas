@@ -1,0 +1,84 @@
+"""Tests for the project-aware resolver and metadata lockfile format."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.resolve import assess_candidate, resolve_inventory
+
+
+class ResolverTests(unittest.TestCase):
+    def setUp(self):
+        self.entries = [
+            {
+                "id": "native-skill", "name": "Native Skill", "status": "verified",
+                "capabilities": ["backend-development"], "last_checked": "2099-01-01",
+                "compatibility": {"codex": {"level": "native"}},
+                "security": {"review_status": "not-applicable", "permission_classes": [], "data_flows": []},
+                "license": "MIT", "maintenance": {"archived": False}, "evidence": ["https://example.test/docs"],
+            },
+            {
+                "id": "research-lead", "name": "Research Lead", "status": "researching",
+                "capabilities": ["database-engineering"], "last_checked": "2099-01-01",
+                "compatibility": {"codex": {"level": "unknown"}},
+                "security": {"review_status": "not-reviewed"}, "license": "NOASSERTION",
+                "maintenance": {"archived": None}, "evidence": ["https://example.test/source"],
+            },
+        ]
+        self.platforms = {"platforms": [{"id": "codex", "name": "Codex", "aliases": ["openai-codex"]}]}
+        self.capabilities = {"capabilities": [
+            {"id": "backend-development", "aliases": ["backend"]},
+            {"id": "database-engineering", "aliases": ["database"]},
+        ]}
+
+    def inventory(self, required, native=None, installed=None):
+        return {
+            "format": "agent-atlas-project-inventory",
+            "format_version": 1,
+            "project": {"name": "demo", "stack": ["Python"]},
+            "host": {"id": "codex", "version": "1.0", "surface": "CLI"},
+            "task": {"description": "Build a backend with database access", "required_capabilities": required},
+            "existing": {"native_capabilities": native or [], "installed_entries": installed or []},
+        }
+
+    def test_native_coverage_removes_gap(self):
+        result = resolve_inventory(self.inventory(["backend-development"], native=["backend-development"]), self.entries, self.platforms, self.capabilities)
+        self.assertEqual(result["coverage"]["gaps"], [])
+        self.assertEqual(result["decision"], "no-additions-needed")
+        self.assertEqual(result["candidates"], [])
+
+    def test_installed_component_coverage_removes_gap(self):
+        result = resolve_inventory(self.inventory(["backend-development"], installed=["native-skill"]), self.entries, self.platforms, self.capabilities)
+        self.assertEqual(result["coverage"]["covered_by_installed_components"], ["backend-development"])
+        self.assertEqual(result["coverage"]["gaps"], [])
+
+    def test_gap_report_exposes_research_lead_without_endorsing_it(self):
+        result = resolve_inventory(self.inventory(["database-engineering"]), self.entries, self.platforms, self.capabilities)
+        self.assertEqual(result["coverage"]["gaps"], ["database-engineering"])
+        self.assertEqual(result["decision"], "research-required")
+        candidate = result["candidates"][0]
+        self.assertEqual(candidate["id"], "research-lead")
+        self.assertEqual(candidate["candidate_class"], "research-lead-only")
+        self.assertFalse(candidate["install_recommendation"])
+        self.assertIn("compatibility is unknown", " ".join(candidate["cautions"]))
+
+    def test_unknown_capability_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unknown capability IDs"):
+            resolve_inventory(self.inventory(["not-a-real-capability"]), self.entries, self.platforms, self.capabilities)
+
+    def test_unknown_platform_is_rejected(self):
+        inventory = self.inventory(["backend-development"])
+        inventory["host"]["id"] = "unknown-host"
+        with self.assertRaisesRegex(ValueError, "unknown host platform"):
+            resolve_inventory(inventory, self.entries, self.platforms, self.capabilities)
+
+    def test_candidate_score_has_explainable_factors(self):
+        result = assess_candidate(self.entries[1], "codex", {"database-engineering"}, {"database", "access"}, __import__("datetime").date(2099, 1, 1))
+        self.assertIn("capability_coverage", result["score_breakdown"])
+        self.assertIn("compatibility", result["score_breakdown"])
+        self.assertIn("security_review", result["score_breakdown"])
+        self.assertGreater(result["score_breakdown"]["capability_coverage"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
