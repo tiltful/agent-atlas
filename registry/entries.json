@@ -2885,5 +2885,221 @@
       "archived": false,
       "notes": "Chat and Work unified on 2026-12-14; Codex remains a separate desktop view. Skills are generally available to Enterprise and Edu users through Plugins; custom MCP publishing and Apps SDK access depend on workspace policy and preview status."
     }
+  },
+  {
+    "id": "blender-lab-mcp-server",
+    "name": "Blender Lab MCP Server",
+    "type": "integration",
+    "category": [
+      "3d-content-creation",
+      "blender",
+      "mcp",
+      "digital-content-creation"
+    ],
+    "summary": "Blender-maintained MCP integration that exposes the Blender Python API and scene context to compatible AI clients for scene inspection and editing.",
+    "upstream": "https://projects.blender.org/lab/blender_mcp",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "blender",
+      "3d",
+      "mcp",
+      "scene-analysis",
+      "modeling",
+      "rendering"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "The official page documents an MCP bundle for compatible clients and a local MCP server. Confirm the exact transport and bundle support in the target client.",
+        "evidence": [
+          "https://www.blender.org/lab/mcp-server/"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-blender-addon-and-mcp-server",
+      "instructions": "https://www.blender.org/lab/mcp-server/",
+      "prerequisites": [
+        "Blender 5.1 or newer",
+        "Blender Lab MCP add-on",
+        "An MCP-capable LLM client",
+        "Install and run the MCP server separately from the Blender add-on"
+      ]
+    },
+    "security": {
+      "review_status": "concerns-found",
+      "notes": "Blender's own security warning states that the server executes LLM-generated code in Blender without guards that prevent data deletion or remote transmission. Treat this as privileged arbitrary Python execution under the Blender process user's permissions. Use an isolated VM or a machine without sensitive data, keep backups, inspect generated code, and disable the add-on when not in use. Atlas has not independently audited the implementation.",
+      "permissions": [
+        "Executes generated Python code inside the active Blender process with that process user's permissions",
+        "Can inspect and modify the open Blender scene and files accessible to Blender",
+        "A generated script may delete user data or transmit data to a remote location"
+      ]
+    },
+    "maintenance": {
+      "latest_release": "v1.0.3",
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "The official Blender Lab page currently links add-on release v1.0.3 and documents Blender 5.1+. Check the official release page for newer builds."
+    },
+    "evidence": [
+      "https://www.blender.org/lab/mcp-server/",
+      "https://projects.blender.org/lab/blender_mcp",
+      "https://projects.blender.org/lab/blender_mcp/releases"
+    ],
+    "capabilities": [
+      "3d-content-creation"
+    ]
+  },
+  {
+    "id": "scenario-blender-expert-skills",
+    "name": "Scenario Blender Expert Skills",
+    "type": "skill",
+    "category": [
+      "3d-content-creation",
+      "blender",
+      "game-art",
+      "game-asset-pipeline"
+    ],
+    "summary": "A Blender 5.2 skill family for modeling, sculpting, retopology, UV baking, texturing, rigging, animation, Geometry Nodes, lighting, scene QA, and game-ready asset export.",
+    "upstream": "https://github.com/scenario-labs/skills/tree/main/skills/dcc/blender",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "blender",
+      "3d",
+      "game-art",
+      "sculpting",
+      "retopology",
+      "uv",
+      "rigging",
+      "animation",
+      "geometry-nodes",
+      "asset-export"
+    ],
+    "compatibility": {
+      "agent-skills-compatible-hosts": {
+        "level": "adapter",
+        "notes": "Upstream provides Agent Skills packages and documents Claude Code/Codex usage plus a skills CLI install path. Verify the exact target host's skill discovery and script execution behavior; portability of SKILL.md does not guarantee Blender runtime compatibility.",
+        "evidence": [
+          "https://github.com/scenario-labs/skills/blob/main/skills/dcc/blender/README.md",
+          "https://agentskills.io/specification"
+        ]
+      }
+    },
+    "install": {
+      "method": "skills-cli-selected-family",
+      "instructions": "https://github.com/scenario-labs/skills/blob/main/skills/dcc/blender/README.md",
+      "prerequisites": [
+        "Blender 5.2 LTS; family README reports tests on Blender 5.2.1",
+        "Install the lead skill and its sibling specialists together because they share scripts",
+        "For live GUI-only operations, a running Blender window and an MCP bridge may be required"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "The family includes Python scripts executed through Blender and skills that direct the agent to modify scenes and export assets. Review the selected skill files and scripts, use backups or disposable project copies, and approve destructive scene edits. Upstream reports headless tests, but Atlas has not independently reproduced them.",
+      "permissions": [
+        "Reads and modifies Blender scenes through bpy and the configured execution bridge",
+        "Runs bundled Python scripts locally in Blender",
+        "Can write rendered images and exported 3D assets to configured paths"
+      ]
+    },
+    "maintenance": {
+      "latest_release": "skills-v0.64.0",
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Parent repository latest release observed as skills-v0.64.0 (2026-12-14); repository activity observed 2026-12-18. Family README reports 15 skills and live/headless testing on Blender 5.2.1."
+    },
+    "evidence": [
+      "https://github.com/scenario-labs/skills",
+      "https://github.com/scenario-labs/skills/blob/main/skills/dcc/blender/README.md",
+      "https://github.com/scenario-labs/skills/blob/main/LICENSE",
+      "https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0"
+    ],
+    "capabilities": [
+      "3d-content-creation",
+      "game-asset-pipeline"
+    ]
+  },
+  {
+    "id": "scenario-game-engine-skills",
+    "name": "Scenario Game Engine Expert Skills",
+    "type": "skill",
+    "category": [
+      "game-development",
+      "game-engines",
+      "gameplay",
+      "game-asset-pipeline"
+    ],
+    "summary": "Engine-specific Agent Skills for Godot, Unity, Unreal Engine, and Roblox Studio, covering gameplay, architecture, rendering, animation, UI, multiplayer, performance, testing, and asset pipelines.",
+    "upstream": "https://github.com/scenario-labs/skills/tree/main/skills/game-engines",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "gamedev",
+      "godot",
+      "unity",
+      "unreal-engine",
+      "roblox-studio",
+      "gameplay",
+      "game-engine",
+      "game-asset-pipeline"
+    ],
+    "compatibility": {
+      "agent-skills-compatible-hosts": {
+        "level": "adapter",
+        "notes": "Upstream documents the Agent Skills format and direct use with Claude Code/Codex, with a skills CLI for additional targets. Confirm the exact host and installed engine version. Engine-specific evidence is not uniform: Godot, Unity, and Roblox report live runs; Unreal's current family README explicitly says in-engine execution was not performed.",
+        "evidence": [
+          "https://github.com/scenario-labs/skills",
+          "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/godot/README.md",
+          "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/unity/README.md",
+          "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/unreal/README.md",
+          "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/roblox/README.md"
+        ]
+      }
+    },
+    "install": {
+      "method": "skills-cli-selected-engine-family",
+      "instructions": "https://github.com/scenario-labs/skills#install",
+      "prerequisites": [
+        "Install only the family for the engine in the target project",
+        "Godot family reports tests on Godot 4.7.2",
+        "Unity family reports tests on Unity 6.3 LTS / 6000.3.21f1 on macOS",
+        "Unreal family targets Unreal Engine 5.8; its own README says in-engine execution has not yet been verified",
+        "Roblox family reports live tests on Roblox Studio 0.743"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Skill families include local Python/tooling modules and engine-specific scripts that can modify project assets, source files, or editor state. Inspect the selected family, scripts, dependencies, and commands before execution. Do not interpret upstream live-test claims as an Atlas security review.",
+      "permissions": [
+        "Reads and modifies local game project files and engine/editor state as directed by the selected skill",
+        "May execute local scripts, build/test commands, and engine automation",
+        "May create or export game assets and build artifacts"
+      ]
+    },
+    "maintenance": {
+      "latest_release": "skills-v0.64.0",
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "Parent repository latest release observed as skills-v0.64.0 (2026-12-14); repository activity observed 2026-12-18. Engine versions and verification status differ by family; re-check the relevant README before use."
+    },
+    "evidence": [
+      "https://github.com/scenario-labs/skills",
+      "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/godot/README.md",
+      "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/unity/README.md",
+      "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/unreal/README.md",
+      "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/roblox/README.md",
+      "https://github.com/scenario-labs/skills/blob/main/LICENSE",
+      "https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0"
+    ],
+    "capabilities": [
+      "game-development",
+      "game-asset-pipeline"
+    ]
   }
 ]
