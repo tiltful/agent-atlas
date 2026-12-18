@@ -297,13 +297,12 @@
           ]
         },
         "parallel_execution": {
-          "support": "unknown",
-          "details": "Work can execute longer multi-step tasks and scheduled tasks, but explicit parallel subagent orchestration and user-controlled parallel worker limits are not established in the cited docs.",
+          "support": "native",
+          "details": "Official ChatGPT subagent workflows support parallel delegated agents for eligible accounts. Most intelligence levels require explicit user request; eligible Ultra sessions can delegate proactively.",
           "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
-            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+            "https://developers.openai.com/codex/agent-configuration/subagents"
           ]
         },
         "worktree_isolation": {
@@ -770,11 +769,12 @@
         },
         "parallel_execution": {
           "support": "native",
-          "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
-          "scope": "platform",
+          "details": "Codex can run multiple subagents in parallel and consolidate results; this is separate from Git worktree isolation. Concurrent thread limits are configurable under [agents].",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex"
+            "https://developers.openai.com/codex/agent-configuration/subagents",
+            "https://developers.openai.com/codex/config-sample"
           ]
         },
         "worktree_isolation": {
