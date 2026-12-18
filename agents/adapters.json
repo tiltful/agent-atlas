@@ -202,6 +202,62 @@
         "https://docs.grok.com/build/agents-window/subagents",
         "https://docs.grok.com/build/features/subagents"
       ]
+    },
+    {
+      "id": "codex",
+      "name": "OpenAI Codex",
+      "support": "native",
+      "file_format": "toml-agent",
+      "project_location": ".codex/agents/",
+      "user_location": "~/.codex/agents/",
+      "file_pattern": "*.toml",
+      "frontmatter_fields": [],
+      "config_fields": [
+        "name",
+        "description",
+        "developer_instructions",
+        "model",
+        "model_reasoning_effort",
+        "features.memories",
+        "features.request_permissions_tool",
+        "skills.config"
+      ],
+      "tool_access_model": "inherits-parent-permissions-provider-and-mcp",
+      "tool_defaults": "Custom agents inherit the parent session's permissions, provider, and MCP servers; the TOML agent file cannot override sandbox or approval settings. Use model/reasoning fields only when explicitly justified, and disable supported capabilities rather than assuming a tool allowlist exists.",
+      "delegation_scope": "Current Codex releases document subagent workflows in the Codex app, CLI, and IDE extension. Project-scoped and personal custom agent TOML files are loaded by local Codex clients; concurrent agent limits and default model settings live under [agents] in config.toml.",
+      "limitations": [
+        "Custom agent files require name, description, and developer_instructions.",
+        "Custom agent files do not create an independent permission boundary; subagents inherit the parent sandbox and approval settings.",
+        "Subagent availability and thread controls depend on current Codex release and client surface.",
+        "Atlas defaults to one delegation level even if a host exposes nested delegation."
+      ],
+      "evidence": [
+        "https://developers.openai.com/codex/agent-configuration/subagents",
+        "https://developers.openai.com/codex/config-sample"
+      ]
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "support": "surface-specific",
+      "file_format": "runtime-delegation",
+      "project_location": null,
+      "user_location": null,
+      "file_pattern": null,
+      "frontmatter_fields": [],
+      "config_fields": [],
+      "tool_access_model": "inherits-parent-chat-tools",
+      "tool_defaults": "Hosted subagents use tools available to the parent chat; account eligibility and selected model/intelligence level determine availability. No persistent user-editable custom-agent definition file is established by this reference.",
+      "delegation_scope": "Hosted subagent workflows orchestrated by ChatGPT; the parent chat coordinates workers and collects results. At most intelligence levels users request delegation explicitly; eligible Ultra sessions may delegate proactively.",
+      "limitations": [
+        "Feature availability depends on account eligibility, selected model/intelligence level, and the active ChatGPT surface.",
+        "Hosted subagents run in ChatGPT's environment; local Codex sandbox and approval-mode controls are not exposed as subagent settings in this hosted workflow.",
+        "Connected-app and tool permissions remain tool-specific; this adapter does not grant access or authorize actions.",
+        "This is a runtime capability reference, not an Atlas CLI action that can spawn ChatGPT subagents."
+      ],
+      "evidence": [
+        "https://developers.openai.com/codex/agent-configuration/subagents"
+      ]
     }
   ]
 }
