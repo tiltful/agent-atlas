@@ -511,7 +511,10 @@
         "filesystem-write",
         "network-egress",
         "external-data-transfer"
-      ]
+      ],
+      "reviewed_version": "1.11.0",
+      "reviewed_on": "2026-12-18",
+      "review_scope": "Scoped review of the v1.11.0 package metadata, official installation/agent-mapping documentation, telemetry implementation, security-audit request implementation, install/write behavior, and documented opt-out. This is not a full source, dependency, or runtime audit; concerns remain about installing untrusted skill content and external telemetry/audit requests."
     },
     "maintenance": {
       "latest_release": "1.11.0",

@@ -208,9 +208,45 @@
               "unknown"
             ]
           }
+        },
+        "reviewed_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "review_scope": {
+          "type": "string",
+          "minLength": 1
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "review_status": {
+                "enum": [
+                  "reviewed",
+                  "concerns-found"
+                ]
+              }
+            },
+            "required": [
+              "review_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "reviewed_version",
+              "reviewed_on",
+              "review_scope"
+            ]
+          }
+        }
+      ]
     },
     "maintenance": {
       "type": "object",
