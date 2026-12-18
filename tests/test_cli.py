@@ -79,7 +79,7 @@ class AtlasCliTests(unittest.TestCase):
 
     def test_plan_includes_structured_security_metadata(self):
         result = run_cli(
-            "plan", "--agent", "claude-code", "--allow-unverified", "--acknowledge-risk", "skills-cli",
+            "plan", "--agent", "claude-code", "--allow-unverified", "--allow-unknown-compatibility", "--acknowledge-risk", "skills-cli",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         plan = json.loads(result.stdout)
