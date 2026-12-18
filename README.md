@@ -20,6 +20,7 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 | Find and install cross-agent skills | [Skills CLI](catalog/tools/skills-cli.md) |
 | Research competitors, customer reviews, feature gaps, and growth ideas | [Marketing Skills](catalog/skills/marketingskills.md) |
 | Product discovery, strategy, prioritization, and PRDs | [PM Skills Marketplace](catalog/skills/pm-skills-marketplace.md) |
+| Follow a repeatable product opportunity research process | [Product opportunity research workflow](docs/product-opportunity-research.md) |
 | Structured competitor deep dives | [Competitive Analysis Templates](catalog/skills/competitive-analysis-templates.md) |
 | Build distinctive interfaces | [Frontend Design](catalog/skills/frontend-design.md) |
 | Explore design systems, palettes, and UI styles | [UI UX Pro Max](catalog/skills/ui-ux-pro-max.md) |
@@ -35,7 +36,7 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 | [Agents](catalog/agents/README.md) | Coding agents and their native extension surfaces |
 | [Memory](catalog/memory/README.md) | Persistent memory, knowledge bases, Graph RAG, temporal graphs |
 | [Profiles](profiles/README.md) | Curated capability sets for roles, stacks, and tasks |
-| [Adapters](adapters/README.md) | Agent-specific installation and configuration formats |
+| [Adapters](adapters/README.md) | Agent-specific installation and configuration guidance |
 
 ## Design principles
 
