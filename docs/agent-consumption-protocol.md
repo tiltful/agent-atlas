@@ -56,6 +56,14 @@ These are selection heuristics, not universal support claims. Confirm that the a
 
 Capability IDs are retrieval hints, not proof of fit. Rank candidates qualitatively by the specific gap they close, verified compatibility, evidence quality, maintenance, license, security exposure, operational cost, and overlap. Do not let popularity or an opaque aggregate score override a blocking risk.
 
+### Optional machine-assisted gap analysis
+
+If the repository's optional Python tooling is available, use `scripts/resolve.py` after inspecting the project and host. Create an inventory from observed facts (see `examples/project-inventory.example.json`), then run the [resolver](resolver.md) to compare required capabilities with native and already-installed capabilities. Do not guess installed state, host versions, or native support.
+
+The resolver's score is a transparent retrieval heuristic, not a trust or security score. Treat `research-lead-only` results as research tasks. If the inventory shows no remaining gaps, recommend no additions. If the resolver is unavailable, perform the same analysis manually; the CLI is never a prerequisite.
+
+A metadata lockfile may be generated only after an explicit selection. It snapshots Atlas record metadata and does not pin an upstream artifact or authorize installation.
+
 ## Phase D — upstream verification checklist
 
 Re-check volatile details immediately before installation: canonical repository/publisher/package identity; exact release/tag/commit/artifact digest; supported runtime and agent surfaces; official install instructions; license for the actual package, skill directory, assets and dependencies; install scripts, lifecycle hooks, shell commands, binary downloads and transitive dependencies; filesystem/process/network/browser permissions; credentials and OAuth scopes; data sent, telemetry, retention and deletion; MCP tool names/descriptions/schemas; conflicts; removal steps and residual files.
