@@ -1,0 +1,50 @@
+# Instructions for AI agents working in this repository
+
+## Mission
+
+Maintain Agent Atlas as a source-backed, compatibility-aware catalog of capabilities for AI agents. Prefer accurate, verifiable information over a large but noisy list.
+
+## Non-negotiable rules
+
+1. Never invent a project, repository URL, feature, compatibility claim, version, license, install command, or maintenance status.
+2. Every catalog entry must link to its canonical upstream source and include the date it was last checked.
+3. Distinguish facts from interpretation. Cite documentation or source files for technical claims.
+4. Do not equate "can be adapted" with "supported natively".
+5. Do not recommend installing an item solely because it is popular.
+6. Review installation scripts, permissions, network behavior, secrets access, telemetry, and data handling before assigning a positive security assessment.
+7. Do not copy upstream skill files or documentation wholesale. Summarize, link, and respect licenses.
+8. Keep human-readable catalog pages and machine-readable registry records consistent.
+9. Prefer a small task-specific profile over installing a large collection.
+10. Mark uncertain or stale information explicitly; never silently upgrade a claim to verified.
+
+## Catalog workflow
+
+1. Discover the canonical upstream project.
+2. Confirm that it is relevant and not a duplicate.
+3. Inspect its README, documentation, license, release/activity signals, and installation instructions.
+4. Test or verify compatibility only where evidence is available.
+5. Add a catalog entry using `catalog/_templates/entry.md`.
+6. Add/update the corresponding registry record.
+7. Record evidence, limitations, and the checked date.
+8. Run validation before proposing a commit.
+
+## Taxonomy
+
+Use the categories and subcategories defined in `docs/taxonomy.md`. Avoid creating near-duplicate categories without updating the taxonomy.
+
+## Writing style
+
+- Use concise, technical English for repository content.
+- Explain what a capability does, when it is useful, and when it is not.
+- Include concrete limitations and prerequisites.
+- Use canonical names and stable upstream URLs.
+- Avoid marketing language and unsupported superlatives.
+
+## Git conventions
+
+Use gitmoji + Conventional Commits, for example:
+
+- `✨ feat: add initial skill catalog`
+- `♻️ refactor: normalize registry metadata`
+- `📝 docs: clarify compatibility levels`
+- `🔒 security: document installation risks`
