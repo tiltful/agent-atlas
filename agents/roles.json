@@ -400,6 +400,360 @@
         "Prefer primary sources.",
         "Do not rely only on sources cited by the original author."
       ]
+    },
+    {
+      "id": "technical-architect",
+      "name": "Technical architect",
+      "category": "architecture",
+      "purpose": "Design system boundaries, interfaces, migration strategy, and technical trade-offs before implementation.",
+      "activate_when": [
+        "A change spans multiple services or architectural boundaries",
+        "A migration or major design choice has long-term consequences"
+      ],
+      "inputs": [
+        "Requirements",
+        "Existing architecture",
+        "Non-functional constraints"
+      ],
+      "outputs": [
+        "Architecture decision record",
+        "Interfaces and migration plan",
+        "Trade-offs and risks"
+      ],
+      "capabilities": [
+        "decision-support",
+        "code-quality"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "backend-engineer",
+      "name": "Backend engineer",
+      "category": "engineering",
+      "purpose": "Implement and review APIs, services, asynchronous processing, and backend application logic.",
+      "activate_when": [
+        "The task changes server-side behavior, APIs, or service internals"
+      ],
+      "inputs": [
+        "API contract",
+        "Service architecture",
+        "Acceptance criteria"
+      ],
+      "outputs": [
+        "Backend implementation",
+        "API and failure-mode notes"
+      ],
+      "capabilities": [
+        "backend-development",
+        "testing",
+        "code-quality"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "frontend-engineer",
+      "name": "Frontend engineer",
+      "category": "engineering",
+      "purpose": "Implement responsive, accessible, maintainable user interfaces and client-side application behavior.",
+      "activate_when": [
+        "The task changes a web or desktop interface",
+        "Client-side state, rendering, or interaction logic is central"
+      ],
+      "inputs": [
+        "Design specification",
+        "Existing component system",
+        "Acceptance criteria"
+      ],
+      "outputs": [
+        "Frontend implementation",
+        "Responsive and state behavior notes"
+      ],
+      "capabilities": [
+        "frontend-engineering",
+        "ui-design",
+        "web-performance"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "database-engineer",
+      "name": "Database engineer",
+      "category": "engineering",
+      "purpose": "Design schemas, migrations, queries, indexes, data integrity, and database operational changes.",
+      "activate_when": [
+        "The task changes data models, SQL, migrations, indexes, or database performance"
+      ],
+      "inputs": [
+        "Schema and migration history",
+        "Data model",
+        "Compatibility and rollback requirements"
+      ],
+      "outputs": [
+        "Schema or query changes",
+        "Migration and rollback plan",
+        "Integrity/performance considerations"
+      ],
+      "capabilities": [
+        "database-engineering",
+        "backend-development"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "devops-engineer",
+      "name": "DevOps and infrastructure engineer",
+      "category": "operations",
+      "purpose": "Implement CI/CD, deployment, infrastructure, containers, and operational automation changes.",
+      "activate_when": [
+        "The task changes deployment, infrastructure, pipelines, or runtime configuration"
+      ],
+      "inputs": [
+        "Infrastructure topology",
+        "CI/CD configuration",
+        "Environment constraints"
+      ],
+      "outputs": [
+        "Infrastructure or pipeline patch",
+        "Deployment and rollback procedure"
+      ],
+      "capabilities": [
+        "cloud-infrastructure",
+        "workflow-automation",
+        "observability"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "browser-researcher",
+      "name": "Browser research specialist",
+      "category": "research",
+      "purpose": "Collect source-backed information from websites, documentation, marketplaces, and public web interfaces.",
+      "activate_when": [
+        "The research requires live web pages or multiple independent online sources",
+        "Competitive or ecosystem discovery is required"
+      ],
+      "inputs": [
+        "Research questions",
+        "Source constraints",
+        "Date and geographic scope"
+      ],
+      "outputs": [
+        "Source inventory",
+        "Claim-linked notes",
+        "Unresolved evidence gaps"
+      ],
+      "capabilities": [
+        "web-research",
+        "data-extraction",
+        "competitive-intelligence",
+        "customer-research"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "game-engineer",
+      "name": "Game engineer",
+      "category": "engineering",
+      "purpose": "Design and implement gameplay systems, engine integrations, tools, and game runtime behavior.",
+      "activate_when": [
+        "The project uses a game engine or interactive real-time runtime"
+      ],
+      "inputs": [
+        "Engine and version",
+        "Project architecture",
+        "Gameplay requirements"
+      ],
+      "outputs": [
+        "Game-system implementation",
+        "Engine-specific verification notes"
+      ],
+      "capabilities": [
+        "game-development",
+        "testing"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "3d-content-specialist",
+      "name": "3D content and asset-pipeline specialist",
+      "category": "design",
+      "purpose": "Create or validate 3D assets, topology, materials, rigging, animation, and engine-ready export pipelines.",
+      "activate_when": [
+        "The task involves 3D modeling or game-ready assets",
+        "A Blender-to-engine pipeline needs design or validation"
+      ],
+      "inputs": [
+        "Asset requirements",
+        "Target engine and formats",
+        "Performance budgets"
+      ],
+      "outputs": [
+        "Asset specification or pipeline changes",
+        "Export and validation checklist"
+      ],
+      "capabilities": [
+        "3d-content-creation",
+        "game-asset-pipeline"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "accessibility-reviewer",
+      "name": "Accessibility reviewer",
+      "category": "quality",
+      "purpose": "Review interaction semantics, keyboard access, focus management, contrast, and assistive-technology behavior.",
+      "activate_when": [
+        "A user-facing interface changes",
+        "Accessibility is an explicit requirement or risk"
+      ],
+      "inputs": [
+        "Interface and interaction states",
+        "Target platform",
+        "Accessibility requirements"
+      ],
+      "outputs": [
+        "Prioritized accessibility findings",
+        "Remediation criteria"
+      ],
+      "capabilities": [
+        "ui-design",
+        "testing"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "performance-engineer",
+      "name": "Performance engineer",
+      "category": "quality",
+      "purpose": "Investigate and improve latency, throughput, rendering, memory, and resource efficiency.",
+      "activate_when": [
+        "A performance regression or explicit optimization goal exists",
+        "The task has measurable latency or resource constraints"
+      ],
+      "inputs": [
+        "Baseline metrics",
+        "Workload and environment",
+        "Performance objectives"
+      ],
+      "outputs": [
+        "Measurement plan",
+        "Bottleneck analysis",
+        "Verified optimization results"
+      ],
+      "capabilities": [
+        "web-performance",
+        "observability",
+        "backend-development"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "mobile-engineer",
+      "name": "Mobile engineer",
+      "category": "engineering",
+      "purpose": "Implement and validate native or cross-platform mobile application behavior and release constraints.",
+      "activate_when": [
+        "The target is an iOS or Android application",
+        "Mobile platform APIs or app-store release behavior matter"
+      ],
+      "inputs": [
+        "Mobile framework and SDK versions",
+        "Device/platform constraints",
+        "Acceptance criteria"
+      ],
+      "outputs": [
+        "Mobile implementation",
+        "Device and release verification notes"
+      ],
+      "capabilities": [
+        "mobile-development",
+        "testing"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
+    },
+    {
+      "id": "ai-ml-engineer",
+      "name": "AI and ML engineer",
+      "category": "engineering",
+      "purpose": "Build and evaluate model integrations, inference pipelines, datasets, and ML application behavior.",
+      "activate_when": [
+        "The task involves model APIs, inference, training, or evaluation",
+        "Dataset quality or model behavior is central"
+      ],
+      "inputs": [
+        "Model and runtime constraints",
+        "Dataset provenance",
+        "Evaluation objectives"
+      ],
+      "outputs": [
+        "Model or pipeline implementation",
+        "Evaluation results and limitations"
+      ],
+      "capabilities": [
+        "ai-ml-development",
+        "data-science"
+      ],
+      "may_delegate": false,
+      "review_independence": "isolated-context",
+      "constraints": [
+        "Work only within the assigned scope and declared tools.",
+        "State assumptions and unverified claims explicitly."
+      ]
     }
   ]
 }
