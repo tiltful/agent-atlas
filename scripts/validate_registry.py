@@ -113,12 +113,13 @@ def relationship_errors(entries: list[object]) -> list[str]:
             if other is not None and entry_id not in other_conflicts:
                 errors.append(f"{entry_id}.relationships.conflicts: conflict with {related_id} must be declared symmetrically")
 
-        declared_edges = {
-            (relation, target)
-            for relation in ("requires", "conflicts", "overlaps")
-            for target in relationships.get(relation, [])
-            if isinstance(relationships.get(relation, []), list) and isinstance(target, str)
-        }
+        declared_edges: set[tuple[str, str]] = set()
+        for relation in ("requires", "conflicts", "overlaps"):
+            targets = relationships.get(relation, [])
+            if isinstance(targets, list):
+                declared_edges.update(
+                    (relation, target) for target in targets if isinstance(target, str)
+                )
         raw_evidence = entry.get("relationship_evidence", [])
         evidence_edges: set[tuple[str, str]] = set()
         if not isinstance(raw_evidence, list):
