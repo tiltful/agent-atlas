@@ -85,6 +85,12 @@ def command_list(args: argparse.Namespace) -> int:
 
 def command_search(args: argparse.Namespace) -> int:
     entries = load_entries()
+    platform_id = None
+    if args.agent:
+        platform_id = resolve_platform_id(load_platforms()["platforms"], args.agent)
+        if platform_id is None:
+            print(f"Unknown platform ID or alias: {args.agent}", file=sys.stderr)
+            return 2
     query = args.query.casefold()
     matches = []
     for entry in entries:
@@ -99,11 +105,6 @@ def command_search(args: argparse.Namespace) -> int:
         if args.status and entry.get("status") != args.status:
             continue
         if args.agent:
-            platforms = load_platforms()["platforms"]
-            platform_id = resolve_platform_id(platforms, args.agent)
-            if platform_id is None:
-                print(f"Unknown platform ID or alias: {args.agent}", file=sys.stderr)
-                return 2
             level = (entry.get("compatibility", {}).get(platform_id) or {}).get("level", "unknown")
             if level not in COMPATIBLE_LEVELS:
                 continue
@@ -408,7 +409,7 @@ def build_parser() -> argparse.ArgumentParser:
     show.set_defaults(func=command_show)
 
     plan = subparsers.add_parser("plan", help="Build a review-only plan; never installs anything")
-    plan.add_argument("--agent", required=True, help="Exact compatibility key from the registry, e.g. claude-code")
+    plan.add_argument("--agent", required=True, help="Platform ID or alias, e.g. claude-code or grok-build")
     plan.add_argument("--output", help="Write plan JSON to a file instead of stdout")
     plan.add_argument("--force", action="store_true", help="Allow replacing an existing output file")
     plan.add_argument("--allow-unverified", action="store_true", help="Include entries not yet verified by Agent Atlas")
