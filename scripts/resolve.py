@@ -287,6 +287,139 @@ def assess_candidate(
     }
 
 
+
+def build_selection_plans(
+    candidates: list[dict[str, Any]],
+    gaps: list[str],
+    installed_ids: set[str],
+    max_states: int = 5000,
+    max_plans: int = 5,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Find bounded, deterministic candidate sets that cover every remaining gap.
+
+    This is metadata planning only. It never upgrades a research lead into an
+    eligible candidate and never treats missing relationship metadata as proof
+    of compatibility.
+    """
+    search_info = {
+        "algorithm": "bounded-deterministic-depth-first",
+        "state_limit": max_states,
+        "explored_states": 0,
+        "truncated": False,
+    }
+    if not gaps:
+        return [], search_info
+
+    by_id = {candidate["id"]: candidate for candidate in candidates}
+    roots = [
+        candidate for candidate in candidates
+        if not candidate.get("dependency_only")
+        and not candidate["candidate_class"].startswith("blocked-")
+        and candidate.get("matched_capabilities")
+    ]
+    roots.sort(key=lambda item: (-item["score"], item["id"]))
+    explored = 0
+    truncated = False
+    found: dict[tuple[str, ...], dict[str, Any]] = {}
+
+    def dependency_closure(root_id: str) -> set[str] | None:
+        selected: set[str] = set()
+        pending = [root_id]
+        while pending:
+            entry_id = pending.pop()
+            if entry_id in installed_ids or entry_id in selected:
+                continue
+            candidate = by_id.get(entry_id)
+            if candidate is None or candidate["candidate_class"].startswith("blocked-"):
+                return None
+            if candidate.get("missing_dependencies") or candidate.get("conflicts_with_installed"):
+                return None
+            selected.add(entry_id)
+            required = (candidate.get("relationships") or {}).get("requires", [])
+            pending.extend(sorted(required, reverse=True))
+        return selected
+
+    def conflicts_with(selection: set[str]) -> bool:
+        for entry_id in selection:
+            candidate = by_id[entry_id]
+            conflicts = set(candidate.get("conflicts_with_candidates", []))
+            for other_id in selection:
+                if other_id == entry_id:
+                    continue
+                other = by_id[other_id]
+                if other_id in conflicts or entry_id in set(other.get("conflicts_with_candidates", [])):
+                    return True
+        return False
+
+    def visit(selected_roots: frozenset[str], selected_entries: frozenset[str], covered: frozenset[str]) -> None:
+        nonlocal explored, truncated
+        if explored >= max_states:
+            truncated = True
+            return
+        explored += 1
+        if set(gaps).issubset(covered):
+            entry_ids = tuple(sorted(selected_entries))
+            root_ids = tuple(sorted(selected_roots))
+            chosen = [by_id[entry_id] for entry_id in entry_ids]
+            review_status = (
+                "eligible-for-human-review"
+                if all(item["candidate_class"] == "eligible-for-human-review" for item in chosen)
+                else "research-lead-only"
+            )
+            found[root_ids] = {
+                "root_entries": list(root_ids),
+                "entries": list(entry_ids),
+                "dependency_entries": sorted(set(entry_ids) - set(root_ids)),
+                "covered_capabilities": sorted(covered.intersection(gaps)),
+                "score": sum(item["score"] for item in chosen),
+                "review_status": review_status,
+                "explanation": (
+                    "Covers every remaining capability gap; required dependencies are included. "
+                    "This is a review plan, not an installation recommendation."
+                ),
+            }
+            return
+
+        remaining = set(gaps) - set(covered)
+        options_by_capability = {
+            capability: [
+                candidate for candidate in roots
+                if capability in candidate["matched_capabilities"]
+                and candidate["id"] not in selected_roots
+            ]
+            for capability in remaining
+        }
+        next_capability = min(
+            remaining,
+            key=lambda capability: (len(options_by_capability[capability]), capability),
+        )
+        options = options_by_capability[next_capability]
+        for index, candidate in enumerate(options):
+            closure = dependency_closure(candidate["id"])
+            if closure is None:
+                continue
+            combined = set(selected_entries) | closure
+            if conflicts_with(combined):
+                continue
+            next_covered = set(covered) | set(candidate["matched_capabilities"])
+            visit(
+                selected_roots | {candidate["id"]},
+                frozenset(combined),
+                frozenset(next_covered),
+            )
+            if explored >= max_states:
+                if index < len(options) - 1:
+                    truncated = True
+                break
+
+    visit(frozenset(), frozenset(), frozenset())
+    plans = sorted(
+        found.values(),
+        key=lambda plan: (-plan["score"], len(plan["entries"]), tuple(plan["entries"])),
+    )[:max_plans]
+    search_info.update({"explored_states": explored, "truncated": truncated})
+    return plans, search_info
+
 def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], platforms_data: dict[str, Any], capabilities_data: dict[str, Any]) -> dict[str, Any]:
     errors = inventory_errors(inventory)
     if errors:
@@ -410,9 +543,10 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
         for conflicting_id in candidate["conflicts_with_candidates"]
         if conflicting_id in candidate_ids
     })
+    selection_plans, selection_search = build_selection_plans(candidates, gaps, installed_ids)
     return {
         "format": "agent-atlas-resolution",
-        "format_version": 1,
+        "format_version": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "project": inventory["project"],
         "host": {"id": platform["id"], "name": platform["name"], "version": inventory["host"].get("version"), "surface": inventory["host"].get("surface")},
@@ -434,6 +568,8 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
             {"type": "mutually-exclusive", "entries": list(pair)}
             for pair in selection_constraints
         ],
+        "selection_plans": selection_plans,
+        "selection_search": selection_search,
         "decision": (
             "no-additions-needed" if not gaps
             else "research-required" if any(
