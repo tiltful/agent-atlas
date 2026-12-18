@@ -180,6 +180,25 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(result["decision"], "research-required")
         self.validate_contract("resolution.schema.json", result)
 
+    def test_one_sided_candidate_conflict_still_creates_selection_constraint(self):
+        first = dict(self.entries[0])
+        first["id"] = "database-tool-a"
+        first["capabilities"] = ["database-engineering"]
+        first["last_checked"] = date.today().isoformat()
+        first["compatibility"] = {"codex": {"level": "native", "surfaces": ["CLI"], "tested_versions": ["1.0"]}}
+        first["relationships"] = {"conflicts": ["database-tool-b"]}
+        second = dict(first)
+        second["id"] = "database-tool-b"
+        second["relationships"] = {}
+
+        result = resolve_inventory(
+            self.inventory(["database-engineering"]),
+            [first, second], self.platforms, self.capabilities,
+        )
+        self.assertEqual(result["selection_constraints"], [
+            {"type": "mutually-exclusive", "entries": ["database-tool-a", "database-tool-b"]}
+        ])
+
     def test_known_conflict_blocks_candidate(self):
         candidate = dict(self.entries[1])
         candidate["relationships"] = {"conflicts": ["native-skill"]}
