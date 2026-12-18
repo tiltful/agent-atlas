@@ -304,6 +304,88 @@ def command_lock(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def build_freshness_report(entries: list[dict[str, Any]], stale_after: int, today: date | None = None) -> dict[str, Any]:
+    if stale_after < 1:
+        raise ValueError("--stale-after must be at least 1 day")
+    today = today or date.today()
+    fresh: list[dict[str, Any]] = []
+    stale: list[dict[str, Any]] = []
+    unknown: list[dict[str, Any]] = []
+    security_stale: list[dict[str, Any]] = []
+    for entry in entries:
+        item = {"id": entry.get("id"), "name": entry.get("name"), "status": entry.get("status")}
+        checked = entry.get("last_checked")
+        try:
+            checked_date = date.fromisoformat(checked)
+            age = (today - checked_date).days
+            item.update({"last_checked": checked, "age_days": age})
+            if age < 0:
+                item["reason"] = "last_checked is in the future"
+                unknown.append(item)
+            elif age > stale_after:
+                item["reason"] = "catalog evidence exceeded the freshness threshold"
+                stale.append(item)
+            else:
+                fresh.append(item)
+        except (TypeError, ValueError):
+            item["reason"] = "last_checked is missing or invalid"
+            unknown.append(item)
+        security = entry.get("security") or {}
+        if security.get("review_status") in {"reviewed", "concerns-found"}:
+            reviewed_on = security.get("reviewed_on")
+            try:
+                review_age = (today - date.fromisoformat(reviewed_on)).days
+                if review_age < 0 or review_age > stale_after:
+                    security_stale.append({
+                        "id": entry.get("id"),
+                        "reviewed_on": reviewed_on,
+                        "age_days": review_age,
+                        "reason": "security review date is future-dated or exceeded the freshness threshold",
+                    })
+            except (TypeError, ValueError):
+                security_stale.append({
+                    "id": entry.get("id"),
+                    "reviewed_on": reviewed_on,
+                    "reason": "security review date is missing or invalid",
+                })
+    return {
+        "format": "agent-atlas-freshness-report",
+        "format_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "policy": {
+            "stale_after_days": stale_after,
+            "checks": ["catalog last_checked date", "reviewed_on for scoped security reviews"],
+            "limitations": "Date-based metadata triage only. This command does not fetch upstream sources or verify that evidence still supports a claim.",
+        },
+        "summary": {
+            "total": len(entries),
+            "fresh": len(fresh),
+            "stale": len(stale),
+            "unknown_or_invalid": len(unknown),
+            "stale_security_reviews": len(security_stale),
+        },
+        "fresh_entries": fresh,
+        "stale_entries": stale,
+        "unknown_or_invalid_dates": unknown,
+        "stale_security_reviews": security_stale,
+    }
+
+
+def command_freshness(args: argparse.Namespace) -> int:
+    entries = read_json(REGISTRY)
+    report = build_freshness_report(entries, args.stale_after)
+    write_json(Path(args.output).expanduser(), report, args.force)
+    summary = report["summary"]
+    print(
+        f"Freshness report: {summary['fresh']} fresh, {summary['stale']} stale, "
+        f"{summary['unknown_or_invalid']} unknown/invalid, "
+        f"{summary['stale_security_reviews']} stale security reviews."
+    )
+    print(f"Wrote freshness report to {args.output}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Resolve project capability gaps and snapshot explicit selections. No installers are executed.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -318,6 +400,11 @@ def build_parser() -> argparse.ArgumentParser:
     lock.add_argument("--output", required=True)
     lock.add_argument("--force", action="store_true")
     lock.set_defaults(func=command_lock)
+    freshness = commands.add_parser("freshness", help="Generate a date-based stale-entry and security-review report")
+    freshness.add_argument("--stale-after", type=int, default=90, help="Age in days after which metadata is reported stale")
+    freshness.add_argument("--output", required=True)
+    freshness.add_argument("--force", action="store_true")
+    freshness.set_defaults(func=command_freshness)
     return parser
 
 
