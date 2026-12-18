@@ -152,6 +152,22 @@ def validate_entry_registry() -> int:
                 if item.get("level") not in {"unknown", "no"} and not item.get("evidence"):
                     fail(f"{entry_id}: verified compatibility claim for {agent} requires evidence")
 
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            continue
+        relationships = entry.get("relationships") or {}
+        for relation in ("requires", "conflicts", "overlaps"):
+            related_ids = relationships.get(relation, [])
+            for related_id in related_ids:
+                if related_id not in ids:
+                    fail(f"entries[{index}].relationships.{relation}: unknown catalog ID {related_id}")
+                if related_id == entry.get("id"):
+                    fail(f"entries[{index}].relationships.{relation}: an entry cannot reference itself")
+        for related_id in relationships.get("conflicts", []):
+            other = next((candidate for candidate in entries if isinstance(candidate, dict) and candidate.get("id") == related_id), None)
+            if other is not None and entry.get("id") not in (other.get("relationships") or {}).get("conflicts", []):
+                fail(f"entries[{index}].relationships.conflicts: conflict with {related_id} must be declared symmetrically")
+
     if len(catalog_ids) != len(set(catalog_ids)):
         duplicates = sorted({item for item in catalog_ids if catalog_ids.count(item) > 1})
         fail(f"duplicate catalog page IDs: {', '.join(duplicates)}")
