@@ -1,17 +1,24 @@
 # Claude Code adapter
 
-Official documentation: https://code.claude.com/docs/en/features-overview
+Official documentation:
+- [Memory and project instructions](https://code.claude.com/docs/en/memory)
+- [The .claude directory](https://code.claude.com/docs/en/claude-directory)
+- [Skills](https://code.claude.com/docs/en/skills)
 
-## Project-level surfaces
+## Project context
 
-- Skills: `.claude/skills/<skill-name>/SKILL.md`
-- Project instructions: `CLAUDE.md`
-- Subagents: `.claude/agents/`
-- MCP: `.mcp.json` or supported settings configuration
-- Hooks and plugins: use the official settings and plugin formats.
+- Project instructions: `CLAUDE.md` or `.claude/CLAUDE.md`.
+- Shared instructions: Claude Code can use repository `AGENTS.md` as project instructions instead of `CLAUDE.md`.
+- Local, personal project instructions: `CLAUDE.local.md` (normally add to `.gitignore`).
+- Scoped rules: `.claude/rules/*.md`; rules may be scoped to paths.
+- Imports: `@path/to/file` in a `CLAUDE.md` file.
+- Subagents: `.claude/agents/*.md`.
+- Auto memory is a separate host-managed store; do not commit private memory as project instructions.
 
-## Integration notes
+## Atlas integration
 
-Prefer the upstream plugin marketplace when a publisher provides a Claude Code plugin. Otherwise use the documented skill directory for portable Agent Skills. A plugin may bundle executable hooks, MCP connections, or other privileged components; inspect the full package before installation.
+Atlas keeps `AGENTS.md` as the shared instruction source and `ATLAS.md` as the consumer entry point. No root `CLAUDE.md` is necessary because Claude Code documents `AGENTS.md` support. Add a Claude-only wrapper or rule only when a real Claude-specific requirement exists.
 
-Do not assume Codex or Cursor plugin bundles can be installed as Claude plugins without adaptation.
+## Security
+
+CLAUDE.md and auto memory are context, not enforced controls. Use host permissions and hooks for enforcement, and inspect hooks/scripts before enabling them.
