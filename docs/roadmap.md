@@ -24,7 +24,8 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Add optional structured inbound/outbound/local data-flow metadata and populate it for reviewed core integrations.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
 - [x] Add initial source-backed game-development and 3D skill families plus Blender's official MCP integration.
-- [x] Add focused editor MCP integrations for Godot and Unity, including version, permission, and telemetry caveats.
+- [x] Add focused editor MCP integrations for Godot, Unity, and Unreal, including version, permission, and telemetry caveats.
+- [x] Catalog Epic's first-party Unreal MCP and Unreal Assistant integration from UE 5.9 documentation, preserving its experimental status and local-server security caveats.
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.
 - [x] Add a small federated source map so agents know where to search beyond Atlas without mirroring every marketplace.
 - [x] Add an initial game-development, 3D creation, and game-asset-pipeline discovery vocabulary and source-backed candidate families.
@@ -49,9 +50,10 @@ The portable protocol is the primary integration mechanism. CLI automation is a 
 
 - [x] Add code and curated-content licensing boundaries.
 - [x] Add security policy, issue templates, Dependabot, and cross-version CI.
-- [ ] Publish a tagged release and versioning/migration policy.
-- [ ] Establish contributor/reviewer expectations for verified records.
-- [ ] Document support lifecycle and deprecation policy.
+- [ ] Publish a tagged release after all release gates are satisfied.
+- [x] Define versioning and migration policy in `docs/release-process.md`.
+- [x] Establish contributor/reviewer expectations in `CONTRIBUTING.md` and `docs/catalog-policy.md`.
+- [x] Document support lifecycle and deprecation policy in `docs/release-process.md`.
 
 ## Release readiness gate
 
@@ -67,8 +69,8 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 
 ### Current readiness snapshot (2026-12-18)
 
-- 51 catalog records, 39 task capabilities, and 10 host-platform records.
-- 2 catalog records are verified; 49 remain research leads and are excluded from default install recommendations.
+- 52 catalog records, 39 task capabilities, and 10 host-platform records.
+- 2 catalog records are verified; 50 remain research leads and are excluded from default install recommendations.
 - Structured permission classes and data flows exist for a small set of high-value records; most catalog entries remain unassessed in those fields.
 - Cross-agent acceptance scenarios are documented, but have not yet been executed across multiple real host products.
 - Freshness automation, broad platform coverage, and a tagged release remain open.
