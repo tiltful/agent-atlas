@@ -5,6 +5,7 @@
 - **ID:** `codex`
 - **Type:** agent
 - **Category:** Agent platforms / Coding agents
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://developers.openai.com/codex/
 - **License:** Proprietary product
