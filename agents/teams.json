@@ -274,7 +274,7 @@
           ]
         }
       ],
-      "max_parallel_agents": 4,
+      "max_parallel_agents": 3,
       "notes": [
         "Parallelize independent source collection, not duplicate searches with no distinct question.",
         "Preserve citations and label evidence gaps."
@@ -426,7 +426,7 @@
           ]
         }
       ],
-      "max_parallel_agents": 4,
+      "max_parallel_agents": 3,
       "notes": [
         "Use the SRE role for operationally significant changes, not every ordinary endpoint.",
         "Treat production access and deployment as separate approval gates."
