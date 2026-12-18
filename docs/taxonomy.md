@@ -1,4 +1,4 @@
-# Capability taxonomy
+# Catalog taxonomy
 
 This taxonomy is intentionally broad. Add subcategories as real catalog entries justify them.
 
