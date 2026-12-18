@@ -23,7 +23,6 @@
     "taxonomy": "docs/taxonomy.md"
   },
   "adapters": "adapters/",
-  "profiles": "profiles/",
   "records": {
     "catalog_types": [
       "skill",
@@ -45,5 +44,6 @@
   "capabilities": {
     "data": "registry/capabilities.json",
     "schema": "registry/capabilities.schema.json"
-  }
+  },
+  "examples": "examples/"
 }
