@@ -1,6 +1,6 @@
 # Security review model
 
-Agent Atlas catalogs third-party instructions, executable tools, MCP servers, plugins, and agent platforms. A catalog listing is not a trust mark. Security review must be scoped to a specific upstream version, installation route, and target environment.
+Agent Atlas catalogs third-party instructions, executable tools, MCP servers, plugins, and agent platforms. A catalog listing is not a trust mark. Security review must be scoped to a specific upstream version, installation route, and target environment. Records with `review_status: reviewed` or `concerns-found` must include `reviewed_version`, `reviewed_on`, and a concise `review_scope`.
 
 Optional structured `security.permission_classes` records summarize access/action classes such as filesystem writes, shell execution, credential access, and account writes. Optional `security.data_flows` records describe known inbound, outbound, and local data movement. If either field is absent, that aspect is not assessed; absence must never be interpreted as no permissions or no data leaving the environment.
 
@@ -26,9 +26,9 @@ Review the applicable surfaces for each item:
 ## Review states
 
 - `not-reviewed`: no scoped security inspection has been completed.
-- `reviewed`: the recorded version and installation route were inspected against the applicable threat surfaces. This is not a formal audit or a guarantee of safety.
-- `concerns-found`: material risks or unclear behavior were found; describe them and do not recommend routine installation.
-- `not-applicable`: use only when the catalog record is metadata-only and does not execute, install, or transmit data.
+- `reviewed`: the recorded version and installation route were inspected against the applicable threat surfaces. The registry must record the exact `reviewed_version`, `reviewed_on` date, and `review_scope`. This is not a formal audit or a guarantee of safety.
+- `concerns-found`: a scoped review of the recorded version was completed and material risks or unclear behavior were found; record the version/date/scope, describe the concerns, and do not recommend routine installation.
+- `not-applicable`: use only for metadata-only records that do not execute or install code or expose privileged actions. If the service receives search terms or other data, record those flows separately in `security.data_flows`; this status is not a privacy or trust endorsement.
 
 ## Risk levels
 
