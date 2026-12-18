@@ -1,13 +1,8 @@
-# Maintenance scripts
+# Scripts
 
-## Validate registry
+- `atlas.py` — read-only CLI for listing, searching, inspecting, and generating review-only plans from the catalog.
+- `validate_registry.py` — JSON Schema and repository-consistency validator.
 
-Run from the repository root:
+See [the CLI guide](../docs/cli.md) for command examples and safety boundaries.
 
-```bash
-python3 scripts/validate_registry.py
-```
-
-The validator uses only the Python standard library. It checks required registry fields, IDs, duplicates, status/type values, dates, URLs, compatibility levels, and the presence of a corresponding catalog entry.
-
-This is a consistency check, not a security audit or a full JSON Schema validator.
+The CLI intentionally does not execute third-party installers. A real installer requires version pinning, dependency resolution, provenance checks, reversible changes, and explicit approval.
