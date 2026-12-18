@@ -72,12 +72,43 @@ class RegistryTests(unittest.TestCase):
             manifest["entrypoint"], manifest["instructions"], manifest["protocol"],
             *manifest["catalog"].values(), *manifest["capabilities"].values(), *manifest["platforms"].values(),
             *manifest["policy"].values(), manifest["adapters"], manifest["examples"],
+            manifest["context_discovery"], *manifest["host_entrypoints"].values(),
             manifest["records"]["platform_capability_dimensions"],
         ]
         for relative in references:
             resolved = (ROOT / relative).resolve()
             self.assertTrue(resolved.is_relative_to(ROOT), relative)
             self.assertTrue(resolved.exists(), relative)
+
+
+    def test_project_instructions_and_persistent_memory_are_separate(self):
+        registry = load_json("platforms/capabilities.json")
+        dimensions = set(registry["capability_dimensions"])
+        self.assertIn("project_instructions", dimensions)
+        self.assertIn("persistent_memory", dimensions)
+        self.assertNotIn("project_context_memory", dimensions)
+        for platform in registry["platforms"]:
+            self.assertIn("project_instructions", platform["capabilities"])
+            self.assertIn("persistent_memory", platform["capabilities"])
+
+    def test_host_instruction_entrypoints_exist(self):
+        manifest = load_json("atlas.manifest.json")
+        for host, path in manifest["host_entrypoints"].items():
+            self.assertTrue((ROOT / path).is_file(), f"{host}: {path}")
+        self.assertTrue((ROOT / manifest["context_discovery"]).is_file())
+
+    def test_game_development_and_3d_records_are_indexed(self):
+        entries = load_json("registry/entries.json")
+        by_id = {entry["id"]: entry for entry in entries}
+        for entry_id in (
+            "blender-lab-mcp-server",
+            "scenario-blender-expert-skills",
+            "scenario-game-engine-skills",
+        ):
+            self.assertIn(entry_id, by_id)
+        vocabulary = load_json("registry/capabilities.json")
+        capability_ids = {item["id"] for item in vocabulary["capabilities"]}
+        self.assertTrue({"game-development", "3d-content-creation", "game-asset-pipeline"} <= capability_ids)
 
     def test_validator_script_passes(self):
         result = subprocess.run(
