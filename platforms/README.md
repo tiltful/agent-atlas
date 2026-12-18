@@ -7,7 +7,7 @@ This directory records what agent platforms provide natively or through document
 - `schema.json` defines its format.
 - `docs/agent-capability-matrix.md` is the human-readable snapshot.
 
-Each capability is assessed independently. Unknown means evidence is insufficient, not that the feature is absent.
+Each capability is assessed independently. Project instructions and persistent memory are separate dimensions: a context file is not automatic memory, and memory is not a substitute for project rules. Unknown means evidence is insufficient, not that the feature is absent.
 
 ## Surface and version scope
 
