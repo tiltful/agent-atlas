@@ -105,6 +105,20 @@ class ResolverTests(unittest.TestCase):
         self.assertIn("compatibility is unknown", " ".join(candidate["cautions"]))
         self.validate_contract("resolution.schema.json", result)
 
+    def test_transitive_dependency_is_added_as_dependency_only_candidate(self):
+        support = dict(self.entries[0])
+        support["id"] = "support-tool"
+        support["capabilities"] = ["backend-development"]
+        parent = dict(self.entries[1])
+        parent["relationships"] = {"requires": ["support-tool"]}
+        result = resolve_inventory(self.inventory(["database-engineering"]), [support, parent], self.platforms, self.capabilities)
+        support_candidate = next(item for item in result["candidates"] if item["id"] == "support-tool")
+        parent_candidate = next(item for item in result["candidates"] if item["id"] == "research-lead")
+        self.assertTrue(support_candidate["dependency_only"])
+        self.assertEqual(support_candidate["required_for"], ["research-lead"])
+        self.assertEqual(parent_candidate["required_candidates"], ["support-tool"])
+        self.assertEqual(parent_candidate["missing_dependencies"], [])
+
     def test_candidate_relationships_are_visible_before_selection(self):
         first = dict(self.entries[0])
         first["id"] = "support-tool"
@@ -282,6 +296,45 @@ class ResolverTests(unittest.TestCase):
                     resolver.command_lock(args)
             finally:
                 resolver.REGISTRY = original_registry
+
+    def test_lock_accepts_parent_and_dependency_only_candidate_together(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry_path = root / "entries.json"
+            resolution_path = root / "resolution.json"
+            output_path = root / "atlas.lock.json"
+            dependency = {
+                "id": "support-tool", "name": "Support Tool", "upstream": "https://example.test/support",
+                "status": "researching", "relationships": {},
+            }
+            parent = {
+                "id": "research-lead", "name": "Research Lead", "upstream": "https://example.test/parent",
+                "status": "researching", "relationships": {"requires": ["support-tool"]},
+            }
+            entries = [dependency, parent]
+            report = {
+                "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
+                "existing": {"installed_entries": []},
+                "candidates": [
+                    {"id": "research-lead", "candidate_class": "research-lead-only", "dependency_only": False, "required_for": []},
+                    {"id": "support-tool", "candidate_class": "research-lead-only", "dependency_only": True, "required_for": ["research-lead"]},
+                ],
+                "catalog_snapshot": self.snapshot(entries),
+            }
+            registry_path.write_text(json.dumps(entries), encoding="utf-8")
+            resolution_path.write_text(json.dumps(report), encoding="utf-8")
+            original_registry = resolver.REGISTRY
+            resolver.REGISTRY = registry_path
+            try:
+                args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead", "support-tool"], output=str(output_path), force=False)
+                self.assertEqual(resolver.command_lock(args), 0)
+            finally:
+                resolver.REGISTRY = original_registry
+            lock = json.loads(output_path.read_text(encoding="utf-8"))
+            support_lock = next(item for item in lock["entries"] if item["id"] == "support-tool")
+            self.assertTrue(support_lock["dependency_only"])
+            self.assertEqual(support_lock["required_for"], ["research-lead"])
+            self.validate_contract("metadata-lock.schema.json", lock)
 
     def test_lock_rejects_resolution_from_changed_catalog(self):
         with tempfile.TemporaryDirectory() as directory:
