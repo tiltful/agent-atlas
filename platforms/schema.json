@@ -112,6 +112,14 @@
                     "type": "string",
                     "format": "uri"
                   }
+                },
+                "surfaces": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
                 }
               }
             }
