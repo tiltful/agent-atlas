@@ -253,10 +253,13 @@ def command_teams(args: argparse.Namespace) -> int:
         return 2
     if not matched:
         result = {
+            "format": "agent-atlas-team-recommendation",
+            "format_version": 1,
             "task": args.task,
             "matched_capabilities": [],
             "patterns": [],
-            "note": "No capability aliases matched. Rephrase the task or supply --capability explicitly.",
+            "execution": "plan-only",
+            "notice": "No capability aliases matched. Rephrase the task or supply --capability explicitly. This command does not spawn agents.",
         }
         emit(result, args.json)
         return 0
