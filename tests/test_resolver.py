@@ -34,6 +34,13 @@ class ResolverTests(unittest.TestCase):
             {"id": "database-engineering", "aliases": ["database"]},
         ]}
 
+    def snapshot(self, entries):
+        return {
+            "registry_sha256": registry_digest(entries),
+            "platforms_sha256": registry_digest(resolver.read_json(resolver.PLATFORMS)),
+            "capabilities_sha256": registry_digest(resolver.read_json(resolver.CAPABILITIES)),
+        }
+
     def inventory(self, required, native=None, installed=None):
         return {
             "format": "agent-atlas-project-inventory",
@@ -193,7 +200,7 @@ class ResolverTests(unittest.TestCase):
                 "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
                 "existing": {"installed_entries": []},
                 "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
-                "catalog_snapshot": {"registry_sha256": registry_digest([entry])},
+                "catalog_snapshot": self.snapshot([entry]),
             }
             registry_path.write_text(json.dumps([entry]), encoding="utf-8")
             resolution_path.write_text(json.dumps(report), encoding="utf-8")
@@ -255,7 +262,7 @@ class ResolverTests(unittest.TestCase):
             resolver.REGISTRY = registry_path
             try:
                 args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead"], output=str(root / "lock.json"), force=False)
-                with self.assertRaisesRegex(ValueError, "catalog has changed"):
+                with self.assertRaisesRegex(ValueError, "metadata has changed"):
                     resolver.command_lock(args)
             finally:
                 resolver.REGISTRY = original_registry
