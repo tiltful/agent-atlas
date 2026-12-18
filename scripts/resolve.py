@@ -63,9 +63,32 @@ def capability_index(data: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], d
     records = {item["id"]: item for item in data.get("capabilities", [])}
     aliases: dict[str, str] = {}
     for item in records.values():
-        for alias in item.get("aliases", []):
-            aliases[normalize(alias)] = item["id"]
+        for label in [item["id"], *item.get("aliases", [])]:
+            key = normalize(label)
+            previous = aliases.get(key)
+            if previous is not None and previous != item["id"]:
+                raise ValueError(f"ambiguous capability alias {label!r}: maps to both {previous} and {item['id']}")
+            aliases[key] = item["id"]
     return records, aliases
+
+
+def canonicalize_capabilities(values: list[str], aliases: dict[str, str], field: str) -> set[str]:
+    canonical: set[str] = set()
+    unknown: list[str] = []
+    for value in values:
+        resolved = aliases.get(normalize(value))
+        if resolved is None:
+            unknown.append(value)
+        else:
+            canonical.add(resolved)
+    if unknown:
+        raise ValueError(f"unknown {field} capability IDs or aliases: " + ", ".join(sorted(set(unknown))))
+    return canonical
+
+
+def registry_digest(entries: list[dict[str, Any]]) -> str:
+    payload = json.dumps(entries, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def inventory_errors(data: Any) -> list[str]:
@@ -85,19 +108,42 @@ def inventory_errors(data: Any) -> list[str]:
     if not isinstance(task, dict) or not isinstance(task.get("description"), str) or not task["description"].strip():
         errors.append("task.description is required")
     if not isinstance(task, dict) or not isinstance(task.get("required_capabilities"), list) or not task["required_capabilities"]:
-        errors.append("task.required_capabilities must be a non-empty array of capability IDs")
+        errors.append("task.required_capabilities must be a non-empty array of capability IDs or aliases")
+    elif not all(isinstance(value, str) and value.strip() for value in task["required_capabilities"]):
+        errors.append("task.required_capabilities must contain only non-empty strings")
+    if isinstance(project, dict) and "stack" in project:
+        if not isinstance(project["stack"], list) or not all(isinstance(value, str) and value.strip() for value in project["stack"]):
+            errors.append("project.stack must be an array of non-empty strings")
+    if isinstance(host, dict):
+        for key in ("version", "surface"):
+            if key in host and (not isinstance(host[key], str) or not host[key].strip()):
+                errors.append(f"host.{key} must be a non-empty string when provided")
     if not isinstance(existing, dict):
         errors.append("existing must be an object")
     else:
         for key in ("native_capabilities", "installed_entries"):
-            if key in existing and (not isinstance(existing[key], list) or not all(isinstance(x, str) for x in existing[key])):
-                errors.append(f"existing.{key} must be an array of strings")
+            if key in existing and (not isinstance(existing[key], list) or not all(isinstance(x, str) and x.strip() for x in existing[key])):
+                errors.append(f"existing.{key} must be an array of non-empty strings")
     return errors
 
 
-def assess_candidate(entry: dict[str, Any], platform_id: str, required: set[str], query_tokens: set[str], today: date) -> dict[str, Any]:
+def assess_candidate(
+    entry: dict[str, Any],
+    platform_id: str,
+    required: set[str],
+    query_tokens: set[str],
+    today: date,
+    host_surface: str | None = None,
+    host_version: str | None = None,
+) -> dict[str, Any]:
     compatibility = entry.get("compatibility", {}).get(platform_id) or {}
     level = compatibility.get("level", "unknown")
+    surface_scoped = host_surface is None or any(normalize(item) == normalize(host_surface) for item in compatibility.get("surfaces", []))
+    version_scoped = host_version is None or host_version in compatibility.get("tested_versions", [])
+    if host_surface is not None and not surface_scoped:
+        level = "unknown"
+    if host_version is not None and not version_scoped:
+        level = "unknown"
     security = entry.get("security") or {}
     review = security.get("review_status", "not-reviewed")
     status = entry.get("status", "discovered")
@@ -153,16 +199,30 @@ def assess_candidate(entry: dict[str, Any], platform_id: str, required: set[str]
         cautions.append("license is not established")
     if level == "unknown":
         cautions.append("host compatibility is unknown")
+    if host_surface is not None and not surface_scoped:
+        cautions.append(f"compatibility is not verified for the requested surface: {host_surface}")
+    if host_version is not None and not version_scoped:
+        cautions.append(f"compatibility is not verified for the exact host version: {host_version}")
     if status != "verified":
         cautions.append(f"catalog status is {status}; this is a research lead")
     if review == "concerns-found":
         cautions.append("security review found concerns; do not install routinely")
 
     score = sum(score_parts.values())
+    permissions_assessed = "permission_classes" in security and "unknown" not in permissions
+    data_flows_assessed = "data_flows" in security
+    if not permissions_assessed:
+        cautions.append("permission classes are missing or include unknown permissions")
+    if not data_flows_assessed:
+        cautions.append("data-flow assessment is missing")
     ready = (
         status == "verified"
         and level in {"native", "adapter", "mcp", "manual"}
+        and (host_surface is None or surface_scoped)
+        and (host_version is None or version_scoped)
         and review in {"reviewed", "not-applicable"}
+        and permissions_assessed
+        and data_flows_assessed
         and entry.get("license") not in (None, "", "NOASSERTION")
         and maintenance.get("archived") is not True
     )
@@ -173,7 +233,12 @@ def assess_candidate(entry: dict[str, Any], platform_id: str, required: set[str]
         "score_breakdown": score_parts,
         "matched_capabilities": matched_caps,
         "matched_terms": matched_terms,
-        "compatibility": {"level": level, "notes": compatibility.get("notes")},
+        "compatibility": {
+            "level": level,
+            "notes": compatibility.get("notes"),
+            "surfaces": compatibility.get("surfaces"),
+            "tested_versions": compatibility.get("tested_versions"),
+        },
         "catalog_status": status,
         "security_review": review,
         "candidate_class": "eligible-for-human-review" if ready else "research-lead-only",
@@ -194,12 +259,9 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
         raise ValueError(f"unknown host platform: {inventory['host']['id']}")
     known, aliases = capability_index(capabilities_data)
     requested = inventory["task"]["required_capabilities"]
-    unknown = sorted(set(requested) - set(known))
-    if unknown:
-        raise ValueError("unknown capability IDs: " + ", ".join(unknown))
-    required = set(requested)
+    required = canonicalize_capabilities(requested, aliases, "required")
     existing = inventory.get("existing", {})
-    native = set(existing.get("native_capabilities", []))
+    native = canonicalize_capabilities(existing.get("native_capabilities", []), aliases, "native")
     installed_ids = set(existing.get("installed_entries", []))
     unknown_native = sorted(native - set(known))
     if unknown_native:
@@ -223,18 +285,26 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
     for entry in entries:
         if entry.get("status") in {"deprecated", "rejected"} or entry["id"] in installed_ids:
             continue
-        result = assess_candidate(entry, platform["id"], set(gaps), query_tokens, today)
+        result = assess_candidate(
+            entry, platform["id"], set(gaps), query_tokens, today,
+            inventory["host"].get("surface"), inventory["host"].get("version"),
+        )
         if result["matched_capabilities"]:
             candidates.append(result)
     candidate_ids = {item["id"] for item in candidates}
+    entries_by_id = {entry["id"]: entry for entry in entries}
     for candidate in candidates:
-        source = next(entry for entry in entries if entry["id"] == candidate["id"])
+        source = entries_by_id[candidate["id"]]
         relationships = source.get("relationships") or {}
         conflicts = sorted(set(relationships.get("conflicts", [])) & installed_ids)
         missing_dependencies = sorted(set(relationships.get("requires", [])) - installed_ids - candidate_ids)
         overlaps = sorted(set(relationships.get("overlaps", [])) & installed_ids)
+        conflicts_with_candidates = sorted(set(relationships.get("conflicts", [])) & (candidate_ids - {candidate["id"]}))
+        required_candidates = sorted(set(relationships.get("requires", [])) & candidate_ids)
         candidate["relationships"] = relationships
         candidate["conflicts_with_installed"] = conflicts
+        candidate["conflicts_with_candidates"] = conflicts_with_candidates
+        candidate["required_candidates"] = required_candidates
         candidate["missing_dependencies"] = missing_dependencies
         candidate["overlaps_with_installed"] = overlaps
         if conflicts:
@@ -245,6 +315,10 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
         elif missing_dependencies:
             candidate["candidate_class"] = "blocked-by-missing-dependencies"
             candidate["cautions"].append("required entries are not installed or present as candidates: " + ", ".join(missing_dependencies))
+        if conflicts_with_candidates:
+            candidate["cautions"].append("mutually exclusive with other candidates: " + ", ".join(conflicts_with_candidates))
+        if required_candidates:
+            candidate["cautions"].append("requires selecting these candidate entries too: " + ", ".join(required_candidates))
         if overlaps:
             candidate["score_breakdown"]["overlap_with_installed"] = -25 * len(overlaps)
             candidate["score"] -= 25 * len(overlaps)
@@ -256,7 +330,8 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "project": inventory["project"],
         "host": {"id": platform["id"], "name": platform["name"], "version": inventory["host"].get("version"), "surface": inventory["host"].get("surface")},
-        "task": inventory["task"],
+        "task": {**inventory["task"], "required_capabilities": sorted(required)},
+        "catalog_snapshot": {"registry_sha256": registry_digest(entries)},
         "existing": {"native_capabilities": sorted(native), "installed_entries": sorted(installed_ids)},
         "coverage": {
             "required": sorted(required),
@@ -294,7 +369,10 @@ def command_lock(args: argparse.Namespace) -> int:
     unknown = sorted(set(selected_ids) - set(by_id))
     if unknown:
         raise ValueError("unknown catalog IDs: " + ", ".join(unknown))
-    registry_bytes = REGISTRY.read_bytes()
+    current_registry_digest = registry_digest(entries)
+    expected_registry_digest = (report.get("catalog_snapshot") or {}).get("registry_sha256")
+    if not expected_registry_digest or expected_registry_digest != current_registry_digest:
+        raise ValueError("resolution report is missing a valid catalog snapshot digest or the catalog has changed; regenerate the report")
     candidate_map = {item["id"]: item for item in report.get("candidates", [])}
     installed_ids = set(report.get("existing", {}).get("installed_entries", []))
     selected_set = set(selected_ids)
@@ -340,7 +418,7 @@ def command_lock(args: argparse.Namespace) -> int:
         "atlas": {
             "repository": "https://github.com/tiltful/agent-atlas",
             "source_revision": None,
-            "registry_sha256": hashlib.sha256(registry_bytes).hexdigest(),
+            "registry_sha256": current_registry_digest,
         },
         "host": report["host"],
         "project": report["project"],
