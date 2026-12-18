@@ -24,3 +24,6 @@ Tool entries must document authentication, permissions, external data flows, lic
 - [Firecrawl MCP Server](firecrawl-mcp-server.md) — web search, scraping, crawling, browser interaction, and structured research.
 - [Exa MCP Server](exa-mcp-server.md) — Exa web search and content retrieval.
 - [Tavily MCP Server](tavily-mcp-server.md) — web search, extraction, mapping, and crawling.
+
+## Cloud infrastructure
+- [Agent Toolkit for AWS](aws-agent-toolkit.md) — AWS MCP server, skills, plugins, and IAM-oriented guardrails.

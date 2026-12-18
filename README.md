@@ -43,6 +43,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 | Azure SDK and Microsoft AI Foundry development | [Microsoft Agent Skills](catalog/skills/microsoft-agent-skills.md) |
 | Hugging Face models, datasets, and ML workflows | [Hugging Face Skills](catalog/skills/huggingface-skills.md) |
 | Authorized security code audits and smart-contract reviews | [Trail of Bits Skills](catalog/skills/trail-of-bits-skills.md) |
+| AWS infrastructure, deployment, and service operations | [Agent Toolkit for AWS](catalog/tools/aws-agent-toolkit.md) |
 | Cloudflare Workers, Agents SDK, and Durable Objects | [Cloudflare Skills](catalog/skills/cloudflare-agent-skills.md) |
 | Research competitors, customer reviews, feature gaps, and growth ideas | [Marketing Skills](catalog/skills/marketingskills.md) |
 | Product discovery, strategy, prioritization, and PRDs | [PM Skills Marketplace](catalog/skills/pm-skills-marketplace.md) |
@@ -105,7 +106,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 
 ## Catalog status
 
-The catalog registry currently contains **41 entries** (1 verified, 40 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The catalog registry currently contains **42 entries** (1 verified, 41 researching). Platform capabilities for **6 agent platforms** are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
 ## CLI
 

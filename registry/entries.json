@@ -2314,5 +2314,87 @@
       "https://github.com/tavily-ai/tavily-mcp",
       "https://github.com/tavily-ai/tavily-mcp"
     ]
+  },
+  {
+    "id": "aws-agent-toolkit",
+    "name": "Agent Toolkit for AWS",
+    "type": "integration",
+    "category": [
+      "cloud-infrastructure",
+      "devops",
+      "mcp",
+      "agent-platforms"
+    ],
+    "summary": "AWS-supported toolkit bundling an AWS MCP server configuration, curated Agent Skills, plugins, and guardrails for coding agents building and operating AWS workloads.",
+    "upstream": "https://github.com/aws/agent-toolkit-for-aws",
+    "license": "Apache-2.0",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "aws",
+      "amazon-web-services",
+      "mcp",
+      "skills",
+      "plugins",
+      "iam",
+      "cloud",
+      "devops"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "adapter",
+        "notes": "Official plugins are documented in the Claude Code marketplace; confirm organization policy and selected plugin.",
+        "evidence": [
+          "https://github.com/aws/agent-toolkit-for-aws",
+          "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/plugins.html"
+        ]
+      },
+      "codex": {
+        "level": "adapter",
+        "notes": "Official Codex plugin marketplace setup is documented.",
+        "evidence": [
+          "https://github.com/aws/agent-toolkit-for-aws",
+          "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/plugins.html"
+        ]
+      },
+      "kiro": {
+        "level": "adapter",
+        "notes": "Kiro connects directly to the AWS MCP server and has an AWS Core power.",
+        "evidence": [
+          "https://github.com/aws/agent-toolkit-for-aws"
+        ]
+      },
+      "other-mcp-clients": {
+        "level": "mcp",
+        "notes": "Other agents can configure the AWS MCP server directly and install skills separately; exact support is client-specific.",
+        "evidence": [
+          "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/plugins.html"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-plugin-or-aws-cli-setup",
+      "instructions": "https://github.com/aws/agent-toolkit-for-aws",
+      "prerequisites": [
+        "AWS account and appropriately scoped IAM identity",
+        "Supported coding-agent plugin surface or MCP client",
+        "AWS CLI where using aws configure agent-toolkit"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "This toolkit can expose AWS APIs and infrastructure operations through MCP tools. Use a dedicated least-privilege IAM role, inspect the enabled tools and approval controls, and monitor actions through CloudTrail/CloudWatch. Never use administrator credentials by default."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Current successor to the AWS Labs MCP servers, skills, and plugins. Verify the current GA release and plugin versions before installation."
+    },
+    "evidence": [
+      "https://github.com/aws/agent-toolkit-for-aws",
+      "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/plugins.html",
+      "https://github.com/awslabs/mcp"
+    ]
   }
 ]
