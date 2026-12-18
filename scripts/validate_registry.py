@@ -112,6 +112,39 @@ def relationship_errors(entries: list[object]) -> list[str]:
             other_conflicts = other_relationships.get("conflicts", []) if isinstance(other_relationships, dict) else []
             if other is not None and entry_id not in other_conflicts:
                 errors.append(f"{entry_id}.relationships.conflicts: conflict with {related_id} must be declared symmetrically")
+
+        declared_edges = {
+            (relation, target)
+            for relation in ("requires", "conflicts", "overlaps")
+            for target in relationships.get(relation, [])
+            if isinstance(relationships.get(relation, []), list) and isinstance(target, str)
+        }
+        raw_evidence = entry.get("relationship_evidence", [])
+        evidence_edges: set[tuple[str, str]] = set()
+        if not isinstance(raw_evidence, list):
+            errors.append(f"{entry_id}.relationship_evidence: must be an array")
+            raw_evidence = []
+        for index, record in enumerate(raw_evidence):
+            if not isinstance(record, dict):
+                errors.append(f"{entry_id}.relationship_evidence[{index}]: must be an object")
+                continue
+            relation, target = record.get("relationship"), record.get("target")
+            if not isinstance(relation, str) or not isinstance(target, str):
+                continue
+            edge = (relation, target)
+            if edge in evidence_edges:
+                errors.append(f"{entry_id}.relationship_evidence: duplicate evidence record for {relation} -> {target}")
+            evidence_edges.add(edge)
+            if edge not in declared_edges:
+                errors.append(f"{entry_id}.relationship_evidence: evidence for undeclared relationship {relation} -> {target}")
+            sources = record.get("evidence")
+            if not isinstance(sources, list) or not sources:
+                errors.append(f"{entry_id}.relationship_evidence: {relation} -> {target} requires at least one source URL")
+            elif any(not valid_http_url(source) for source in sources):
+                errors.append(f"{entry_id}.relationship_evidence: {relation} -> {target} contains an invalid HTTP(S) source URL")
+
+        for relation, target in sorted(declared_edges - evidence_edges):
+            errors.append(f"{entry_id}.relationships.{relation}: {target} has no relationship_evidence record")
     return errors
 
 def load_json(path: Path) -> object:
