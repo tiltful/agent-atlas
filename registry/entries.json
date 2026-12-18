@@ -482,7 +482,7 @@
         "Downloads third-party skill files from Git repositories, URLs, or local sources",
         "Writes selected skill files into project- or user-level agent skill directories and may update lock/config files",
         "Anonymous usage telemetry reports source, skill names, target agents, and sanitized public skill-file URLs; disable with DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1",
-        "Security-audit requests are sent to skills.sh and partner audit providers; these requests are also disabled by the documented telemetry opt-out"
+        "Security-audit requests are sent to skills.sh, which returns audit data sourced from partner providers; these requests are also disabled by the documented telemetry opt-out"
       ]
     },
     "maintenance": {
