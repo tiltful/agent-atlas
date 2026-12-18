@@ -108,6 +108,9 @@ def validate_entry_registry() -> int:
             location = ".".join(str(part) for part in error.absolute_path)
             fail(f"{prefix}{'.' + location if location else ''}: {error.message}")
         entry_id = entry.get("id")
+        for capability_id in entry.get("capabilities", []) if isinstance(entry.get("capabilities"), list) else []:
+            if capability_id not in known_capabilities:
+                fail(f"{prefix}: unknown task capability ID: {capability_id}")
         if isinstance(entry_id, str):
             if entry_id in ids:
                 fail(f"duplicate registry id: {entry_id}")
@@ -215,6 +218,7 @@ def validate_manifest() -> bool:
         manifest.get("instructions"),
         manifest.get("protocol"),
         *manifest.get("catalog", {}).values(),
+        *manifest.get("capabilities", {}).values(),
         *manifest.get("platforms", {}).values(),
         *manifest.get("policy", {}).values(),
         manifest.get("adapters"),
