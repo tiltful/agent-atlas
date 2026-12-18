@@ -20,6 +20,8 @@ The inventory is an explicit statement from the operator or the agent after insp
 
     python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
 
+The output is defined by [the resolution schema](../schemas/resolution.schema.json). The metadata-only lockfile and freshness report are defined by the [lock schema](../schemas/metadata-lock.schema.json) and [freshness schema](../schemas/freshness-report.schema.json).
+
 The output contains:
 
 1. Required capabilities.
