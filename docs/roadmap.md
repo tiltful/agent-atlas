@@ -44,7 +44,8 @@ The portable protocol is the primary integration mechanism. CLI automation is a 
 - [x] Project inventory input and explicit gap reports against required task capabilities.
 - [x] Explainable multi-factor candidate scoring with visible cautions and confidence gates.
 - [x] Metadata-only lockfile generation for explicit selections, including catalog-record and registry digests.
-- [ ] Dependency/conflict graph and set-level candidate optimization.
+- [x] Optional dependency/conflict/overlap metadata with resolver gates for declared relationships.
+- [ ] Complete dependency/conflict graph inference and set-level candidate optimization.
 - [ ] Immutable upstream artifact lockfiles with checksums/provenance where upstream distribution supports them.
 - [ ] Consider platform-specific installer helpers only where safer and more reliable than native agent tools; installation must remain approval-gated.
 
