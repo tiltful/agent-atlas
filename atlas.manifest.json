@@ -76,6 +76,7 @@
     "role_schema": "schemas/agent-roles.schema.json",
     "teams": "agents/teams.json",
     "team_schema": "schemas/agent-teams.schema.json",
-    "index": "agents/README.md"
+    "index": "agents/README.md",
+    "recommendation_schema": "schemas/agent-team-recommendation.schema.json"
   }
 }
