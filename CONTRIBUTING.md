@@ -53,7 +53,7 @@ At minimum, inspect:
 - Permission model and sandbox assumptions
 - Dependency provenance and release integrity
 
-A security note is not a guarantee of safety.
+A security note is not a guarantee of safety. Follow [the security review model](docs/security-model.md), record the inspected version and installation route, and do not mark an item reviewed based only on its README or a marketplace badge.
 
 ## Pull request checklist
 
@@ -62,6 +62,8 @@ A security note is not a guarantee of safety.
 - [ ] Claims are supported by evidence.
 - [ ] Compatibility is accurately qualified.
 - [ ] License is checked or marked unknown.
-- [ ] Security considerations are documented.
+- [ ] Security considerations and the review scope are documented.
+- [ ] Any compatibility claim has direct upstream evidence.
+- [ ] The CLI and registry tests pass.
 - [ ] Markdown and registry data agree.
 - [ ] Last-checked date is current.
