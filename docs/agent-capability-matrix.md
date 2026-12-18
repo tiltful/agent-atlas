@@ -28,7 +28,7 @@ A positive claim must link to official documentation. A changelog or product pag
 
 * Grok Build's persistent-memory claim is scoped to the Agent SDK in the machine-readable registry. The SDK's default journal is shared across sessions and users; review privacy implications before enabling it in multi-user deployments. Do not generalize this feature to the Agents Window or Terminal UI.
 
-Cline's subagent capability is limited to CLI and Desktop; its plugin and hook authoring surfaces are SDK/CLI/Kanban-specific. Goose's permission modes include autonomous operation by default; neither platform's tool approval controls should be mistaken for OS-level sandboxing.
+Cline's subagent capability is limited to CLI and Desktop; subagents do not receive MCP tools, and approving spawn_agent authorizes their later tool calls. Cline CLI currently documents auto-approval as enabled by default. Its plugin and hook authoring surfaces are SDK-related, not equivalent to IDE extension support. Goose's permission modes include autonomous operation by default; neither platform's tool approval controls should be mistaken for OS-level sandboxing.
 
 ## Evidence and details
 

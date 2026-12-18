@@ -24,7 +24,9 @@ Official documentation:
 - Subagents are documented for Cline CLI and Cline Desktop, not VS Code or JetBrains extensions.
 - Plugin/hook authoring is an SDK/CLI/Kanban surface; do not assume IDE parity.
 - Cline SDK tool policies default unlisted tools to enabled and auto-approved. Configure explicit policies, especially for shell and write tools.
-- Cline CLI's --auto-approve mode can run without further prompts. Do not treat Plan mode as a complete sandbox.
+- Cline CLI documents --auto-approve as defaulting to true. Treat the default as autonomous execution and set it explicitly to false when approval is required.
+- Cline subagents do not receive MCP tools, but approving spawn_agent authorizes their subsequent tool calls; approval settings do not apply inside the subagent.
+- Do not treat Plan mode as a complete sandbox.
 
 ## Safety
 
