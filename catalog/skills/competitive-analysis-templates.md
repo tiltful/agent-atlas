@@ -5,6 +5,7 @@
 - **ID:** `competitive-analysis-templates`
 - **Type:** skill
 - **Category:** Research, data, and analytics / Market and competitive research
+- **Capabilities:** `competitive-intelligence`, `customer-research`
 - **Status:** researching
 - **Upstream:** https://github.com/slgoodrich/agents/tree/main/plugins/ai-pm-copilot/skills/competitive-analysis-templates
 - **License:** NOASSERTION (verify repository license and per-file terms)
