@@ -1,0 +1,302 @@
+[
+  {
+    "id": "humanizer",
+    "name": "Humanizer",
+    "type": "skill",
+    "category": [
+      "writing",
+      "humanization",
+      "editing"
+    ],
+    "summary": "Agent skill for removing common AI-writing patterns while preserving meaning and adapting prose to the writer's voice.",
+    "upstream": "https://github.com/blader/humanizer",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "writing",
+      "humanizer",
+      "proofreading",
+      "style"
+    ],
+    "compatibility": {
+      "skills-compatible-agents": {
+        "level": "adapter",
+        "notes": "Skill format; verify client discovery and installation."
+      },
+      "other-agents": {
+        "level": "unknown"
+      }
+    },
+    "install": {
+      "method": "skills-cli-or-github-cli",
+      "instructions": "https://github.com/blader/humanizer"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review bundled files; do not share private writing samples without intent."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Active repository signals observed; release metadata not checked."
+    },
+    "evidence": [
+      "https://github.com/blader/humanizer",
+      "https://github.com/blader/humanizer/blob/main/SKILL.md"
+    ]
+  },
+  {
+    "id": "perplexity-mcp",
+    "name": "Perplexity MCP Server",
+    "type": "integration",
+    "category": [
+      "research",
+      "web-search",
+      "mcp"
+    ],
+    "summary": "Official MCP server exposing Perplexity API Platform search, reasoning, and research capabilities to MCP clients.",
+    "upstream": "https://github.com/perplexityai/modelcontextprotocol",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "perplexity",
+      "mcp",
+      "search",
+      "research"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "Verify supported transport and client configuration."
+      },
+      "specific-coding-agents": {
+        "level": "unknown"
+      }
+    },
+    "install": {
+      "method": "official-upstream-setup",
+      "instructions": "https://github.com/perplexityai/modelcontextprotocol",
+      "prerequisites": [
+        "Perplexity API access",
+        "MCP-compatible client"
+      ]
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Requires API credentials and sends queries to Perplexity; review data handling."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not checked."
+    },
+    "evidence": [
+      "https://github.com/perplexityai/modelcontextprotocol",
+      "https://docs.perplexity.ai/"
+    ]
+  },
+  {
+    "id": "ponytail",
+    "name": "Ponytail",
+    "type": "skill",
+    "category": [
+      "software-engineering",
+      "coding-workflow"
+    ],
+    "summary": "Collection of coding-agent skills promoting minimal, deliberate implementation and pragmatic engineering workflows.",
+    "upstream": "https://github.com/DietrichGebert/ponytail",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "coding",
+      "minimalism",
+      "workflow",
+      "code-quality"
+    ],
+    "compatibility": {
+      "skills-compatible-agents": {
+        "level": "unknown",
+        "notes": "Inspect each skill and installation instructions; no universal compatibility claim."
+      }
+    },
+    "install": {
+      "method": "upstream-instructions",
+      "instructions": "https://github.com/DietrichGebert/ponytail"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review skill instructions and any scripts before installation."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-12-11",
+      "archived": null,
+      "notes": "Repository activity visible in December 2026; verify current state."
+    },
+    "evidence": [
+      "https://github.com/DietrichGebert/ponytail",
+      "https://github.com/DietrichGebert/ponytail/tree/main/skills"
+    ]
+  },
+  {
+    "id": "graphiti",
+    "name": "Graphiti",
+    "type": "memory",
+    "category": [
+      "memory",
+      "knowledge-graphs",
+      "temporal-graphs"
+    ],
+    "summary": "Framework for building and querying temporal context graphs with incremental updates and time-aware relationships for AI agents.",
+    "upstream": "https://github.com/getzep/graphiti",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "graphiti",
+      "graph-rag",
+      "temporal-memory",
+      "knowledge-graph"
+    ],
+    "compatibility": {
+      "custom-applications": {
+        "level": "manual",
+        "notes": "Integrate through the framework APIs."
+      },
+      "mcp-clients": {
+        "level": "unknown",
+        "notes": "A maintained MCP bridge has not been verified."
+      }
+    },
+    "install": {
+      "method": "upstream-documentation",
+      "instructions": "https://github.com/getzep/graphiti"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Define data retention, access controls, tenant isolation, and database security."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not checked."
+    },
+    "evidence": [
+      "https://github.com/getzep/graphiti",
+      "https://arxiv.org/abs/2501.13956"
+    ]
+  },
+  {
+    "id": "claude-mem",
+    "name": "Claude-Mem",
+    "type": "memory",
+    "category": [
+      "memory",
+      "persistent-agent-memory"
+    ],
+    "summary": "Persistent session-memory system that captures agent observations, compresses context, and makes relevant history searchable across sessions and supported clients.",
+    "upstream": "https://github.com/thedotmack/claude-mem",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "memory",
+      "claude-code",
+      "codex",
+      "cursor",
+      "opencode",
+      "mcp"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Official plugin installation documented."
+      },
+      "codex": {
+        "level": "adapter",
+        "notes": "Listed by upstream docs; feature parity requires validation."
+      },
+      "cursor": {
+        "level": "adapter",
+        "notes": "Listed by upstream docs; feature parity requires validation."
+      },
+      "opencode": {
+        "level": "adapter",
+        "notes": "Listed by upstream docs; feature parity requires validation."
+      }
+    },
+    "install": {
+      "method": "npx-or-plugin-marketplace",
+      "instructions": "https://docs.claude-mem.ai/introduction"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Persists session observations; inspect storage, retention, redaction, and deletion controls."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not checked."
+    },
+    "evidence": [
+      "https://github.com/thedotmack/claude-mem",
+      "https://docs.claude-mem.ai/introduction"
+    ]
+  },
+  {
+    "id": "agent-skills-specification",
+    "name": "Agent Skills Specification",
+    "type": "integration",
+    "category": [
+      "skills",
+      "formats",
+      "standards"
+    ],
+    "summary": "Open directory format for reusable agent skills built around SKILL.md, YAML metadata, instructions, and optional scripts/references/assets.",
+    "upstream": "https://github.com/agentskills/agentskills",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "agent-skills",
+      "specification",
+      "portability",
+      "skill-format"
+    ],
+    "compatibility": {
+      "skills-compatible-clients": {
+        "level": "native",
+        "notes": "Implementation details vary by client."
+      },
+      "other-agents": {
+        "level": "unknown",
+        "notes": "Format readability does not imply runtime support."
+      }
+    },
+    "install": {
+      "method": "format-standard",
+      "instructions": "https://agentskills.io/specification"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Skills may bundle executable scripts; allowed-tools is experimental and not a universal sandbox."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Specification is unversioned; check upstream text."
+    },
+    "evidence": [
+      "https://agentskills.io/specification",
+      "https://github.com/agentskills/agentskills"
+    ]
+  }
+]
