@@ -1,0 +1,69 @@
+# Evidence and verification model
+
+Atlas must distinguish discovery from claims that have actually been verified. A populated catalog is not proof of quality, and a successful schema check is not proof that an integration works.
+
+## Evidence classes
+
+Use the narrowest class that supports the claim:
+
+| Class | What it proves | Examples |
+| --- | --- | --- |
+| \`identity\` | The canonical upstream project or publisher exists | Official repository, publisher page |
+| \`capability\` | A specific feature exists | Official feature documentation, source implementation |
+| \`compatibility\` | A specific host, surface, and version can use the feature | Official host docs plus a reproducible acceptance test |
+| \`installation\` | The documented install route and artifact identity are known | Official install guide, release/package metadata |
+| \`security\` | A scoped review inspected the stated artifact and behavior | Version-pinned source review, dependency and data-flow inspection |
+| \`maintenance\` | Current project/release state was checked | Releases, commits, archived status, security advisories |
+| \`license\` | Terms for the exact distributed artifact are known | Root and subdirectory license files, package metadata |
+
+A single URL may support one claim but not another. A README can support project identity and a broad capability summary; it does not, by itself, prove host compatibility or safe installation.
+
+## Verification record
+
+For each claim promoted to verified, maintainers should be able to answer:
+
+- What exact claim is being made?
+- Which artifact, release, tag, commit, or specification revision was inspected?
+- Which host product, product surface, and version were tested, if compatibility is claimed?
+- Which primary sources support the claim?
+- What test was run, with what input and expected/observed result?
+- What was not tested?
+- Who reviewed it and on what date?
+- What event invalidates the evidence (new release, changed installer, changed permissions, host update, or source movement)?
+
+When an upstream format is intentionally unversioned, pin the inspected source commit and clearly state that the upstream does not publish a semantic version. Never invent a version.
+
+## Confidence is claim-specific
+
+Do not assign one vague trust score to an entire project. A component can have verified identity, partially documented capability, unknown host compatibility, and unassessed security simultaneously.
+
+Recommended states:
+
+- \`verified\`: the exact claim has direct, current evidence and the required test/review for that claim.
+- \`partial\`: some evidence exists, but a material part of the claim remains untested or scoped out.
+- \`unknown\`: evidence is missing, ambiguous, or stale.
+- \`failed\`: a reproducible test or source inspection contradicts the claim.
+- \`not-applicable\`: the claim does not apply; explain why.
+
+The existing catalog-level \`status\` remains a coarse discovery lifecycle field. Do not treat it as a substitute for claim-level evidence or a security certification.
+
+## Freshness and invalidation
+
+Freshness is claim-specific. A project page may remain accurate while a release, installation command, dependency, permission request, or host adapter has changed.
+
+- Recheck high-risk install paths and compatibility evidence before every release.
+- Mark evidence stale when its review window expires or its pinned artifact changes.
+- A changed upstream revision invalidates source-review evidence unless the review explicitly covers the new revision.
+- A changed host product surface or minimum version invalidates the corresponding compatibility claim.
+- A stale record must be downgraded or excluded from install eligibility until rechecked.
+- Network reachability checks alone do not prove that the linked content still supports the claim.
+
+The CI validator may report metadata age, but an age check is not a substitute for reading the current source. Any future automated checker must distinguish HTTP availability from semantic evidence verification.
+
+## Security review boundary
+
+A scoped security review is not a formal audit and must not be presented as one. Follow [the security model](security-model.md), inspect the actual files and dependencies for the pinned artifact, and record permissions, network destinations, credentials, data handling, persistence, supply chain, and removal behavior. Missing data means unassessed.
+
+## Acceptance evidence
+
+Record each portability run using [the acceptance-results template](acceptance-results-template.md). Include the agent product, surface, exact version, operating system, project type, Atlas revision, scenario, expected result, observed result, artifacts/logs, and limitations. A test on one surface does not prove support on every surface of the same product.
