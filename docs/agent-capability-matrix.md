@@ -24,7 +24,7 @@ A positive claim must link to official documentation. A changelog or product pag
 
 ## Evidence and details
 
-The exact evidence URLs, scope notes, limitations, and per-platform checked dates live in [the machine-readable registry](../platforms/capabilities.json). Treat each cell independently: support for one feature does not imply support for adjacent features.
+The exact evidence URLs, scope notes, feature-specific surface lists, limitations, and per-platform checked dates live in [the machine-readable registry](../platforms/capabilities.json). Treat each cell independently: support for one feature does not imply support for adjacent features. If a capability has no explicit surface list, its availability across product surfaces is not established.
 
 ## Maintenance rules
 
