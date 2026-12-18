@@ -11,6 +11,11 @@ Each adapter should document:
 - Installation and removal procedures
 - Any conversion or portability limitations
 
-Planned adapter directories include Codex, Claude Code, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code, Aider, Goose, OpenHands, Kiro, Amp, Zed, Pi, Qwen Code, Kimi Code CLI, Mistral Vibe, and other relevant platforms.
+## Available adapters
+- [Claude Code](claude-code/README.md)
+- [OpenAI Codex](codex/README.md)
+- [Cursor](cursor/README.md)
+- [OpenCode](opencode/README.md)
+- [Gemini CLI](gemini-cli/README.md)
 
 Do not claim a feature exists until it is supported by official documentation for the relevant version.
