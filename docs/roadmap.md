@@ -13,6 +13,9 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Define explicit consent, least-privilege, prompt-injection, and rollback requirements.
 - [x] Document the optional CLI; do not make it a prerequisite for using the knowledge base.
 - [x] Write a repeatable cross-agent portability acceptance-test specification.
+- [x] Define portable specialist role contracts and task-oriented team patterns, separate from concrete agent products.
+- [x] Define bounded subagent delegation, host capability checks, independent review, and manual fallback when spawning is unavailable.
+- [ ] Execute agent-team handoff scenarios on hosts with documented subagent support.
 - [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
 - [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
@@ -81,7 +84,8 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 - The resolver supports project inventory, canonical capability aliases, native/installed capability coverage, surface/version-scoped compatibility, explicit security metadata gates, candidate dependency/conflict visibility, bounded set-level selection plans, and metadata-only selection snapshots bound to catalog/platform/capability input digests. Lock creation validates the report schema and recomputes candidate eligibility and relationship constraints against current inputs.
 - The catalog currently declares no dependency, conflict, or overlap edges; graph behavior is covered by synthetic tests only, and real relationship curation remains open.
 - A weekly workflow generates date-based catalog and security-review freshness reports. It does not yet verify semantic changes in upstream sources.
-- Cross-agent acceptance scenarios are documented, but have not yet been executed across multiple real host products.
+- Cross-agent acceptance scenarios and portable agent-team blueprints are documented, but have not yet been executed across multiple real host products.
+- Team blueprints are role specifications, not executable subagents; actual delegation behavior still requires live acceptance testing on supported hosts.
 - Dependency/conflict optimization, immutable upstream pins, broad platform coverage, and a tagged release remain open.
 
 Do not describe the repository as fully release-ready until every gate above is complete. A passing CI run validates repository consistency; it does not prove that every host integration works in a live environment.
