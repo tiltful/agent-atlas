@@ -184,17 +184,17 @@ class RegistryTests(unittest.TestCase):
 
     def test_relationship_graph_accepts_transitive_acyclic_dependencies(self):
         entries = [
-            {"id": "application", "relationships": {"requires": ["adapter"]}},
-            {"id": "adapter", "relationships": {"requires": ["runtime"]}},
+            {"id": "application", "relationships": {"requires": ["adapter"]}, "relationship_evidence": [{"relationship": "requires", "target": "adapter", "evidence": ["https://example.com/application-adapter"]}]},
+            {"id": "adapter", "relationships": {"requires": ["runtime"]}, "relationship_evidence": [{"relationship": "requires", "target": "runtime", "evidence": ["https://example.com/adapter-runtime"]}]},
             {"id": "runtime", "relationships": {}},
         ]
         self.assertEqual(relationship_errors(entries), [])
 
     def test_relationship_graph_rejects_dependency_cycles(self):
         entries = [
-            {"id": "alpha", "relationships": {"requires": ["beta"]}},
-            {"id": "beta", "relationships": {"requires": ["gamma"]}},
-            {"id": "gamma", "relationships": {"requires": ["alpha"]}},
+            {"id": "alpha", "relationships": {"requires": ["beta"]}, "relationship_evidence": [{"relationship": "requires", "target": "beta", "evidence": ["https://example.com/alpha-beta"]}]},
+            {"id": "beta", "relationships": {"requires": ["gamma"]}, "relationship_evidence": [{"relationship": "requires", "target": "gamma", "evidence": ["https://example.com/beta-gamma"]}]},
+            {"id": "gamma", "relationships": {"requires": ["alpha"]}, "relationship_evidence": [{"relationship": "requires", "target": "alpha", "evidence": ["https://example.com/gamma-alpha"]}],
         ]
         errors = relationship_errors(entries)
         self.assertEqual(len(errors), 1)
@@ -205,16 +205,43 @@ class RegistryTests(unittest.TestCase):
 
     def test_relationship_graph_requires_symmetric_conflict_declarations(self):
         entries = [
-            {"id": "database-a", "relationships": {"conflicts": ["database-b"]}},
+            {"id": "database-a", "relationships": {"conflicts": ["database-b"]}, "relationship_evidence": [{"relationship": "conflicts", "target": "database-b", "evidence": ["https://example.com/database-conflict"]}]},
             {"id": "database-b", "relationships": {}},
         ]
         errors = relationship_errors(entries)
         self.assertEqual(len(errors), 1)
         self.assertIn("must be declared symmetrically", errors[0])
 
+    def test_relationship_graph_requires_source_evidence_for_every_edge(self):
+        entries = [
+            {"id": "consumer", "relationships": {"requires": ["provider"]}},
+            {"id": "provider", "relationships": {}},
+        ]
+        errors = relationship_errors(entries)
+        self.assertTrue(any("has no relationship_evidence record" in error for error in errors))
+
+    def test_relationship_graph_rejects_orphan_duplicate_and_invalid_evidence(self):
+        entries = [
+            {
+                "id": "consumer",
+                "relationships": {"requires": ["provider"]},
+                "relationship_evidence": [
+                    {"relationship": "requires", "target": "provider", "evidence": ["https://example.com/spec"]},
+                    {"relationship": "requires", "target": "provider", "evidence": ["https://example.com/duplicate"]},
+                    {"relationship": "overlaps", "target": "other", "evidence": ["https://example.com/orphan"]},
+                    {"relationship": "conflicts", "target": "provider", "evidence": ["file:///etc/passwd"]},
+                ],
+            },
+            {"id": "provider", "relationships": {}},
+        ]
+        errors = relationship_errors(entries)
+        self.assertTrue(any("duplicate evidence record" in error for error in errors))
+        self.assertTrue(any("undeclared relationship" in error for error in errors))
+        self.assertTrue(any("invalid HTTP(S)" in error for error in errors))
+
     def test_relationship_graph_rejects_unknown_and_self_references(self):
         entries = [
-            {"id": "component-a", "relationships": {"requires": ["missing"], "overlaps": ["component-a"]}},
+            {"id": "component-a", "relationships": {"requires": ["missing"], "overlaps": ["component-a"]}, "relationship_evidence": [{"relationship": "requires", "target": "missing", "evidence": ["https://example.com/missing"]}, {"relationship": "overlaps", "target": "component-a", "evidence": ["https://example.com/self"]}]},
         ]
         errors = relationship_errors(entries)
         self.assertTrue(any("unknown catalog ID missing" in error for error in errors))
