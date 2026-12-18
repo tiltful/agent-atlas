@@ -41,6 +41,7 @@ Atlas is a knowledge base, not a runtime or installer. Do not require its CLI or
 - [Platform capabilities](platforms/capabilities.json)
 - [Compatibility policy](docs/compatibility.md)
 - [Security model](docs/security-model.md)
+- [Project context and instruction-file discovery](docs/project-context-discovery.md)
 - [Platform adapters](adapters/README.md)
 
 ## Expected result
