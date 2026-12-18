@@ -48,6 +48,67 @@ def check_local_markdown_links(paths: list[Path]) -> None:
                 fail(f"{path.relative_to(ROOT)}: broken local Markdown link: {target}")
 
 
+def relationship_errors(entries: list[object]) -> list[str]:
+    """Return catalog relationship graph errors without mutating validator state."""
+    errors: list[str] = []
+    by_id = {
+        entry["id"]: entry for entry in entries
+        if isinstance(entry, dict) and isinstance(entry.get("id"), str)
+    }
+    graph: dict[str, set[str]] = {}
+    for entry_id, entry in by_id.items():
+        relationships = entry.get("relationships")
+        requires = relationships.get("requires", []) if isinstance(relationships, dict) else []
+        graph[entry_id] = {item for item in requires if isinstance(item, str)} if isinstance(requires, list) else set()
+
+    visiting: list[str] = []
+    visited: set[str] = set()
+    reported_cycles: set[tuple[str, ...]] = set()
+
+    def visit(node: str) -> None:
+        if node in visiting:
+            cycle_start = visiting.index(node)
+            cycle = tuple(visiting[cycle_start:] + [node])
+            canonical = min(tuple(cycle[i:-1] + cycle[:i] + (cycle[i],)) for i in range(len(cycle) - 1))
+            if canonical not in reported_cycles:
+                errors.append("catalog dependency cycle: " + " -> ".join(cycle))
+                reported_cycles.add(canonical)
+            return
+        if node in visited:
+            return
+        visiting.append(node)
+        for dependency in sorted(graph.get(node, set())):
+            if dependency in graph:
+                visit(dependency)
+        visiting.pop()
+        visited.add(node)
+
+    for entry_id in sorted(graph):
+        visit(entry_id)
+
+    for entry_id, entry in by_id.items():
+        raw_relationships = entry.get("relationships")
+        relationships = raw_relationships if isinstance(raw_relationships, dict) else {}
+        for relation in ("requires", "conflicts", "overlaps"):
+            related_ids = relationships.get(relation, [])
+            if not isinstance(related_ids, list):
+                continue
+            for related_id in related_ids:
+                if not isinstance(related_id, str):
+                    continue
+                if related_id not in by_id:
+                    errors.append(f"{entry_id}.relationships.{relation}: unknown catalog ID {related_id}")
+                if related_id == entry_id:
+                    errors.append(f"{entry_id}.relationships.{relation}: an entry cannot reference itself")
+        conflicts = relationships.get("conflicts", [])
+        for related_id in conflicts if isinstance(conflicts, list) else []:
+            other = by_id.get(related_id)
+            other_relationships = other.get("relationships") if isinstance(other, dict) else None
+            other_conflicts = other_relationships.get("conflicts", []) if isinstance(other_relationships, dict) else []
+            if other is not None and entry_id not in other_conflicts:
+                errors.append(f"{entry_id}.relationships.conflicts: conflict with {related_id} must be declared symmetrically")
+    return errors
+
 def load_json(path: Path) -> object:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -162,43 +223,8 @@ def validate_entry_registry() -> int:
                 if item.get("level") not in {"unknown", "no"} and not item.get("evidence"):
                     fail(f"{entry_id}: verified compatibility claim for {agent} requires evidence")
 
-    dependency_graph = {
-        entry.get("id"): set((entry.get("relationships") or {}).get("requires", []))
-        for entry in entries if isinstance(entry, dict) and isinstance(entry.get("id"), str)
-    }
-    visiting: set[str] = set()
-    visited: set[str] = set()
-    def visit_dependency(node: str, trail: list[str]) -> None:
-        if node in visiting:
-            cycle = trail[trail.index(node):] + [node] if node in trail else trail + [node]
-            fail("catalog dependency cycle: " + " -> ".join(cycle))
-            return
-        if node in visited:
-            return
-        visiting.add(node)
-        for dependency in dependency_graph.get(node, set()):
-            if dependency in dependency_graph:
-                visit_dependency(dependency, trail + [node])
-        visiting.remove(node)
-        visited.add(node)
-    for dependency_id in dependency_graph:
-        visit_dependency(dependency_id, [])
-
-    for index, entry in enumerate(entries):
-        if not isinstance(entry, dict):
-            continue
-        relationships = entry.get("relationships") or {}
-        for relation in ("requires", "conflicts", "overlaps"):
-            related_ids = relationships.get(relation, [])
-            for related_id in related_ids:
-                if related_id not in ids:
-                    fail(f"entries[{index}].relationships.{relation}: unknown catalog ID {related_id}")
-                if related_id == entry.get("id"):
-                    fail(f"entries[{index}].relationships.{relation}: an entry cannot reference itself")
-        for related_id in relationships.get("conflicts", []):
-            other = next((candidate for candidate in entries if isinstance(candidate, dict) and candidate.get("id") == related_id), None)
-            if other is not None and entry.get("id") not in (other.get("relationships") or {}).get("conflicts", []):
-                fail(f"entries[{index}].relationships.conflicts: conflict with {related_id} must be declared symmetrically")
+    for relationship_error in relationship_errors(entries):
+        fail(relationship_error)
 
     if len(catalog_ids) != len(set(catalog_ids)):
         duplicates = sorted({item for item in catalog_ids if catalog_ids.count(item) > 1})

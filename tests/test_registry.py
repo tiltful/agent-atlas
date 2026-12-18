@@ -7,6 +7,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+from scripts.validate_registry import relationship_errors
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -144,6 +146,44 @@ class RegistryTests(unittest.TestCase):
         manifest = load_json("atlas.manifest.json")
         self.assertEqual(manifest["host_entrypoints"]["cline"], "AGENTS.md")
         self.assertEqual(manifest["host_entrypoints"]["goose"], ".goosehints")
+
+    def test_relationship_graph_accepts_transitive_acyclic_dependencies(self):
+        entries = [
+            {"id": "application", "relationships": {"requires": ["adapter"]}},
+            {"id": "adapter", "relationships": {"requires": ["runtime"]}},
+            {"id": "runtime", "relationships": {}},
+        ]
+        self.assertEqual(relationship_errors(entries), [])
+
+    def test_relationship_graph_rejects_dependency_cycles(self):
+        entries = [
+            {"id": "alpha", "relationships": {"requires": ["beta"]}},
+            {"id": "beta", "relationships": {"requires": ["gamma"]}},
+            {"id": "gamma", "relationships": {"requires": ["alpha"]}},
+        ]
+        errors = relationship_errors(entries)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("catalog dependency cycle", errors[0])
+        self.assertIn("alpha", errors[0])
+        self.assertIn("beta", errors[0])
+        self.assertIn("gamma", errors[0])
+
+    def test_relationship_graph_requires_symmetric_conflict_declarations(self):
+        entries = [
+            {"id": "database-a", "relationships": {"conflicts": ["database-b"]}},
+            {"id": "database-b", "relationships": {}},
+        ]
+        errors = relationship_errors(entries)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("must be declared symmetrically", errors[0])
+
+    def test_relationship_graph_rejects_unknown_and_self_references(self):
+        entries = [
+            {"id": "component-a", "relationships": {"requires": ["missing"], "overlaps": ["component-a"]}},
+        ]
+        errors = relationship_errors(entries)
+        self.assertTrue(any("unknown catalog ID missing" in error for error in errors))
+        self.assertTrue(any("cannot reference itself" in error for error in errors))
 
     def test_validator_script_passes(self):
         result = subprocess.run(

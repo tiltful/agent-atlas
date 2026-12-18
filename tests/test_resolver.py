@@ -144,15 +144,28 @@ class ResolverTests(unittest.TestCase):
         support = dict(self.entries[0])
         support["id"] = "support-tool"
         support["capabilities"] = ["backend-development"]
+        support["relationships"] = {"requires": ["runtime-tool"]}
+        runtime = dict(self.entries[0])
+        runtime["id"] = "runtime-tool"
+        runtime["capabilities"] = ["frontend-engineering"]
         parent = dict(self.entries[1])
         parent["relationships"] = {"requires": ["support-tool"]}
-        result = resolve_inventory(self.inventory(["database-engineering"]), [support, parent], self.platforms, self.capabilities)
-        support_candidate = next(item for item in result["candidates"] if item["id"] == "support-tool")
-        parent_candidate = next(item for item in result["candidates"] if item["id"] == "research-lead")
+        result = resolve_inventory(
+            self.inventory(["database-engineering"]),
+            [support, runtime, parent], self.platforms, self.capabilities,
+        )
+        candidates = {item["id"]: item for item in result["candidates"]}
+        support_candidate = candidates["support-tool"]
+        runtime_candidate = candidates["runtime-tool"]
+        parent_candidate = candidates["research-lead"]
         self.assertTrue(support_candidate["dependency_only"])
+        self.assertTrue(runtime_candidate["dependency_only"])
         self.assertEqual(support_candidate["required_for"], ["research-lead"])
+        self.assertEqual(runtime_candidate["required_for"], ["support-tool"])
         self.assertEqual(parent_candidate["required_candidates"], ["support-tool"])
+        self.assertEqual(support_candidate["required_candidates"], ["runtime-tool"])
         self.assertEqual(parent_candidate["missing_dependencies"], [])
+        self.assertEqual(support_candidate["missing_dependencies"], [])
 
     def test_candidate_relationships_are_visible_before_selection(self):
         first = dict(self.entries[0])
