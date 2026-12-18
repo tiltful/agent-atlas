@@ -27,6 +27,8 @@ Tool entries must document authentication, permissions, external data flows, lic
 
 ## Game development and 3D
 - [Blender Lab MCP Server](blender-lab-mcp-server.md) — official Blender MCP integration; high-impact arbitrary Python execution warning.
+- [Godot AI MCP](godot-ai-mcp.md) — Godot editor integration with local authenticated MCP bridge and default opt-out telemetry.
+- [Unity MCP](unity-mcp.md) — Unity-maintained editor bridge and relay with explicit connection approval controls.
 
 ## Cloud infrastructure
 - [Agent Toolkit for AWS](aws-agent-toolkit.md) — AWS MCP server, skills, plugins, and IAM-oriented guardrails.
