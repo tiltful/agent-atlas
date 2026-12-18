@@ -3197,7 +3197,7 @@
     },
     "maintenance": {
       "latest_release": "v4.1.30",
-      "last_meaningful_update": "2026-12-18",
+      "last_meaningful_update": null,
       "archived": false,
       "notes": "Latest GitHub release observed v4.1.30, published 2026-12-16. Cline's documentation notes a Replit transition; re-check current product and service lifecycle before adopting hosted features."
     },
@@ -3257,7 +3257,7 @@
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": "2026-12-18",
+      "last_meaningful_update": null,
       "archived": false,
       "notes": "Official documentation and product surfaces were checked on 2026-12-18; a current release tag and repository license were not independently established in this pass."
     },
@@ -3308,7 +3308,7 @@
     },
     "maintenance": {
       "latest_release": "v0.86.0",
-      "last_meaningful_update": "2026-05-22",
+      "last_meaningful_update": null,
       "archived": false,
       "notes": "Latest GitHub release observed v0.86.0 from 2025-08-09; repository last pushed 2026-05-22. Re-check maintenance and provider compatibility before long-term adoption."
     },
