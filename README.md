@@ -66,6 +66,15 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 
 The registry currently contains **24 entries**. Entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
+## CLI
+
+Use the read-only CLI to search the catalog, inspect entries, and generate an explicit review plan. It does not install or execute third-party code. See [the CLI guide](docs/cli.md).
+
+```bash
+python scripts/atlas.py search "threat modeling"
+python scripts/atlas.py show cloudflare-agent-skills
+```
+
 ## Validation
 
 Install the development dependency and validate the registry:
