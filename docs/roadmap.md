@@ -16,7 +16,9 @@ The product goal is a portable repository that any AI agent can read and use as 
 ## Knowledge quality and coverage
 
 - [x] Separate third-party components from native platform capabilities.
-- [x] Define schemas and CI validation for the two registries.
+- [x] Define schemas and CI validation for the catalog and platform registries.
+- [x] Add a controlled task-oriented capability vocabulary and map catalog entries to it.
+- [x] Use capability aliases in the optional CLI to improve task-to-candidate retrieval.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
 - [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
 - [ ] Independently inspect high-value entries, install paths, and security surfaces.
@@ -30,8 +32,8 @@ The portable protocol is the primary integration mechanism. CLI automation is a 
 - [x] Read-only catalog search and inspection.
 - [x] Transparent heuristic candidate ranking with explicit uncertainty filters.
 - [x] Review-only plans.
-- [ ] Add project inventory output and capability-gap reports.
 - [ ] Improve candidate ranking with explainable multi-factor scoring and dependency/conflict resolution.
+- [ ] Add project inventory output and explicit gap reports against the task capability requirements.
 - [ ] Add lockfile generation for approved plans.
 - [ ] Consider platform-specific installer helpers only where safer and more reliable than native agent tools.
 
