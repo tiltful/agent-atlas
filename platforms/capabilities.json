@@ -673,6 +673,147 @@
           "minimum_version": null
         }
       }
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "product_surfaces": [
+        "CLI",
+        "GitHub Copilot app",
+        "GitHub.com cloud agent",
+        "VS Code",
+        "Visual Studio",
+        "JetBrains IDEs"
+      ],
+      "documentation": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview",
+      "checked_on": "2026-12-18",
+      "capabilities": {
+        "skills": {
+          "support": "native",
+          "details": "Agent Skills use SKILL.md folders; supported locations and availability differ by surface.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills",
+            "https://docs.github.com/en/copilot/concepts/customizations/agent-skills"
+          ]
+        },
+        "subagents": {
+          "support": "native",
+          "details": "Copilot CLI supports built-in/custom agents and delegated subagents; the app can coordinate multiple sessions.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/invoke-custom-agents",
+            "https://docs.github.com/en/copilot/concepts/customizations/custom-agents"
+          ]
+        },
+        "mcp": {
+          "support": "native",
+          "details": "MCP servers are supported in Copilot CLI and supported Copilot surfaces; configuration differs by surface.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview",
+            "https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app"
+          ]
+        },
+        "plugins_extensions": {
+          "support": "native",
+          "details": "Copilot supports plugins and extensions as customization/distribution mechanisms; support differs across app, CLI, and cloud surfaces.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/concepts/customizations",
+            "https://docs.github.com/en/copilot/concepts/customizations/plugins"
+          ]
+        },
+        "hooks": {
+          "support": "native",
+          "details": "Lifecycle hooks can run shell commands at documented events; event coverage and execution environment differ by surface.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/concepts/customizations/hooks"
+          ]
+        },
+        "custom_commands": {
+          "support": "unknown",
+          "details": "Prompt files and slash commands exist in some surfaces, but a single cross-surface custom-command capability is not established here.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": []
+        },
+        "project_context_memory": {
+          "support": "native",
+          "details": "Custom instructions and repository guidance are injected as project context; this is not a claim of persistent personal memory.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/reference/customization-cheat-sheet"
+          ]
+        },
+        "sandbox_permissions": {
+          "support": "native",
+          "details": "CLI path permissions, approval modes, and OS-level shell sandbox controls are documented. Do not treat all surfaces as having identical isolation.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli",
+            "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference"
+          ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Custom subagents can delegate work; the Copilot app supports parallel workstreams.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/concepts/customizations/custom-agents",
+            "https://docs.github.com/en/copilot/concepts/copilot-surfaces/github-copilot-app"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "native",
+          "details": "Copilot CLI supports worktree commands and the Copilot app runs isolated sessions in dedicated Git worktrees.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+            "https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions"
+          ]
+        },
+        "sdk_programmatic": {
+          "support": "native",
+          "details": "Copilot SDK provides programmatic sessions over JSON-RPC, including tools, agents, MCP integrations, and hooks.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup",
+            "https://docs.github.com/en/copilot/responsible-use/agents"
+          ]
+        },
+        "configuration": {
+          "support": "native",
+          "details": "CLI settings, instructions, hooks, MCP, plugins, and agent profiles have documented configuration mechanisms.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli",
+            "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview"
+          ]
+        },
+        "surfaces": {
+          "support": "native",
+          "details": "Official docs cover CLI, desktop app, GitHub.com cloud agent, and IDE integrations; feature parity is surface-specific.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/concepts/copilot-surfaces/github-copilot-app",
+            "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview"
+          ]
+        }
+      }
     }
   ]
 }

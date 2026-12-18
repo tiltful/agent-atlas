@@ -1440,5 +1440,52 @@
       "https://github.com/modelcontextprotocol/registry",
       "https://github.com/modelcontextprotocol/registry#experimental-ai-catalog"
     ]
+  },
+  {
+    "id": "github-copilot",
+    "name": "GitHub Copilot",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "coding-agents",
+      "developer-tools"
+    ],
+    "summary": "GitHub's coding-agent ecosystem spanning CLI, IDE integrations, desktop app, cloud agent, MCP, skills, hooks, plugins, and a programmatic SDK.",
+    "upstream": "https://docs.github.com/en/copilot/",
+    "license": "Proprietary",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "github-copilot",
+      "copilot-cli",
+      "skills",
+      "subagents",
+      "mcp",
+      "hooks",
+      "sdk",
+      "worktrees"
+    ],
+    "compatibility": {},
+    "install": {
+      "method": "official-product-and-cli-installation",
+      "instructions": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review CLI permission modes, local sandbox settings, hooks, MCP servers, plugin sources, and SDK trust boundaries. Enterprise policies may override user settings."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Feature coverage is surface- and plan-dependent; minimum versions not pinned."
+    },
+    "evidence": [
+      "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview",
+      "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
+      "https://docs.github.com/en/copilot/concepts/customizations/hooks",
+      "https://docs.github.com/en/copilot/concepts/copilot-surfaces/github-copilot-app",
+      "https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup"
+    ]
   }
 ]

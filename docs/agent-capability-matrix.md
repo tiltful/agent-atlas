@@ -20,6 +20,7 @@ A positive claim must link to official documentation. A changelog or product pag
 | OpenCode | native | native | native | native | unknown | native | native | native | native | unknown | native | native | native |
 | Cursor | native | native | native | unknown | native | native | native | native | native | unknown | native | native | native |
 | Gemini CLI | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
+| GitHub Copilot | native | native | native | native | native | unknown | native | native | native | native | native | native | native |
 
 ## Evidence and details
 
