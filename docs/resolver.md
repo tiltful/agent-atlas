@@ -43,6 +43,8 @@ The resolver uses deterministic, explainable heuristic factors:
 | Text relevance | +2 per matched term, capped at +20 |
 | Catalog evidence older than 90 / 180 days | -10 / -20 |
 | Upstream marked archived | -100 |
+| Each declared conflict with an installed entry | -100 |
+| Each declared overlap with an installed entry | -25 |
 | Unknown maintenance state | -2 |
 
 These weights order candidates; they are not probabilities, quality scores, security grades, or proof of compatibility. Exact capability coverage dominates keyword similarity. The output shows each factor so a human can challenge the result.
