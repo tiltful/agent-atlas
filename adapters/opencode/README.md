@@ -10,7 +10,8 @@ Official documentation:
 
 ## Project context
 
-- Project and nested instructions: `AGENTS.md`.
+- Project and nested instructions: `AGENTS.md`; where no AGENTS.md exists, OpenCode falls back to `CLAUDE.md`.
+- An `AGENTS.md` in a directory takes precedence over that directory's `CLAUDE.md`.
 - Global instructions: `~/.config/opencode/AGENTS.md`.
 - Configured `instructions` entries can add files, globs, or HTTP(S) URLs alongside discovered AGENTS.md files.
 - Skills: `.opencode/skills/<name>/SKILL.md` and other documented global paths.
