@@ -2,7 +2,7 @@
 
 Agent Atlas catalogs third-party instructions, executable tools, MCP servers, plugins, and agent platforms. A catalog listing is not a trust mark. Security review must be scoped to a specific upstream version, installation route, and target environment.
 
-Optional structured `security.data_flows` records describe known inbound, outbound, and local data movement. If the field is absent, data flows are not assessed; absence must never be interpreted as no data leaving the environment.
+Optional structured `security.permission_classes` records summarize access/action classes such as filesystem writes, shell execution, credential access, and account writes. Optional `security.data_flows` records describe known inbound, outbound, and local data movement. If either field is absent, that aspect is not assessed; absence must never be interpreted as no permissions or no data leaving the environment.
 
 ## Threat surfaces
 
