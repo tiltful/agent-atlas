@@ -17,5 +17,6 @@ Each adapter should document:
 - [Cursor](cursor/README.md)
 - [OpenCode](opencode/README.md)
 - [Gemini CLI](gemini-cli/README.md)
+- [GitHub Copilot](github-copilot/README.md)
 
 Do not claim a feature exists until it is supported by official documentation for the relevant version.

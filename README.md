@@ -68,6 +68,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 
 - `catalog/` — human-readable entries grouped by capability type
 - `registry/` — machine-readable catalog and JSON Schema
+- `platforms/` — machine-readable native capability matrix and JSON Schema
 - `profiles/` — curated bundles for common roles and tasks
 - `adapters/` — agent-specific installation and configuration guidance
 - `docs/` — architecture, taxonomy, compatibility, security, and portability
@@ -75,7 +76,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 
 ## Catalog status
 
-The catalog registry currently contains **24 entries**. Platform capabilities are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The catalog registry currently contains **25 entries**. Platform capabilities are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
 ## CLI
 

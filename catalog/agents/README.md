@@ -8,6 +8,7 @@ This section documents host agents and their native extension surfaces. Keep pla
 - [Cursor](cursor.md) — skills, rules, subagents, MCP, and hooks.
 - [OpenCode](opencode.md) — skills, agents, MCP, plugins, and commands.
 - [Gemini CLI](gemini-cli.md) — skills, extensions, and MCP integration.
+- [GitHub Copilot](github-copilot.md) — CLI, desktop app, cloud agent, SDK, hooks, and plugins.
 
 See [the capability matrix](../../docs/agent-capability-matrix.md). A blank or unknown cell is intentional until supported by official documentation.
 

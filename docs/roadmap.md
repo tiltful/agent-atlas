@@ -11,7 +11,7 @@ Agent Atlas is being built in layers. A capability should not be marked ready me
 - [x] Generate review-only installation plans with explicit uncertainty acknowledgements.
 - [x] Validate registries and local documentation links in CI.
 - [x] Test the CLI and registry structure across supported Python versions.
-- [ ] Complete feature-level platform research beyond the initial five platforms.
+- [ ] Complete feature-level platform research beyond the initial six platforms.
 - [ ] Expand the catalog across the taxonomy without sacrificing evidence quality.
 - [ ] Independently review and runtime-test high-value catalog entries.
 
