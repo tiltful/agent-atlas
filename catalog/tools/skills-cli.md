@@ -53,7 +53,7 @@ The upstream feature matrix separately documents differences in optional fields 
 
 The CLI downloads third-party content and writes it into project- or user-level agent skill directories. A skill may contain executable scripts or instructions that influence agent behavior. Review the selected skill's files, scripts, external calls, and required permissions.
 
-Upstream documents anonymous usage telemetry and security-audit requests. Telemetry may include source identifiers, skill names, target agents, and sanitized public skill-file URLs. The documented opt-out is `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1`; this also disables the security-audit requests. The audit service can query skills.sh and partner audit providers (Gen Agent Trust Hub, Socket, and Snyk).
+Upstream documents anonymous usage telemetry and security-audit requests. Telemetry may include source identifiers, skill names, target agents, and sanitized public skill-file URLs. The documented opt-out is `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1`; this also disables the security-audit requests. The CLI queries skills.sh for audit data sourced from Gen Agent Trust Hub, Socket, and Snyk.
 
 The lockfile's content hashes support reproducibility and detection of local changes; they do not prove that the original skill is trustworthy or safe.
 
