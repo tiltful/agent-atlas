@@ -901,13 +901,13 @@
   },
   {
     "id": "cursor",
-    "name": "Cursor",
+    "name": "Grok Build (formerly Cursor)",
     "type": "agent",
     "category": [
       "agent-platforms",
       "ide-coding-agents"
     ],
-    "summary": "AI-first code editor with skills, rules, subagents, MCP, hooks, and marketplace extensions.",
+    "summary": "Grok Build is a coding-agent platform with a desktop Agents Window, terminal UI, web/cloud agents, and an Agent SDK. The stable Atlas ID remains cursor for compatibility with existing catalog and upstream identifiers.",
     "upstream": "https://cursor.com/docs",
     "license": "Proprietary",
     "status": "researching",
@@ -918,7 +918,11 @@
       "rules",
       "subagents",
       "mcp",
-      "hooks"
+      "hooks",
+      "grok-build",
+      "grok build",
+      "terminal-ui",
+      "agent-sdk"
     ],
     "compatibility": {},
     "security": {
@@ -926,9 +930,16 @@
       "notes": "Review MCP configuration, hook commands, workspace trust, and agent permissions."
     },
     "evidence": [
-      "https://cursor.com/changelog/2-4",
-      "https://cursor.com/blog/agent-best-practices",
-      "https://cursor.com/docs"
+      "https://grok.com/news/cursor-is-now-grok-build",
+      "https://docs.grok.com/build/overview",
+      "https://docs.grok.com/build/agents-window/skills",
+      "https://docs.grok.com/build/features/skills-plugins-marketplaces",
+      "https://docs.grok.com/build/agents-window/mcp",
+      "https://docs.grok.com/build/features/mcp-servers",
+      "https://docs.grok.com/build/agents-window/hooks",
+      "https://docs.grok.com/build/features/hooks",
+      "https://docs.grok.com/build/agents-window/subagents",
+      "https://docs.grok.com/build/agents-window/agent-sdk"
     ],
     "capabilities": [
       "agent-platform"

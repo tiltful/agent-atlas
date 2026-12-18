@@ -97,6 +97,18 @@ class AtlasCliTests(unittest.TestCase):
         self.assertGreaterEqual(len(data), 5)
         self.assertTrue(any(item["id"] == "claude-code" for item in data))
 
+    def test_search_accepts_grok_build_alias(self):
+        result = run_cli("search", "skills", "--agent", "grok-build", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(any(item["id"] == "skills-cli" for item in json.loads(result.stdout)))
+
+    def test_platform_alias_resolves_grok_build(self):
+        result = run_cli("capabilities", "grok-build", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["id"], "cursor")
+        self.assertEqual(data["name"], "Grok Build (formerly Cursor)")
+
     def test_capabilities_show_known_and_unknown_cells(self):
         result = run_cli("capabilities", "gemini-cli", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)

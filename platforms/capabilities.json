@@ -414,135 +414,215 @@
     },
     {
       "id": "cursor",
-      "name": "Cursor",
+      "name": "Grok Build (formerly Cursor)",
       "product_surfaces": [
-        "Editor",
-        "CLI",
-        "Cloud Agents",
-        "SDK"
+        "Desktop app (Agents Window)",
+        "Terminal UI (grok)",
+        "Web / Cloud Agents",
+        "Agent SDK",
+        "Mobile remote control"
       ],
-      "documentation": "https://cursor.com/docs",
+      "documentation": "https://docs.grok.com/build/overview",
       "checked_on": "2026-12-18",
       "capabilities": {
         "skills": {
           "support": "native",
-          "details": "Agent Skills are documented for the editor and CLI; release channel and feature availability can matter.",
-          "scope": "platform",
+          "details": "Agent Skills are supported on the Desktop Agents Window and Terminal UI. The Desktop surface reads .agents/skills/ and .cursor/skills/; the TUI reads .grok/skills/, .agents/skills/, plugin skills, and configured extra paths. Cloud Agents require synced/team skills or worker-local paths; local user skills are not automatically uploaded.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)",
+            "Web / Cloud Agents"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/changelog/2-4",
-            "https://cursor.com/blog/agent-best-practices"
+            "https://docs.grok.com/build/agents-window/skills",
+            "https://docs.grok.com/build/features/skills-plugins-marketplaces"
           ]
         },
         "subagents": {
           "support": "native",
-          "details": "Custom and built-in subagents are documented, including parallel execution.",
-          "scope": "platform",
+          "details": "The Agents Window supports custom and built-in subagents; the TUI supports agent-to-agent messaging and multi-agent workflows. The Agent SDK also defines subagents. Directory conventions differ by surface.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)",
+            "Web / Cloud Agents",
+            "Agent SDK"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/changelog/2-4"
+            "https://docs.grok.com/build/agents-window/subagents",
+            "https://docs.grok.com/build/agents-window/agent-sdk/reference/subagents",
+            "https://grok.com/news/cursor-is-now-grok-build"
           ]
         },
         "mcp": {
           "support": "native",
-          "details": "MCP servers are configured through mcp.json and supported in Cursor agent surfaces.",
-          "scope": "platform",
+          "details": "The Agents Window configures MCP servers in mcp.json; the TUI uses [mcp_servers] in config.toml or grok mcp add, and reads .cursor/mcp.json for compatibility. Remote HTTP and local stdio transports are documented.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/guides/coding-agent-mcp"
+            "https://docs.grok.com/build/agents-window/mcp",
+            "https://docs.grok.com/build/features/mcp-servers"
           ]
         },
         "plugins_extensions": {
-          "support": "unknown",
-          "details": "Marketplace integrations and MCP servers are not treated as a general plugin API in this matrix.",
-          "scope": "platform",
+          "support": "native",
+          "details": "The Customize/Marketplace surfaces manage official and community plugins, skills, MCP servers, rules, subagents, commands, and hooks. The TUI has plugin and marketplace support with its own configuration conventions.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)"
+          ],
           "minimum_version": null,
-          "evidence": []
+          "evidence": [
+            "https://docs.grok.com/build/agents-window/customize-cursor",
+            "https://docs.grok.com/build/features/skills-plugins-marketplaces"
+          ]
         },
         "hooks": {
           "support": "native",
-          "details": "Agent lifecycle hooks are documented; hook names, availability and behavior vary by product surface/version.",
-          "scope": "platform",
+          "details": "Hooks are supported in both the Agents Window and Terminal UI. Desktop hooks use hooks.json; TUI hooks use ~/.grok/hooks/*.json or project .grok/hooks/*.json and can also read compatible Claude/Cursor hook files. Hooks can execute shell commands or call HTTP endpoints.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/changelog/1-7",
-            "https://cursor.com/changelog/2-4"
+            "https://docs.grok.com/build/agents-window/hooks",
+            "https://docs.grok.com/build/features/hooks"
           ]
         },
         "custom_commands": {
           "support": "native",
-          "details": "Custom slash-command workflows are documented as part of skills; not treated as a separate general command framework.",
-          "scope": "platform",
+          "details": "The TUI exposes slash commands and user-invocable skills; the Agents Window provides slash-invoked skills and Custom Modes. Command behavior differs by surface.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/blog/agent-best-practices"
+            "https://docs.grok.com/build/modes-and-commands",
+            "https://docs.grok.com/build/agents-window/skills"
           ]
         },
         "project_context_memory": {
           "support": "native",
-          "details": "Project rules provide persistent prompt-level context and Agent Skills provide on-demand task context; automatic personal memory is not asserted.",
-          "scope": "platform",
+          "details": "Project instructions, rules, skills, and shared Projects context provide persistent context. The TUI also documents dynamic memory across sessions; do not assume identical memory behavior across surfaces.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)",
+            "Web / Cloud Agents"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/blog/agent-best-practices"
+            "https://grok.com/news/cursor-is-now-grok-build",
+            "https://docs.grok.com/build/agents-window/skills",
+            "https://docs.grok.com/build/overview"
           ]
         },
         "sandbox_permissions": {
           "support": "native",
-          "details": "Sandboxed terminal execution and permission modes are documented; controls differ between editor and CLI.",
-          "scope": "platform",
+          "details": "The TUI has Auto-review, Allowlist, and Run Everything modes; Run Everything removes approval prompts. Desktop Agents Window has execution/approval controls. Mode names and enforcement differ by surface and release; inspect settings before use.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/changelog/1-7",
-            "https://cursor.com/changelog/2-4"
+            "https://docs.grok.com/build/agents-window/agent/security/run-modes",
+            "https://docs.grok.com/build/agents-window/reference/permissions",
+            "https://docs.grok.com/build/overview"
           ]
         },
         "sdk_programmatic": {
           "support": "native",
-          "details": "Cursor SDK provides programmatic agent execution.",
-          "scope": "platform",
+          "details": "The Grok Build Agent SDK supports defining agents as code, testing with evals, and deploying to Grok Build or self-hosted infrastructure.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Agent SDK"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/blog/typescript-sdk"
+            "https://docs.grok.com/build/agents-window/agent-sdk",
+            "https://docs.grok.com/build/agents-window/sdk/typescript",
+            "https://docs.grok.com/build/agents-window/sdk/python"
           ]
         },
         "configuration": {
           "support": "native",
-          "details": "Project and user configuration files are documented for MCP, hooks and agent behavior.",
-          "scope": "platform",
+          "details": "Configuration is surface-specific: Desktop Agents Window uses .cursor configuration files and mcp.json/hooks.json; TUI uses .grok directories and config.toml, with compatibility imports for selected Cursor and Claude files.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/guides/coding-agent-mcp",
-            "https://cursor.com/blog/agent-best-practices"
+            "https://docs.grok.com/build/agents-window/mcp",
+            "https://docs.grok.com/build/features/hooks",
+            "https://docs.grok.com/build/features/skills-plugins-marketplaces"
           ]
         },
         "surfaces": {
           "support": "native",
-          "details": "Editor, CLI, cloud agent and SDK surfaces are documented; feature parity must be recorded per surface.",
-          "scope": "platform",
+          "details": "Current product includes a desktop Agents Window, standalone Terminal UI (grok), web/cloud agent projects, Agent SDK, and mobile remote control. Agents Window is in open beta as of the Nov 30, 2026 announcement; rollout may vary.",
+          "scope": "product-level",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)",
+            "Web / Cloud Agents",
+            "Agent SDK",
+            "Mobile remote control"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/changelog/2-4",
-            "https://cursor.com/blog/typescript-sdk"
+            "https://grok.com/news/cursor-is-now-grok-build",
+            "https://docs.grok.com/build/overview"
           ]
         },
         "parallel_execution": {
           "support": "native",
-          "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
-          "scope": "platform",
+          "details": "The Agents Window is designed for managing many concurrent agent sessions; the TUI supports multi-agent workflows, agent-to-agent messaging, and parallel work. Web Projects support shared multi-agent collaboration.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)",
+            "Web / Cloud Agents"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/changelog/2-4"
+            "https://grok.com/news/cursor-is-now-grok-build",
+            "https://docs.grok.com/build/agents-window/subagents"
           ]
         },
         "worktree_isolation": {
           "support": "unknown",
-          "details": "Parallel subagents and isolated Cloud Agent environments are documented; built-in Git worktree management is not established here.",
-          "evidence": [],
-          "scope": "platform",
-          "minimum_version": null
+          "details": "Cloud agents run in isolated compute environments, but a built-in Git worktree management contract is not established by the current official documentation. Do not equate isolated VMs with Git worktrees.",
+          "scope": "product-level",
+          "minimum_version": null,
+          "evidence": [
+            "https://grok.com/news/cursor-is-now-grok-build"
+          ]
         }
-      }
+      },
+      "aliases": [
+        "grok-build",
+        "Grok Build",
+        "Grok Build TUI",
+        "Cursor",
+        "Cursor CLI",
+        "cursor-agent"
+      ]
     },
     {
       "id": "gemini-cli",

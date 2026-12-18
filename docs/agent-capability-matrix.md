@@ -18,13 +18,13 @@ A positive claim must link to official documentation. A changelog or product pag
 | Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native |
 | OpenAI Codex | native | unknown | native | native | native | unknown | native | native | native | native | native | native | native |
 | OpenCode | native | native | native | native | unknown | native | native | native | native | unknown | native | native | native |
-| Cursor | native | native | native | unknown | native | native | native | native | native | unknown | native | native | native |
+| Grok Build (legacy ID: cursor) | native | native | native | unknown | native | native | native | native | native | unknown | native | native | native |
 | Gemini CLI | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 | GitHub Copilot | native | native | native | native | native | unknown | native | native | native | native | native | native | native |
 
 ## Evidence and details
 
-The exact evidence URLs, scope notes, limitations, and per-platform checked dates live in [the machine-readable registry](../platforms/capabilities.json). Treat each cell independently: support for one feature does not imply support for adjacent features.
+The exact evidence URLs, scope notes, feature-specific surface lists, limitations, and per-platform checked dates live in [the machine-readable registry](../platforms/capabilities.json). Treat each cell independently: support for one feature does not imply support for adjacent features. If a capability has no explicit surface list, its availability across product surfaces is not established.
 
 ## Maintenance rules
 

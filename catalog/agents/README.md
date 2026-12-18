@@ -5,7 +5,7 @@ This section documents host agents and their native extension surfaces. Keep pla
 ## Documented platforms
 - [Claude Code](claude-code.md) — skills, subagents, MCP, hooks, and plugins.
 - [OpenAI Codex](codex.md) — skills, AGENTS.md, MCP, subagents, and plugin packaging.
-- [Cursor](cursor.md) — skills, rules, subagents, MCP, and hooks.
+- [Grok Build (formerly Cursor)](cursor.md) — skills, rules, subagents, MCP, and hooks.
 - [OpenCode](opencode.md) — skills, agents, MCP, plugins, and commands.
 - [Gemini CLI](gemini-cli.md) — skills, extensions, and MCP integration.
 - [GitHub Copilot](github-copilot.md) — CLI, desktop app, cloud agent, SDK, hooks, and plugins.

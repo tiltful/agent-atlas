@@ -52,6 +52,15 @@ def find_entry(entries: list[dict[str, Any]], entry_id: str) -> dict[str, Any] |
     return next((entry for entry in entries if entry.get("id") == entry_id), None)
 
 
+def resolve_platform_id(platforms: list[dict[str, Any]], identifier: str) -> str | None:
+    normalized = identifier.casefold().replace("_", "-")
+    for platform in platforms:
+        candidates = [platform.get("id", ""), *platform.get("aliases", [])]
+        if normalized in {candidate.casefold().replace("_", "-") for candidate in candidates}:
+            return platform.get("id")
+    return None
+
+
 def emit(data: Any, as_json: bool = False) -> None:
     if as_json:
         print(json.dumps(data, indent=2, ensure_ascii=False))
@@ -76,6 +85,12 @@ def command_list(args: argparse.Namespace) -> int:
 
 def command_search(args: argparse.Namespace) -> int:
     entries = load_entries()
+    platform_id = None
+    if args.agent:
+        platform_id = resolve_platform_id(load_platforms()["platforms"], args.agent)
+        if platform_id is None:
+            print(f"Unknown platform ID or alias: {args.agent}", file=sys.stderr)
+            return 2
     query = args.query.casefold()
     matches = []
     for entry in entries:
@@ -90,7 +105,7 @@ def command_search(args: argparse.Namespace) -> int:
         if args.status and entry.get("status") != args.status:
             continue
         if args.agent:
-            level = (entry.get("compatibility", {}).get(args.agent) or {}).get("level", "unknown")
+            level = (entry.get("compatibility", {}).get(platform_id) or {}).get("level", "unknown")
             if level not in COMPATIBLE_LEVELS:
                 continue
         matches.append(entry)
@@ -101,10 +116,12 @@ def command_search(args: argparse.Namespace) -> int:
 
 
 def command_recommend(args: argparse.Namespace) -> int:
-    known_platforms = {item["id"] for item in load_platforms()["platforms"]}
-    if args.agent not in known_platforms:
-        print(f"Unknown platform ID: {args.agent}", file=sys.stderr)
+    platforms = load_platforms()["platforms"]
+    platform_id = resolve_platform_id(platforms, args.agent)
+    if platform_id is None:
+        print(f"Unknown platform ID or alias: {args.agent}", file=sys.stderr)
         return 2
+    platform_name = next(item["name"] for item in platforms if item["id"] == platform_id)
     if args.top < 1:
         print("--top must be greater than zero.", file=sys.stderr)
         return 2
@@ -135,7 +152,7 @@ def command_recommend(args: argparse.Namespace) -> int:
             continue
         if status != "verified" and not args.include_researching:
             continue
-        compatibility = entry.get("compatibility", {}).get(args.agent)
+        compatibility = entry.get("compatibility", {}).get(platform_id)
         level = compatibility.get("level", "unknown") if compatibility else "unknown"
         if level == "no":
             continue
@@ -184,7 +201,8 @@ def command_recommend(args: argparse.Namespace) -> int:
             "name": name,
             "score": score,
             "status": status,
-            "agent": args.agent,
+            "agent": platform_id,
+            "agent_name": platform_name,
             "compatibility": {"level": level, "notes": compatibility.get("notes") if compatibility else None},
             "security_review": review,
             "matched_terms": matched,
@@ -219,9 +237,10 @@ def command_platforms(args: argparse.Namespace) -> int:
 
 def command_capabilities(args: argparse.Namespace) -> int:
     data = load_platforms()
-    platform = next((item for item in data["platforms"] if item.get("id") == args.platform_id), None)
+    platform_id = resolve_platform_id(data["platforms"], args.platform_id)
+    platform = next((item for item in data["platforms"] if item.get("id") == platform_id), None)
     if platform is None:
-        print(f"Unknown platform ID: {args.platform_id}", file=sys.stderr)
+        print(f"Unknown platform ID or alias: {args.platform_id}", file=sys.stderr)
         return 2
     emit(platform if args.json else {
         "id": platform["id"],
@@ -243,9 +262,11 @@ def command_show(args: argparse.Namespace) -> int:
 
 
 def build_plan(args: argparse.Namespace) -> dict[str, Any]:
-    known_platforms = {item["id"] for item in load_platforms()["platforms"]}
-    if args.agent not in known_platforms:
-        raise ValueError(f"Unknown platform ID: {args.agent}")
+    platforms = load_platforms()["platforms"]
+    platform_id = resolve_platform_id(platforms, args.agent)
+    if platform_id is None:
+        raise ValueError(f"Unknown platform ID or alias: {args.agent}")
+    platform_name = next(item["name"] for item in platforms if item["id"] == platform_id)
     entries = load_entries()
     selected: list[dict[str, Any]] = []
     warnings: list[str] = []
@@ -263,7 +284,7 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
             errors.append(f"{entry_id}: status {entry.get('status')} cannot be included in a plan")
             continue
 
-        compatibility = entry.get("compatibility", {}).get(args.agent)
+        compatibility = entry.get("compatibility", {}).get(platform_id)
         level = compatibility.get("level", "unknown") if compatibility else "unknown"
         if level == "no":
             errors.append(f"{entry_id}: upstream is marked incompatible with {args.agent}")
@@ -291,7 +312,7 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
             "name": entry.get("name"),
             "upstream": entry.get("upstream"),
             "status": entry.get("status"),
-            "compatibility": {"agent": args.agent, "level": level, "notes": compatibility.get("notes") if compatibility else None},
+            "compatibility": {"agent": platform_id, "agent_name": platform_name, "level": level, "notes": compatibility.get("notes") if compatibility else None},
             "install": entry.get("install", {}),
             "security": {
                 "review_status": review_status,
@@ -308,7 +329,8 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
         "format": "agent-atlas-plan",
         "format_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "agent": args.agent,
+        "agent": platform_id,
+        "agent_name": platform_name,
         "execution": "plan-only",
         "selected": selected,
         "warnings": warnings,
@@ -350,7 +372,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     recommend = subparsers.add_parser("recommend", help="Rank catalog candidates using transparent keyword matching")
-    recommend.add_argument("--agent", required=True, help="Exact platform ID, e.g. claude-code")
+    recommend.add_argument("--agent", required=True, help="Platform ID or alias, e.g. claude-code or grok-build")
     recommend.add_argument("--task", required=True, help="Task description used for keyword matching")
     recommend.add_argument("--stack", nargs="*", default=[], help="Optional stack terms, e.g. go postgres grpc")
     recommend.add_argument("--top", type=int, default=10, help="Maximum number of candidates to return")
@@ -387,7 +409,7 @@ def build_parser() -> argparse.ArgumentParser:
     show.set_defaults(func=command_show)
 
     plan = subparsers.add_parser("plan", help="Build a review-only plan; never installs anything")
-    plan.add_argument("--agent", required=True, help="Exact compatibility key from the registry, e.g. claude-code")
+    plan.add_argument("--agent", required=True, help="Platform ID or alias, e.g. claude-code or grok-build")
     plan.add_argument("--output", help="Write plan JSON to a file instead of stdout")
     plan.add_argument("--force", action="store_true", help="Allow replacing an existing output file")
     plan.add_argument("--allow-unverified", action="store_true", help="Include entries not yet verified by Agent Atlas")
