@@ -21,7 +21,8 @@
     "operation",
     "examples",
     "context_discovery",
-    "host_entrypoints"
+    "host_entrypoints",
+    "discovery_sources"
   ],
   "properties": {
     "format": {
@@ -194,6 +195,10 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "discovery_sources": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }
