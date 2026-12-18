@@ -19,6 +19,7 @@ A candidate discovered in any directory still requires the same verification pro
 
 | Source | What it helps discover | How to use it |
 | --- | --- | --- |
+| [AGENTS.md convention](https://agents.md/) | Shared project instruction-file convention for coding agents | Use as a portable naming/organization reference, but verify whether the active host reads it and how precedence works. A familiar filename is not a compatibility guarantee. |
 | [Agent Skills specification](https://agentskills.io/specification) | Portable `SKILL.md` format and package structure | Use to validate format and required metadata. It is a specification, not a quality-controlled marketplace. |
 | [skills.sh](https://skills.sh/) | Cross-agent skills indexed from public repositories, with activity and install signals | Treat rankings/install counts as discovery signals only. Follow each item to its canonical repository, inspect the exact skill folder, license, scripts, and target-host compatibility. |
 | [GitHub search](https://github.com/search) | Skills, agents, hooks, rules, prompt files, MCP servers, templates, and domain-specific repositories | Search exact filenames such as `SKILL.md`, `AGENTS.md`, `CLAUDE.md`, plus task terms and the target host. Check the original owner and release history. |
@@ -46,6 +47,7 @@ A candidate discovered in any directory still requires the same verification pro
 | Gemini CLI | [Extension gallery](https://geminicli.com/extensions/browse/) | Extensions bundling prompts, MCP, commands, themes, hooks, subagents, skills |
 | OpenCode | [Plugin documentation](https://opencode.ai/docs/plugins/) | npm and local plugins, tools, event handlers |
 | Cline | [Cline customization and SDK docs](https://docs.cline.bot/) | Skills, rules, MCP servers, SDK plugins, tools, hooks, subagents (surface-dependent) |
+| Aider | [Conventions](https://aider.chat/docs/usage/conventions.html) and [configuration](https://aider.chat/docs/config/aider_conf.html) | Explicitly loaded read-only context files and CLI configuration; no general extension marketplace is established here. |
 | Goose | [Goose context engineering and extensions](https://goose-docs.ai/docs/guides/context-engineering/) | Skills, custom agents, plugins, MCP extensions, hooks, recipes, memory |
 | GitHub Copilot | [Customization guide](https://docs.github.com/en/copilot/reference/customization-cheat-sheet) | Instructions, prompts, custom agents, skills, hooks, MCP |
 | Grok Build | [Build documentation](https://docs.grok.com/build/overview) | Rules, skills, plugins, MCP servers, subagents, hooks, Agent SDK components |
