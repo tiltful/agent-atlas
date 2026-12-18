@@ -120,7 +120,8 @@ def validate_entry_registry() -> int:
     if len(catalog_ids) != len(set(catalog_ids)):
         duplicates = sorted({item for item in catalog_ids if catalog_ids.count(item) > 1})
         fail(f"duplicate catalog page IDs: {', '.join(duplicates)}")
-    markdown_files = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts]\n    check_local_markdown_links(markdown_files)
+    markdown_files = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts]
+    check_local_markdown_links(markdown_files)
     return len(entries)
 
 
