@@ -48,6 +48,19 @@ class ResolverTests(unittest.TestCase):
             "capabilities_sha256": registry_digest(resolver.read_json(resolver.CAPABILITIES)),
         }
 
+    def lock_resolution(self, entries, installed=None):
+        platforms = resolver.read_json(resolver.PLATFORMS)
+        capabilities = resolver.read_json(resolver.CAPABILITIES)
+        inventory = {
+            "format": "agent-atlas-project-inventory",
+            "format_version": 1,
+            "project": {"name": "lock-test"},
+            "host": {"id": "codex"},
+            "task": {"description": "Test a backend capability", "required_capabilities": ["backend-development"]},
+            "existing": {"native_capabilities": [], "installed_entries": installed or []},
+        }
+        return resolve_inventory(inventory, entries, platforms, capabilities)
+
     def inventory(self, required, native=None, installed=None):
         return {
             "format": "agent-atlas-project-inventory",
@@ -313,16 +326,12 @@ class ResolverTests(unittest.TestCase):
             output_path = root / "atlas.lock.json"
             entry = {
                 "id": "research-lead", "name": "Research Lead", "upstream": "https://example.test",
-                "status": "researching", "license": "NOASSERTION", "maintenance": {"latest_release": None},
+                "status": "researching", "capabilities": ["backend-development"],
+                "license": "NOASSERTION", "maintenance": {"latest_release": None},
                 "compatibility": {"codex": {"level": "unknown"}}, "security": {"review_status": "not-reviewed"},
                 "evidence": ["https://example.test/docs"],
             }
-            report = {
-                "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
-                "existing": {"installed_entries": []},
-                "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
-                "catalog_snapshot": self.snapshot([entry]),
-            }
+            report = self.lock_resolution([entry])
             registry_path.write_text(json.dumps([entry]), encoding="utf-8")
             resolution_path.write_text(json.dumps(report), encoding="utf-8")
             original_registry = resolver.REGISTRY
@@ -346,21 +355,17 @@ class ResolverTests(unittest.TestCase):
             resolution_path = root / "resolution.json"
             entry = {
                 "id": "research-lead", "name": "Research Lead", "upstream": "https://example.test",
-                "status": "researching", "relationships": {"requires": ["native-skill"]},
+                "status": "researching", "capabilities": ["backend-development"],
+                "relationships": {"requires": ["native-skill"]},
             }
-            report = {
-                "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
-                "existing": {"installed_entries": []},
-                "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
-                "catalog_snapshot": self.snapshot([entry]),
-            }
+            report = self.lock_resolution([entry])
             registry_path.write_text(json.dumps([entry]), encoding="utf-8")
             resolution_path.write_text(json.dumps(report), encoding="utf-8")
             original_registry = resolver.REGISTRY
             resolver.REGISTRY = registry_path
             try:
                 args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead"], output=str(root / "lock.json"), force=False)
-                with self.assertRaisesRegex(ValueError, "requires entries not installed or selected"):
+                with self.assertRaisesRegex(ValueError, "blocked by known conflicts or missing dependencies"):
                     resolver.command_lock(args)
             finally:
                 resolver.REGISTRY = original_registry
@@ -373,22 +378,15 @@ class ResolverTests(unittest.TestCase):
             output_path = root / "atlas.lock.json"
             dependency = {
                 "id": "support-tool", "name": "Support Tool", "upstream": "https://example.test/support",
-                "status": "researching", "relationships": {},
+                "status": "researching", "capabilities": ["frontend-engineering"], "relationships": {},
             }
             parent = {
                 "id": "research-lead", "name": "Research Lead", "upstream": "https://example.test/parent",
-                "status": "researching", "relationships": {"requires": ["support-tool"]},
+                "status": "researching", "capabilities": ["backend-development"],
+                "relationships": {"requires": ["support-tool"]},
             }
             entries = [dependency, parent]
-            report = {
-                "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
-                "existing": {"installed_entries": []},
-                "candidates": [
-                    {"id": "research-lead", "candidate_class": "research-lead-only", "dependency_only": False, "required_for": []},
-                    {"id": "support-tool", "candidate_class": "research-lead-only", "dependency_only": True, "required_for": ["research-lead"]},
-                ],
-                "catalog_snapshot": self.snapshot(entries),
-            }
+            report = self.lock_resolution(entries)
             registry_path.write_text(json.dumps(entries), encoding="utf-8")
             resolution_path.write_text(json.dumps(report), encoding="utf-8")
             original_registry = resolver.REGISTRY
@@ -404,20 +402,41 @@ class ResolverTests(unittest.TestCase):
             self.assertEqual(support_lock["required_for"], ["research-lead"])
             self.validate_contract("metadata-lock.schema.json", lock)
 
+    def test_lock_rejects_forged_candidate_classification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry_path = root / "entries.json"
+            resolution_path = root / "resolution.json"
+            entry = {
+                "id": "research-lead", "name": "Research Lead", "upstream": "https://example.test",
+                "status": "researching", "capabilities": ["backend-development"],
+                "relationships": {"requires": ["missing-dependency"]},
+            }
+            report = self.lock_resolution([entry])
+            report["candidates"][0]["candidate_class"] = "research-lead-only"
+            registry_path.write_text(json.dumps([entry]), encoding="utf-8")
+            resolution_path.write_text(json.dumps(report), encoding="utf-8")
+            original_registry = resolver.REGISTRY
+            resolver.REGISTRY = registry_path
+            try:
+                args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead"], output=str(root / "lock.json"), force=False)
+                with self.assertRaisesRegex(ValueError, "blocked by known conflicts or missing dependencies"):
+                    resolver.command_lock(args)
+            finally:
+                resolver.REGISTRY = original_registry
+
     def test_lock_rejects_resolution_from_changed_catalog(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             registry_path = root / "entries.json"
             resolution_path = root / "resolution.json"
-            entry = {"id": "research-lead", "name": "Research Lead", "status": "researching", "relationships": {}}
-            changed_entry = {**entry, "summary": "changed after resolution"}
-            registry_path.write_text(json.dumps([changed_entry]), encoding="utf-8")
-            report = {
-                "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
-                "existing": {"installed_entries": []},
-                "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
-                "catalog_snapshot": {"registry_sha256": registry_digest([entry])},
+            entry = {
+                "id": "research-lead", "name": "Research Lead", "status": "researching",
+                "capabilities": ["backend-development"], "relationships": {},
             }
+            changed_entry = {**entry, "summary": "changed after resolution"}
+            report = self.lock_resolution([entry])
+            registry_path.write_text(json.dumps([changed_entry]), encoding="utf-8")
             resolution_path.write_text(json.dumps(report), encoding="utf-8")
             original_registry = resolver.REGISTRY
             resolver.REGISTRY = registry_path
