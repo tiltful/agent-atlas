@@ -38,7 +38,7 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 | --- | --- |
 | [Skills](catalog/skills/README.md) | Reusable instructions, procedures, domain expertise, and workflows |
 | [Tools & MCP](catalog/tools/README.md) | External capabilities, APIs, CLIs, registries, and integrations |
-| [Agents](catalog/agents/README.md) | Coding agents and their native extension surfaces |
+| [Agents](catalog/agents/README.md) | Coding agents and their native extension surfaces |\n| [Platform capabilities](platforms/README.md) | Native features and integration surfaces per agent platform |
 | [Memory](catalog/memory/README.md) | Persistent memory, knowledge bases, Graph RAG, temporal graphs |
 | [Profiles](profiles/README.md) | Curated bundles for common roles, stacks, and tasks |
 | [Adapters](adapters/README.md) | Agent-specific installation and configuration guidance |
@@ -64,7 +64,7 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 
 ## Catalog status
 
-The registry currently contains **24 entries**. Entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The catalog registry currently contains **24 entries**. Platform capabilities are tracked separately in `platforms/capabilities.json`. Catalog entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
 
 ## CLI
 

@@ -13,7 +13,7 @@ Agent Atlas has four layers:
 
 A skill describes reusable instructions or expertise. A tool provides an executable capability. An MCP server exposes capabilities through the Model Context Protocol. An agent is an execution environment or autonomous worker. A plugin/extension packages functionality for a host. Memory systems preserve context or knowledge. Hooks and workflows connect lifecycle events and repeatable processes.
 
-These concepts overlap in real projects. Each catalog record therefore has one primary type and may declare related types.
+These concepts overlap in real projects. Each catalog record therefore has one primary type and may declare related types. Host-native features (skills discovery, hooks, permissions, SDKs, and product surfaces) are not third-party catalog entries; they are tracked independently in the platform capability registry.
 
 ## Source of truth
 

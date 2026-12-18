@@ -1,6 +1,6 @@
 # Registry
 
-This directory contains machine-readable metadata for catalog entries.
+This directory contains machine-readable metadata for third-party catalog entries. Host-native agent features are maintained separately in [the platform registry](../platforms/README.md).
 
 - `schema.json` defines the record format.
 - `entries.json` is the normalized catalog source of truth.

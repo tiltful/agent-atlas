@@ -12,6 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "registry" / "entries.json"
+PLATFORM_REGISTRY = ROOT / "platforms" / "capabilities.json"
 COMPATIBLE_LEVELS = {"native", "adapter", "mcp", "manual"}
 
 
@@ -22,6 +23,16 @@ def load_entries() -> list[dict[str, Any]]:
         raise RuntimeError(f"cannot load registry: {exc}") from exc
     if not isinstance(data, list):
         raise RuntimeError("registry must contain a JSON array")
+    return data
+
+
+def load_platforms() -> dict[str, Any]:
+    try:
+        data = json.loads(PLATFORM_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"cannot load platform capabilities: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("platforms"), list):
+        raise RuntimeError("platform capability registry must contain a platforms array")
     return data
 
 
@@ -77,6 +88,36 @@ def command_search(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_platforms(args: argparse.Namespace) -> int:
+    data = load_platforms()
+    platforms = data["platforms"]
+    if args.json:
+        emit(platforms, True)
+    else:
+        for platform in platforms:
+            capabilities = platform.get("capabilities", {})
+            native = sum(1 for item in capabilities.values() if item.get("support") == "native")
+            unknown = sum(1 for item in capabilities.values() if item.get("support") == "unknown")
+            print(f"{platform['id']:<20} {native:>2} native  {unknown:>2} unknown  {platform['name']}")
+    return 0
+
+
+def command_capabilities(args: argparse.Namespace) -> int:
+    data = load_platforms()
+    platform = next((item for item in data["platforms"] if item.get("id") == args.platform_id), None)
+    if platform is None:
+        print(f"Unknown platform ID: {args.platform_id}", file=sys.stderr)
+        return 2
+    emit(platform if args.json else {
+        "id": platform["id"],
+        "name": platform["name"],
+        "checked_on": platform["checked_on"],
+        "product_surfaces": platform["product_surfaces"],
+        "capabilities": platform["capabilities"],
+    }, True)
+    return 0
+
+
 def command_show(args: argparse.Namespace) -> int:
     entry = find_entry(load_entries(), args.entry_id)
     if entry is None:
@@ -96,6 +137,12 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
         entry = find_entry(entries, entry_id)
         if entry is None:
             errors.append(f"{entry_id}: unknown catalog ID")
+            continue
+        if entry_id in [item["id"] for item in selected]:
+            errors.append(f"{entry_id}: duplicate selection")
+            continue
+        if entry.get("status") in {"deprecated", "rejected"}:
+            errors.append(f"{entry_id}: status {entry.get('status')} cannot be included in a plan")
             continue
 
         compatibility = entry.get("compatibility", {}).get(args.agent)
@@ -183,6 +230,15 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="This CLI does not install or execute third-party skills, plugins, scripts, or MCP servers.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    platforms = subparsers.add_parser("platforms", help="List agent platforms and capability coverage")
+    platforms.add_argument("--json", action="store_true")
+    platforms.set_defaults(func=command_platforms)
+
+    capabilities = subparsers.add_parser("capabilities", help="Show native capabilities for an agent platform")
+    capabilities.add_argument("platform_id")
+    capabilities.add_argument("--json", action="store_true")
+    capabilities.set_defaults(func=command_capabilities)
 
     listing = subparsers.add_parser("list", help="List catalog entries")
     listing.add_argument("--type", choices=["skill", "tool", "agent", "memory", "extension", "integration"])

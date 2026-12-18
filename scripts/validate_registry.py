@@ -1,28 +1,35 @@
 #!/usr/bin/env python3
-"""Validate Agent Atlas registry schema and repository consistency."""
+"""Validate Agent Atlas registries and repository consistency."""
 from __future__ import annotations
+
 import json
 import re
 import sys
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
+
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "registry" / "entries.json"
 SCHEMA = ROOT / "registry" / "schema.json"
+PLATFORM_REGISTRY = ROOT / "platforms" / "capabilities.json"
+PLATFORM_SCHEMA = ROOT / "platforms" / "schema.json"
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
+
 def fail(message: str) -> None:
     ERRORS.append(message)
+
 
 def valid_http_url(value: object) -> bool:
     if not isinstance(value, str):
         return False
     parsed = urlparse(value)
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+
 
 def check_local_markdown_links(paths: list[Path]) -> None:
     link_pattern = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
@@ -36,24 +43,37 @@ def check_local_markdown_links(paths: list[Path]) -> None:
             if not resolved.exists():
                 fail(f"{path.relative_to(ROOT)}: broken local Markdown link: {target}")
 
-def main() -> int:
+
+def load_json(path: Path) -> object:
     try:
-        schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-        entries = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        print(f"Cannot read registry/schema: {exc}", file=sys.stderr)
-        return 2
+        fail(f"cannot read {path.relative_to(ROOT)}: {exc}")
+        return None
+
+
+def validate_schema_document(schema: object, label: str) -> Draft202012Validator | None:
+    if not isinstance(schema, dict):
+        fail(f"{label} must be a JSON object")
+        return None
     try:
         Draft202012Validator.check_schema(schema)
     except Exception as exc:
-        fail(f"schema.json is invalid: {exc}")
-        print(f"Agent Atlas validation failed:\n- {ERRORS[0]}", file=sys.stderr)
-        return 1
-    if not isinstance(entries, list):
-        fail("entries.json must contain a JSON array")
-        entries = []
+        fail(f"{label} is invalid: {exc}")
+        return None
+    return Draft202012Validator(schema, format_checker=FormatChecker())
 
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+
+def validate_entry_registry() -> int:
+    schema = load_json(SCHEMA)
+    entries = load_json(REGISTRY)
+    validator = validate_schema_document(schema, "registry/schema.json")
+    if not isinstance(entries, list):
+        fail("registry/entries.json must contain a JSON array")
+        return 0
+    if validator is None:
+        return len(entries)
+
     catalog_files = [p for p in (ROOT / "catalog").rglob("*.md") if "_templates" not in p.parts]
     catalog_text = "\n".join(p.read_text(encoding="utf-8") for p in catalog_files)
     catalog_ids = [item.strip().strip("`") for item in re.findall(r"\*\*ID:\*\* (.+)", catalog_text)]
@@ -101,6 +121,64 @@ def main() -> int:
         duplicates = sorted({item for item in catalog_ids if catalog_ids.count(item) > 1})
         fail(f"duplicate catalog page IDs: {', '.join(duplicates)}")
     check_local_markdown_links(catalog_files)
+    return len(entries)
+
+
+def validate_platform_registry() -> tuple[int, int]:
+    schema = load_json(PLATFORM_SCHEMA)
+    data = load_json(PLATFORM_REGISTRY)
+    validator = validate_schema_document(schema, "platforms/schema.json")
+    if not isinstance(data, dict):
+        fail("platforms/capabilities.json must be a JSON object")
+        return 0, 0
+    if validator is None:
+        return 0, 0
+    for error in validator.iter_errors(data):
+        location = ".".join(str(part) for part in error.absolute_path)
+        fail(f"platforms/capabilities.json{'.' + location if location else ''}: {error.message}")
+
+    dimensions = data.get("capability_dimensions", [])
+    platforms = data.get("platforms", [])
+    seen: set[str] = set()
+    today = date.today()
+    for index, platform in enumerate(platforms):
+        prefix = f"platforms[{index}]"
+        if not isinstance(platform, dict):
+            continue
+        platform_id = platform.get("id")
+        if platform_id in seen:
+            fail(f"duplicate platform id: {platform_id}")
+        seen.add(platform_id)
+        checked = platform.get("checked_on")
+        try:
+            checked_date = date.fromisoformat(checked)
+            if checked_date > today:
+                fail(f"{prefix}.checked_on is in the future: {checked}")
+            elif (today - checked_date).days > 90:
+                WARNINGS.append(f"{platform_id}: platform capabilities checked {(today - checked_date).days} days ago")
+        except (TypeError, ValueError):
+            pass
+        capabilities = platform.get("capabilities", {})
+        missing = sorted(set(dimensions) - set(capabilities))
+        extra = sorted(set(capabilities) - set(dimensions))
+        if missing:
+            fail(f"{platform_id}: missing capability dimensions: {', '.join(missing)}")
+        if extra:
+            fail(f"{platform_id}: unknown capability dimensions: {', '.join(extra)}")
+        for dimension, capability in capabilities.items():
+            support = capability.get("support") if isinstance(capability, dict) else None
+            evidence = capability.get("evidence", []) if isinstance(capability, dict) else []
+            if support in {"native", "adapter", "mcp", "manual", "no"} and not evidence:
+                fail(f"{platform_id}.{dimension}: positive/negative support claim requires evidence")
+            for url in evidence:
+                if not valid_http_url(url):
+                    fail(f"{platform_id}.{dimension}: invalid evidence URL: {url}")
+    return len(platforms), len(dimensions)
+
+
+def main() -> int:
+    entry_count = validate_entry_registry()
+    platform_count, dimension_count = validate_platform_registry()
     if ERRORS:
         print("Agent Atlas validation failed:")
         for error in ERRORS:
@@ -108,8 +186,12 @@ def main() -> int:
         return 1
     for warning in WARNINGS:
         print(f"WARNING: {warning}")
-    print(f"Validated {len(entries)} registry entries, {len(catalog_ids)} catalog pages, JSON Schema, and local catalog links.")
+    print(
+        f"Validated {entry_count} catalog entries, {platform_count} platforms "
+        f"across {dimension_count} capability dimensions, schemas, and local catalog links."
+    )
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

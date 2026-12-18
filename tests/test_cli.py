@@ -26,6 +26,26 @@ class AtlasCliTests(unittest.TestCase):
         data = json.loads(result.stdout)
         self.assertGreaterEqual(len(data), 24)
 
+    def test_platforms_lists_native_platforms(self):
+        result = run_cli("platforms", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertGreaterEqual(len(data), 5)
+        self.assertTrue(any(item["id"] == "claude-code" for item in data))
+
+    def test_capabilities_show_known_and_unknown_cells(self):
+        result = run_cli("capabilities", "gemini-cli", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["id"], "gemini-cli")
+        self.assertEqual(data["capabilities"]["skills"]["support"], "native")
+        self.assertEqual(data["capabilities"]["worktrees_parallelism"]["support"], "unknown")
+
+    def test_unknown_platform_fails(self):
+        result = run_cli("capabilities", "not-a-platform")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown platform ID", result.stderr)
+
     def test_search_finds_cloudflare(self):
         result = run_cli("search", "durable objects", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -41,6 +61,14 @@ class AtlasCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("--allow-unverified", result.stderr)
         self.assertIn("--acknowledge-risk", result.stderr)
+
+    def test_plan_rejects_duplicate_ids(self):
+        result = run_cli(
+            "plan", "--agent", "claude-code", "--allow-unverified",
+            "--acknowledge-risk", "cloudflare-agent-skills", "cloudflare-agent-skills",
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("duplicate selection", result.stderr)
 
     def test_plan_can_emit_review_only_json_after_acknowledgement(self):
         result = run_cli(
