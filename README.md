@@ -37,7 +37,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Platform capabilities](platforms/README.md) | Native host features and extension surfaces |
 | [Compatibility model](docs/compatibility.md) | Native, adapter, MCP, manual, unknown, and incompatible states |
 | [Adapters](adapters/README.md) | Platform-specific installation and configuration differences |
-| [Profiles](profiles/README.md) | Optional starting points for specific roles or workflows |
+| [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
 
 ## Project status
 
