@@ -186,6 +186,28 @@
               }
             }
           }
+        },
+        "permission_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "filesystem-read",
+              "filesystem-write",
+              "shell-execution",
+              "process-execution",
+              "network-egress",
+              "credential-access",
+              "account-read",
+              "account-write",
+              "browser-control",
+              "desktop-control",
+              "external-data-transfer",
+              "background-execution",
+              "database-access",
+              "unknown"
+            ]
+          }
         }
       },
       "additionalProperties": false
