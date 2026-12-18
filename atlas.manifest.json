@@ -60,5 +60,9 @@
     "cline": "AGENTS.md",
     "goose": ".goosehints"
   },
-  "discovery_sources": "docs/discovery-sources.md"
+  "discovery_sources": "docs/discovery-sources.md",
+  "resolver": "scripts/resolve.py",
+  "resolver_guide": "docs/resolver.md",
+  "evidence_policy": "docs/evidence-and-verification.md",
+  "acceptance_results_template": "docs/acceptance-results-template.md"
 }
