@@ -445,13 +445,6 @@
         "evidence": [
           "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
         ]
-      },
-      "aider": {
-        "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
-        "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
-        ]
       }
     },
     "install": {

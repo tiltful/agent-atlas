@@ -32,13 +32,13 @@ Upstream documents a large and actively maintained agent-target mapping. The map
 
 ## Compatibility
 
-The upstream supported-agent mapping includes Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code, Goose, OpenHands, Pi, Qwen Code, Kimi Code CLI, Kiro CLI, Mistral Vibe, Zed, Amp, Antigravity, Aider, and additional targets.
+The upstream supported-agent mapping includes Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code, Goose, OpenHands, Pi, Qwen Code, Kimi Code CLI, Kiro CLI, Mistral Vibe, Zed, Amp, Antigravity, and additional targets.
 
 | Agent | Level | Notes |
 | --- | --- | --- |
 | Claude Code, Codex, OpenCode, Cursor, Gemini CLI | Adapter | Explicit target mappings; file placement support only |
 | GitHub Copilot, Windsurf, Cline, Roo Code, Goose, OpenHands, Pi | Adapter | Explicit target mappings; file placement support only |
-| Qwen Code, Kimi Code CLI, Kiro CLI, Mistral Vibe, Zed, Amp, Antigravity, Aider | Adapter | Explicit target mappings; file placement support only |
+| Qwen Code, Kimi Code CLI, Kiro CLI, Mistral Vibe, Zed, Amp, Antigravity | Adapter | Explicit target mappings; file placement support only |
 
 See the complete [upstream supported-agent matrix](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for target IDs and project/global paths.
 
@@ -50,7 +50,7 @@ See the complete [upstream supported-agent matrix](https://github.com/vercel-lab
 
 ## Security and privacy
 
-<badge>Security concerns identified</badge>
+**Security review: concerns identified.**
 
 Upstream documents anonymous usage telemetry and security-audit requests. Set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to disable those requests.
 
