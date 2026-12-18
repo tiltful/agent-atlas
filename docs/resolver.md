@@ -20,7 +20,7 @@ The inventory is an explicit statement from the operator or the agent after insp
 
     python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
 
-The output is defined by [the resolution schema](../schemas/resolution.schema.json). The metadata-only lockfile and freshness report are defined by the [lock schema](../schemas/metadata-lock.schema.json) and [freshness schema](../schemas/freshness-report.schema.json).
+The output is defined by [the resolution schema](../schemas/resolution.schema.json). Version 2 adds set-level plans; consumers of the former version 1 report should regenerate reports before using this resolver. The metadata-only lockfile and freshness report are defined by the [lock schema](../schemas/metadata-lock.schema.json) and [freshness schema](../schemas/freshness-report.schema.json).
 
 The output contains:
 
@@ -29,6 +29,7 @@ The output contains:
 3. Coverage supplied by already-installed Atlas components.
 4. Remaining capability gaps.
 5. Ranked candidates for those gaps, including score breakdown, matched capabilities, compatibility, security review, evidence, and cautions.
+6. Up to five bounded, deterministic candidate-set plans that cover every remaining gap, include transitive dependencies, and reject known conflicts within the set or against installed entries. The report states the search limit and whether exploration was truncated.
 
 A zero-gap result is a valid outcome: no new component should be added. If Atlas has no suitable candidate, continue research using [the federated discovery sources](discovery-sources.md); catalog absence is not evidence that no solution exists.
 
@@ -79,6 +80,12 @@ After reviewing a resolution report, an operator can snapshot an explicit select
 This produces an **Atlas metadata lockfile**, not a package-manager lockfile. It records the selected catalog IDs, catalog-record digests, upstream URLs, digests of the catalog, platform matrix, and capability vocabulary, known release labels, evidence, and review metadata. If the upstream does not expose an immutable version or commit, the pin remains null and \`reproducible_upstream_pin\` remains false.
 
 Pairwise candidate conflicts are also emitted as structured `selection_constraints`. A conflict means the alternatives cannot be selected together; it does not make either candidate unusable on its own. The metadata lock command independently rejects a selection that contains both sides of a conflict.
+
+### Set-level selection plans
+
+Resolution format version 2 adds `selection_plans`. Each plan names the task-matching root entries, the full selected entry set, dependency-only entries, covered capability gaps, aggregate heuristic score, and whether every item is eligible for human review or the set remains research-lead-only. Plans are review aids, not installation recommendations. A candidate marked blocked, a missing dependency, a conflict with an installed entry, or a conflict inside the proposed set prevents that set from being emitted. Dependencies already present in the declared installed inventory are not repeated.
+
+The resolver uses bounded deterministic depth-first search (5,000 states, at most five returned plans). It chooses the uncovered capability with the fewest remaining candidate options first, then explores candidates by descending score and stable ID. `selection_search.truncated` is true if the state budget prevents complete exploration; when true, returned plans are the best found so far, not a proven global optimum. Scores are additive candidate-ranking heuristics, not probabilities or safety assessments. The algorithm does not infer undeclared relationships; unknown relationships remain unknown.
 
 The lock command validates the resolution-report schema, verifies that the catalog, platform matrix, and capability vocabulary have not changed, then reconstructs the original inventory and reruns the resolver against current data. It does not trust candidate classifications or dependency summaries copied into the report. It also checks conflicts in either direction against both selected and already-installed entries. If any resolver input has changed, regenerate the report before locking. The lock command does not install anything and does not imply user approval to install. It refuses IDs that were not candidates in the supplied report and are no longer candidates after recomputation. Before any real installation, separately verify and pin the exact upstream artifact and use the host's supported installation mechanism.
 
