@@ -14,6 +14,7 @@ Before recommending or creating project instruction files, consult [project cont
 - [OpenCode](opencode/README.md)
 - [Gemini CLI](gemini-cli/README.md)
 - [GitHub Copilot](github-copilot/README.md)
+- [Aider](aider/README.md)
 
 ## Shared integration procedure
 
