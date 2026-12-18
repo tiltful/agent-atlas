@@ -176,6 +176,7 @@ def validate_platform_registry() -> tuple[int, int]:
     dimensions = data.get("capability_dimensions", [])
     platforms = data.get("platforms", [])
     seen: set[str] = set()
+    seen_aliases: dict[str, str] = {}
     today = date.today()
     for index, platform in enumerate(platforms):
         prefix = f"platforms[{index}]"
@@ -185,6 +186,12 @@ def validate_platform_registry() -> tuple[int, int]:
         if platform_id in seen:
             fail(f"duplicate platform id: {platform_id}")
         seen.add(platform_id)
+        for alias in [platform_id, *platform.get("aliases", [])]:
+            normalized_alias = alias.casefold().replace("_", "-")
+            previous = seen_aliases.get(normalized_alias)
+            if previous is not None and previous != platform_id:
+                fail(f"{prefix}: platform alias {alias!r} conflicts with {previous}")
+            seen_aliases[normalized_alias] = platform_id
         checked = platform.get("checked_on")
         try:
             checked_date = date.fromisoformat(checked)
