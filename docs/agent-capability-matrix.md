@@ -1,72 +1,37 @@
 # Agent capability matrix
 
-This matrix tracks host-native extension surfaces, not whether an agent can theoretically read a Markdown file. Evidence links are official documentation or upstream project documentation. Re-check version-sensitive features before installation.
+This file is a human-readable view of `platforms/capabilities.json`. The JSON registry is the source of truth. Do not edit matrix claims independently of that file.
 
-## Current evidence snapshot
+## How to read the matrix
 
-| Platform | Skills / instructions | Subagents | MCP client | Plugins / extensions | Hooks | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| Claude Code | Native skills and CLAUDE.md | Native subagents | Native | Native plugin system | Native lifecycle hooks | Official docs cover all listed surfaces |
-| Codex | Skills and project instructions | Custom subagents documented | MCP configuration documented | Plugin packaging documented | Unknown in this matrix | Verify CLI version and plugin surface before each install |
-| Cursor | Skills and rules | Native subagents | Native | Marketplace/extensions | Hooks documented | Changelog documents skills, subagents, MCP, and hook improvements |
-| OpenCode | Agent skills documented | Agents documented | MCP documented | Plugins documented | Plugin/event system; verify exact hook semantics | Confirm against current docs before claiming parity |
-| Gemini CLI | Skills and extensions documented | Unknown | MCP via extensions/configuration | Extensions | Hooks documented in recent CLI docs; verify version | Exact availability is version-sensitive |
-| GitHub Copilot | Instructions and agent skills documented | Custom agents documented | MCP documented | Extensions | Hooks: unknown | Distinguish IDE, CLI, and GitHub.com behavior |
-| Windsurf | Rules and workflows documented | Unknown | MCP documented | Extensions | Hooks: unknown | Verify current Cascade feature matrix |
-| Cline | Rules and skills | Modes / subagents: verify | MCP documented | Marketplace | Hooks: verify | Do not assume Claude Code parity |
-| Roo Code | Modes and rules | Orchestrator modes / subagents: verify | MCP documented | Marketplace | Hooks: verify | Verify exact release |
-| Aider | CONVENTIONS and repo map | No native subagents claim | No native MCP claim in this matrix | No native plugin claim | No native hooks claim | Primarily CLI coding workflow |
-| Goose | Recipes and extensions | Delegate extension: verify | MCP extensions | Extensions | Verify | Agent platform with extension model |
-| OpenHands | Skills / microagents | Multi-agent features: verify | MCP support: verify | Microagents | Verify | Product and SDK surfaces may differ |
+- **Native** — the platform documents the capability.
+- **Adapter / MCP / Manual** — the capability is available through the stated integration path, not necessarily as a built-in feature.
+- **Unknown** — Agent Atlas has not established the claim from sufficient evidence. It does not mean unsupported.
+- **No** — documented incompatibility; use only with direct evidence.
 
-**Interpretation:** `Native` means the platform documents the feature. `Unknown` means this repository has not established it from a sufficiently authoritative source; it does not mean the feature is absent.
+A positive claim must link to official documentation. A changelog or product page can establish that a feature exists, but does not automatically establish version coverage, availability on every surface, or parity across products. Exact versions are left unset until an explicit minimum version is documented.
 
-## Primary documentation
+## Snapshot (checked 2026-12-18)
 
-### Claude Code
-- Feature overview: https://code.claude.com/docs/en/features-overview
-- Skills: https://code.claude.com/docs/en/skills
-- Subagents: https://code.claude.com/docs/en/sub-agents
-- MCP: https://code.claude.com/docs/en/mcp
-- Hooks: https://code.claude.com/docs/en/hooks-guide
-- Plugins: https://code.claude.com/docs/en/plugins/overview
+| Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project context / memory | Sandbox / permissions | Worktrees / parallel | SDK / programmatic | Configuration | Surfaces |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude Code | native | native | native | native | native | native | native | native | native | native | native | native |
+| OpenAI Codex | native | unknown | native | native | native | unknown | native | native | native | native | native | native |
+| OpenCode | native | native | native | native | unknown | native | native | native | native | native | native | native |
+| Cursor | native | native | native | unknown | native | native | native | native | native | native | native | native |
+| Gemini CLI | native | native | native | native | native | native | native | native | unknown | native | native | native |
 
-### OpenAI Codex
-- Skills: https://developers.openai.com/codex/skills
-- MCP: https://developers.openai.com/codex/mcp
-- Subagents: https://learn.chatgpt.com/docs/agent-configuration/subagents
-- Plugin packaging: https://developers.openai.com/plugins/build/plugins
+## Evidence and details
 
-### Cursor
-- Agent best practices: https://cursor.com/blog/agent-best-practices
-- Changelog (skills, subagents, MCP, hooks): https://cursor.com/changelog/2-4
-- Docs: https://cursor.com/docs
+The exact evidence URLs, scope notes, limitations, and per-platform checked dates live in [the machine-readable registry](../platforms/capabilities.json). Treat each cell independently: support for one feature does not imply support for adjacent features.
 
-### OpenCode
-- Documentation: https://opencode.ai/docs/
-- Agents: https://opencode.ai/docs/agents/
-- Skills: https://opencode.ai/docs/skills/
-- MCP: https://opencode.ai/docs/mcp/
+## Maintenance rules
 
-### Gemini CLI
-- Documentation: https://geminicli.com/docs/
-- Extensions: https://geminicli.com/docs/extensions/
-- Skills: https://geminicli.com/docs/cli/skills/
-
-### GitHub Copilot
-- Custom instructions: https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot
-- Agent skills: https://docs.github.com/en/copilot/concepts/agents/about-agent-skills
-- MCP: https://docs.github.com/en/copilot/customizing-copilot/extending-copilot-chat-with-mcp
-
-### Windsurf
-- Documentation: https://docs.windsurf.com/
-
-## Rules for expanding this matrix
-
-1. Record platform and product surface (CLI, IDE, cloud, SDK) separately.
-2. Include version or release date for version-sensitive features.
-3. Link every positive feature claim to official documentation.
-4. Use `unknown` when evidence is missing; never infer support from a similarly named folder.
-5. Distinguish MCP client support from a specific MCP server's compatibility.
-6. Distinguish skills, rules, commands, subagents, hooks, and plugins; they are not interchangeable.
-7. Add tested status only after an actual installation or runtime test.
+1. Keep platform-native capabilities separate from third-party catalog entries.
+2. Record CLI, IDE, desktop, cloud, and SDK surfaces separately where behavior differs.
+3. Link every positive claim to official, feature-specific documentation.
+4. Use `unknown` when evidence is missing or ambiguous; never infer support from naming similarity.
+5. Record a minimum version only when an official source states it.
+6. Mark preview/beta status and plan/edition restrictions in the cell details.
+7. Do not infer persistent memory from project instruction files such as `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`.
+8. Do not equate custom agents with parallel subagent orchestration, MCP client support with server compatibility, or permissions with OS sandboxing.
