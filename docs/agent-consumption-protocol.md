@@ -25,6 +25,24 @@ Translate the task into capability requirements before searching products. Examp
 
 For each requirement, record why it is needed, whether the active agent already has it natively, whether an installed integration supplies it, whether a project-local script/library is sufficient, and whether an external component is genuinely necessary. Never add a second tool merely because Atlas lists one.
 
+### Choose the integration form that matches the gap
+
+| Actual gap | Prefer first | Do not confuse it with |
+| --- | --- | --- |
+| Project-wide constraints, architecture facts, commands, and conventions | A short project instruction file or scoped rule | A skill or persistent memory store |
+| A repeatable specialist procedure, domain playbook, or task-specific reference | An on-demand skill | A new always-on instruction file |
+| Access to live external data or the ability to act in another service | An existing native connector, API/CLI, or MCP server | A skill; instructions alone do not grant access |
+| A deterministic action before/after a tool, edit, or session event | A host hook or ordinary project automation | A prompt asking the model to remember to do it |
+| Work that benefits from isolated context or genuine parallelism | A native subagent/custom agent, if the host supports it | A skill; a role description does not create another execution context |
+| A user-invoked reusable action or prompt | A slash command, prompt template, recipe, or workflow | An always-on rule |
+| A distributable bundle of several related capabilities | A host plugin/extension or marketplace package | An individual skill or MCP server |
+| Facts/preferences that must persist across sessions | A host memory feature with explicit scope and controls | Instructions, and especially not a security boundary |
+| 3D models, textures, audio, templates, or other game/content assets | The relevant asset marketplace or source repository | An agent skill unless the package actually contains agent instructions/tools |
+| A local build, test, conversion, or project-specific operation | An existing project script, package command, or native CLI | A remote agent integration when a local command is sufficient |
+
+These are selection heuristics, not universal support claims. Confirm that the active host exposes the chosen mechanism on the exact product surface and version. One package may contain several mechanisms; inspect its actual contents rather than inferring them from its name.
+
+
 ## Phase C — candidate discovery
 
 1. Read `atlas.manifest.json` and the registry schemas.
