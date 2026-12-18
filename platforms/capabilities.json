@@ -806,11 +806,15 @@
       "name": "GitHub Copilot",
       "product_surfaces": [
         "CLI",
+        "Copilot CLI",
+        "Eclipse",
         "GitHub Copilot app",
+        "GitHub.com",
         "GitHub.com cloud agent",
+        "JetBrains IDEs",
         "VS Code",
         "Visual Studio",
-        "JetBrains IDEs"
+        "Xcode"
       ],
       "documentation": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview",
       "checked_on": "2026-12-18",
