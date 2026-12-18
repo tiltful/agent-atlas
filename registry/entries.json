@@ -1918,9 +1918,9 @@
       "testing"
     ],
     "compatibility": {
-      "mcp-compatible-clients": {
-        "level": "mcp",
-        "notes": "Official README documents Node.js 20+, CLI installation, and skills installation for Claude Code, GitHub Copilot, and other coding agents. It supports a skills-less workflow via CLI help.",
+      "cli-supported-coding-agents": {
+        "level": "adapter",
+        "notes": "Official upstream documents the CLI and optional skill installation for Claude Code, GitHub Copilot, and other coding agents. Confirm the skill target path and host support.",
         "evidence": [
           "https://github.com/microsoft/playwright-cli"
         ]
@@ -1930,7 +1930,8 @@
       "method": "official-upstream-installation",
       "instructions": "https://github.com/microsoft/playwright-cli#installation",
       "prerequisites": [
-        "MCP-capable client or supported local CLI runtime"
+        "Node.js 20 or newer",
+        "A supported coding-agent environment or shell"
       ]
     },
     "security": {

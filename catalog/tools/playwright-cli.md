@@ -30,13 +30,15 @@ Do not infer that MCP protocol compatibility guarantees every tool works in ever
 
 ## Requirements and installation
 
-See the [official upstream instructions](https://github.com/microsoft/playwright-cli#installation). Confirm current runtime, transport, authentication, and client configuration before installing.
+- Node.js 20 or newer.
+- Install the CLI using the [official instructions](https://github.com/microsoft/playwright-cli#installation).
+- Install optional agent skills using the upstream `playwright-cli install --skills` command, selecting the correct target for the active agent.
 
 ## Security and privacy
 
 Executes browser automation and can interact with authenticated websites. Browser sessions retain cookies/storage in memory during the session; the persistent option stores profile state on disk. Review target URLs, session handling, headed/dashboard exposure, and scripts before use.
 
-Atlas has not performed an independent code/security review. Review the exact release, tool schemas, requested scopes, and data flows before installation.
+Atlas has not performed an independent code/security review. Review the exact release, browser profile behavior, requested network destinations, and data flows before installation.
 
 ## Maintenance
 
