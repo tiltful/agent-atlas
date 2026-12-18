@@ -63,6 +63,18 @@ class ResolverTests(unittest.TestCase):
         inventory = json.loads((root / "examples" / "project-inventory.example.json").read_text(encoding="utf-8"))
         self.validate_contract("project-inventory.schema.json", inventory)
 
+    def test_example_inventory_runs_against_real_catalog_and_output_contract(self):
+        root = Path(__file__).resolve().parents[1]
+        inventory = json.loads((root / "examples" / "project-inventory.example.json").read_text(encoding="utf-8"))
+        entries = resolver.read_json(resolver.REGISTRY)
+        platforms = resolver.read_json(resolver.PLATFORMS)
+        capabilities = resolver.read_json(resolver.CAPABILITIES)
+        report = resolve_inventory(inventory, entries, platforms, capabilities)
+        self.validate_contract("resolution.schema.json", report)
+        freshness = build_freshness_report(entries, 90, date.today())
+        self.validate_contract("freshness-report.schema.json", freshness)
+        self.assertEqual(report["catalog_snapshot"]["registry_sha256"], registry_digest(entries))
+
     def test_capability_aliases_are_canonicalized(self):
         result = resolve_inventory(self.inventory(["backend", "database"], native=["backend"]), self.entries, self.platforms, self.capabilities)
         self.assertEqual(result["task"]["required_capabilities"], ["backend-development", "database-engineering"])
