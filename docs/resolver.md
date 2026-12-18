@@ -14,7 +14,7 @@ Start from [the inventory example](../examples/project-inventory.example.json). 
 - \`existing.native_capabilities\` lists capabilities already supplied by the host or project.
 - \`existing.installed_entries\` lists Atlas IDs already installed and confirmed by the operator.
 
-The inventory is an explicit statement from the operator or the agent after inspection. It is not a scanner result. Do not list a capability as present merely because a product might support it; verify the exact host surface and version first.
+The inventory is an explicit statement from the operator or the agent after inspection. It is not a scanner result. Do not list a capability as present merely because a product might support it; verify the exact host surface and version first. If a host surface is supplied, it must match a surface declared for that platform. Compatibility candidates are treated as unknown for a supplied surface or exact host version unless the catalog record explicitly lists that surface in `compatibility.<platform>.surfaces` and that exact version in `tested_versions`.
 
 ## Run
 
@@ -46,6 +46,9 @@ The resolver uses deterministic, explainable heuristic factors:
 | Each declared conflict with an installed entry | -100 |
 | Each declared overlap with an installed entry | -25 |
 | Unknown maintenance state | -2 |
+| Missing or unassessed permission/data-flow metadata | candidate is ineligible for human review |
+| Unscoped requested host surface or exact version | compatibility becomes unknown |
+| Explicitly incompatible host | candidate is blocked |
 
 These weights order candidates; they are not probabilities, quality scores, security grades, or proof of compatibility. Exact capability coverage dominates keyword similarity. The output shows each factor so a human can challenge the result.
 
@@ -68,7 +71,7 @@ After reviewing a resolution report, an operator can snapshot an explicit select
 
 This produces an **Atlas metadata lockfile**, not a package-manager lockfile. It records the selected catalog IDs, catalog-record digests, upstream URLs, the registry snapshot digest, known release labels, evidence, and review metadata. If the upstream does not expose an immutable version or commit, the pin remains null and \`reproducible_upstream_pin\` remains false.
 
-The lock command does not install anything and does not imply user approval to install. It refuses IDs that were not candidates in the supplied resolution report. Before any real installation, separately verify and pin the exact upstream artifact and use the host's supported installation mechanism.
+The lock command verifies that the catalog, platform matrix, and capability vocabulary have not changed since the resolution report was generated. If any resolver input has changed, regenerate the report before locking. The lock command does not install anything and does not imply user approval to install. It refuses IDs that were not candidates in the supplied resolution report. Before any real installation, separately verify and pin the exact upstream artifact and use the host's supported installation mechanism.
 
 ## Freshness report
 
