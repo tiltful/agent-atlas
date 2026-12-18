@@ -631,5 +631,169 @@
       "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
       "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/LICENSE"
     ]
+  },
+  {
+    "id": "claude-code",
+    "name": "Claude Code",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "coding-agents"
+    ],
+    "summary": "Anthropic coding agent with native skills, CLAUDE.md, subagents, MCP, hooks, and plugin packaging.",
+    "upstream": "https://code.claude.com/docs/en/overview",
+    "license": "Proprietary",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "claude-code",
+      "skills",
+      "subagents",
+      "mcp",
+      "hooks",
+      "plugins"
+    ],
+    "compatibility": {},
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review hooks, plugins, MCP servers, permissions, and scripts."
+    },
+    "evidence": [
+      "https://code.claude.com/docs/en/features-overview",
+      "https://code.claude.com/docs/en/skills",
+      "https://code.claude.com/docs/en/sub-agents",
+      "https://code.claude.com/docs/en/mcp",
+      "https://code.claude.com/docs/en/hooks-guide",
+      "https://code.claude.com/docs/en/plugins/overview"
+    ]
+  },
+  {
+    "id": "codex",
+    "name": "OpenAI Codex",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "coding-agents"
+    ],
+    "summary": "OpenAI coding agent with skills, AGENTS.md project instructions, MCP, custom subagents, and plugin packaging.",
+    "upstream": "https://developers.openai.com/codex/",
+    "license": "Proprietary",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "codex",
+      "skills",
+      "agents-md",
+      "subagents",
+      "mcp",
+      "plugins"
+    ],
+    "compatibility": {},
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Respect sandbox and approval settings; review plugin and MCP dependencies."
+    },
+    "evidence": [
+      "https://developers.openai.com/codex/",
+      "https://developers.openai.com/codex/skills",
+      "https://developers.openai.com/codex/mcp",
+      "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+      "https://developers.openai.com/plugins/build/plugins"
+    ]
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "ide-coding-agents"
+    ],
+    "summary": "AI-first code editor with skills, rules, subagents, MCP, hooks, and marketplace extensions.",
+    "upstream": "https://cursor.com/docs",
+    "license": "Proprietary",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "cursor",
+      "skills",
+      "rules",
+      "subagents",
+      "mcp",
+      "hooks"
+    ],
+    "compatibility": {},
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review MCP configuration, hook commands, workspace trust, and agent permissions."
+    },
+    "evidence": [
+      "https://cursor.com/changelog/2-4",
+      "https://cursor.com/blog/agent-best-practices",
+      "https://cursor.com/docs"
+    ]
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "coding-agents"
+    ],
+    "summary": "Open-source AI coding agent with skills, agents, MCP, plugins, and custom commands.",
+    "upstream": "https://opencode.ai/docs/",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "opencode",
+      "skills",
+      "agents",
+      "mcp",
+      "plugins"
+    ],
+    "compatibility": {},
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review plugins, MCP commands, scripts, and tool permissions."
+    },
+    "evidence": [
+      "https://opencode.ai/docs/",
+      "https://opencode.ai/docs/skills/",
+      "https://opencode.ai/docs/agents/",
+      "https://opencode.ai/docs/mcp/",
+      "https://opencode.ai/docs/plugins/"
+    ]
+  },
+  {
+    "id": "gemini-cli",
+    "name": "Gemini CLI",
+    "type": "agent",
+    "category": [
+      "agent-platforms",
+      "terminal-coding-agents"
+    ],
+    "summary": "Google's open-source terminal agent with extensions, skills, and MCP integration surfaces.",
+    "upstream": "https://geminicli.com/docs/",
+    "license": "Apache-2.0",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "gemini-cli",
+      "skills",
+      "extensions",
+      "mcp"
+    ],
+    "compatibility": {},
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review extension manifests, executable commands, MCP endpoints, and environment access."
+    },
+    "evidence": [
+      "https://geminicli.com/docs/",
+      "https://geminicli.com/docs/extensions/",
+      "https://github.com/google-gemini/gemini-cli"
+    ]
   }
 ]
