@@ -29,7 +29,7 @@ Cline's feature set is surface-dependent. The VS Code and JetBrains extensions, 
 
 ## Security notes
 
-Cline can execute shell commands, modify files, and call MCP servers. CLI auto-approval can run autonomously. SDK tool policies default unlisted tools to enabled and auto-approved, so set explicit policies for risky tools. Treat plugins and MCP servers as executable integrations.
+Cline can execute shell commands, modify files, and call MCP servers. Cline CLI documents auto-approval as enabled by default; SDK tool policies also default unlisted tools to enabled and auto-approved. Subagents do not receive MCP tools, but approving a spawn_agent call authorizes their subsequent tool calls and approval settings do not apply inside them. Set explicit policies for risky tools. Treat plugins and MCP servers as executable integrations.
 
 ## Evidence
 
