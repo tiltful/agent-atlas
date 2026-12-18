@@ -121,6 +121,7 @@ class ResolverTests(unittest.TestCase):
 
     def test_surface_and_exact_version_scope_are_required_when_supplied(self):
         entry = dict(self.entries[0])
+        entry["last_checked"] = "2026-12-18"
         entry["compatibility"] = {"codex": {
             "level": "native", "surfaces": ["CLI"], "tested_versions": ["1.0"]
         }}
@@ -131,8 +132,31 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(unscoped["candidate_class"], "research-lead-only")
         self.assertTrue(any("exact host version" in item for item in unscoped["cautions"]))
 
+    def test_stale_catalog_evidence_prevents_human_review_eligibility(self):
+        entry = dict(self.entries[0])
+        entry["last_checked"] = "2026-01-01"
+        result = assess_candidate(entry, "codex", {"backend-development"}, set(), date(2026, 12, 18))
+        self.assertEqual(result["candidate_class"], "research-lead-only")
+        self.assertTrue(any("days old" in item for item in result["cautions"]))
+
+    def test_stale_security_review_prevents_human_review_eligibility(self):
+        entry = dict(self.entries[0])
+        entry["last_checked"] = "2026-12-18"
+        entry["security"] = {
+            "review_status": "reviewed",
+            "reviewed_version": "1.0",
+            "reviewed_on": "2026-01-01",
+            "review_scope": "source review",
+            "permission_classes": [],
+            "data_flows": [],
+        }
+        result = assess_candidate(entry, "codex", {"backend-development"}, set(), date(2026, 12, 18))
+        self.assertEqual(result["candidate_class"], "research-lead-only")
+        self.assertIn("security_review_freshness", result["score_breakdown"])
+
     def test_security_review_without_permission_and_data_flow_inventory_is_not_eligible(self):
         entry = dict(self.entries[0])
+        entry["last_checked"] = "2026-12-18"
         entry["security"] = {
             "review_status": "reviewed",
             "reviewed_version": "1.0",
