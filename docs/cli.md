@@ -38,7 +38,7 @@ Inspect host platforms:
 
     python scripts/atlas.py platforms
     python scripts/atlas.py capabilities claude-code
-python scripts/atlas.py capabilities grok-build
+    python scripts/atlas.py capabilities grok-build
 
 Generate a review-only plan:
 
