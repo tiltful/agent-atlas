@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "registry" / "entries.json"
 PLATFORM_REGISTRY = ROOT / "platforms" / "capabilities.json"
 CAPABILITY_REGISTRY = ROOT / "registry" / "capabilities.json"
+AGENT_ROLE_REGISTRY = ROOT / "agents" / "roles.json"
+AGENT_TEAM_REGISTRY = ROOT / "agents" / "teams.json"
 COMPATIBLE_LEVELS = {"native", "adapter", "mcp", "manual"}
 
 
@@ -223,6 +225,89 @@ def command_recommend(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def command_teams(args: argparse.Namespace) -> int:
+    """Rank portable team patterns from task capability aliases."""
+    try:
+        vocabulary = load_capabilities()["capabilities"]
+        role_data = json.loads(AGENT_ROLE_REGISTRY.read_text(encoding="utf-8"))
+        team_data = json.loads(AGENT_TEAM_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"cannot load agent team registries: {exc}") from exc
+
+    query = args.task.casefold()
+    known = {item["id"] for item in vocabulary}
+    requested = set(args.capability or [])
+    unknown = sorted(requested - known)
+    if unknown:
+        print("Unknown capability ID(s): " + ", ".join(unknown), file=sys.stderr)
+        return 2
+    matched = requested | {
+        capability["id"]
+        for capability in vocabulary
+        if capability["id"].casefold() in query
+        or any(alias.casefold() in query for alias in capability.get("aliases", []))
+    }
+    if args.top < 1:
+        print("--top must be greater than zero.", file=sys.stderr)
+        return 2
+    if not matched:
+        result = {
+            "task": args.task,
+            "matched_capabilities": [],
+            "patterns": [],
+            "note": "No capability aliases matched. Rephrase the task or supply --capability explicitly.",
+        }
+        emit(result, args.json)
+        return 0
+
+    roles_by_id = {role["id"]: role for role in role_data["roles"]}
+    ranked = []
+    for pattern in team_data["patterns"]:
+        overlap = sorted(matched.intersection(pattern["match_capabilities"]))
+        if not overlap:
+            continue
+        required_roles = []
+        optional_roles = []
+        for assignment in pattern["roles"]:
+            role = roles_by_id[assignment["role"]]
+            summary = {
+                "id": role["id"],
+                "name": role["name"],
+                "phase": assignment["phase"],
+                "depends_on": assignment["depends_on"],
+                "purpose": role["purpose"],
+                "required": assignment["required"],
+            }
+            (required_roles if assignment["required"] else optional_roles).append(summary)
+        ranked.append({
+            "id": pattern["id"],
+            "name": pattern["name"],
+            "summary": pattern["summary"],
+            "score": len(overlap),
+            "matched_capabilities": overlap,
+            "coverage": round(len(overlap) / len(pattern["match_capabilities"]), 3),
+            "required_roles": required_roles,
+            "optional_roles": optional_roles,
+            "max_parallel_agents": pattern["max_parallel_agents"],
+            "notes": pattern["notes"],
+            "execution": "blueprint-only",
+            "host_subagent_support_verified": False,
+            "recommendation_note": "Task-to-team capability overlap is a retrieval hint, not proof of fit. Confirm host support and remove irrelevant optional roles before delegation.",
+        })
+    ranked.sort(key=lambda item: (-item["score"], -item["coverage"], item["id"]))
+    result = {
+        "format": "agent-atlas-team-recommendation",
+        "format_version": 1,
+        "task": args.task,
+        "matched_capabilities": sorted(matched),
+        "patterns": ranked[:args.top],
+        "execution": "plan-only",
+        "notice": "This command does not spawn agents, grant tools, or execute work.",
+    }
+    emit(result, args.json)
+    return 0
+
 def command_platforms(args: argparse.Namespace) -> int:
     data = load_platforms()
     platforms = data["platforms"]
@@ -384,6 +469,13 @@ def build_parser() -> argparse.ArgumentParser:
     recommend.add_argument("--allow-unknown-compatibility", action="store_true", help="Include candidates with unknown compatibility")
     recommend.add_argument("--json", action="store_true")
     recommend.set_defaults(func=command_recommend)
+
+    teams = subparsers.add_parser("teams", help="Recommend task-oriented specialist team patterns")
+    teams.add_argument("--task", required=True, help="Task description used to match capability aliases")
+    teams.add_argument("--capability", nargs="*", default=[], help="Explicit capability IDs to include in matching")
+    teams.add_argument("--top", type=int, default=5, help="Maximum number of team patterns to return")
+    teams.add_argument("--json", action="store_true")
+    teams.set_defaults(func=command_teams)
 
     platforms = subparsers.add_parser("platforms", help="List agent platforms and capability coverage")
     platforms.add_argument("--json", action="store_true")
