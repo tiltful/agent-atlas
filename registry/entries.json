@@ -356,5 +356,280 @@
       "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
       "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
     ]
+  },
+  {
+    "id": "pm-skills-marketplace",
+    "name": "PM Skills Marketplace",
+    "type": "extension",
+    "category": [
+      "product-management",
+      "product-discovery",
+      "market-research",
+      "product-strategy",
+      "growth"
+    ],
+    "summary": "Product-management skills, commands, and plugins covering discovery, strategy, market research, execution, analytics, marketing, growth, and go-to-market.",
+    "upstream": "https://github.com/phuryn/pm-skills",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "product-management",
+      "product-discovery",
+      "competitor-analysis",
+      "feature-prioritization",
+      "GTM"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Upstream documents plugin marketplace install."
+      },
+      "codex": {
+        "level": "native",
+        "notes": "Upstream documents plugin marketplace install; slash commands differ."
+      },
+      "gemini-cli": {
+        "level": "manual",
+        "notes": "Upstream documents copying skill folders; commands not included."
+      },
+      "opencode": {
+        "level": "manual",
+        "notes": "Upstream documents copying skill folders; commands not included."
+      },
+      "cursor": {
+        "level": "manual",
+        "notes": "Upstream documents copying skill folders; commands not included."
+      }
+    },
+    "install": {
+      "method": "plugin-marketplace-or-skill-copy",
+      "instructions": "https://github.com/phuryn/pm-skills"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review skill contents, templates, scripts, and external research flows; verify customer data handling."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Active repository with releases visible; exact version not recorded."
+    },
+    "evidence": [
+      "https://github.com/phuryn/pm-skills",
+      "https://github.com/phuryn/pm-skills/blob/main/LICENSE"
+    ]
+  },
+  {
+    "id": "marketingskills",
+    "name": "Marketing Skills for AI Agents",
+    "type": "skill",
+    "category": [
+      "marketing",
+      "customer-research",
+      "competitor-intelligence",
+      "growth",
+      "acquisition"
+    ],
+    "summary": "Marketing skills for customer research, competitor profiling, positioning, marketing ideas, SEO, conversion optimization, acquisition, retention, and growth engineering.",
+    "upstream": "https://github.com/coreyhaines31/marketingskills",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "competitor-profiling",
+      "customer-research",
+      "marketing-ideas",
+      "reverse-engineering",
+      "growth"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Explicitly listed by upstream."
+      },
+      "codex": {
+        "level": "native",
+        "notes": "Explicitly listed by upstream."
+      },
+      "cursor": {
+        "level": "native",
+        "notes": "Explicitly listed by upstream."
+      },
+      "windsurf": {
+        "level": "native",
+        "notes": "Explicitly listed by upstream."
+      },
+      "agent-skills-clients": {
+        "level": "adapter",
+        "notes": "Depends on Agent Skills implementation."
+      }
+    },
+    "install": {
+      "method": "upstream-cli-or-plugin",
+      "instructions": "https://github.com/coreyhaines31/marketingskills"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Optional integrations can access analytics, ads, CRM, social, and customer data; review each integration and scope credentials."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Upstream repository active; README lists 149 releases at inspection."
+    },
+    "evidence": [
+      "https://github.com/coreyhaines31/marketingskills",
+      "https://github.com/coreyhaines31/marketingskills/blob/main/LICENSE"
+    ]
+  },
+  {
+    "id": "competitive-analysis-templates",
+    "name": "Competitive Analysis Templates",
+    "type": "skill",
+    "category": [
+      "market-research",
+      "competitor-analysis",
+      "positioning"
+    ],
+    "summary": "Structured competitor deep-dive templates and competitive intelligence workflows using public information and customer feedback.",
+    "upstream": "https://github.com/slgoodrich/agents/tree/main/plugins/ai-pm-copilot/skills/competitive-analysis-templates",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "competitor-analysis",
+      "reviews",
+      "positioning",
+      "customer-feedback"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "unknown",
+        "notes": "Parent repository targets Claude Code; plugin manifest and installation not inspected."
+      },
+      "other-agents": {
+        "level": "unknown"
+      }
+    },
+    "install": {
+      "method": "inspect-parent-plugin",
+      "instructions": "https://github.com/slgoodrich/agents"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Review all prompts/templates and any browser or scraping dependencies."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not checked."
+    },
+    "evidence": [
+      "https://github.com/slgoodrich/agents",
+      "https://github.com/slgoodrich/agents/blob/main/plugins/ai-pm-copilot/skills/competitive-analysis-templates/SKILL.md"
+    ]
+  },
+  {
+    "id": "frontend-design",
+    "name": "Frontend Design",
+    "type": "skill",
+    "category": [
+      "frontend",
+      "ui-design",
+      "visual-design"
+    ],
+    "summary": "Anthropic skill for distinctive frontend interfaces with intentional visual direction, typography, color, layout, and motion.",
+    "upstream": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "frontend-design",
+      "ui",
+      "visual-identity",
+      "anti-generic"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Official Anthropic skill."
+      },
+      "agent-skills-clients": {
+        "level": "adapter",
+        "notes": "Verify client implementation and any dependencies."
+      }
+    },
+    "install": {
+      "method": "upstream-skill-folder",
+      "instructions": "https://github.com/anthropics/skills/tree/main/skills/frontend-design"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Inspect skill and referenced files before installation."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Upstream file history showed recent changes to avoid generic defaults."
+    },
+    "evidence": [
+      "https://github.com/anthropics/skills",
+      "https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md"
+    ]
+  },
+  {
+    "id": "ui-ux-pro-max",
+    "name": "UI UX Pro Max",
+    "type": "skill",
+    "category": [
+      "ui-design",
+      "design-systems",
+      "ux"
+    ],
+    "summary": "Design intelligence skill with searchable UI styles, palettes, typography pairings, and UX guidance for multiple platforms.",
+    "upstream": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "ui-ux",
+      "design-system",
+      "color-palettes",
+      "typography",
+      "mobile-design"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "notes": "Upstream documents Claude marketplace installation."
+      },
+      "other-agents": {
+        "level": "adapter",
+        "notes": "Upstream provides additional installer routes; verify exact target support."
+      }
+    },
+    "install": {
+      "method": "upstream-cli-or-marketplace",
+      "instructions": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    "security": {
+      "review_status": "not-reviewed",
+      "notes": "Contains supporting data and scripts; inspect installer and package provenance."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": null,
+      "notes": "Not checked."
+    },
+    "evidence": [
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/LICENSE"
+    ]
   }
 ]
