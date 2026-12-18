@@ -2,15 +2,14 @@
 
 This section documents host agents and their native extension surfaces. Keep platform features separate from third-party skills.
 
-Initial platforms to document:
-- Claude Code
-- OpenAI Codex
-- Cursor
-- OpenCode
-- Gemini CLI
-- GitHub Copilot
-- Windsurf
-- Cline and Roo Code
-- Aider, Goose, OpenHands, Kiro, Amp, Zed, Pi, Qwen Code, Kimi Code CLI, Mistral Vibe
+## Documented platforms
+- [Claude Code](claude-code.md) — skills, subagents, MCP, hooks, and plugins.
+- [OpenAI Codex](codex.md) — skills, AGENTS.md, MCP, subagents, and plugin packaging.
+- [Cursor](cursor.md) — skills, rules, subagents, MCP, and hooks.
+- [OpenCode](opencode.md) — skills, agents, MCP, plugins, and commands.
+- [Gemini CLI](gemini-cli.md) — skills, extensions, and MCP integration.
 
 See [the capability matrix](../../docs/agent-capability-matrix.md). A blank or unknown cell is intentional until supported by official documentation.
+
+## Next platforms to add
+GitHub Copilot, Windsurf, Cline, Roo Code, Aider, Goose, OpenHands, Kiro, Amp, Zed, Pi, Qwen Code, Kimi Code CLI, Mistral Vibe, Antigravity, and hosted autonomous agents.
