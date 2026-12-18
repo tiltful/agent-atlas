@@ -539,8 +539,9 @@
           ],
           "minimum_version": null,
           "evidence": [
-            "https://docs.grok.com/build/features/permissions",
-            "https://docs.grok.com/build/features/terminal"
+            "https://docs.grok.com/build/agents-window/agent/security/run-modes",
+            "https://docs.grok.com/build/agents-window/reference/permissions",
+            "https://docs.grok.com/build/overview"
           ]
         },
         "sdk_programmatic": {
@@ -552,8 +553,9 @@
           ],
           "minimum_version": null,
           "evidence": [
-            "https://cursor.com/changelog",
-            "https://docs.grok.com/build/agents-window/agent-sdk"
+            "https://docs.grok.com/build/agents-window/agent-sdk",
+            "https://docs.grok.com/build/agents-window/sdk/typescript",
+            "https://docs.grok.com/build/agents-window/sdk/python"
           ]
         },
         "configuration": {
