@@ -5,6 +5,7 @@
 - **ID:** `exa-mcp-server`
 - **Type:** integration
 - **Category:** research / web-search / mcp
+- **Capabilities:** `web-research`
 - **Status:** researching
 - **Upstream:** https://github.com/exa-labs/exa-mcp-server
 - **License:** NOASSERTION (not independently confirmed)
