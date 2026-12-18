@@ -4,16 +4,17 @@ The product goal is a portable repository that any AI agent can read and use as 
 
 ## Portable agent handoff
 
-- [x] Add a root-level agent entry point (`ATLAS.md`) with assess → verify → propose → approve → install → verify workflow.
+- [x] Add a root-level agent entry point (\`ATLAS.md\`) with assess → verify → propose → approve → install → verify workflow.
 - [x] Add a machine-readable repository manifest and schema.
-- [x] Add thin host-specific entry points for Gemini CLI, GitHub Copilot, and Aider while retaining shared instructions as the canonical source.
+- [x] Add thin host-specific entry points while retaining shared instructions as the canonical source.
 - [x] Document cross-agent project instruction files, scoped rules, skills, agents, prompts, hooks, MCP configuration, and memory.
 - [x] Separate consumer instructions from maintainer instructions.
 - [x] Define explicit consent, least-privilege, prompt-injection, and rollback requirements.
 - [x] Document the optional CLI; do not make it a prerequisite for using the knowledge base.
 - [x] Write a repeatable cross-agent portability acceptance-test specification.
-- [ ] Execute the handoff tests against multiple unrelated agent products and real project types.
-- [ ] Add concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
+- [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
+- [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
+- [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
 
 ## Knowledge quality and coverage
 
@@ -21,16 +22,17 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Define schemas and CI validation for the catalog, task-capability vocabulary, and platform registries.
 - [x] Add a controlled task-oriented capability vocabulary and map catalog entries to it.
 - [x] Use capability aliases in the optional CLI to improve task-to-candidate retrieval.
-- [x] Add optional structured inbound/outbound/local data-flow metadata and populate it for reviewed core integrations.
+- [x] Add optional structured inbound/outbound/local data-flow metadata.
+- [x] Define claim-scoped evidence classes, verification states, invalidation triggers, and security-review boundaries.
+- [x] Add a weekly date-based freshness report for catalog records and scoped security reviews.
+- [ ] Add source-aware freshness checks that compare upstream releases/commits and detect changed installation or permission behavior.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
-- [x] Add source-backed game-development and 3D skill families plus focused editor integrations for Blender, Godot, Unity, and Unreal, including version and security caveats.
+- [x] Add source-backed game-development and 3D skill families plus focused editor integrations for Blender, Godot, Unity, and Unreal.
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.
-- [x] Add a small federated source map so agents know where to search beyond Atlas without mirroring every marketplace.
-- [x] Add an initial game-development, 3D creation, and game-asset-pipeline discovery vocabulary and source-backed candidate families.
+- [x] Add a federated source map so agents know where to search beyond Atlas without mirroring every marketplace.
 - [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
 - [ ] Independently inspect high-value entries, install paths, and security surfaces.
-- [ ] Add freshness automation and stale-entry review reports.
-- [ ] Add provenance/pinning fields for exact package versions and commit digests.
+- [ ] Record immutable upstream artifact pins and reproducible provenance for installation candidates.
 
 ## Resolver and integration tooling (optional)
 
@@ -39,19 +41,19 @@ The portable protocol is the primary integration mechanism. CLI automation is a 
 - [x] Read-only catalog search and inspection.
 - [x] Transparent heuristic candidate ranking with explicit uncertainty filters.
 - [x] Review-only plans.
-- [ ] Improve candidate ranking with explainable multi-factor scoring and dependency/conflict resolution.
-- [ ] Add project inventory output and explicit gap reports against the task capability requirements.
-- [ ] Add lockfile generation for approved plans.
-- [ ] Consider platform-specific installer helpers only where safer and more reliable than native agent tools.
+- [x] Project inventory input and explicit gap reports against required task capabilities.
+- [x] Explainable multi-factor candidate scoring with visible cautions and confidence gates.
+- [x] Metadata-only lockfile generation for explicit selections, including catalog-record and registry digests.
+- [ ] Dependency/conflict graph and set-level candidate optimization.
+- [ ] Immutable upstream artifact lockfiles with checksums/provenance where upstream distribution supports them.
+- [ ] Consider platform-specific installer helpers only where safer and more reliable than native agent tools; installation must remain approval-gated.
 
 ## Release readiness
 
 - [x] Add code and curated-content licensing boundaries.
 - [x] Add security policy, issue templates, Dependabot, and cross-version CI.
+- [x] Define versioning, migration, contributor, review, support, and deprecation policies.
 - [ ] Publish a tagged release after all release gates are satisfied.
-- [x] Define versioning and migration policy in `docs/release-process.md`.
-- [x] Establish contributor/reviewer expectations in `CONTRIBUTING.md` and `docs/catalog-policy.md`.
-- [x] Document support lifecycle and deprecation policy in `docs/release-process.md`.
 
 ## Release readiness gate
 
@@ -59,19 +61,21 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 
 1. **Portable workflow tested:** run the handoff scenarios against at least three unrelated host products (including one general-purpose assistant and two coding-agent surfaces) and at least two real project types. Record product versions, surface, task, outcome, and limitations.
 2. **Platform claims scoped:** every positive capability claim has official feature-level evidence; exact product surfaces and minimum versions are recorded where known. Unspecified surfaces remain explicitly unknown.
-3. **Recommendation quality:** entries marked `researching` are never presented as verified install recommendations. Any item proposed for installation must be verified for the exact upstream version, license, installation route, permissions, data flows, and rollback.
-4. **Versioned security reviews:** every `reviewed` or `concerns-found` record names the exact reviewed version, date, and scope. Missing permission/data-flow metadata is treated as unassessed.
-5. **Freshness:** stale evidence is detected automatically and reviewed before a release; no outdated compatibility or version claim is silently presented as current.
+3. **Recommendation quality:** entries marked \`researching\` are never presented as verified install recommendations. Any item proposed for installation must be verified for the exact upstream version, license, installation route, permissions, data flows, and rollback.
+4. **Versioned security reviews:** every \`reviewed\` or \`concerns-found\` record names the exact reviewed version, date, and scope. Missing permission/data-flow metadata is treated as unassessed.
+5. **Freshness:** date-based reports are generated automatically, and stale records are reviewed before a release. Semantic evidence freshness still requires source inspection.
 6. **Approval and rollback:** acceptance tests confirm that no installer, credential grant, hook, service, or configuration write occurs before explicit approval, and that the proposed rollback is actionable.
 7. **Maintainer quality:** schema validation and tests pass across the supported Python matrix, and a tagged release documents versioning and migration policy.
 
 ### Current readiness snapshot (2026-12-18)
 
 - 52 catalog records, 39 task capabilities, and 10 host-platform records.
-- 2 catalog records are verified; 50 remain research leads and are excluded from default install recommendations.
-- Structured permission classes and data flows exist for a small set of high-value records; most catalog entries remain unassessed in those fields.
+- 2 catalog records are marked verified; 50 remain research leads and are excluded from default install recommendations.
+- Structured permission classes and data flows exist for a limited set of high-value records; most catalog entries remain unassessed in those fields.
+- The resolver now supports project inventory, native/installed capability coverage, explainable gap candidate ranking, and metadata-only selection snapshots.
+- A weekly workflow generates date-based catalog and security-review freshness reports. It does not yet verify semantic changes in upstream sources.
 - Cross-agent acceptance scenarios are documented, but have not yet been executed across multiple real host products.
-- Freshness automation, broad platform coverage, and a tagged release remain open.
+- Dependency/conflict optimization, immutable upstream pins, broad platform coverage, and a tagged release remain open.
 
 Do not describe the repository as fully release-ready until every gate above is complete. A passing CI run validates repository consistency; it does not prove that every host integration works in a live environment.
 
