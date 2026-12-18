@@ -207,6 +207,8 @@ def command_recommend(args: argparse.Namespace) -> int:
             "security_review": review,
             "matched_terms": matched,
             "matched_capabilities": capability_matches,
+            "permission_classes": entry.get("security", {}).get("permission_classes"),
+            "data_flows": entry.get("security", {}).get("data_flows"),
             "summary": summary,
             "upstream": entry.get("upstream"),
             "evidence": entry.get("evidence", []),
@@ -318,6 +320,8 @@ def build_plan(args: argparse.Namespace) -> dict[str, Any]:
                 "review_status": review_status,
                 "notes": security.get("notes"),
                 "permissions": security.get("permissions", []),
+                "permission_classes": security.get("permission_classes"),
+                "data_flows": security.get("data_flows"),
             },
             "evidence": entry.get("evidence", []),
         })
