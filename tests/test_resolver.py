@@ -75,6 +75,16 @@ class ResolverTests(unittest.TestCase):
         self.validate_contract("freshness-report.schema.json", freshness)
         self.assertEqual(report["catalog_snapshot"]["registry_sha256"], registry_digest(entries))
 
+    def test_inventory_schema_rejects_unknown_fields_and_duplicate_values(self):
+        inventory = self.inventory(["backend-development"])
+        inventory["project"]["unexpected"] = "not part of format v1"
+        with self.assertRaisesRegex(ValueError, "Additional properties are not allowed"):
+            resolve_inventory(inventory, self.entries, self.platforms, self.capabilities)
+
+        inventory = self.inventory(["backend-development", "backend-development"])
+        with self.assertRaisesRegex(ValueError, "non-unique elements"):
+            resolve_inventory(inventory, self.entries, self.platforms, self.capabilities)
+
     def test_capability_aliases_are_canonicalized(self):
         result = resolve_inventory(self.inventory(["backend", "database"], native=["backend"]), self.entries, self.platforms, self.capabilities)
         self.assertEqual(result["task"]["required_capabilities"], ["backend-development", "database-engineering"])
