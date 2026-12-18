@@ -5,6 +5,7 @@
 - **ID:** `skills-cli`
 - **Type:** tool
 - **Category:** Skills, instructions, and portability / Skill discovery and package managers
+- **Capabilities:** `skill-discovery`, `skill-portability`
 - **Status:** researching
 - **Upstream:** https://github.com/vercel-labs/skills
 - **License:** MIT
