@@ -140,6 +140,7 @@ class ResolverTests(unittest.TestCase):
         }}
         result = assess_candidate(entry, "codex", {"backend-development"}, set(), date(2026, 12, 18), "CLI", "1.0")
         self.assertEqual(result["candidate_class"], "eligible-for-human-review")
+        self.assertFalse(any("have not been assessed" in item for item in result["cautions"]))
         unscoped = assess_candidate(entry, "codex", {"backend-development"}, set(), date(2026, 12, 18), "IDE", "1.1")
         self.assertEqual(unscoped["compatibility"]["level"], "unknown")
         self.assertEqual(unscoped["candidate_class"], "research-lead-only")
