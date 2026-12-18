@@ -14,7 +14,7 @@ Grok Build is the current name for the former Cursor coding product. The adapter
 
 ## Project context
 
-- Shared instructions: root or nested `AGENTS.md` works across Agents Window and Terminal UI.
+- Shared instructions: root or nested `AGENTS.md` works across Agents Window and Terminal UI. The Terminal UI also reads `AGENT.md`, `CLAUDE.md`, and `CLAUDE.local.md` in the directory hierarchy.
 - Agents Window project rules: `.cursor/rules/*.mdc`, with frontmatter such as `description`, `globs`, and `alwaysApply`.
 - Terminal UI rules: `.grok/rules/*.md`; selected legacy `.cursor/rules/*.md` and `.claude/rules/*.md` files are also read there.
 - A plain `.md` in `.cursor/rules` is ignored by the Agents Window; an Agents Window `.mdc` is not read as a TUI rule.
