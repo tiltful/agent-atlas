@@ -23,9 +23,7 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Use capability aliases in the optional CLI to improve task-to-candidate retrieval.
 - [x] Add optional structured inbound/outbound/local data-flow metadata and populate it for reviewed core integrations.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
-- [x] Add initial source-backed game-development and 3D skill families plus Blender's official MCP integration.
-- [x] Add focused editor MCP integrations for Godot, Unity, and Unreal, including version, permission, and telemetry caveats.
-- [x] Catalog Epic's first-party Unreal MCP and Unreal Assistant integration from UE 5.9 documentation, preserving its experimental status and local-server security caveats.
+- [x] Add source-backed game-development and 3D skill families plus focused editor integrations for Blender, Godot, Unity, and Unreal, including version and security caveats.
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.
 - [x] Add a small federated source map so agents know where to search beyond Atlas without mirroring every marketplace.
 - [x] Add an initial game-development, 3D creation, and game-asset-pipeline discovery vocabulary and source-backed candidate families.
