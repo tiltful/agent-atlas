@@ -3,9 +3,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-
+from types import SimpleNamespace
 from datetime import date
 
+from scripts import resolve as resolver
 from scripts.resolve import assess_candidate, build_freshness_report, resolve_inventory
 
 
@@ -99,6 +100,63 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(report["summary"]["fresh"], 1)
         self.assertEqual(report["summary"]["stale"], 1)
         self.assertEqual(report["summary"]["unknown_or_invalid"], 1)
+
+    def test_metadata_lock_is_not_an_installation_lock(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry_path = root / "entries.json"
+            resolution_path = root / "resolution.json"
+            output_path = root / "atlas.lock.json"
+            entry = {
+                "id": "research-lead", "name": "Research Lead", "upstream": "https://example.test",
+                "status": "researching", "license": "NOASSERTION", "maintenance": {"latest_release": None},
+                "compatibility": {"codex": {"level": "unknown"}}, "security": {"review_status": "not-reviewed"},
+                "evidence": ["https://example.test/docs"],
+            }
+            report = {
+                "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
+                "existing": {"installed_entries": []},
+                "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
+            }
+            registry_path.write_text(json.dumps([entry]), encoding="utf-8")
+            resolution_path.write_text(json.dumps(report), encoding="utf-8")
+            original_registry = resolver.REGISTRY
+            resolver.REGISTRY = registry_path
+            try:
+                args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead"], output=str(output_path), force=False)
+                self.assertEqual(resolver.command_lock(args), 0)
+            finally:
+                resolver.REGISTRY = original_registry
+            lock = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(lock["format"], "agent-atlas-lock")
+            self.assertFalse(lock["entries"][0]["installable"])
+            self.assertIsNone(lock["entries"][0]["immutable_revision"])
+            self.assertFalse(lock["entries"][0]["reproducible_upstream_pin"])
+
+    def test_lock_rejects_unresolved_dependencies(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            registry_path = root / "entries.json"
+            resolution_path = root / "resolution.json"
+            entry = {
+                "id": "research-lead", "name": "Research Lead", "upstream": "https://example.test",
+                "status": "researching", "relationships": {"requires": ["native-skill"]},
+            }
+            report = {
+                "format": "agent-atlas-resolution", "host": {"id": "codex"}, "project": {"name": "demo"},
+                "existing": {"installed_entries": []},
+                "candidates": [{"id": "research-lead", "candidate_class": "research-lead-only"}],
+            }
+            registry_path.write_text(json.dumps([entry]), encoding="utf-8")
+            resolution_path.write_text(json.dumps(report), encoding="utf-8")
+            original_registry = resolver.REGISTRY
+            resolver.REGISTRY = registry_path
+            try:
+                args = SimpleNamespace(resolution=str(resolution_path), select=["research-lead"], output=str(root / "lock.json"), force=False)
+                with self.assertRaisesRegex(ValueError, "requires entries not installed or selected"):
+                    resolver.command_lock(args)
+            finally:
+                resolver.REGISTRY = original_registry
 
     def test_candidate_score_has_explainable_factors(self):
         result = assess_candidate(self.entries[1], "codex", {"database-engineering"}, {"database", "access"}, __import__("datetime").date(2099, 1, 1))
