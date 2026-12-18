@@ -1,8 +1,9 @@
 # Scripts
 
-- `atlas.py` — optional read-only CLI for listing, searching, inspecting, and generating review-only plans from the catalog. Task recommendations use the controlled capability vocabulary and heuristic aliases.
+- `atlas.py` — optional read-only CLI for listing, searching, inspecting, ranking, and generating review-only plans from the catalog.
+- `resolve.py` — project-aware capability gap analysis and explicit-selection metadata lockfiles. It does not install, execute, or configure third-party components.
 - `validate_registry.py` — validates the catalog, task capability vocabulary, and host-native platform capability registries, their schemas, evidence URLs, and repository consistency.
 
-See [the CLI guide](../docs/cli.md) for command examples and safety boundaries.
+See the [CLI guide](../docs/cli.md), [resolver guide](../docs/resolver.md), and [evidence model](../docs/evidence-and-verification.md).
 
-The CLI intentionally does not execute third-party installers. A real installer requires version pinning, dependency resolution, provenance checks, reversible changes, and explicit approval.
+All tooling is advisory and read-only with respect to third-party components. The metadata lockfile snapshots Atlas records; it is not a package-manager lockfile and does not pin or install upstream artifacts. A real installer requires immutable artifact pinning, dependency resolution, provenance checks, reversible changes, and explicit approval.
