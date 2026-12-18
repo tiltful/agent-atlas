@@ -27,7 +27,7 @@ Atlas is a portable knowledge base, not a required runtime or installer. The exe
 
 ## Project status
 
-The current release target is a safe discovery-and-planning MVP. The CLI is read-only: it does not install third-party code or modify agent configuration. See the [roadmap](docs/roadmap.md) for what is implemented and what remains.
+Atlas is a portable knowledge base and decision protocol; it does not require a dedicated service or installer. An AI agent can use its own host tools to perform approved integrations. The bundled CLI is optional and read-only: it searches the catalog and generates review plans, but does not install third-party code or modify agent configuration. See the [roadmap](docs/roadmap.md) for remaining work.
 
 ## Start here
 
@@ -82,6 +82,7 @@ The current release target is a safe discovery-and-planning MVP. The CLI is read
 - [Contribution guide](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Agent instructions](AGENTS.md)
+- [Cross-agent portability acceptance tests](docs/agent-acceptance-tests.md)
 
 ## Design principles
 
