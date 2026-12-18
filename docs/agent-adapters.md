@@ -12,7 +12,8 @@ The [adapter registry](../agents/adapters.json) records the current, source-back
 | OpenCode | Native custom agents | `.opencode/agents/*.md`; user-level `~/.config/opencode/agents/*.md` | Use current V2 fields and explicit permission rules; V1 frontmatter is deprecated. |
 | Gemini CLI | Native custom subagents | `.gemini/agents/*.md`; user-level `~/.gemini/agents/*.md` | Omitting `tools` inherits all parent tools; always emit an explicit allowlist. |
 | GitHub Copilot | Custom agent profiles | `.github/agents/*.agent.md` | Omitting `tools` enables all available tools; profile behavior varies by surface. |
-| Goose | Recipe-backed subagent instructions | YAML recipe; working directory or `GOOSE_RECIPE_PATH` | Explicit extension lists must include `summon` when delegation is required; approval mode can disable subagents. |
+| Grok Build | Native subagent definitions | Agents Window: `.cursor/agents/*.md`; Terminal UI: `.grok/agents/*.md` | Discovery paths, built-ins, and home-directory behavior differ between surfaces. |
+| Goose | Native custom-agent definitions | `.agents/agents/*.md`; user-level `~/.agents/agents/*.md` | Role files do not define a separate tool allowlist; recipes are a distinct workflow format. Subagent availability depends on delegation tools and permission mode. |
 | Cline | Runtime delegation | No persistent custom-subagent file format established | `spawn_agent` is available only in Cline CLI and Desktop; subagents do not receive MCP tools. |
 
 The full frontmatter fields, tool-access model, delegation scope, limitations, and canonical evidence URLs are in the machine-readable registry. Do not infer support for Codex, ChatGPT, Aider, or another host merely because it can read Markdown; add an adapter only after official documentation establishes the format and behavior.
