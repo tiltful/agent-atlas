@@ -25,6 +25,8 @@ AGENT_ROLE_SCHEMA = ROOT / "schemas" / "agent-roles.schema.json"
 AGENT_TEAM_REGISTRY = ROOT / "agents" / "teams.json"
 AGENT_TEAM_SCHEMA = ROOT / "schemas" / "agent-teams.schema.json"
 AGENT_TEAM_RECOMMENDATION_SCHEMA = ROOT / "schemas" / "agent-team-recommendation.schema.json"
+AGENT_ADAPTER_REGISTRY = ROOT / "agents" / "adapters.json"
+AGENT_ADAPTER_SCHEMA = ROOT / "schemas" / "agent-adapters.schema.json"
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
@@ -398,6 +400,49 @@ def validate_agent_team_registries() -> tuple[int, int]:
 
     return len(role_by_id), len(team_ids)
 
+
+def validate_agent_adapter_registry() -> int:
+    """Validate host adapter definitions against known platform IDs and evidence."""
+    schema = load_json(AGENT_ADAPTER_SCHEMA)
+    data = load_json(AGENT_ADAPTER_REGISTRY)
+    validator = validate_schema_document(schema, "schemas/agent-adapters.schema.json")
+    if not isinstance(data, dict):
+        fail("agents/adapters.json must contain a JSON object")
+        return 0
+    if validator is not None:
+        for error in validator.iter_errors(data):
+            location = ".".join(str(part) for part in error.absolute_path)
+            fail(f"agents/adapters.json{'.' + location if location else ''}: {error.message}")
+
+    platform_data = load_json(PLATFORM_REGISTRY)
+    known_platforms = {
+        item.get("id") for item in platform_data.get("platforms", [])
+        if isinstance(item, dict)
+    } if isinstance(platform_data, dict) else set()
+    adapters = data.get("adapters", [])
+    ids = [item.get("id") for item in adapters if isinstance(item, dict)]
+    if len(ids) != len(set(ids)):
+        fail("agents/adapters.json contains duplicate platform adapter IDs")
+    for adapter in adapters:
+        if not isinstance(adapter, dict):
+            continue
+        adapter_id = adapter.get("id")
+        if adapter_id not in known_platforms:
+            fail(f"agent adapter {adapter_id}: unknown platform ID")
+        for url in adapter.get("evidence", []):
+            if not valid_http_url(url):
+                fail(f"agent adapter {adapter_id}: invalid evidence URL {url}")
+        file_format = adapter.get("file_format")
+        if file_format == "runtime-delegation":
+            if adapter.get("project_location") is not None or adapter.get("file_pattern") is not None:
+                fail(f"agent adapter {adapter_id}: runtime-only adapter must not claim a persistent file location")
+        elif file_format in {"markdown-yaml-frontmatter", "yaml-recipe"}:
+            if not adapter.get("project_location") or not adapter.get("file_pattern"):
+                fail(f"agent adapter {adapter_id}: file-backed adapter requires a project location and file pattern")
+        if file_format == "markdown-yaml-frontmatter" and not adapter.get("frontmatter_fields"):
+            fail(f"agent adapter {adapter_id}: Markdown adapter requires documented frontmatter fields")
+    return len(ids)
+
 def validate_manifest() -> bool:
     schema = load_json(MANIFEST_SCHEMA)
     manifest = load_json(MANIFEST)
@@ -451,6 +496,7 @@ def main() -> int:
     entry_count = validate_entry_registry()
     platform_count, dimension_count = validate_platform_registry()
     role_count, team_count = validate_agent_team_registries()
+    adapter_count = validate_agent_adapter_registry()
     validate_manifest()
     if ERRORS:
         print("Agent Atlas validation failed:")
@@ -461,7 +507,7 @@ def main() -> int:
         print(f"WARNING: {warning}")
     print(
         f"Validated {entry_count} catalog entries, {platform_count} platforms "
-        f"across {dimension_count} capability dimensions, {role_count} agent roles, {team_count} team patterns, manifest references, schemas, and local catalog links."
+        f"across {dimension_count} capability dimensions, {role_count} agent roles, {team_count} team patterns, {adapter_count} host adapters, manifest references, schemas, and local catalog links."
     )
     return 0
 
