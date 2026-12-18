@@ -5,6 +5,7 @@
 - **ID:** `<stable-id>`
 - **Type:** skill | tool | agent | memory | extension | integration
 - **Category:** <taxonomy path>
+- **Capabilities:** <one or more IDs from registry/capabilities.json>
 - **Status:** discovered | researching | verified | deprecated | rejected
 - **Upstream:** <canonical URL>
 - **License:** <SPDX identifier or NOASSERTION>
