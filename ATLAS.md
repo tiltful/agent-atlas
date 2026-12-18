@@ -11,7 +11,7 @@ Atlas is a knowledge base, not a runtime or installer. Do not require its CLI or
 ## Workflow
 
 1. Understand the requested outcome, constraints, privacy requirements, budget, and authorization.
-2. Inspect relevant project instructions, manifests, architecture, existing tools, agent configuration, and test/deployment workflow. Do not expose secrets.
+2. Inventory root and nested project instructions, host-specific rules, skills, agent definitions, hooks, MCP configuration, prompts, manifests, architecture, and test/deployment workflow. Use [the project context discovery guide](docs/project-context-discovery.md) to distinguish always-on instructions from on-demand skills, memory, and executable configuration. Do not expose secrets.
 3. Identify the actual host product, surface, version, enabled tools, integrations, and native capabilities from runtime evidence.
 4. Translate the task into required outcomes. Use the capability vocabulary in registry/capabilities.json to discover relevant records; distinguish task capability from component type.
 5. Compare requirements with existing native and installed capabilities. Exclude duplicates and project-local solutions that already solve the need.
