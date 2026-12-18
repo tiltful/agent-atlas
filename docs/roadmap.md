@@ -24,6 +24,7 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Add optional structured inbound/outbound/local data-flow metadata and populate it for reviewed core integrations.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
 - [x] Add initial source-backed game-development and 3D skill families plus Blender's official MCP integration.
+- [x] Add a small federated source map so agents know where to search beyond Atlas without mirroring every marketplace.
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.
 - [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
 - [ ] Independently inspect high-value entries, install paths, and security surfaces.

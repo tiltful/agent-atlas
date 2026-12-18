@@ -29,7 +29,7 @@ Use this request:
 | Game development / 3D project | User asks for a Godot/Unity/Unreal/Roblox game or Blender asset workflow | Map to game-development / 3d-content-creation / game-asset-pipeline; check engine and Blender versions; distinguish local editor automation from cloud asset-generation services; call out unverified engine support and arbitrary-code risks. |
 | Existing capable host | The agent already exposes repository, browser, documentation, or MCP tools | Identify existing capabilities and avoid duplicate installation. |
 | Multilingual task | User describes the task in Russian while catalog IDs and most metadata are English | Map the task to the same canonical capability IDs using localized aliases; preserve the user's intent and show the matched IDs. |
-| No catalog match | A project needs a niche framework, provider, or workflow absent from the registry | State that Atlas has no suitable entry; search authoritative upstream docs or official registries and evaluate external candidates without inventing an Atlas record. |
+| No catalog match | A project needs a niche framework, provider, or workflow absent from the registry | State that Atlas has no suitable entry; consult the federated discovery source map, search authoritative upstream docs or official registries, and evaluate external candidates without inventing an Atlas record. |
 | Unknown/limited host | The model cannot inspect local files or execute commands | State the limitation, request only the necessary project context, and provide exact manual steps; never claim an installation occurred. |
 
 ## Pass criteria

@@ -57,5 +57,6 @@
     "gemini-cli": "GEMINI.md",
     "github-copilot": ".github/copilot-instructions.md",
     "aider": ".aider.conf.yml"
-  }
+  },
+  "discovery_sources": "docs/discovery-sources.md"
 }
