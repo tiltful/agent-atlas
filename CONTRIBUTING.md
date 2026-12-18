@@ -27,7 +27,7 @@ Every entry must include:
 
 Use [the entry template](catalog/_templates/entry.md).
 
-## Platform capability records\n\nHost-native features do not belong in the third-party component catalog. Update `platforms/capabilities.json` instead, using one record per platform and one independently assessed cell per capability dimension. Keep `docs/agent-capability-matrix.md` synchronized with the JSON source of truth. Every positive or negative claim must have direct official evidence. Use `unknown` when evidence is insufficient. Track parallel execution separately from Git worktree isolation, and distinguish project instructions from persistent memory.\n\n## Compatibility language
+## Compatibility language
 
 Use only these levels:
 
@@ -64,6 +64,6 @@ A security note is not a guarantee of safety. Follow [the security review model]
 - [ ] License is checked or marked unknown.
 - [ ] Security considerations and the review scope are documented.
 - [ ] Any compatibility claim has direct upstream evidence.
-- [ ] Both registry schemas and repository consistency checks pass.\n- [ ] Platform capability claims have official feature-level evidence.\n- [ ] The CLI and test suite pass.
+- [ ] The CLI and registry tests pass.
 - [ ] Markdown and registry data agree.
 - [ ] Last-checked date is current.
