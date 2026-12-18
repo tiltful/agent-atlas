@@ -24,6 +24,7 @@ AGENT_ROLE_REGISTRY = ROOT / "agents" / "roles.json"
 AGENT_ROLE_SCHEMA = ROOT / "schemas" / "agent-roles.schema.json"
 AGENT_TEAM_REGISTRY = ROOT / "agents" / "teams.json"
 AGENT_TEAM_SCHEMA = ROOT / "schemas" / "agent-teams.schema.json"
+AGENT_TEAM_RECOMMENDATION_SCHEMA = ROOT / "schemas" / "agent-team-recommendation.schema.json"
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
@@ -311,9 +312,11 @@ def validate_agent_team_registries() -> tuple[int, int]:
     role_schema = load_json(AGENT_ROLE_SCHEMA)
     role_data = load_json(AGENT_ROLE_REGISTRY)
     team_schema = load_json(AGENT_TEAM_SCHEMA)
+    recommendation_schema = load_json(AGENT_TEAM_RECOMMENDATION_SCHEMA)
     team_data = load_json(AGENT_TEAM_REGISTRY)
     role_validator = validate_schema_document(role_schema, "schemas/agent-roles.schema.json")
     team_validator = validate_schema_document(team_schema, "schemas/agent-teams.schema.json")
+    recommendation_validator = validate_schema_document(recommendation_schema, "schemas/agent-team-recommendation.schema.json")
 
     if not isinstance(role_data, dict) or not isinstance(team_data, dict):
         fail("agent role and team registries must contain JSON objects")
