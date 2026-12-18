@@ -1,0 +1,67 @@
+# Contributing to Agent Atlas
+
+Thank you for helping make the agent ecosystem easier to navigate.
+
+## Before adding an item
+
+- Find the canonical upstream repository or official documentation.
+- Search the catalog for duplicates and related alternatives.
+- Confirm that the item is a real, accessible project.
+- Check its license and whether redistribution is permitted.
+- Prefer maintained upstream projects; document inactivity when relevant.
+
+## Required entry information
+
+Every entry must include:
+
+- Canonical name and URL
+- Capability type and taxonomy category
+- Short, factual description
+- Use cases and non-use cases
+- Supported agents and integration method
+- Prerequisites and installation route
+- License, when identifiable
+- Security considerations
+- Evidence links and last-checked date
+- Catalog status
+
+Use [the entry template](catalog/_templates/entry.md).
+
+## Compatibility language
+
+Use only these levels:
+
+- **Native** — explicitly supported by the agent itself.
+- **Adapter** — works through a documented adapter or conversion layer.
+- **MCP** — connects through a compatible MCP client.
+- **Manual** — can be used after manual setup, but there is no maintained adapter.
+- **Unknown** — not verified.
+- **No** — known not to work.
+
+Do not mark an integration as Native merely because a format is technically readable.
+
+## Security review
+
+At minimum, inspect:
+
+- Install and update scripts
+- Shell or code execution
+- Filesystem access and scope
+- Network destinations and outbound requests
+- Environment variables and secret handling
+- Telemetry and data retention
+- Permission model and sandbox assumptions
+- Dependency provenance and release integrity
+
+A security note is not a guarantee of safety.
+
+## Pull request checklist
+
+- [ ] Canonical source is linked.
+- [ ] No duplicate entry exists.
+- [ ] Claims are supported by evidence.
+- [ ] Compatibility is accurately qualified.
+- [ ] License is checked or marked unknown.
+- [ ] Security considerations are documented.
+- [ ] Markdown and registry data agree.
+- [ ] Last-checked date is current.
