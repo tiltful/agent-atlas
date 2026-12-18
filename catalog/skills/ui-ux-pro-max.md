@@ -5,6 +5,7 @@
 - **ID:** `ui-ux-pro-max`
 - **Type:** skill
 - **Category:** Frontend, UI, and design engineering / Design systems and interface implementation
+- **Capabilities:** `ui-design`
 - **Status:** researching
 - **Upstream:** https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - **License:** MIT (declared by upstream)

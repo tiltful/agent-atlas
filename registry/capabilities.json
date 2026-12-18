@@ -1,0 +1,592 @@
+{
+  "format": "agent-atlas-capability-vocabulary",
+  "format_version": 1,
+  "updated_on": "2026-12-18",
+  "capabilities": [
+    {
+      "id": "agent-platform",
+      "name": "Agent platform",
+      "description": "A host AI agent or execution environment and its native extension surfaces.",
+      "aliases": [
+        "coding agent",
+        "agent host",
+        "agent platform",
+        "ai agent",
+        "cli agent",
+        "ide agent",
+        "кодовый агент",
+        "платформа агента",
+        "среда агента",
+        "ии агент"
+      ]
+    },
+    {
+      "id": "skill-discovery",
+      "name": "Skill discovery and installation",
+      "description": "Finding, evaluating, distributing, and installing reusable agent skills.",
+      "aliases": [
+        "find skills",
+        "discover skills",
+        "install skills",
+        "skill registry",
+        "skill marketplace",
+        "skill package manager",
+        "поиск навыков",
+        "найти навыки",
+        "каталог навыков",
+        "установка навыков",
+        "поиск скиллов"
+      ]
+    },
+    {
+      "id": "skill-portability",
+      "name": "Skill portability",
+      "description": "Making skill packages usable across multiple agent hosts with documented adapters or formats.",
+      "aliases": [
+        "portable skills",
+        "cross agent skills",
+        "skill format",
+        "skills compatibility",
+        "переносимость навыков",
+        "совместимость навыков",
+        "кроссплатформенные навыки"
+      ]
+    },
+    {
+      "id": "writing-editing",
+      "name": "Writing and editing",
+      "description": "Drafting, rewriting, proofreading, and adapting written content.",
+      "aliases": [
+        "writing",
+        "editing",
+        "proofreading",
+        "humanize text",
+        "natural writing",
+        "rewrite",
+        "написание текстов",
+        "редактирование текста",
+        "вычитка",
+        "улучшение текста"
+      ]
+    },
+    {
+      "id": "web-research",
+      "name": "Web research and search",
+      "description": "Searching the public web and collecting source-backed information.",
+      "aliases": [
+        "web search",
+        "internet research",
+        "online research",
+        "search the web",
+        "deep research",
+        "source research",
+        "поиск в интернете",
+        "веб поиск",
+        "исследование в интернете",
+        "поиск источников"
+      ]
+    },
+    {
+      "id": "data-extraction",
+      "name": "Web and document extraction",
+      "description": "Extracting structured or readable content from websites and documents.",
+      "aliases": [
+        "scraping",
+        "web scraping",
+        "crawl websites",
+        "content extraction",
+        "extract web pages",
+        "site mapping",
+        "парсинг сайтов",
+        "скрейпинг",
+        "извлечение данных",
+        "сбор данных с сайтов"
+      ]
+    },
+    {
+      "id": "competitive-intelligence",
+      "name": "Competitive intelligence",
+      "description": "Researching competitors, alternatives, positioning, and public product information.",
+      "aliases": [
+        "competitor analysis",
+        "competitive analysis",
+        "competitor research",
+        "market intelligence",
+        "competitive intelligence",
+        "анализ конкурентов",
+        "конкурентный анализ",
+        "исследование конкурентов",
+        "анализ рынка"
+      ]
+    },
+    {
+      "id": "customer-research",
+      "name": "Customer research",
+      "description": "Understanding customer needs, feedback, reviews, and audience segments.",
+      "aliases": [
+        "customer feedback",
+        "review mining",
+        "user research",
+        "customer interviews",
+        "customer insights",
+        "voice of customer",
+        "исследование пользователей",
+        "отзывы клиентов",
+        "анализ отзывов",
+        "обратная связь клиентов"
+      ]
+    },
+    {
+      "id": "product-discovery",
+      "name": "Product discovery",
+      "description": "Identifying user problems, opportunities, assumptions, and product hypotheses.",
+      "aliases": [
+        "product discovery",
+        "feature ideas",
+        "opportunity discovery",
+        "problem discovery",
+        "product opportunities",
+        "продуктовые гипотезы",
+        "поиск возможностей продукта",
+        "поиск проблем пользователей"
+      ]
+    },
+    {
+      "id": "product-strategy",
+      "name": "Product strategy and prioritization",
+      "description": "Shaping product direction, roadmaps, priorities, and go-to-market decisions.",
+      "aliases": [
+        "product strategy",
+        "prioritization",
+        "roadmap",
+        "go to market",
+        "gtm",
+        "product management",
+        "продуктовая стратегия",
+        "приоритизация",
+        "дорожная карта продукта"
+      ]
+    },
+    {
+      "id": "decision-support",
+      "name": "Decision support",
+      "description": "Structuring ambiguous decisions, trade-offs, and evidence-based choices.",
+      "aliases": [
+        "decision making",
+        "decision framework",
+        "make a decision",
+        "trade offs",
+        "decision support",
+        "помощь в принятии решений",
+        "анализ компромиссов"
+      ]
+    },
+    {
+      "id": "growth-marketing",
+      "name": "Growth and marketing",
+      "description": "Positioning, acquisition, conversion, retention, and growth experiments.",
+      "aliases": [
+        "growth",
+        "marketing",
+        "acquisition",
+        "conversion optimization",
+        "retention",
+        "positioning",
+        "маркетинг",
+        "привлечение пользователей",
+        "конверсия",
+        "удержание пользователей"
+      ]
+    },
+    {
+      "id": "ui-design",
+      "name": "UI and UX design",
+      "description": "Designing interfaces, visual systems, interaction patterns, and user experiences.",
+      "aliases": [
+        "ui design",
+        "ux design",
+        "visual design",
+        "design system",
+        "typography",
+        "color palette",
+        "interface design",
+        "дизайн интерфейсов",
+        "дизайн пользовательского интерфейса",
+        "дизайн ui",
+        "дизайн ux"
+      ]
+    },
+    {
+      "id": "frontend-engineering",
+      "name": "Frontend engineering",
+      "description": "Building and reviewing web and application interfaces and frontend code.",
+      "aliases": [
+        "frontend",
+        "front end",
+        "react",
+        "nextjs",
+        "web development",
+        "interface implementation",
+        "фронтенд",
+        "разработка интерфейса",
+        "веб разработка"
+      ]
+    },
+    {
+      "id": "web-performance",
+      "name": "Web performance",
+      "description": "Improving frontend runtime, loading, rendering, and application performance.",
+      "aliases": [
+        "web performance",
+        "react performance",
+        "nextjs performance",
+        "frontend performance",
+        "core web vitals",
+        "производительность сайта",
+        "оптимизация производительности",
+        "скорость сайта"
+      ]
+    },
+    {
+      "id": "backend-development",
+      "name": "Backend development",
+      "description": "Building backend services, APIs, integrations, and server-side application logic.",
+      "aliases": [
+        "backend",
+        "back end",
+        "api development",
+        "server side",
+        "service development",
+        "бэкенд",
+        "серверная разработка",
+        "разработка api"
+      ]
+    },
+    {
+      "id": "database-engineering",
+      "name": "Database engineering",
+      "description": "Designing, querying, migrating, securing, and operating databases and data stores.",
+      "aliases": [
+        "database",
+        "databases",
+        "postgres",
+        "postgresql",
+        "sql",
+        "redis",
+        "database schema",
+        "data modeling",
+        "row level security",
+        "база данных",
+        "базы данных",
+        "постгрес",
+        "миграции базы данных",
+        "моделирование данных"
+      ]
+    },
+    {
+      "id": "cloud-infrastructure",
+      "name": "Cloud and infrastructure",
+      "description": "Building, configuring, deploying, and operating cloud infrastructure and services.",
+      "aliases": [
+        "cloud",
+        "infrastructure",
+        "devops",
+        "deployment",
+        "serverless",
+        "kubernetes",
+        "aws",
+        "azure",
+        "облачная инфраструктура",
+        "девопс",
+        "деплой",
+        "развертывание инфраструктуры"
+      ]
+    },
+    {
+      "id": "cloudflare-development",
+      "name": "Cloudflare development",
+      "description": "Developing and operating applications on Cloudflare Workers and related products.",
+      "aliases": [
+        "cloudflare",
+        "workers",
+        "durable objects",
+        "agents sdk",
+        "wrangler",
+        "разработка на cloudflare",
+        "cloudflare workers"
+      ]
+    },
+    {
+      "id": "mobile-development",
+      "name": "Mobile development",
+      "description": "Building, testing, and shipping iOS and Android applications.",
+      "aliases": [
+        "mobile",
+        "react native",
+        "expo",
+        "ios",
+        "android",
+        "eas",
+        "мобильная разработка",
+        "разработка ios",
+        "разработка android"
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "Observability and incident investigation",
+      "description": "Investigating errors, logs, traces, performance, and production behavior.",
+      "aliases": [
+        "observability",
+        "monitoring",
+        "sentry",
+        "traces",
+        "logs",
+        "error tracking",
+        "incident response",
+        "наблюдаемость",
+        "мониторинг",
+        "трейсы",
+        "логи",
+        "отслеживание ошибок"
+      ]
+    },
+    {
+      "id": "github-automation",
+      "name": "GitHub and repository workflows",
+      "description": "Working with repositories, issues, pull requests, code review, and Actions.",
+      "aliases": [
+        "github",
+        "pull requests",
+        "pull request",
+        "issues",
+        "github actions",
+        "repository automation",
+        "git workflows",
+        "автоматизация github",
+        "пулл реквест",
+        "пулл реквесты",
+        "автоматизация github actions"
+      ]
+    },
+    {
+      "id": "documentation-retrieval",
+      "name": "Current technical documentation",
+      "description": "Retrieving version-aware library, framework, and API documentation.",
+      "aliases": [
+        "documentation",
+        "docs lookup",
+        "api reference",
+        "library documentation",
+        "framework docs",
+        "current docs",
+        "поиск документации",
+        "актуальная документация",
+        "документация библиотек",
+        "справка по api"
+      ]
+    },
+    {
+      "id": "browser-automation",
+      "name": "Browser automation",
+      "description": "Controlling browsers for research, application interaction, and UI workflows.",
+      "aliases": [
+        "browser automation",
+        "automate browser",
+        "browser control",
+        "web automation",
+        "playwright",
+        "автоматизация браузера",
+        "управление браузером"
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "Testing and quality assurance",
+      "description": "Running automated tests, browser tests, and quality checks.",
+      "aliases": [
+        "testing",
+        "qa",
+        "test automation",
+        "browser testing",
+        "e2e tests",
+        "end to end testing",
+        "тестирование",
+        "автоматические тесты",
+        "e2e тесты",
+        "контроль качества"
+      ]
+    },
+    {
+      "id": "code-quality",
+      "name": "Code quality and review",
+      "description": "Reviewing code, refactoring, maintainability, and engineering practices.",
+      "aliases": [
+        "code review",
+        "refactoring",
+        "code quality",
+        "maintainability",
+        "engineering practices",
+        "качество кода",
+        "ревью кода",
+        "проверка кода",
+        "рефакторинг"
+      ]
+    },
+    {
+      "id": "security-review",
+      "name": "Security review",
+      "description": "Threat modeling, vulnerability analysis, and defensive security assessment.",
+      "aliases": [
+        "security audit",
+        "security review",
+        "threat modeling",
+        "vulnerability analysis",
+        "appsec",
+        "smart contract audit",
+        "аудит безопасности",
+        "проверка безопасности",
+        "моделирование угроз",
+        "поиск уязвимостей"
+      ]
+    },
+    {
+      "id": "secure-coding",
+      "name": "Secure coding",
+      "description": "Applying secure implementation practices and identifying insecure code patterns.",
+      "aliases": [
+        "secure coding",
+        "application security",
+        "security fixes",
+        "secure development",
+        "безопасная разработка",
+        "безопасное программирование"
+      ]
+    },
+    {
+      "id": "agent-memory",
+      "name": "Agent memory",
+      "description": "Persisting and retrieving useful context across sessions or tasks.",
+      "aliases": [
+        "agent memory",
+        "persistent memory",
+        "session memory",
+        "long term memory",
+        "conversation memory",
+        "память агента",
+        "долговременная память",
+        "память между сессиями"
+      ]
+    },
+    {
+      "id": "knowledge-graphs",
+      "name": "Knowledge graphs and Graph RAG",
+      "description": "Representing and querying connected, temporal, or graph-based knowledge.",
+      "aliases": [
+        "knowledge graph",
+        "knowledge graphs",
+        "graph rag",
+        "temporal graph",
+        "graph database",
+        "граф знаний",
+        "граф знаний rag",
+        "временной граф знаний"
+      ]
+    },
+    {
+      "id": "mcp-discovery",
+      "name": "MCP discovery and distribution",
+      "description": "Discovering MCP servers and inspecting their identity and package metadata.",
+      "aliases": [
+        "mcp registry",
+        "find mcp servers",
+        "discover mcp",
+        "model context protocol",
+        "mcp server discovery",
+        "поиск mcp серверов",
+        "реестр mcp",
+        "каталог mcp серверов"
+      ]
+    },
+    {
+      "id": "workflow-automation",
+      "name": "Workflow automation",
+      "description": "Automating repeatable multi-step tasks and integrating external systems.",
+      "aliases": [
+        "workflow automation",
+        "automate workflows",
+        "agent workflows",
+        "task automation",
+        "автоматизация процессов",
+        "автоматизация рабочих процессов",
+        "автоматизация задач"
+      ]
+    },
+    {
+      "id": "document-automation",
+      "name": "Document generation",
+      "description": "Creating and manipulating office documents and structured deliverables.",
+      "aliases": [
+        "document generation",
+        "pdf generation",
+        "docx",
+        "spreadsheets",
+        "presentations",
+        "office documents",
+        "генерация документов",
+        "создание pdf",
+        "генерация docx",
+        "создание презентаций"
+      ]
+    },
+    {
+      "id": "video-production",
+      "name": "Video and multimedia production",
+      "description": "Generating, editing, and rendering video and other multimedia assets.",
+      "aliases": [
+        "video editing",
+        "video generation",
+        "video production",
+        "motion graphics",
+        "multimedia",
+        "ffmpeg",
+        "монтаж видео",
+        "генерация видео",
+        "видеопроизводство"
+      ]
+    },
+    {
+      "id": "ai-ml-development",
+      "name": "AI and machine-learning development",
+      "description": "Working with models, datasets, training, inference, and evaluation workflows.",
+      "aliases": [
+        "machine learning",
+        "ai ml",
+        "hugging face",
+        "models",
+        "datasets",
+        "model training",
+        "model evaluation",
+        "машинное обучение",
+        "разработка ии",
+        "обучение моделей",
+        "работа с датасетами"
+      ]
+    },
+    {
+      "id": "data-science",
+      "name": "Data science and analytics",
+      "description": "Analyzing datasets, statistics, and model or business metrics.",
+      "aliases": [
+        "data science",
+        "data analysis",
+        "analytics",
+        "statistics",
+        "dataset analysis",
+        "анализ данных",
+        "аналитика данных",
+        "статистика"
+      ]
+    }
+  ]
+}

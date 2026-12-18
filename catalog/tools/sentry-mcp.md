@@ -5,6 +5,7 @@
 - **ID:** `sentry-mcp`
 - **Type:** integration
 - **Category:** observability / debugging / mcp
+- **Capabilities:** `observability`
 - **Status:** researching
 - **Upstream:** https://github.com/getsentry/toolkit
 - **License:** NOASSERTION (not independently confirmed)

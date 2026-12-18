@@ -5,6 +5,7 @@
 - **ID:** `humanizer`
 - **Type:** skill
 - **Category:** Writing, documents, and communication / Humanization and natural writing
+- **Capabilities:** `writing-editing`
 - **Status:** researching
 - **Upstream:** https://github.com/blader/humanizer
 - **License:** NOASSERTION (verify from upstream license files before recommendation)

@@ -15,7 +15,7 @@ Thank you for helping make the agent ecosystem easier to navigate.
 Every entry must include:
 
 - Canonical name and URL
-- Capability type and taxonomy category
+- Capability type, taxonomy category, and one or more task-oriented capability IDs from `registry/capabilities.json`
 - Short, factual description
 - Use cases and non-use cases
 - Supported agents and integration method
@@ -72,6 +72,7 @@ A security note is not a guarantee of safety. Follow [the security review model]
 
 - [ ] Canonical source is linked.
 - [ ] No duplicate entry exists.
+- [ ] Capability IDs accurately describe outcomes the item provides and exist in the controlled vocabulary.
 - [ ] Claims are supported by evidence.
 - [ ] Compatibility is accurately qualified.
 - [ ] License is checked or marked unknown.

@@ -2,6 +2,7 @@
 
 - **ID:** `wshobson-agent-plugins`
 - **Type:** Extension collection
+- **Capabilities:** `skill-discovery`, `workflow-automation`, `code-quality`, `testing`, `security-review`
 - **Status:** Researching
 - **Upstream:** https://github.com/wshobson/agents
 - **License:** MIT

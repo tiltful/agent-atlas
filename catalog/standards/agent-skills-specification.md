@@ -5,6 +5,7 @@
 - **ID:** `agent-skills-specification`
 - **Type:** integration
 - **Category:** Skills, instructions, and portability / Skill formats and standards
+- **Capabilities:** `skill-portability`
 - **Status:** verified
 - **Upstream:** https://agentskills.io/specification
 - **License:** Apache-2.0 (upstream specification repository)

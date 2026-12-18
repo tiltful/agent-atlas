@@ -5,6 +5,7 @@
 - **ID:** `perplexity-mcp`
 - **Type:** integration
 - **Category:** Research, data, and analytics / Web search and deep research
+- **Capabilities:** `web-research`
 - **Status:** researching
 - **Upstream:** https://github.com/perplexityai/modelcontextprotocol
 - **License:** NOASSERTION (verify upstream license)

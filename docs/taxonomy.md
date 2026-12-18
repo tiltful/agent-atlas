@@ -1,6 +1,8 @@
-# Capability taxonomy
+# Catalog taxonomy
 
 This taxonomy is intentionally broad. Add subcategories as real catalog entries justify them.
+
+Taxonomy categories organize the ecosystem; they are not the task resolver. Each registry entry also carries one or more controlled, task-oriented IDs from [the capability vocabulary](../registry/capabilities.json). A category says where an item belongs; a capability says what outcome it may help deliver. Keep the two concepts separate.
 
 ## 1. Agent foundations and orchestration
 - Agent frameworks and runtimes

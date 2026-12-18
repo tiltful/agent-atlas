@@ -5,6 +5,7 @@
 - **ID:** `marketingskills`
 - **Type:** skill
 - **Category:** Product, business, and operations / Marketing and growth
+- **Capabilities:** `customer-research`, `competitive-intelligence`, `growth-marketing`
 - **Status:** researching
 - **Upstream:** https://github.com/coreyhaines31/marketingskills
 - **License:** MIT (declared by upstream)

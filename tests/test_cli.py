@@ -36,6 +36,29 @@ class AtlasCliTests(unittest.TestCase):
         self.assertTrue(any(item["id"] == "cloudflare-agent-skills" for item in data))
         self.assertTrue(all("matched_terms" in item for item in data))
 
+    def test_search_matches_capability_ids(self):
+        result = run_cli("search", "database-engineering", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(any(item["id"] == "supabase-agent-skills" for item in json.loads(result.stdout)))
+
+    def test_recommend_maps_task_language_to_capabilities(self):
+        result = run_cli(
+            "recommend", "--agent", "claude-code", "--task", "Postgres schema and database migration",
+            "--include-researching", "--allow-unknown-compatibility", "--json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertTrue(any("database-engineering" in item["matched_capabilities"] for item in data))
+
+    def test_recommend_maps_russian_task_language_to_capabilities(self):
+        result = run_cli(
+            "recommend", "--agent", "claude-code", "--task", "Нужны миграции базы данных PostgreSQL",
+            "--include-researching", "--allow-unknown-compatibility", "--json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertTrue(any("database-engineering" in item["matched_capabilities"] for item in data))
+
     def test_recommend_excludes_unverified_by_default(self):
         result = run_cli("recommend", "--agent", "claude-code", "--task", "Cloudflare Workers", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)

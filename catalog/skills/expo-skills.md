@@ -5,6 +5,7 @@
 - **ID:** `expo-skills`
 - **Type:** skill
 - **Category:** mobile-development / software-engineering / frontend
+- **Capabilities:** `mobile-development`, `frontend-engineering`
 - **Status:** researching
 - **Upstream:** https://github.com/expo/skills
 - **License:** NOASSERTION (not independently confirmed)

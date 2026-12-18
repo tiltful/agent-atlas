@@ -5,6 +5,7 @@
 - **ID:** `supabase-agent-skills`
 - **Type:** skill
 - **Category:** software-engineering / backend / databases
+- **Capabilities:** `database-engineering`, `backend-development`
 - **Status:** researching
 - **Upstream:** https://github.com/supabase/agent-skills
 - **License:** NOASSERTION (not independently confirmed)

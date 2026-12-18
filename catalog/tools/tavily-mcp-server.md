@@ -5,6 +5,7 @@
 - **ID:** `tavily-mcp-server`
 - **Type:** integration
 - **Category:** research / web-search / mcp
+- **Capabilities:** `web-research`, `data-extraction`
 - **Status:** researching
 - **Upstream:** https://github.com/tavily-ai/tavily-mcp
 - **License:** NOASSERTION (not independently confirmed)

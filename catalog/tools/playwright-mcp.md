@@ -5,6 +5,7 @@
 - **ID:** `playwright-mcp`
 - **Type:** integration
 - **Category:** browser-automation / testing / mcp
+- **Capabilities:** `browser-automation`, `testing`
 - **Status:** researching
 - **Upstream:** https://github.com/microsoft/playwright-mcp
 - **License:** NOASSERTION (not independently confirmed)

@@ -5,6 +5,7 @@
 - **ID:** `playwright-cli`
 - **Type:** tool
 - **Category:** browser-automation / testing / software-engineering
+- **Capabilities:** `browser-automation`, `testing`
 - **Status:** researching
 - **Upstream:** https://github.com/microsoft/playwright-cli
 - **License:** NOASSERTION (not independently confirmed)

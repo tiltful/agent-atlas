@@ -5,6 +5,7 @@
 - **ID:** `opencode`
 - **Type:** agent
 - **Category:** Agent platforms / Coding agents
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://opencode.ai/docs/
 - **License:** See upstream repository and distribution terms

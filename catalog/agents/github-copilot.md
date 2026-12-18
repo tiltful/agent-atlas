@@ -3,6 +3,7 @@
 - **ID:** `github-copilot`
 - **Type:** agent
 - **Category:** Agent platforms / Coding agents
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://docs.github.com/en/copilot/
 - **License:** Proprietary

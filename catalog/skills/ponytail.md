@@ -5,6 +5,7 @@
 - **ID:** `ponytail`
 - **Type:** skill
 - **Category:** Software engineering / Architecture and system design
+- **Capabilities:** `code-quality`
 - **Status:** researching
 - **Upstream:** https://github.com/DietrichGebert/ponytail
 - **License:** NOASSERTION (verify upstream license)

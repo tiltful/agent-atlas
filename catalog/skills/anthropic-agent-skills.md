@@ -2,6 +2,7 @@
 
 - **ID:** `anthropic-agent-skills`
 - **Type:** Skill collection
+- **Capabilities:** `document-automation`, `ui-design`, `frontend-engineering`
 - **Status:** Researching
 - **Upstream:** https://github.com/anthropics/skills
 - **License:** NOASSERTION (check each subdirectory)

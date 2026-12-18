@@ -5,6 +5,7 @@
 - **ID:** `gemini-cli`
 - **Type:** agent
 - **Category:** Agent platforms / Terminal coding agents
+- **Capabilities:** `agent-platform`
 - **Status:** researching
 - **Upstream:** https://geminicli.com/docs/
 - **License:** Apache-2.0 for the open-source CLI; verify bundled components individually

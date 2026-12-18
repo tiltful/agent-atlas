@@ -5,6 +5,7 @@
 - **ID:** `github-mcp-server`
 - **Type:** integration
 - **Category:** developer-tools / version-control / mcp
+- **Capabilities:** `github-automation`, `workflow-automation`
 - **Status:** researching
 - **Upstream:** https://github.com/github/github-mcp-server
 - **License:** NOASSERTION (not independently confirmed)

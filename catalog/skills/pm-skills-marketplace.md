@@ -5,6 +5,7 @@
 - **ID:** `pm-skills-marketplace`
 - **Type:** extension
 - **Category:** Product, business, and operations / Product management and planning
+- **Capabilities:** `product-discovery`, `product-strategy`, `growth-marketing`
 - **Status:** researching
 - **Upstream:** https://github.com/phuryn/pm-skills
 - **License:** MIT (declared by upstream)

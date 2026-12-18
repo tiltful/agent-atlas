@@ -5,6 +5,7 @@
 - **ID:** `claude-mem`
 - **Type:** memory
 - **Category:** Memory and knowledge systems / Persistent agent memory
+- **Capabilities:** `agent-memory`
 - **Status:** researching
 - **Upstream:** https://github.com/thedotmack/claude-mem
 - **License:** NOASSERTION (verify upstream license)

@@ -2,6 +2,7 @@
 
 - **ID:** `tech-leads-agent-skills`
 - **Type:** Skill registry and installer
+- **Capabilities:** `security-review`, `secure-coding`, `code-quality`, `testing`
 - **Status:** Researching
 - **Upstream:** https://github.com/tech-leads-club/agent-skills
 - **License:** NOASSERTION

@@ -22,6 +22,22 @@ class RegistryTests(unittest.TestCase):
         errors = [error for entry in entries for error in validator.iter_errors(entry)]
         self.assertEqual(errors, [])
 
+    def test_capability_vocabulary_matches_schema(self):
+        vocabulary = load_json("registry/capabilities.json")
+        schema = load_json("registry/capabilities.schema.json")
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(vocabulary)), [])
+        ids = [item["id"] for item in vocabulary["capabilities"]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_every_catalog_entry_has_known_capabilities(self):
+        entries = load_json("registry/entries.json")
+        vocabulary = load_json("registry/capabilities.json")
+        known = {item["id"] for item in vocabulary["capabilities"]}
+        for entry in entries:
+            self.assertTrue(entry["capabilities"], entry["id"])
+            self.assertTrue(set(entry["capabilities"]).issubset(known), entry["id"])
+
     def test_platform_registry_matches_schema(self):
         schema = load_json("platforms/schema.json")
         registry = load_json("platforms/capabilities.json")
@@ -54,7 +70,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(list(validator.iter_errors(manifest)), [])
         references = [
             manifest["entrypoint"], manifest["instructions"], manifest["protocol"],
-            *manifest["catalog"].values(), *manifest["platforms"].values(),
+            *manifest["catalog"].values(), *manifest["capabilities"].values(), *manifest["platforms"].values(),
             *manifest["policy"].values(), manifest["adapters"], manifest["profiles"],
             manifest["records"]["platform_capability_dimensions"],
         ]

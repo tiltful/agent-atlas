@@ -5,6 +5,7 @@
 - **ID:** `huggingface-skills`
 - **Type:** skill
 - **Category:** ai-ml / machine-learning / data-science
+- **Capabilities:** `ai-ml-development`, `data-science`
 - **Status:** researching
 - **Upstream:** https://github.com/huggingface/skills
 - **License:** NOASSERTION (not independently confirmed)

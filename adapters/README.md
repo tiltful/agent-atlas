@@ -1,17 +1,9 @@
 # Agent adapters
 
-Adapters describe how a portable capability is represented, installed, configured, and validated for a specific agent.
+Adapters capture only the differences that matter when integrating a portable capability with a particular host. They are not separate catalogs and do not imply that every upstream component works on every platform.
 
-Each adapter should document:
-- Official agent documentation and supported versions
-- Native file formats and directory conventions
-- Skill / instruction discovery behavior
-- MCP, plugins, hooks, commands, and subagent support
-- Permissions, sandboxing, and approval behavior
-- Installation and removal procedures
-- Any conversion or portability limitations
+## Platform guides
 
-## Available adapters
 - [Claude Code](claude-code/README.md)
 - [OpenAI Codex](codex/README.md)
 - [Cursor](cursor/README.md)
@@ -19,4 +11,20 @@ Each adapter should document:
 - [Gemini CLI](gemini-cli/README.md)
 - [GitHub Copilot](github-copilot/README.md)
 
-Do not claim a feature exists until it is supported by official documentation for the relevant version.
+## Shared integration procedure
+
+For the exact product surface and installed version:
+
+1. Confirm official support and feature availability for that surface (CLI, IDE, desktop, cloud, SDK).
+2. Confirm discovery paths, required metadata, and scope (project or user).
+3. Inspect skill files, plugin manifests, scripts, hook commands, MCP transports, and dependencies.
+4. Review filesystem, process, network, credential, and data permissions; preserve existing sandbox and approval settings.
+5. Apply only the approved changes, preview diffs, and record exact versions or commits.
+6. Verify that the host discovers the capability and run a harmless task-specific smoke test.
+7. Document removal and any residual configuration or data.
+
+## Evidence rules
+
+Use official, feature-specific documentation. A file path in a guide is a documented convention, not proof that every feature or metadata field works on every version. If the surface, version, or behavior is unclear, record it as unknown and verify it before making changes.
+
+Do not duplicate this checklist in each platform guide. Keep platform pages focused on actual paths, format differences, feature-specific caveats, and authoritative links.

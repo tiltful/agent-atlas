@@ -5,6 +5,7 @@
 - **ID:** `graphiti`
 - **Type:** memory
 - **Category:** Memory and knowledge systems / Temporal knowledge graphs
+- **Capabilities:** `agent-memory`, `knowledge-graphs`
 - **Status:** researching
 - **Upstream:** https://github.com/getzep/graphiti
 - **License:** NOASSERTION (verify upstream license)

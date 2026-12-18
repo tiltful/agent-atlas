@@ -13,6 +13,7 @@
     "instructions",
     "protocol",
     "catalog",
+    "capabilities",
     "platforms",
     "policy",
     "adapters",
@@ -161,6 +162,22 @@
         "untrusted_content_policy": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data",
+        "schema"
+      ],
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
         }
       }
     }

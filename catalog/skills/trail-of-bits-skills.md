@@ -5,6 +5,7 @@
 - **ID:** `trail-of-bits-skills`
 - **Type:** skill
 - **Category:** security / software-engineering / smart-contracts
+- **Capabilities:** `security-review`, `secure-coding`, `testing`
 - **Status:** researching
 - **Upstream:** https://github.com/trailofbits/skills
 - **License:** NOASSERTION (not independently confirmed)

@@ -14,6 +14,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "registry" / "entries.json"
 PLATFORM_REGISTRY = ROOT / "platforms" / "capabilities.json"
+CAPABILITY_REGISTRY = ROOT / "registry" / "capabilities.json"
 COMPATIBLE_LEVELS = {"native", "adapter", "mcp", "manual"}
 
 
@@ -34,6 +35,16 @@ def load_platforms() -> dict[str, Any]:
         raise RuntimeError(f"cannot load platform capabilities: {exc}") from exc
     if not isinstance(data, dict) or not isinstance(data.get("platforms"), list):
         raise RuntimeError("platform capability registry must contain a platforms array")
+    return data
+
+
+def load_capabilities() -> dict[str, Any]:
+    try:
+        data = json.loads(CAPABILITY_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"cannot load capability vocabulary: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("capabilities"), list):
+        raise RuntimeError("capability vocabulary must contain a capabilities array")
     return data
 
 
@@ -70,7 +81,7 @@ def command_search(args: argparse.Namespace) -> int:
     for entry in entries:
         searchable = " ".join([
             entry.get("id", ""), entry.get("name", ""), entry.get("summary", ""),
-            " ".join(entry.get("tags", [])), " ".join(entry.get("category", [])),
+            " ".join(entry.get("tags", [])), " ".join(entry.get("category", [])), " ".join(entry.get("capabilities", [])),
         ]).casefold()
         if query not in searchable:
             continue
@@ -100,12 +111,22 @@ def command_recommend(args: argparse.Namespace) -> int:
     entries = load_entries()
     query_text = " ".join([args.task, *(args.stack or [])])
     tokens = {
-        token for token in re.findall(r"[a-z0-9][a-z0-9+#.-]{1,}", query_text.casefold())
-        if token not in {"the", "and", "for", "with", "from", "into", "using", "need", "want"}
+        token for token in re.findall(r"[^\W_][\w+#.-]{1,}", query_text.casefold(), flags=re.UNICODE)
+        if token not in {
+            "the", "and", "for", "with", "from", "into", "using", "need", "want",
+            "для", "это", "как", "при", "над", "или", "что", "мой", "мне", "нужно", "хочу",
+        }
     }
     if not tokens:
         print("Task description must contain searchable terms.", file=sys.stderr)
         return 2
+
+    capability_records = load_capabilities()["capabilities"]
+    matched_capability_ids = {
+        capability["id"]
+        for capability in capability_records
+        if any(alias.casefold() in query_text.casefold() for alias in capability.get("aliases", []))
+    }
 
     ranked: list[dict[str, Any]] = []
     for entry in entries:
@@ -130,9 +151,11 @@ def command_recommend(args: argparse.Namespace) -> int:
             "summary": summary.casefold(),
             "tags": " ".join(tags).casefold(),
             "category": " ".join(categories).casefold(),
+            "capabilities": " ".join(entry.get("capabilities", [])).casefold(),
         }
         matched = sorted(token for token in tokens if any(token in value for value in fields.values()))
-        if not matched:
+        capability_matches = sorted(matched_capability_ids.intersection(entry.get("capabilities", [])))
+        if not matched and not capability_matches:
             continue
 
         score = 0
@@ -145,6 +168,7 @@ def command_recommend(args: argparse.Namespace) -> int:
                 score += 2
             if token in fields["summary"]:
                 score += 1
+        score += 4 * len(capability_matches)
         score += {"native": 5, "adapter": 4, "mcp": 3, "manual": 2, "unknown": 0}.get(level, 0)
         if status == "verified":
             score += 2
@@ -164,10 +188,11 @@ def command_recommend(args: argparse.Namespace) -> int:
             "compatibility": {"level": level, "notes": compatibility.get("notes") if compatibility else None},
             "security_review": review,
             "matched_terms": matched,
+            "matched_capabilities": capability_matches,
             "summary": summary,
             "upstream": entry.get("upstream"),
             "evidence": entry.get("evidence", []),
-            "recommendation_note": "Heuristic keyword match only; review evidence, compatibility, security, and upstream before selection.",
+            "recommendation_note": "Heuristic keyword and capability-alias match only; this is not a compatibility or quality verdict. Review evidence, security, and upstream before selection.",
         })
 
     ranked.sort(key=lambda item: (-item["score"], item["id"]))

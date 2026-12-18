@@ -2,6 +2,7 @@
 
 - **ID:** `openmontage`
 - **Type:** Agentic media-production tool
+- **Capabilities:** `video-production`
 - **Status:** Researching
 - **Upstream:** https://github.com/OpenMontageInc/OpenMontage
 - **License:** AGPL-3.0
