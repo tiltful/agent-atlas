@@ -3157,5 +3157,194 @@
       "game-development",
       "game-asset-pipeline"
     ]
+  },
+  {
+    "id": "godot-ai-mcp",
+    "name": "Godot AI MCP",
+    "type": "integration",
+    "category": [
+      "game-development",
+      "godot",
+      "editor-automation",
+      "mcp"
+    ],
+    "summary": "Godot editor plugin and authenticated local MCP bridge that lets compatible agents inspect and modify scenes, scripts, nodes, signals, project settings, and running game sessions.",
+    "upstream": "https://github.com/hi-godot/godot-ai",
+    "license": "MIT",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "godot",
+      "game-development",
+      "mcp",
+      "editor-automation",
+      "gdscript",
+      "csharp",
+      "scene-editing",
+      "game-testing"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "Upstream documents Claude Code, Codex, Cursor, and other MCP clients; Pi requires an MCP extension. Verify the client-specific transport and configuration. Remote clients do not connect directly to the local bridge without an explicit secure tunnel/forwarding setup.",
+        "evidence": [
+          "https://github.com/hi-godot/godot-ai",
+          "https://github.com/hi-godot/godot-ai/blob/main/docs/client-configuration.md"
+        ]
+      }
+    },
+    "install": {
+      "method": "godot-asset-library-or-signed-github-release",
+      "instructions": "https://github.com/hi-godot/godot-ai#quick-start",
+      "prerequisites": [
+        "Godot 4.7 or later in the 4.x series",
+        "uv installed for the Python MCP server",
+        "An MCP-capable client",
+        "Install the editor add-on from the Godot Asset Library or the signed GitHub release v4.6.2; enable it in Project Settings → Plugins"
+      ]
+    },
+    "security": {
+      "review_status": "concerns-found",
+      "notes": "The agent client can run project code in the Godot editor with the user's account permissions. Telemetry is enabled by default and sends pseudonymous installation ID, tool/resource usage, timing, errors, platform/version, and hashed session IDs to the maintainers' collector; the docs state that source code, scene contents, file paths, editor logs, console output, email, IP address, and account fields are excluded. Opt out in the editor or with GODOT_AI_DISABLE_TELEMETRY=true. The v4.6.2 updater verifies the release signature and every file. Atlas performed a documentation-only triage; no source audit or execution was performed.",
+      "reviewed_version": "v4.6.2",
+      "reviewed_on": "2026-12-18",
+      "review_scope": "Documentation-only review of the signed v4.6.2 release, install instructions, architecture, security model, and telemetry documentation; no source audit or execution was performed.",
+      "permissions": [
+        "Reads and modifies the active Godot project, scenes, scripts, project settings, assets, and editor state",
+        "Executes project code and editor automation with the Godot process user's permissions",
+        "Runs a local Python MCP server and bridge; local HTTP and WebSocket connections use separate rotating credentials",
+        "Sends opt-out-capable pseudonymous telemetry to the maintainers' collector; no source code or scene contents are documented as collected"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "network-egress",
+        "external-data-transfer",
+        "desktop-control"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "MCP tool requests/responses, project paths, scene/script data, editor state, and game-session results",
+          "recipient": "Local Godot AI attach bridge, authenticated Python server, and Godot editor plugin over stdio/loopback HTTP/WebSocket",
+          "purpose": "Expose the active Godot editor and project to the connected AI client",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Random installation UUID, tool/resource names, success counts and latency histograms, failed-call/resource records, error categories, platform/version, and hashed session identifier",
+          "recipient": "Godot AI maintainers' telemetry collector (exact URL not disclosed in reviewed documentation)",
+          "purpose": "Pseudonymous usage, performance, and failure telemetry; source code, scene contents, file paths, editor logs, console output, email, IP, and account fields are documented as excluded",
+          "optional": true
+        }
+      ]
+    },
+    "maintenance": {
+      "latest_release": "v4.6.2",
+      "last_meaningful_update": "2026-12-15",
+      "archived": false,
+      "notes": "Release v4.6.2 published 2026-12-15; tag commit a41fa126cc115ce23837bbf26101751bc0d6924a is shown by GitHub as signed and verified. Release asset godot-ai-plugin.zip has published SHA-256 7108bfe9ccddd841b9f5c63e0b035fa39e9717f4e0c61e65c3c2be60bc3df284. Requires Godot 4.7+."
+    },
+    "evidence": [
+      "https://github.com/hi-godot/godot-ai",
+      "https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2",
+      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/plugin-architecture.md",
+      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/client-configuration.md",
+      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/TELEMETRY.md",
+      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/releasing.md",
+      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/LICENSE"
+    ],
+    "capabilities": [
+      "game-development"
+    ]
+  },
+  {
+    "id": "unity-mcp",
+    "name": "Unity MCP",
+    "type": "integration",
+    "category": [
+      "game-development",
+      "unity",
+      "editor-automation",
+      "mcp"
+    ],
+    "summary": "Unity-maintained MCP bridge and local relay that expose Unity Editor tools for scene management, asset operations, script editing, console access, and custom editor automation.",
+    "upstream": "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html",
+    "license": "NOASSERTION",
+    "status": "researching",
+    "last_checked": "2026-12-18",
+    "tags": [
+      "unity",
+      "game-development",
+      "mcp",
+      "editor-automation",
+      "scene-management",
+      "asset-management",
+      "script-editing"
+    ],
+    "compatibility": {
+      "mcp-compatible-clients": {
+        "level": "mcp",
+        "notes": "Official setup documents Claude Code, Cursor, Windsurf, and other MCP clients through a local stdio relay. Exact client support and platform-specific relay paths must be checked for the target OS and client.",
+        "evidence": [
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-get-started.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html"
+        ]
+      }
+    },
+    "install": {
+      "method": "official-unity-ai-assistant-package-and-local-relay",
+      "instructions": "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-get-started.html",
+      "prerequisites": [
+        "Unity 6 (6000.0) or later",
+        "Install com.unity.ai.assistant through Unity Package Manager",
+        "Run the Unity Editor; it starts the local MCP bridge and installs a platform-specific relay under ~/.unity/relay/ or the Windows user profile",
+        "An MCP-compatible client configured to launch the relay with --mcp"
+      ]
+    },
+    "security": {
+      "review_status": "concerns-found",
+      "notes": "Direct MCP client connections require approval in Unity Project Settings and are remembered. However, AI Gateway connections are automatically approved, and the Unity MCP configuration exposes an Auto-approve in Batch Mode setting that approves all incoming MCP connections while Unity runs in batch mode. Review connected clients and enabled tools; do not enable broad batch-mode auto-approval for untrusted environments. Unity troubleshooting docs also document editor freezes/crashes for get_components on some UI components. Atlas performed a documentation-only review; no package/source audit or execution was performed.",
+      "reviewed_version": "Unity 6 (6000.0+) with AI Assistant package documentation track 2.9",
+      "reviewed_on": "2026-12-18",
+      "review_scope": "Documentation-only review of Unity's official MCP overview, setup, settings reference, and troubleshooting documentation; exact package build not resolved or installed, and no source audit or execution was performed.",
+      "permissions": [
+        "Reads and modifies Unity scenes, assets, scripts, project data, and console output through editor tools",
+        "Exposes built-in and custom MCP tools registered by the Unity Editor",
+        "Runs a local relay process and communicates with the editor over local IPC (named pipes on Windows, Unix sockets on macOS/Linux)",
+        "Direct client connections require approval; AI Gateway and optional batch-mode auto-approval have different trust behavior"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "desktop-control"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "MCP tool arguments/results, scene and asset data, script edits, and console output",
+          "recipient": "Local Unity MCP relay and Unity Editor bridge over stdio and local IPC",
+          "purpose": "Expose Unity Editor capabilities to an approved AI client",
+          "optional": false
+        }
+      ]
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": null,
+      "archived": false,
+      "notes": "Official Unity documentation is currently published under the AI Assistant package documentation track 2.9. The exact installed package version and stable/preview status must be resolved from Unity Package Manager before use."
+    },
+    "evidence": [
+      "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html",
+      "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-get-started.html",
+      "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/reference/unity-mcp-reference.html",
+      "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/troubleshoot/unity-mcp-troubleshooting.html"
+    ],
+    "capabilities": [
+      "game-development"
+    ]
   }
 ]
