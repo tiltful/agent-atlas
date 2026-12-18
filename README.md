@@ -18,10 +18,15 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 | Need | Start with |
 | --- | --- |
 | Find and install cross-agent skills | [Skills CLI](catalog/tools/skills-cli.md) |
+| Browse broad coding-agent plugin collections | [wshobson/agents](catalog/skills/wshobson-agent-plugins.md) |
+| Cloudflare Workers, Agents SDK, and Durable Objects | [Cloudflare Skills](catalog/skills/cloudflare-agent-skills.md) |
 | Research competitors, customer reviews, feature gaps, and growth ideas | [Marketing Skills](catalog/skills/marketingskills.md) |
 | Product discovery, strategy, prioritization, and PRDs | [PM Skills Marketplace](catalog/skills/pm-skills-marketplace.md) |
+| Make a difficult product decision | [Mind the Product skills](catalog/skills/mindtheproduct-skills.md) |
+| Create videos with an agentic media pipeline | [OpenMontage](catalog/tools/openmontage.md) |
+| Find MCP servers from the primary registry | [Official MCP Registry](catalog/tools/official-mcp-registry.md) |
+| Threat-model a repository and review web security | [Tech Leads Club skills](catalog/skills/tech-leads-agent-skills.md) |
 | Follow a repeatable product opportunity research process | [Product opportunity research workflow](docs/product-opportunity-research.md) |
-| Structured competitor deep dives | [Competitive Analysis Templates](catalog/skills/competitive-analysis-templates.md) |
 | Build distinctive interfaces | [Frontend Design](catalog/skills/frontend-design.md) |
 | Explore design systems, palettes, and UI styles | [UI UX Pro Max](catalog/skills/ui-ux-pro-max.md) |
 | Persistent and graph-based agent memory | [Memory catalog](catalog/memory/README.md) |
@@ -32,10 +37,10 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 | Catalog | What it covers |
 | --- | --- |
 | [Skills](catalog/skills/README.md) | Reusable instructions, procedures, domain expertise, and workflows |
-| [Tools & MCP](catalog/tools/README.md) | External capabilities, APIs, CLIs, and integrations |
+| [Tools & MCP](catalog/tools/README.md) | External capabilities, APIs, CLIs, registries, and integrations |
 | [Agents](catalog/agents/README.md) | Coding agents and their native extension surfaces |
 | [Memory](catalog/memory/README.md) | Persistent memory, knowledge bases, Graph RAG, temporal graphs |
-| [Profiles](profiles/README.md) | Curated capability sets for roles, stacks, and tasks |
+| [Profiles](profiles/README.md) | Curated bundles for common roles, stacks, and tasks |
 | [Adapters](adapters/README.md) | Agent-specific installation and configuration guidance |
 
 ## Design principles
@@ -59,7 +64,18 @@ Agent Atlas is not another giant bundle of instructions. It is a discovery and c
 
 ## Catalog status
 
-Entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+The registry currently contains **24 entries**. Entries use explicit evidence states: `discovered`, `researching`, `verified`, `deprecated`, or `rejected`. A listing is not an endorsement. See [the catalog policy](docs/catalog-policy.md).
+
+## Validation
+
+Install the development dependency and validate the registry:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python scripts/validate_registry.py
+```
+
+GitHub Actions runs the same checks on pushes and pull requests. Structural validation does not replace upstream verification, runtime tests, or a scoped security review.
 
 ## Contributing
 
