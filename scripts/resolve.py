@@ -396,7 +396,7 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
             candidate["candidate_class"] = "blocked-by-missing-dependencies"
             candidate["cautions"].append("required entries are not installed or present as candidates: " + ", ".join(missing_dependencies))
         if conflicts_with_candidates:
-            candidate["cautions"].append("mutually exclusive with other candidates: " + ", ".join(conflicts_with_candidates))
+            candidate["cautions"].append("cannot be selected together with these candidates: " + ", ".join(conflicts_with_candidates))
         if required_candidates:
             candidate["cautions"].append("requires selecting these candidate entries too: " + ", ".join(required_candidates))
         if overlaps:
@@ -404,6 +404,12 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
             candidate["score"] -= 25 * len(overlaps)
             candidate["cautions"].append("overlaps with already-installed entries: " + ", ".join(overlaps))
     candidates.sort(key=lambda item: (-item["score"], item["id"]))
+    selection_constraints = sorted({
+        tuple(sorted((candidate["id"], conflicting_id)))
+        for candidate in candidates
+        for conflicting_id in candidate["conflicts_with_candidates"]
+        if conflicting_id in candidate_ids
+    })
     return {
         "format": "agent-atlas-resolution",
         "format_version": 1,
@@ -424,6 +430,10 @@ def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], 
             "gaps": gaps,
         },
         "candidates": candidates,
+        "selection_constraints": [
+            {"type": "mutually-exclusive", "entries": list(pair)}
+            for pair in selection_constraints
+        ],
         "decision": (
             "no-additions-needed" if not gaps
             else "research-required" if any(

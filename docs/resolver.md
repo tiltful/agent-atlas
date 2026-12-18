@@ -76,6 +76,8 @@ After reviewing a resolution report, an operator can snapshot an explicit select
 
 This produces an **Atlas metadata lockfile**, not a package-manager lockfile. It records the selected catalog IDs, catalog-record digests, upstream URLs, digests of the catalog, platform matrix, and capability vocabulary, known release labels, evidence, and review metadata. If the upstream does not expose an immutable version or commit, the pin remains null and \`reproducible_upstream_pin\` remains false.
 
+Pairwise candidate conflicts are also emitted as structured `selection_constraints`. A conflict means the alternatives cannot be selected together; it does not make either candidate unusable on its own. The metadata lock command independently rejects a selection that contains both sides of a conflict.
+
 The lock command verifies that the catalog, platform matrix, and capability vocabulary have not changed since the resolution report was generated. If any resolver input has changed, regenerate the report before locking. The lock command does not install anything and does not imply user approval to install. It refuses IDs that were not candidates in the supplied resolution report. Before any real installation, separately verify and pin the exact upstream artifact and use the host's supported installation mechanism.
 
 ## Freshness report

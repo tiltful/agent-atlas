@@ -15,6 +15,7 @@
     "existing",
     "coverage",
     "candidates",
+    "selection_constraints",
     "decision",
     "safety"
   ],
@@ -161,6 +162,24 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/candidate"
+      }
+    },
+    "selection_constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "entries"],
+        "properties": {
+          "type": {"const": "mutually-exclusive"},
+          "entries": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {"type": "string"}
+          }
+        }
       }
     },
     "decision": {
