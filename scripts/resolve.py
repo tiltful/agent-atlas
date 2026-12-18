@@ -14,7 +14,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "registry" / "entries.json"
@@ -461,9 +461,16 @@ def command_resolve(args: argparse.Namespace) -> int:
 
 def command_lock(args: argparse.Namespace) -> int:
     report = read_json(Path(args.resolution).expanduser())
-    if report.get("format") != "agent-atlas-resolution":
-        raise ValueError("input is not an Agent Atlas resolution report")
+    schema = read_json(ROOT / "schemas" / "resolution.schema.json")
+    report_errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(report))
+    if report_errors:
+        first = report_errors[0]
+        location = ".".join(str(part) for part in first.absolute_path) or "resolution"
+        raise ValueError(f"invalid resolution report at {location}: {first.message}")
+
     entries = read_json(REGISTRY)
+    platforms_data = read_json(PLATFORMS)
+    capabilities_data = read_json(CAPABILITIES)
     by_id = {entry["id"]: entry for entry in entries}
     selected_ids = list(dict.fromkeys(args.select))
     if not selected_ids:
@@ -473,20 +480,36 @@ def command_lock(args: argparse.Namespace) -> int:
         raise ValueError("unknown catalog IDs: " + ", ".join(unknown))
     current_snapshot = {
         "registry_sha256": registry_digest(entries),
-        "platforms_sha256": registry_digest(read_json(PLATFORMS)),
-        "capabilities_sha256": registry_digest(read_json(CAPABILITIES)),
+        "platforms_sha256": registry_digest(platforms_data),
+        "capabilities_sha256": registry_digest(capabilities_data),
     }
     expected_snapshot = report.get("catalog_snapshot") or {}
     if any(expected_snapshot.get(key) != value for key, value in current_snapshot.items()):
         raise ValueError("resolution report is missing a valid Atlas snapshot digest or catalog/platform/capability metadata has changed; regenerate the report")
-    candidate_map = {item["id"]: item for item in report.get("candidates", [])}
-    installed_ids = set(report.get("existing", {}).get("installed_entries", []))
+
+    # Rebuild the inventory and rerun discovery; never trust copied candidate classifications.
+    host = {"id": report["host"]["id"]}
+    for field in ("version", "surface"):
+        if report["host"].get(field) is not None:
+            host[field] = report["host"][field]
+    inventory = {
+        "format": "agent-atlas-project-inventory",
+        "format_version": 1,
+        "project": report["project"],
+        "host": host,
+        "task": {"description": report["task"]["description"], "required_capabilities": report["task"]["required_capabilities"]},
+        "existing": {"native_capabilities": report["existing"]["native_capabilities"], "installed_entries": report["existing"]["installed_entries"]},
+    }
+    fresh_report = resolve_inventory(inventory, entries, platforms_data, capabilities_data)
+    original_candidate_ids = {item["id"] for item in report["candidates"]}
+    candidate_map = {item["id"]: item for item in fresh_report["candidates"]}
+    installed_ids = set(fresh_report["existing"]["installed_entries"])
     selected_set = set(selected_ids)
     warnings: list[str] = []
     locked = []
     for entry_id in selected_ids:
         entry = by_id[entry_id]
-        if entry_id not in candidate_map:
+        if entry_id not in original_candidate_ids or entry_id not in candidate_map:
             raise ValueError(f"{entry_id} was not a candidate in the supplied resolution report")
         if candidate_map[entry_id].get("candidate_class") in {
             "blocked-by-known-conflict", "blocked-by-missing-dependencies", "blocked-by-incompatible-host"
@@ -494,8 +517,10 @@ def command_lock(args: argparse.Namespace) -> int:
             raise ValueError(f"{entry_id} is blocked by known conflicts or missing dependencies")
         relationships = entry.get("relationships") or {}
         missing = sorted(set(relationships.get("requires", [])) - installed_ids - selected_set)
-        conflicts = sorted(set(relationships.get("conflicts", [])) & (installed_ids | selected_set))
-        overlaps = sorted(set(relationships.get("overlaps", [])) & (installed_ids | selected_set))
+        selected_or_installed = installed_ids | selected_set
+        conflicts = sorted((set(relationships.get("conflicts", [])) & selected_or_installed) | {other_id for other_id in selected_or_installed if entry_id in ((by_id.get(other_id, {}).get("relationships") or {}).get("conflicts", []))})
+        conflicts = [conflict_id for conflict_id in conflicts if conflict_id != entry_id]
+        overlaps = sorted(set(relationships.get("overlaps", [])) & selected_or_installed)
         if missing:
             raise ValueError(f"{entry_id} requires entries not installed or selected: {', '.join(missing)}")
         if conflicts:
