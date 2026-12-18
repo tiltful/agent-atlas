@@ -5,6 +5,7 @@
 - **ID:** `sentry-skills`
 - **Type:** skill
 - **Category:** software-engineering / security / observability
+- **Capabilities:** `observability`, `code-quality`
 - **Status:** researching
 - **Upstream:** https://github.com/getsentry/skills
 - **License:** NOASSERTION (not independently confirmed)
