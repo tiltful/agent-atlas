@@ -20,6 +20,10 @@ CAPABILITY_REGISTRY = ROOT / "registry" / "capabilities.json"
 CAPABILITY_SCHEMA = ROOT / "registry" / "capabilities.schema.json"
 MANIFEST = ROOT / "atlas.manifest.json"
 MANIFEST_SCHEMA = ROOT / "atlas.schema.json"
+AGENT_ROLE_REGISTRY = ROOT / "agents" / "roles.json"
+AGENT_ROLE_SCHEMA = ROOT / "schemas" / "agent-roles.schema.json"
+AGENT_TEAM_REGISTRY = ROOT / "agents" / "teams.json"
+AGENT_TEAM_SCHEMA = ROOT / "schemas" / "agent-teams.schema.json"
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
@@ -301,6 +305,96 @@ def validate_platform_registry() -> tuple[int, int]:
 
 
 
+
+def validate_agent_team_registries() -> tuple[int, int]:
+    """Validate portable role contracts and team-pattern references."""
+    role_schema = load_json(AGENT_ROLE_SCHEMA)
+    role_data = load_json(AGENT_ROLE_REGISTRY)
+    team_schema = load_json(AGENT_TEAM_SCHEMA)
+    team_data = load_json(AGENT_TEAM_REGISTRY)
+    role_validator = validate_schema_document(role_schema, "schemas/agent-roles.schema.json")
+    team_validator = validate_schema_document(team_schema, "schemas/agent-teams.schema.json")
+
+    if not isinstance(role_data, dict) or not isinstance(team_data, dict):
+        fail("agent role and team registries must contain JSON objects")
+        return 0, 0
+    if role_validator is not None:
+        for error in role_validator.iter_errors(role_data):
+            location = ".".join(str(part) for part in error.absolute_path)
+            fail(f"agents/roles.json{'.' + location if location else ''}: {error.message}")
+    if team_validator is not None:
+        for error in team_validator.iter_errors(team_data):
+            location = ".".join(str(part) for part in error.absolute_path)
+            fail(f"agents/teams.json{'.' + location if location else ''}: {error.message}")
+
+    capabilities_data = load_json(CAPABILITY_REGISTRY)
+    known_capabilities = {
+        item.get("id") for item in capabilities_data.get("capabilities", [])
+        if isinstance(item, dict)
+    } if isinstance(capabilities_data, dict) else set()
+    roles = role_data.get("roles", [])
+    teams = team_data.get("patterns", [])
+    role_ids = [item.get("id") for item in roles if isinstance(item, dict)]
+    team_ids = [item.get("id") for item in teams if isinstance(item, dict)]
+    if len(role_ids) != len(set(role_ids)):
+        fail("agents/roles.json contains duplicate role IDs")
+    if len(team_ids) != len(set(team_ids)):
+        fail("agents/teams.json contains duplicate team pattern IDs")
+    role_by_id = {
+        item["id"]: item for item in roles
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+
+    for role in roles:
+        if not isinstance(role, dict):
+            continue
+        for capability in role.get("capabilities", []):
+            if capability not in known_capabilities:
+                fail(f"agent role {role.get('id')}: unknown capability ID {capability}")
+        if role.get("may_delegate") is True:
+            fail(f"agent role {role.get('id')}: nested delegation is disabled by the default depth limit")
+
+    defaults = team_data.get("defaults", {})
+    max_parallel_default = defaults.get("max_parallel_agents", 0) if isinstance(defaults, dict) else 0
+    for team in teams:
+        if not isinstance(team, dict):
+            continue
+        team_id = team.get("id", "<unknown>")
+        if team.get("max_parallel_agents", 0) > max_parallel_default:
+            fail(f"team {team_id}: max_parallel_agents exceeds the registry default")
+        for capability in team.get("match_capabilities", []):
+            if capability not in known_capabilities:
+                fail(f"team {team_id}: unknown match capability ID {capability}")
+        assignments = team.get("roles", [])
+        assigned_ids = [item.get("role") for item in assignments if isinstance(item, dict)]
+        if len(assigned_ids) != len(set(assigned_ids)):
+            fail(f"team {team_id}: duplicate role assignment")
+        if "task-planner" not in assigned_ids:
+            fail(f"team {team_id}: task-planner role is required")
+        phase_by_role = {
+            item.get("role"): item.get("phase")
+            for item in assignments if isinstance(item, dict)
+        }
+        for assignment in assignments:
+            if not isinstance(assignment, dict):
+                continue
+            role_id = assignment.get("role")
+            if role_id not in role_by_id:
+                fail(f"team {team_id}: unknown role ID {role_id}")
+            for dependency in assignment.get("depends_on", []):
+                if dependency not in phase_by_role:
+                    fail(f"team {team_id}.{role_id}: unknown dependency role {dependency}")
+                elif dependency == role_id or phase_by_role[dependency] >= assignment.get("phase", 0):
+                    fail(f"team {team_id}.{role_id}: dependencies must be other roles in an earlier phase")
+        planner = next(
+            (item for item in assignments if isinstance(item, dict) and item.get("role") == "task-planner"),
+            None,
+        )
+        if planner is not None and (planner.get("required") is not True or planner.get("depends_on")):
+            fail(f"team {team_id}: task-planner must be required and have no dependencies")
+
+    return len(role_by_id), len(team_ids)
+
 def validate_manifest() -> bool:
     schema = load_json(MANIFEST_SCHEMA)
     manifest = load_json(MANIFEST)
@@ -325,6 +419,7 @@ def validate_manifest() -> bool:
         manifest.get("adapters"),
         manifest.get("examples"),
         manifest.get("context_discovery"),
+        *manifest.get("agents", {}).values(),
         manifest.get("discovery_sources"),
         manifest.get("resolver"),
         manifest.get("resolver_guide"),
@@ -352,6 +447,7 @@ def validate_manifest() -> bool:
 def main() -> int:
     entry_count = validate_entry_registry()
     platform_count, dimension_count = validate_platform_registry()
+    role_count, team_count = validate_agent_team_registries()
     validate_manifest()
     if ERRORS:
         print("Agent Atlas validation failed:")
@@ -362,7 +458,7 @@ def main() -> int:
         print(f"WARNING: {warning}")
     print(
         f"Validated {entry_count} catalog entries, {platform_count} platforms "
-        f"across {dimension_count} capability dimensions, manifest references, schemas, and local catalog links."
+        f"across {dimension_count} capability dimensions, {role_count} agent roles, {team_count} team patterns, manifest references, schemas, and local catalog links."
     )
     return 0
 
