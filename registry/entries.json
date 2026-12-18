@@ -3193,7 +3193,52 @@
     },
     "security": {
       "review_status": "not-reviewed",
-      "notes": "Cline can execute shell commands, modify files, and call MCP servers. CLI auto-approval can run autonomously; SDK tool policies default unlisted tools to enabled and auto-approved. Review MCP servers and SDK plugins, and configure explicit approval for shell and write tools."
+      "notes": "Cline can execute shell commands, modify files, and call MCP servers. CLI auto-approval can run autonomously; SDK tool policies default unlisted tools to enabled and auto-approved. Review MCP servers and SDK plugins, and configure explicit approval for shell and write tools.",
+      "permissions": [
+        "Reads and writes project files",
+        "Executes shell and process commands according to the active tool approval policy",
+        "Connects to configured MCP servers and may use their credentials",
+        "Sends prompts and selected code context to the configured model provider"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Prompts, selected repository context, tool outputs, and files sent for model inference",
+          "recipient": "Configured Cline model provider (Cline Provider or user-selected provider)",
+          "purpose": "Model inference and agent planning",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool arguments, configured headers, and authorized credentials",
+          "recipient": "Configured local or remote MCP servers",
+          "purpose": "Invoke external tools and retrieve or modify connected resources",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Model responses and MCP tool results",
+          "recipient": "Cline agent runtime and current session",
+          "purpose": "Continue the task and present results to the user",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Project files, command inputs, and command output",
+          "recipient": "Local Cline runtime, IDE, CLI, or Desktop process",
+          "purpose": "Read/edit code and execute approved tools",
+          "optional": false
+        }
+      ]
     },
     "maintenance": {
       "latest_release": "v4.1.30",
@@ -3253,7 +3298,53 @@
     },
     "security": {
       "review_status": "not-reviewed",
-      "notes": "Completely Autonomous mode is the default and allows file modification/deletion and extension use without approval. Plugins can execute local hook commands, and MCP extensions expose external tools. Prefer Manual Approval or Smart Approval for untrusted projects and inspect plugin scripts before enabling."
+      "notes": "Completely Autonomous mode is the default and allows file modification/deletion and extension use without approval. Plugins can execute local hook commands, and MCP extensions expose external tools. Prefer Manual Approval or Smart Approval for untrusted projects and inspect plugin scripts before enabling.",
+      "permissions": [
+        "Reads and writes project files through enabled extensions",
+        "Executes local developer commands and plugin hook scripts",
+        "Connects to configured MCP extensions and may use their credentials",
+        "Sends prompts and selected project context to the configured model provider"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer",
+        "background-execution"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Prompts, project context, selected files, and tool outputs sent for inference",
+          "recipient": "Configured Goose model provider (remote or local)",
+          "purpose": "Model inference and agent planning",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP extension tool arguments and configured authentication material",
+          "recipient": "Configured local or remote MCP extension servers",
+          "purpose": "Access external tools, services, and data",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Model responses and MCP extension results",
+          "recipient": "Goose session and agent context",
+          "purpose": "Continue workflows and present results",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Project files, shell commands, and plugin hook payloads",
+          "recipient": "Local Goose process, Developer extension, and plugin scripts",
+          "purpose": "Edit project files, run tools, and execute lifecycle hooks",
+          "optional": false
+        }
+      ]
     },
     "maintenance": {
       "latest_release": null,
@@ -3304,7 +3395,42 @@
     },
     "security": {
       "review_status": "not-reviewed",
-      "notes": "Aider reads project files and can execute code-editing workflows in the local repository. Review command execution settings, model/provider data handling, and all explicitly loaded context files."
+      "notes": "Aider reads project files and can execute code-editing workflows in the local repository. Review command execution settings, model/provider data handling, and all explicitly loaded context files.",
+      "permissions": [
+        "Reads project files and writes code edits in the local workspace",
+        "Executes terminal commands for code editing, tests, and build tasks",
+        "Sends prompts and selected code context to the configured model provider; provider may be local or remote"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "network-egress",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Prompts, selected code context, and project files included in the conversation",
+          "recipient": "Configured model provider (local or remote)",
+          "purpose": "Generate code suggestions, explanations, and edits",
+          "optional": false
+        },
+        {
+          "direction": "inbound",
+          "data": "Model responses, code suggestions, and generated edit content",
+          "recipient": "Aider process and local workspace",
+          "purpose": "Display responses and apply user-approved code edits",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Repository files and terminal command output",
+          "recipient": "Local Aider process and project workspace",
+          "purpose": "Inspect files, edit code, and run tests/build commands",
+          "optional": false
+        }
+      ]
     },
     "maintenance": {
       "latest_release": "v0.86.0",
