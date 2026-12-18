@@ -253,7 +253,10 @@
         "teams",
         "team_schema",
         "index",
-        "recommendation_schema"
+        "recommendation_schema",
+        "adapters",
+        "adapter_schema",
+        "adapter_guide"
       ],
       "properties": {
         "roles": {
@@ -272,6 +275,15 @@
           "type": "string"
         },
         "recommendation_schema": {
+          "type": "string"
+        },
+        "adapters": {
+          "type": "string"
+        },
+        "adapter_schema": {
+          "type": "string"
+        },
+        "adapter_guide": {
           "type": "string"
         }
       }
