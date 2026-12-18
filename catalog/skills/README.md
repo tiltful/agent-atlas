@@ -2,6 +2,10 @@
 
 Reusable instructions, procedural knowledge, and domain workflows.
 
+## Game development and 3D
+- [Scenario Blender Expert Skills](scenario-blender-expert-skills.md) — Blender 5.2 modeling, sculpting, rigging, scene QA, and game-asset export workflows.
+- [Scenario Game Engine Expert Skills](scenario-game-engine-skills.md) — Godot, Unity, Unreal Engine, and Roblox Studio skills.
+
 ## Writing and communication
 - [Humanizer](humanizer.md) — natural prose and AI-writing pattern review.
 

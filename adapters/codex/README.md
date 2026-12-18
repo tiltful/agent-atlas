@@ -1,22 +1,20 @@
 # OpenAI Codex adapter
 
 Official documentation:
-- Skills: https://developers.openai.com/codex/skills
-- MCP: https://developers.openai.com/codex/mcp
-- Project instructions: https://developers.openai.com/codex/guides/agents-md
-- App Server: https://developers.openai.com/codex/app-server
-- Plugins: https://developers.openai.com/plugins/build/plugins
+- [Project instructions (AGENTS.md)](https://developers.openai.com/codex/guides/agents-md)
+- [Skills](https://developers.openai.com/codex/skills)
+- [MCP](https://developers.openai.com/codex/mcp)
+- [App Server](https://developers.openai.com/codex/app-server)
+- [Plugins](https://developers.openai.com/plugins/build/plugins)
 
-## Project-level surfaces
+## Project context
 
-- Skills: `.agents/skills/<skill-name>/SKILL.md` (confirm current documented discovery paths).
-- Project instructions: `AGENTS.md`.
-- MCP: Codex MCP configuration.
-- Subagents: custom agent configuration documented by Codex.
-- Plugins: supported packaging can bundle skills and MCP dependencies.
+- Project instructions: `AGENTS.md` at the repository root and nested directories.
+- Skills: `.agents/skills/<skill-name>/SKILL.md`.
+- MCP and other host settings: Codex configuration; inspect the active user/project scope.
+- Subagents and plugins: use documented Codex-native configuration and packaging.
+- Do not infer persistent automatic memory from `AGENTS.md`.
 
 ## Integration notes
 
-Use Codex-native plugin installation when the publisher documents it; otherwise install a portable skill in the documented directory. Do not copy Claude-only slash commands and imply they execute as Codex commands. Preserve sandbox and approval settings.
-
-Hooks and other less-established surfaces should remain unknown unless current official Codex documentation confirms them. CLI, IDE, app, and hosted ChatGPT surfaces must not be assumed to have identical behavior.
+Prefer the portable `AGENTS.md` source for shared repository instructions. Keep task-specific procedures in skills and avoid copying Claude-only commands or frontmatter into Codex configurations. Preserve sandbox and approval settings.

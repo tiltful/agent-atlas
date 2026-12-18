@@ -13,15 +13,17 @@ A positive claim must link to official documentation. A changelog or product pag
 
 ## Snapshot (checked 2026-12-18)
 
-| Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project context / memory | Sandbox / permissions | Parallel execution | Worktree isolation | SDK / programmatic | Configuration | Surfaces |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native |
-| OpenAI Codex | native | unknown | native | native | native | unknown | native | native | native | native | native | native | native |
-| OpenCode | native | native | native | native | unknown | native | native | native | native | unknown | native | native | native |
-| Grok Build (legacy ID: cursor) | native | native | native | unknown | native | native | native | native | native | unknown | native | native | native |
-| Gemini CLI | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
-| GitHub Copilot | native | native | native | native | native | unknown | native | native | native | native | native | native | native |
-| ChatGPT | native | unknown | native | native | unknown | unknown | native | native | native | native | unknown | native | native |
+| Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project instructions | Persistent memory | Sandbox / permissions | Parallel execution | Worktree isolation | SDK / programmatic | Configuration | Surfaces |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native | native |
+| OpenAI Codex | native | unknown | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
+| OpenCode | native | native | native | native | unknown | native | native | unknown | native | native | unknown | native | native | native |
+| Grok Build (legacy ID: cursor) | native | native | native | unknown | native | native | native | native* | native | native | unknown | native | native | native |
+| Gemini CLI | native | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
+| GitHub Copilot | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
+| ChatGPT | native | unknown | native | native | unknown | unknown | native | native | native | native | native | unknown | native | native |
+
+* Grok Build's persistent-memory claim is scoped to the Agent SDK in the machine-readable registry. The SDK's default journal is shared across sessions and users; review privacy implications before enabling it in multi-user deployments. Do not generalize this feature to the Agents Window or Terminal UI.
 
 ## Evidence and details
 
@@ -35,6 +37,6 @@ The exact evidence URLs, scope notes, feature-specific surface lists, limitation
 4. Use `unknown` when evidence is missing or ambiguous; never infer support from naming similarity.
 5. Record a minimum version only when an official source states it.
 6. Mark preview/beta status and plan/edition restrictions in the cell details.
-7. Do not infer persistent memory from project instruction files such as `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md` unless the source explicitly documents their memory behavior.
+7. Project instruction files and persistent memory are separate dimensions; never infer one from the other.
 8. Do not equate custom agents with parallel subagent orchestration, MCP client support with server compatibility, or permissions with OS sandboxing.
 9. Track parallel delegation and Git worktree isolation as separate capabilities.

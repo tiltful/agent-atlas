@@ -1,0 +1,4 @@
+# Aider does not assume AGENTS.md is automatically loaded.
+read:
+  - AGENTS.md
+  - ATLAS.md

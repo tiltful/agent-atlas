@@ -15,7 +15,7 @@ This document defines how an AI agent should use Agent Atlas when the repository
 
 ## Phase A — establish context
 
-Collect only relevant information: task and outcome; project instructions; languages/frameworks/package managers/build/test commands/runtime/deployment; existing agent, MCP, skill, plugin, hook, CLI and memory configuration; active AI product, exact surface, version and available tools; constraints such as offline/online, budget, privacy, license policy, OS and permissions.
+Collect only relevant information: task and outcome; root and nested project instructions and scoped rules; skills, agents, prompts, hooks, MCP configuration, memory, architecture, manifests, build/test commands, runtime and deployment; active AI product, exact surface, version and available tools; constraints such as offline/online, budget, privacy, license policy, OS and permissions. Use [project context discovery](project-context-discovery.md) to distinguish file types and host-specific loading behavior. Do not assume similarly named files are loaded by every agent.
 
 Do not infer the active agent from the underlying model name. A model can be hosted in multiple products with different capabilities.
 

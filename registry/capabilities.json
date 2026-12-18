@@ -587,6 +587,88 @@
         "аналитика данных",
         "статистика"
       ]
+    },
+    {
+      "id": "game-development",
+      "name": "Game development",
+      "description": "Designing, implementing, testing, profiling, and shipping games with game engines and related tooling.",
+      "aliases": [
+        "game development",
+        "game dev",
+        "game engine",
+        "game programming",
+        "gameplay programming",
+        "godot",
+        "unity",
+        "unreal engine",
+        "unreal",
+        "roblox studio",
+        "gamedev",
+        "разработка игр",
+        "геймдев",
+        "разработка игр на godot",
+        "разработка игр на unity",
+        "разработка игр на unreal",
+        "игровой движок",
+        "геймплей",
+        "роблокс студио"
+      ]
+    },
+    {
+      "id": "3d-content-creation",
+      "name": "3D content creation",
+      "description": "Creating and editing 3D scenes, models, materials, textures, rigs, animation, lighting, and renders in digital content creation tools.",
+      "aliases": [
+        "3d",
+        "3d modeling",
+        "3d modelling",
+        "blender",
+        "maya",
+        "zbrush",
+        "3ds max",
+        "houdini",
+        "sculpting",
+        "retopology",
+        "uv unwrapping",
+        "texturing",
+        "rigging",
+        "3d animation",
+        "3d rendering",
+        "3d моделирование",
+        "3d графика",
+        "трехмерная графика",
+        "блендер",
+        "скульптинг",
+        "ретопология",
+        "развертка uv",
+        "текстурирование",
+        "риггинг",
+        "3d анимация",
+        "рендер"
+      ]
+    },
+    {
+      "id": "game-asset-pipeline",
+      "name": "Game asset pipeline",
+      "description": "Preparing, validating, optimizing, converting, and exporting game-ready assets between DCC tools and game engines.",
+      "aliases": [
+        "game asset pipeline",
+        "game-ready assets",
+        "asset export",
+        "fbx export",
+        "glb export",
+        "gltf export",
+        "lod generation",
+        "collision mesh",
+        "game art pipeline",
+        "пайплайн игровых ассетов",
+        "игровые ассеты",
+        "экспорт моделей в движок",
+        "оптимизация игровых моделей",
+        "подготовка игровых ассетов",
+        "lod",
+        "коллизии для моделей"
+      ]
     }
   ]
 }

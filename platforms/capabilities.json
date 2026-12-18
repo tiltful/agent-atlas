@@ -9,7 +9,8 @@
     "plugins_extensions",
     "hooks",
     "custom_commands",
-    "project_context_memory",
+    "project_instructions",
+    "persistent_memory",
     "sandbox_permissions",
     "sdk_programmatic",
     "configuration",
@@ -86,15 +87,6 @@
             "https://code.claude.com/docs/en/skills"
           ]
         },
-        "project_context_memory": {
-          "support": "native",
-          "details": "CLAUDE.md project instructions and optional auto memory are separate mechanisms.",
-          "scope": "platform",
-          "minimum_version": null,
-          "evidence": [
-            "https://code.claude.com/docs/en/memory"
-          ]
-        },
         "sandbox_permissions": {
           "support": "native",
           "details": "Permission modes and allow/ask/deny rules govern tool actions; do not treat these as a general OS sandbox.",
@@ -151,6 +143,26 @@
           ],
           "scope": "platform",
           "minimum_version": null
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "Loads project CLAUDE.md or .claude/CLAUDE.md; Claude Code can use repository AGENTS.md as project instructions instead. Supports imported files and path-scoped .claude/rules/*.md.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://code.claude.com/docs/en/memory",
+            "https://code.claude.com/docs/en/claude-directory"
+          ]
+        },
+        "persistent_memory": {
+          "support": "native",
+          "details": "Auto memory stores Claude's session learnings and preferences separately from instruction files; subagents may have dedicated memory. It is context, not an enforcement mechanism.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://code.claude.com/docs/en/memory",
+            "https://code.claude.com/docs/en/sub-agents#enable-persistent-memory"
+          ]
         }
       }
     },
@@ -217,15 +229,6 @@
           "minimum_version": null,
           "evidence": []
         },
-        "project_context_memory": {
-          "support": "native",
-          "details": "AGENTS.md is recognized as repository instructions; this is project context, not a claim of automatic persistent memory.",
-          "scope": "platform",
-          "minimum_version": null,
-          "evidence": [
-            "https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex"
-          ]
-        },
         "sandbox_permissions": {
           "support": "native",
           "details": "Codex CLI documents restricted sandbox execution and explicit permission/approval modes; exact defaults are version and platform dependent.",
@@ -282,6 +285,23 @@
           ],
           "scope": "platform",
           "minimum_version": null
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "AGENTS.md provides repository and directory-scoped project instructions. Inspect the active Codex surface and configuration before assuming identical discovery behavior.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://developers.openai.com/codex/guides/agents-md",
+            "https://developers.openai.com/codex/"
+          ]
+        },
+        "persistent_memory": {
+          "support": "unknown",
+          "details": "Atlas has not established a native, automatically persisted cross-session memory system distinct from project instruction files for the Codex surfaces represented here.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": []
         }
       }
     },
@@ -349,15 +369,6 @@
             "https://opencode.ai/docs/commands/"
           ]
         },
-        "project_context_memory": {
-          "support": "native",
-          "details": "AGENTS.md and CLAUDE.md provide persistent project instructions; this is not a claim of automatic personal memory.",
-          "scope": "platform",
-          "minimum_version": null,
-          "evidence": [
-            "https://opencode.ai/docs/instructions/"
-          ]
-        },
         "sandbox_permissions": {
           "support": "native",
           "details": "Ordered permission rules control tool/resource actions; permissions are not equivalent to OS-level sandboxing.",
@@ -409,6 +420,23 @@
           "evidence": [],
           "scope": "platform",
           "minimum_version": null
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "Discovers hierarchical AGENTS.md files; configured instructions can add files, globs, or URLs. Project and global instruction scopes are documented.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://opencode.ai/docs/instructions/",
+            "https://opencode.ai/docs/config/"
+          ]
+        },
+        "persistent_memory": {
+          "support": "unknown",
+          "details": "Atlas has not established a built-in persistent memory system distinct from instruction files; plugins or configured external memory may add one.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": []
         }
       }
     },
@@ -513,22 +541,6 @@
             "https://docs.grok.com/build/agents-window/skills"
           ]
         },
-        "project_context_memory": {
-          "support": "native",
-          "details": "Project instructions, rules, skills, and shared Projects context provide persistent context. The TUI also documents dynamic memory across sessions; do not assume identical memory behavior across surfaces.",
-          "scope": "surface-specific",
-          "surfaces": [
-            "Desktop app (Agents Window)",
-            "Terminal UI (grok)",
-            "Web / Cloud Agents"
-          ],
-          "minimum_version": null,
-          "evidence": [
-            "https://grok.com/news/cursor-is-now-grok-build",
-            "https://docs.grok.com/build/agents-window/skills",
-            "https://docs.grok.com/build/overview"
-          ]
-        },
         "sandbox_permissions": {
           "support": "native",
           "details": "The TUI has Auto-review, Allowlist, and Run Everything modes; Run Everything removes approval prompts. Desktop Agents Window has execution/approval controls. Mode names and enforcement differ by surface and release; inspect settings before use.",
@@ -613,6 +625,32 @@
           "evidence": [
             "https://grok.com/news/cursor-is-now-grok-build"
           ]
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "AGENTS.md is supported on the Agents Window and Terminal UI. The Agents Window uses .cursor/rules/*.mdc; the TUI uses .grok/rules/*.md and reads selected legacy .cursor/rules/*.md files. These rule formats are not interchangeable.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Agents Window)",
+            "Terminal UI (grok)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.grok.com/build/agents-window/rules",
+            "https://docs.grok.com/build/features/project-rules"
+          ]
+        },
+        "persistent_memory": {
+          "support": "native",
+          "details": "The Agent SDK scaffolds a memory hook by default that appends turns to a persistent journal. Hosted deployments keep the journal across redeploys; local runs require a persistent state root. This is an SDK feature, not a claim that the Agents Window or Terminal UI has built-in cross-session memory. The default journal is shared across sessions and users, so multi-user deployments need explicit privacy controls.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Agent SDK"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.grok.com/build/agents-window/agent-sdk/reference/memory.md"
+          ]
         }
       },
       "aliases": [
@@ -689,16 +727,6 @@
             "https://geminicli.com/docs/extensions/reference/"
           ]
         },
-        "project_context_memory": {
-          "support": "native",
-          "details": "GEMINI.md files provide hierarchical project instructions and durable memory; distinguish project context from user memory tiers.",
-          "scope": "platform",
-          "minimum_version": null,
-          "evidence": [
-            "https://geminicli.com/docs/cli/gemini-md/",
-            "https://geminicli.com/docs/tools/memory/"
-          ]
-        },
         "sandbox_permissions": {
           "support": "native",
           "details": "Sandboxing can be enabled for command execution; it is disabled by default according to current configuration docs.",
@@ -751,6 +779,25 @@
           "evidence": [],
           "scope": "platform",
           "minimum_version": null
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "GEMINI.md is loaded hierarchically from global, workspace, and just-in-time directory scopes. context.fileName can be configured to include AGENTS.md or other filenames; @file imports are supported.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://geminicli.com/docs/cli/gemini-md/"
+          ]
+        },
+        "persistent_memory": {
+          "support": "native",
+          "details": "The memory tool persists durable facts in project-private and global Markdown memory tiers, which are loaded through the context hierarchy. Distinguish shared project instructions from private per-project notes and personal preferences.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": [
+            "https://geminicli.com/docs/tools/memory/",
+            "https://geminicli.com/docs/cli/gemini-md/"
+          ]
         }
       }
     },
@@ -759,11 +806,15 @@
       "name": "GitHub Copilot",
       "product_surfaces": [
         "CLI",
+        "Copilot CLI",
+        "Eclipse",
         "GitHub Copilot app",
+        "GitHub.com",
         "GitHub.com cloud agent",
+        "JetBrains IDEs",
         "VS Code",
         "Visual Studio",
-        "JetBrains IDEs"
+        "Xcode"
       ],
       "documentation": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview",
       "checked_on": "2026-12-18",
@@ -824,15 +875,6 @@
           "minimum_version": null,
           "evidence": []
         },
-        "project_context_memory": {
-          "support": "native",
-          "details": "Custom instructions and repository guidance are injected as project context; this is not a claim of persistent personal memory.",
-          "scope": "platform",
-          "minimum_version": null,
-          "evidence": [
-            "https://docs.github.com/en/copilot/reference/customization-cheat-sheet"
-          ]
-        },
         "sandbox_permissions": {
           "support": "native",
           "details": "CLI path permissions, approval modes, and OS-level shell sandbox controls are documented. Do not treat all surfaces as having identical isolation.",
@@ -892,6 +934,32 @@
             "https://docs.github.com/en/copilot/concepts/copilot-surfaces/github-copilot-app",
             "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview"
           ]
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "Repository-wide .github/copilot-instructions.md and path-specific .github/instructions/*.instructions.md are documented. AGENTS.md is listed as a third-party agent instruction format; do not assume it replaces Copilot-specific files on every surface.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "VS Code",
+            "Visual Studio",
+            "JetBrains IDEs",
+            "Eclipse",
+            "Xcode",
+            "GitHub.com",
+            "Copilot CLI"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://docs.github.com/en/copilot/reference/customization-cheat-sheet",
+            "https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions"
+          ]
+        },
+        "persistent_memory": {
+          "support": "unknown",
+          "details": "The documented custom-instruction system is persistent project context, not proof of an automatic personal memory store. Atlas has not established a distinct built-in persistent memory capability across Copilot surfaces.",
+          "scope": "platform",
+          "minimum_version": null,
+          "evidence": []
         }
       }
     },
@@ -987,21 +1055,6 @@
             "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt"
           ]
         },
-        "project_context_memory": {
-          "support": "native",
-          "details": "Projects group chats, files, and instructions and can reuse them across devices; project memory and account memory are separate controls. Connected apps and project sources can be used as context subject to permissions and plan/workspace settings.",
-          "scope": "surface-specific",
-          "surfaces": [
-            "Web",
-            "Desktop app (Windows/macOS)",
-            "Mobile app (iOS/Android)"
-          ],
-          "minimum_version": null,
-          "evidence": [
-            "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
-            "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
-          ]
-        },
         "sandbox_permissions": {
           "support": "native",
           "details": "Cloud browser runs on a separate remote computer with its own cookies and sessions. Desktop Work can access local files and desktop apps with permission. App/MCP connections have workspace roles and permission controls; ChatGPT may request confirmation for write/modify or consequential actions. These controls are not a general OS sandbox policy for arbitrary code.",
@@ -1084,6 +1137,35 @@
           "evidence": [
             "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
             "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+          ]
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "ChatGPT Projects support project-specific instructions and files through the product UI; this is not a repository-local instruction filename automatically discovered from a checked-out project.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)",
+            "Mobile app (iOS/Android)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/10169521-projects-in-chatgpt"
+          ]
+        },
+        "persistent_memory": {
+          "support": "native",
+          "details": "Project memory and account-level Memory are separate mechanisms with user controls. Do not assume a repository instruction file configures either memory scope.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "Web",
+            "Desktop app (Windows/macOS)",
+            "Mobile app (iOS/Android)"
+          ],
+          "minimum_version": null,
+          "evidence": [
+            "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+            "https://help.openai.com/en/articles/8590148-memory-faq"
           ]
         }
       }

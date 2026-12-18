@@ -19,7 +19,9 @@
     "adapters",
     "records",
     "operation",
-    "examples"
+    "examples",
+    "context_discovery",
+    "host_entrypoints"
   ],
   "properties": {
     "format": {
@@ -180,6 +182,18 @@
     },
     "examples": {
       "type": "string"
+    },
+    "context_discovery": {
+      "type": "string",
+      "minLength": 1
+    },
+    "host_entrypoints": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }

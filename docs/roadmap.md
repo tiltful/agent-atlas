@@ -6,6 +6,8 @@ The product goal is a portable repository that any AI agent can read and use as 
 
 - [x] Add a root-level agent entry point (`ATLAS.md`) with assess → verify → propose → approve → install → verify workflow.
 - [x] Add a machine-readable repository manifest and schema.
+- [x] Add thin host-specific entry points for Gemini CLI, GitHub Copilot, and Aider while retaining shared instructions as the canonical source.
+- [x] Document cross-agent project instruction files, scoped rules, skills, agents, prompts, hooks, MCP configuration, and memory.
 - [x] Separate consumer instructions from maintainer instructions.
 - [x] Define explicit consent, least-privilege, prompt-injection, and rollback requirements.
 - [x] Document the optional CLI; do not make it a prerequisite for using the knowledge base.
@@ -21,6 +23,8 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Use capability aliases in the optional CLI to improve task-to-candidate retrieval.
 - [x] Add optional structured inbound/outbound/local data-flow metadata and populate it for reviewed core integrations.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
+- [x] Add initial source-backed game-development and 3D skill families plus Blender's official MCP integration.
+- [x] Split project-instruction support from persistent-memory support in the host capability matrix.
 - [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
 - [ ] Independently inspect high-value entries, install paths, and security surfaces.
 - [ ] Add freshness automation and stale-entry review reports.
@@ -60,8 +64,8 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 
 ### Current readiness snapshot (2026-12-18)
 
-- 43 catalog records, 36 task capabilities, and 7 host-platform records.
-- 2 catalog records are verified; 41 remain research leads and are excluded from default install recommendations.
+- 46 catalog records, 39 task capabilities, and 7 host-platform records.
+- 2 catalog records are verified; 44 remain research leads and are excluded from default install recommendations.
 - Structured permission classes and data flows exist for a small set of high-value records; most catalog entries remain unassessed in those fields.
 - Cross-agent acceptance scenarios are documented, but have not yet been executed across multiple real host products.
 - Freshness automation, broad platform coverage, and a tagged release remain open.

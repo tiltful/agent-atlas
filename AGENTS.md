@@ -41,6 +41,13 @@ Maintain Agent Atlas as a source-backed, compatibility-aware catalog of capabili
 9. For platform-native features, update `platforms/capabilities.json` and regenerate `docs/agent-capability-matrix.md` from it. Keep parallel execution and Git worktree isolation separate.
 10. Run validation before proposing a commit.
 
+## Cross-agent context files
+
+- Keep `AGENTS.md` as the canonical shared instruction source where supported; `ATLAS.md` remains the portable consumer entry point.
+- Host-specific root files such as `GEMINI.md`, `.github/copilot-instructions.md`, and `.aider.conf.yml` must be short adapters that import or point to the canonical instructions, not duplicate them.
+- Do not add a root `CLAUDE.md` merely for symmetry: Claude Code supports repository `AGENTS.md` as project instructions. Add host-specific files only for documented differences.
+- Keep project instructions, skills, agents, prompts, hooks, MCP configuration, and memory as distinct artifact types. Follow [project context discovery](docs/project-context-discovery.md).
+
 ## Taxonomy
 
 Use the categories and subcategories defined in `docs/taxonomy.md`. Avoid creating near-duplicate categories without updating the taxonomy.
