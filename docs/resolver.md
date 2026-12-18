@@ -61,6 +61,8 @@ The resolver intentionally does not silently convert missing metadata into posit
 
 Catalog records may declare optional `relationships.requires`, `relationships.conflicts`, and `relationships.overlaps` arrays. The resolver surfaces missing dependencies, blocks candidates that conflict with already-installed entries, and penalizes overlap with installed components. The metadata lock command rejects selections with unresolved dependencies or known conflicts and warns about overlap. Conflict declarations must be symmetric and all relationship IDs must exist. Unrecorded relationships remain unknown; absence is not proof of compatibility.
 
+The registry validator also rejects dependency cycles. Multi-hop dependency closure and cycle detection are covered by synthetic tests. As of 2026-12-19, none of the 52 catalog records declares a `requires`, `conflicts`, or `overlaps` relationship, so graph behavior has not yet been exercised against real catalog relationships. Treat this as a catalog-data coverage gap, not evidence that the components are mutually compatible.
+
 ## Candidate classes
 
 - \`eligible-for-human-review\`: the record is verified, compatibility is documented, security review is \`reviewed\` or \`not-applicable\`, license is identified, and upstream is not marked archived. This is eligibility for further review, not an install recommendation.
