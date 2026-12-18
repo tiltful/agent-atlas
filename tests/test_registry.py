@@ -169,6 +169,12 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(goose["file_format"], "markdown-yaml-frontmatter")
         self.assertEqual(goose["project_location"], ".agents/agents/")
         self.assertIn("cursor", adapter_ids)
+        codex = next(item for item in adapters["adapters"] if item["id"] == "codex")
+        self.assertEqual(codex["file_format"], "toml-agent")
+        self.assertIn("developer_instructions", codex["config_fields"])
+        chatgpt = next(item for item in adapters["adapters"] if item["id"] == "chatgpt")
+        self.assertEqual(chatgpt["file_format"], "runtime-delegation")
+        self.assertIsNone(chatgpt["project_location"])
 
     def test_agent_role_registry_matches_schema_and_capability_vocabulary(self):
         roles = load_json("agents/roles.json")
