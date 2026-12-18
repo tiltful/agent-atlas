@@ -420,6 +420,7 @@ def build_selection_plans(
     search_info.update({"explored_states": explored, "truncated": truncated})
     return plans, search_info
 
+
 def resolve_inventory(inventory: dict[str, Any], entries: list[dict[str, Any]], platforms_data: dict[str, Any], capabilities_data: dict[str, Any]) -> dict[str, Any]:
     errors = inventory_errors(inventory)
     if errors:
