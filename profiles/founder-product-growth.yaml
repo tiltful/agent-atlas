@@ -1,0 +1,35 @@
+name: founder-product-growth
+description: Research competitors and customers, identify product opportunities, validate feature ideas, and plan acquisition and growth experiments.
+version: 1
+status: experimental
+
+capabilities:
+  required:
+    - marketingskills
+    - pm-skills-marketplace
+  optional:
+    - competitive-analysis-templates
+    - perplexity-mcp
+    - firecrawl
+    - frontend-design
+    - ui-ux-pro-max
+
+workflow:
+  - establish_product_context
+  - identify_customer_segments_and_jobs
+  - map_direct_competitors_substitutes_and_alternatives
+  - collect_public_product_pricing_and_customer_feedback
+  - cluster_pain_points_and_unmet_needs
+  - generate_differentiated_product_and_feature_hypotheses
+  - score_by_impact_reach_confidence_effort_and_strategic_fit
+  - design_low_cost_validation_experiments
+  - define_positioning_and_acquisition_channels
+  - create_prioritized_roadmap_and_success_metrics
+
+guardrails:
+  - cite sources and publication dates for external claims
+  - distinguish observed facts from hypotheses and recommendations
+  - disclose review sample size and source-selection bias
+  - do not fabricate customer quotes, demand, market size, or competitor features
+  - do not access private competitor systems or use unauthorized credentials
+  - require explicit approval before publishing, contacting customers, or changing production systems
