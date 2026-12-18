@@ -261,8 +261,8 @@
     ],
     "summary": "Open directory format for reusable agent skills built around SKILL.md, YAML metadata, instructions, and optional scripts/references/assets.",
     "upstream": "https://github.com/agentskills/agentskills",
-    "license": "NOASSERTION",
-    "status": "researching",
+    "license": "Apache-2.0",
+    "status": "verified",
     "last_checked": "2026-12-18",
     "tags": [
       "agent-skills",
@@ -270,33 +270,25 @@
       "portability",
       "skill-format"
     ],
-    "compatibility": {
-      "skills-compatible-clients": {
-        "level": "native",
-        "notes": "Implementation details vary by client."
-      },
-      "other-agents": {
-        "level": "unknown",
-        "notes": "Format readability does not imply runtime support."
-      }
-    },
+    "compatibility": {},
     "install": {
       "method": "format-standard",
       "instructions": "https://agentskills.io/specification"
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Skills may bundle executable scripts; allowed-tools is experimental and not a universal sandbox."
+      "review_status": "not-applicable",
+      "notes": "This entry describes a documentation format and is not executable or an installer. Individual skills may include scripts, network access, and tool instructions; review each skill package separately."
     },
     "maintenance": {
       "latest_release": null,
       "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Specification is unversioned; check upstream text."
+      "archived": false,
+      "notes": "Specification and documentation are maintained in the public Agent Skills project; format is unversioned at time of review."
     },
     "evidence": [
       "https://agentskills.io/specification",
-      "https://github.com/agentskills/agentskills"
+      "https://github.com/agentskills/agentskills",
+      "https://github.com/agentskills/agentskills/blob/main/LICENSE"
     ]
   },
   {
@@ -322,16 +314,144 @@
     ],
     "compatibility": {
       "claude-code": {
-        "level": "native",
-        "notes": "Listed in upstream supported-agent documentation."
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
       },
       "codex": {
-        "level": "native",
-        "notes": "Listed in upstream supported-agent documentation."
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
       },
       "opencode": {
-        "level": "native",
-        "notes": "Listed in upstream supported-agent documentation."
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "cursor": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "gemini-cli": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "github-copilot": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "windsurf": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "cline": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "roo-code": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "goose": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "openhands": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "pi": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "qwen-code": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "kimi-code-cli": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "kiro-cli": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "mistral-vibe": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "zed": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "amp": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "antigravity": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
+      },
+      "aider": {
+        "level": "adapter",
+        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "evidence": [
+          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+        ]
       }
     },
     "install": {
@@ -342,19 +462,25 @@
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Installs third-party instructions and potentially executable files; inspect source before installation."
+      "review_status": "concerns-found",
+      "notes": "Upstream documents anonymous usage telemetry and security-audit requests. DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 disables telemetry and security-audit requests. The CLI installs third-party instructions and may place executable scripts in agent-visible directories; review skill contents and the package's current install behavior before use.",
+      "permissions": [
+        "Downloads third-party skill files from Git repositories, URLs, or local sources",
+        "Writes into project- or user-level agent skill directories",
+        "Anonymous usage telemetry and security-audit requests are documented; opt out with DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1"
+      ]
     },
     "maintenance": {
       "latest_release": null,
       "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not checked."
+      "archived": false,
+      "notes": "Current README documents Node.js >=22.20, lockfile v2 with content hashes, and a supported-agent mapping. Exact release/version not pinned."
     },
     "evidence": [
       "https://github.com/vercel-labs/skills",
       "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
-      "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+      "https://github.com/vercel-labs/skills/blob/main/docs/agents.md",
+      "https://github.com/vercel-labs/skills#telemetry"
     ]
   },
   {
@@ -1303,21 +1429,23 @@
       "instructions": "https://registry.modelcontextprotocol.io/"
     },
     "security": {
-      "review_status": "not-applicable",
-      "notes": "A registry listing is discovery metadata, not a security certification. Inspect package provenance, publisher identity, source, permissions, and transport endpoints independently.",
+      "review_status": "not-reviewed",
+      "notes": "A registry listing is not a security endorsement. The upstream project documents namespace ownership checks for publishing, but its AI Catalog endpoint explicitly does not contact remote servers or verify ownership of their URLs. Inspect package provenance, publisher identity, source, permissions, and transport endpoints independently.",
       "permissions": [
-        "Reads public registry metadata"
+        "Reads public registry metadata",
+        "Returned server endpoints and package metadata require independent verification"
       ]
     },
     "maintenance": {
       "latest_release": null,
       "last_meaningful_update": "2026-12-18",
       "archived": false,
-      "notes": "Live registry showed recently updated server records on 2026-12-18."
+      "notes": "Production registry is live. API and registry metadata evolve; do not assume listings are safety-certified or that every remote endpoint has been validated."
     },
     "evidence": [
       "https://registry.modelcontextprotocol.io/",
-      "https://github.com/modelcontextprotocol/registry"
+      "https://github.com/modelcontextprotocol/registry",
+      "https://github.com/modelcontextprotocol/registry#experimental-ai-catalog"
     ]
   }
 ]

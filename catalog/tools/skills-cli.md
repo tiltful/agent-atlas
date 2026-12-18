@@ -7,19 +7,19 @@
 - **Category:** Skills, instructions, and portability / Skill discovery and package managers
 - **Status:** researching
 - **Upstream:** https://github.com/vercel-labs/skills
-- **License:** MIT (as stated by upstream repository metadata)
+- **License:** MIT
 - **Last checked:** 2026-12-18
 
 ## What it does
 
-The Skills CLI is a cross-agent skill discovery and installation tool. Its documented commands can list skills from a source repository, install selected skills, target specific agents, and restore installations from a lockfile. The CLI documents agent-specific installation targets, including examples for Claude Code and OpenCode.
+The Skills CLI discovers and installs skill folders from Git repositories, URLs, and local paths. It can target supported agents, restore project skills from a lockfile, check for updates, and manage installed skills.
 
-It is an installer and distribution tool, not a guarantee that every skill behaves identically across all supported agents. Agent support and installation paths must be checked against the CLI's current supported-agent list.
+Upstream documents a large and actively maintained agent-target mapping. The mapping establishes where the CLI writes files; it does not prove that every target implements every optional Agent Skills feature or that runtime behavior is identical.
 
 ## When to use it
 
 - Discovering skills from a Git repository.
-- Installing selected skills into one or more supported agents.
+- Installing selected skills into one or more documented agent targets.
 - Reproducibly restoring installed skills using the lockfile workflow.
 - Avoiding manual copying into agent-specific skill directories.
 
@@ -28,37 +28,44 @@ It is an installer and distribution tool, not a guarantee that every skill behav
 - When the target agent is not in the current supported-agent list.
 - When a skill relies on agent-specific tools, frontmatter, hooks, or runtime behavior that the target agent does not implement.
 - When a repository's skill contents have not been reviewed for safety.
+- When the user expects a lockfile to provide a security audit; it provides reproducibility and content-integrity checks, not a trust assessment.
 
 ## Compatibility
 
-| Agent | Level | Version / notes | Evidence |
-| --- | --- | --- | --- |
-| Claude Code | native | Listed as a supported target; verify current CLI matrix | https://github.com/vercel-labs/skills/blob/main/docs/agents.md |
-| Codex | native | Listed as a supported target; verify current CLI matrix | https://github.com/vercel-labs/skills/blob/main/docs/agents.md |
-| OpenCode | native | Listed as a supported target; verify current CLI matrix | https://github.com/vercel-labs/skills/blob/main/docs/agents.md |
-| Other agents | unknown | Check upstream supported-agent list | https://github.com/vercel-labs/skills/blob/main/docs/agents.md |
+The upstream supported-agent mapping includes Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code, Goose, OpenHands, Pi, Qwen Code, Kimi Code CLI, Kiro CLI, Mistral Vibe, Zed, Amp, Antigravity, Aider, and additional targets.
+
+| Agent | Level | Notes |
+| --- | --- | --- |
+| Claude Code, Codex, OpenCode, Cursor, Gemini CLI | Adapter | Explicit target mappings; file placement support only |
+| GitHub Copilot, Windsurf, Cline, Roo Code, Goose, OpenHands, Pi | Adapter | Explicit target mappings; file placement support only |
+| Qwen Code, Kimi Code CLI, Kiro CLI, Mistral Vibe, Zed, Amp, Antigravity, Aider | Adapter | Explicit target mappings; file placement support only |
+
+See the complete [upstream supported-agent matrix](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for target IDs and project/global paths.
 
 ## Requirements and installation
 
-The upstream project documents use through `npx skills`. Consult the current CLI reference for exact syntax and options:
-
-- https://github.com/vercel-labs/skills
-- https://github.com/vercel-labs/skills/blob/main/docs/commands.md
-- https://github.com/vercel-labs/skills/blob/main/docs/agents.md
+- Node.js 22.20 or newer, according to the current upstream README.
+- Use `npx skills` and consult the current [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) for exact syntax.
+- Prefer targeting only the required skill and agent instead of bulk-installing all skills.
 
 ## Security and privacy
 
-Installing a skill places third-party instructions and potentially executable files into agent-visible directories. Inspect the source before installation. Do not use `--all` blindly in security-sensitive repositories. Treat a lockfile as a reproducibility aid, not a security audit.
+<badge>Security concerns identified</badge>
+
+Upstream documents anonymous usage telemetry and security-audit requests. Set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to disable those requests.
+
+The CLI downloads third-party skill content and writes it into project- or user-level agent skill directories. Skills may contain executable scripts. Review source, scripts, network behavior, and requested permissions before installation. A content hash and lockfile improve reproducibility but do not certify the source as trustworthy.
 
 ## Maintenance
 
-- Latest release: Not checked
-- Last meaningful update: Not checked
-- Archived: unknown
-- Known issues: Skill runtime behavior remains agent-dependent
+- Latest release: Not pinned in this record
+- Last meaningful update: Not pinned
+- Archived: No evidence of archival
+- Known issues: Runtime behavior remains agent-dependent; supported-target mapping can change upstream
 
 ## Evidence
 
 - https://github.com/vercel-labs/skills
 - https://github.com/vercel-labs/skills/blob/main/docs/commands.md
 - https://github.com/vercel-labs/skills/blob/main/docs/agents.md
+- https://github.com/vercel-labs/skills#telemetry
