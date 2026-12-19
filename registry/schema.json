@@ -279,6 +279,26 @@
               "notes"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "review_status": {
+                "const": "reviewed"
+              }
+            },
+            "required": [
+              "review_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "notes",
+              "permissions",
+              "permission_classes",
+              "data_flows"
+            ]
+          }
         }
       ]
     },
