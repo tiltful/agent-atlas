@@ -244,7 +244,12 @@ def claim_review_errors(entry: object) -> list[str]:
                 errors.append(f"verified claim_evidence[{index}] and claim_reviews revision do not match")
             evidence_sources = evidence.get("sources", [])
             review_sources = review.get("sources", [])
-            if not set(evidence_sources).issubset(set(review_sources)):
+            if (
+                not isinstance(evidence_sources, list)
+                or not isinstance(review_sources, list)
+                or not all(isinstance(source, str) for source in evidence_sources + review_sources)
+                or not set(evidence_sources).issubset(set(review_sources))
+            ):
                 errors.append(f"verified claim_evidence[{index}] sources are not covered by claim_reviews")
     return errors
 
@@ -611,6 +616,9 @@ def validate_manifest() -> bool:
         manifest.get("acceptance_results_template"),
         *manifest.get("resolver_schemas", {}).values(),
         *manifest.get("host_entrypoints", {}).values(),
+        manifest.get("claim_review_ledger"),
+        manifest.get("claim_review_report_schema"),
+        manifest.get("claim_review_tool"),
         manifest.get("records", {}).get("platform_capability_dimensions"),
     ]
     for relative in paths:
