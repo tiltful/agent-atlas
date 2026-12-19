@@ -359,7 +359,8 @@
         "scope": "Documentation-only inspection of the published Agent Skills format; no host-specific discovery or runtime compatibility test.",
         "verification_method": "documentation-inspection",
         "notes": "The official specification explicitly says a skill directory contains at minimum SKILL.md and lists scripts/, references/, and assets/ as optional.",
-        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e"
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "evidence_class": "capability"
       },
       {
         "claim": "SKILL.md requires name and description frontmatter; license, compatibility, metadata, and allowed-tools are optional, with allowed-tools marked experimental.",
@@ -373,7 +374,8 @@
         "scope": "Documentation-only inspection of the format field requirements; optional field behavior in individual clients was not tested.",
         "verification_method": "documentation-inspection",
         "notes": "The official specification frontmatter table marks name and description required, the other listed fields optional, and allowed-tools experimental.",
-        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e"
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "evidence_class": "capability"
       },
       {
         "claim": "The canonical Agent Skills repository includes an Apache License 2.0 LICENSE file.",
@@ -386,7 +388,8 @@
         "scope": "Root LICENSE file at the inspected repository commit; this does not assert licenses for third-party skill packages.",
         "verification_method": "source-inspection",
         "notes": "The LICENSE file at the pinned repository revision begins with Apache License, Version 2.0.",
-        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e"
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "evidence_class": "license"
       }
     ]
   },
@@ -1749,7 +1752,8 @@
         "scope": "Inspection of the official about page at the pinned repository revision; does not establish independent security or service-level guarantees.",
         "verification_method": "documentation-inspection",
         "notes": "The pinned official about page calls it the official centralized metadata repository and explicitly states it is currently in preview.",
-        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8"
+        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "evidence_class": "identity"
       },
       {
         "claim": "The registry stores standardized server.json metadata that identifies servers, package or remote locations, execution instructions, and discovery metadata; package code is hosted by package registries rather than by the metadata registry.",
@@ -1762,7 +1766,8 @@
         "scope": "Documentation-only inspection of the official registry architecture and metadata description; no package was installed or executed.",
         "verification_method": "documentation-inspection",
         "notes": "The pinned official about page describes server.json fields and distinguishes package registries hosting code/binaries from the MCP Registry hosting metadata.",
-        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8"
+        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "evidence_class": "capability"
       },
       {
         "claim": "The official registry API documents server listing, incremental updated_since filtering, search, version filtering, and cursor-based pagination.",
@@ -1775,7 +1780,8 @@
         "scope": "Inspection of the official API reference; this does not test API availability, rate limits, or behavior against a live deployment.",
         "verification_method": "documentation-inspection",
         "notes": "The pinned official API reference documents listing and filtering query parameters, including updated_since, search, version and cursor pagination.",
-        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8"
+        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "evidence_class": "capability"
       },
       {
         "claim": "The latest published registry release at review time is v1.8.38, published 2026-12-18.",
@@ -1789,7 +1795,8 @@
         "scope": "GitHub latest-release metadata and main-branch promotion commit checked on 2026-12-19.",
         "verification_method": "metadata-inspection",
         "notes": "The official GitHub latest-release API resolved to v1.8.38; its release page shows publication on 2026-12-18. The pinned repository commit is retained as the reviewed documentation revision; latest-release state is a time-bound metadata observation.",
-        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8"
+        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "evidence_class": "maintenance"
       }
     ]
   },
