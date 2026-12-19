@@ -22,7 +22,9 @@
     "examples",
     "context_discovery",
     "host_entrypoints",
-    "agents"
+    "agents",
+    "source_checks",
+    "source_check_guide"
   ],
   "properties": {
     "format": {
@@ -223,7 +225,8 @@
         "inventory",
         "resolution",
         "metadata_lock",
-        "freshness_report"
+        "freshness_report",
+        "source_check_report"
       ],
       "properties": {
         "inventory": {
@@ -239,6 +242,10 @@
           "minLength": 1
         },
         "freshness_report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_check_report": {
           "type": "string",
           "minLength": 1
         }
@@ -287,6 +294,14 @@
           "type": "string"
         }
       }
+    },
+    "source_checks": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_check_guide": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }
