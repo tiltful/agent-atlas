@@ -457,6 +457,11 @@ def build_preparation_plan(
                 target_form = "local-script"
                 confidence = "medium"
                 explanation = "The task brief prefers a project-local script. Design a deterministic, reviewable script and obtain approval before creating or executing it."
+            elif preferred_form == "manual-fallback":
+                action = "manual-fallback"
+                target_form = "manual-fallback"
+                confidence = "low"
+                explanation = "The task brief prefers a manual or project-local fallback; do not add an external component."
             elif viable:
                 primary_candidate = viable[0]
                 target_form = preferred_form or primary_candidate["target_integration_form"]
