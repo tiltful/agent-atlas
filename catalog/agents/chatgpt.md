@@ -80,4 +80,6 @@ No ChatGPT account, connected app, custom MCP server, local project, or live Wor
 - [Custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 - [Apps SDK](https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk)
 - [ChatGPT Enterprise and Edu release notes](https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes)
+- [Terms of Use (outside the EEA, UK, and Switzerland)](https://openai.com/policies/row-terms-of-use/)
 - [Europe Terms of Use](https://openai.com/policies/terms-of-use/)
+- [Business Terms](https://openai.com/policies/business-terms/)
