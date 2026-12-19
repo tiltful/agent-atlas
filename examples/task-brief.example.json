@@ -1,0 +1,51 @@
+{
+  "format": "agent-atlas-task-brief",
+  "format_version": 1,
+  "task": {
+    "id": "postgres-migration",
+    "outcome": "Implement a safe, tested PostgreSQL schema migration in a Go gRPC backend service.",
+    "required_capabilities": [
+      {
+        "id": "backend-development",
+        "reason": "The change must fit the existing Go service architecture and API boundaries.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Existing service tests pass",
+          "No unrelated API changes"
+        ]
+      },
+      {
+        "id": "database-engineering",
+        "reason": "The migration must preserve data and support a safe rollback.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Migration applies on a disposable database",
+          "Rollback procedure is documented",
+          "Existing data remains valid"
+        ]
+      }
+    ],
+    "constraints": {
+      "offline": false,
+      "allowed_licenses": [
+        "MIT",
+        "Apache-2.0"
+      ],
+      "disallowed_permission_classes": [
+        "credential-write"
+      ],
+      "project_scope": "project",
+      "privacy": "restricted",
+      "budget": "Prefer existing local tooling; avoid new paid services."
+    },
+    "deliverables": [
+      "Migration files",
+      "Tests",
+      "Rollback notes"
+    ],
+    "non_goals": [
+      "No production deployment",
+      "No credential rotation"
+    ]
+  }
+}
