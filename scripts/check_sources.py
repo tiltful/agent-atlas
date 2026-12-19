@@ -75,6 +75,12 @@ def collect_sources(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         add(entry_id, "upstream", entry.get("upstream"))
         for url in entry.get("evidence", []) if isinstance(entry.get("evidence"), list) else []:
             add(entry_id, "evidence", url)
+        claim_evidence = entry.get("claim_evidence")
+        if isinstance(claim_evidence, list):
+            for index, record in enumerate(claim_evidence):
+                if isinstance(record, dict):
+                    for url in record.get("sources", []) if isinstance(record.get("sources"), list) else []:
+                        add(entry_id, f"claim_evidence[{index}].sources", url)
         install = entry.get("install")
         if isinstance(install, dict):
             add(entry_id, "install.instructions", install.get("instructions"))
