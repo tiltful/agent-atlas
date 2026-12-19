@@ -24,6 +24,18 @@ class RegistryTests(unittest.TestCase):
         errors = [error for entry in entries for error in validator.iter_errors(entry)]
         self.assertEqual(errors, [])
 
+    def test_claim_review_validator_accepts_content_snapshot_fingerprints(self):
+        entries = load_json("registry/entries.json")
+        chatgpt = next(item for item in entries if item["id"] == "chatgpt")
+        self.assertEqual(claim_review_errors(chatgpt), [])
+
+        invalid = dict(chatgpt)
+        invalid["claim_reviews"] = [
+            dict(chatgpt["claim_reviews"][0], reviewed_revision="not-a-sha1")
+        ]
+        errors = claim_review_errors(invalid)
+        self.assertTrue(any("content-sha1 reviewed_revision" in error for error in errors))
+
     def test_claim_review_accepts_content_snapshot_revision_kind(self):
         schema = load_json("registry/schema.json")
         entries = load_json("registry/entries.json")
