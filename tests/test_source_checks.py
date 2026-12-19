@@ -1,7 +1,10 @@
 """Tests for bounded, source-aware freshness checks."""
 import hashlib
+import json
 import unittest
 from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
 from unittest.mock import MagicMock, patch
 
 from scripts import check_sources
@@ -46,6 +49,46 @@ class SourceCollectionTests(unittest.TestCase):
 
 
 class SourceCheckTests(unittest.TestCase):
+
+    def test_generated_report_matches_schema(self):
+        report = {
+            "format": "agent-atlas-source-check-report",
+            "format_version": 1,
+            "generated_at": "2026-12-19T00:00:00+00:00",
+            "policy": {
+                "timeout_seconds": 12,
+                "max_sample_bytes": 65536,
+                "workers": 6,
+                "method": "bounded GET",
+                "limitations": "Reachability is not semantic verification.",
+            },
+            "summary": {
+                "total": 1,
+                "reachable": 1,
+                "restricted": 0,
+                "not_found": 0,
+                "http_error": 0,
+                "network_error": 0,
+                "unsafe_url": 0,
+            },
+            "sources": [{
+                "url": "https://example.com/",
+                "outcome": "reachable",
+                "checked_at": "2026-12-19T00:00:00+00:00",
+                "status_code": 200,
+                "final_url": "https://example.com/",
+                "content_type": "text/html",
+                "sample_bytes": 4,
+                "sample_sha256": hashlib.sha256(b"test").hexdigest(),
+                "error": None,
+                "references": [{"entry_id": "alpha", "field": "evidence"}],
+                "baseline_state": "not-compared",
+            }],
+        }
+        schema = json.loads((Path(__file__).resolve().parents[1] / "schemas/source-check-report.schema.json").read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(report)), [])
+
     def test_classifies_http_statuses(self):
         self.assertEqual(check_sources.classify_http_status(200), "reachable")
         self.assertEqual(check_sources.classify_http_status(302), "reachable")
