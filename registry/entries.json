@@ -3416,7 +3416,7 @@
     "upstream": "https://github.com/upstash/context7",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "context7",
       "documentation",
@@ -3429,107 +3429,123 @@
         "level": "mcp",
         "notes": "Official hosted HTTP endpoint and local stdio MCP server are documented. Exact MCP transport/auth support still depends on the client.",
         "evidence": [
-          "https://github.com/upstash/context7/blob/master/packages/mcp/README.md",
-          "https://context7.com/docs/installation.mdx"
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md"
         ]
       },
       "claude-code": {
         "level": "adapter",
         "notes": "Official Context7 plugin installation documented for Claude Code; OAuth sign-in or API-key configuration.",
         "evidence": [
-          "https://context7.com/docs/installation.mdx"
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/docs/clients/claude-code.mdx"
         ]
       },
       "codex": {
         "level": "adapter",
         "notes": "Official Codex plugin marketplace installation documented; start a new thread after setup to load the plugin.",
         "evidence": [
-          "https://context7.com/docs/installation.mdx"
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/docs/clients/codex.mdx"
         ]
       },
       "cursor": {
         "level": "adapter",
         "notes": "Official Cursor Marketplace and remote/local MCP configuration documented.",
         "evidence": [
-          "https://context7.com/docs/installation.mdx",
-          "https://github.com/upstash/context7/blob/master/packages/mcp/README.md"
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md"
         ]
       },
       "vscode": {
         "level": "adapter",
         "notes": "Official Visual Studio Marketplace installation documented; requires VS Code 1.101 or later.",
         "evidence": [
-          "https://context7.com/docs/installation.mdx"
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md"
         ]
       },
       "chatgpt": {
         "level": "adapter",
         "notes": "Official ChatGPT connector/plugin installation path documented.",
         "evidence": [
-          "https://context7.com/docs/installation.mdx"
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md"
         ]
       },
       "devin": {
         "level": "adapter",
         "notes": "Official Devin Desktop connector path documented.",
         "evidence": [
-          "https://context7.com/docs/installation.mdx"
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md"
         ]
       }
     },
     "install": {
       "method": "official-setup-or-remote-mcp-or-local-npx",
-      "instructions": "https://context7.com/docs/installation.mdx",
+      "instructions": "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md",
       "prerequisites": [
-        "MCP-capable client or an officially supported connector",
-        "Node.js >=20.18.1 for local package execution; hosted remote HTTP endpoint does not require a local Node runtime",
-        "Context7 sign-in/OAuth for hosted connectors; API key optional for higher rate limits and private repositories"
+        "MCP-capable client or supported connector",
+        "Node.js >=20.18.1 for local @upstash/context7-mcp execution; hosted remote endpoint does not require local Node.js",
+        "Context7 OAuth sign-in or API key for authenticated rate limits"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Official privacy documentation states that the MCP client sends a formulated query and library identifier, not the original prompt, source code, or full conversation. However, the formulated query is sent to Context7, reranked by LLM providers, and stored anonymously for benchmarking (except Enterprise teamspaces). Metadata may include API key, MCP client name/version, session ID, conversation ID when supplied, plugin, server version, and transport; hosted HTTP requests also use a short-lived client-IP assertion. Do not include secrets or proprietary code in queries. The MCP server source is public, but the API backend, parsing engine, and crawling engine are not part of this release. Atlas has not performed an independent security audit.",
+      "review_status": "concerns-found",
+      "notes": "The standard tools are read-only documentation retrieval, but the query leaves the agent environment. Context7's privacy disclosure says only the MCP-formulated query and library identifier are sent, not the original prompt, source code, or full conversation; however, the formulated query is sent to Context7, reranked by external LLM providers, and stored anonymously for benchmarking (Enterprise teamspaces are excluded). Tool descriptions instruct the agent to strip secrets and proprietary content, but this is an instruction, not server-enforced redaction. Experimental source-code tools send repository IDs, versions, paths, and search patterns to the API; they do not execute code. The API backend, parsing engine, and crawling engine are private and not included in this repository. HTTP transport requires authentication by default, but MCP_AUTH_ENFORCEMENT=observe allows unauthenticated requests; the HTTP listener binds to all interfaces and sends wildcard CORS headers. Do not weaken auth or expose a local HTTP server to untrusted networks.",
       "permissions": [
-        "Sends the formulated documentation query and library identifier to the hosted Context7 API",
-        "Queries may be reranked by LLM providers and stored anonymously for benchmarking; Enterprise teamspace queries are excluded from benchmarking",
-        "May send API key, MCP client name/version, session ID, conversation ID when supplied, plugin name, server version, and transport metadata",
-        "Hosted HTTP deployment uses a short-lived client-IP assertion for rate limiting",
-        "Local server execution requires Node.js >=20.18.1 and outbound network access"
-      ],
-      "data_flows": [
-        {
-          "direction": "outbound",
-          "data": "MCP-formulated query, library identifier, optional API key, and client/session metadata (including conversation ID when provided)",
-          "recipient": "Context7 hosted API",
-          "purpose": "Resolve libraries and retrieve documentation; authenticate requests and group usage analytics",
-          "optional": false
-        },
-        {
-          "direction": "outbound",
-          "data": "MCP-formulated query text",
-          "recipient": "Context7's LLM reranking providers",
-          "purpose": "Rerank retrieved documentation for relevance",
-          "optional": false
-        },
-        {
-          "direction": "inbound",
-          "data": "Documentation snippets, code examples, and metadata from indexed repositories or websites",
-          "recipient": "MCP client and agent context",
-          "purpose": "Provide current library documentation and examples",
-          "optional": false
-        }
+        "Sends an agent-formulated documentation query, library name/ID, optional version and source-code search parameters to Context7's hosted API.",
+        "Sends the configured Context7 API key or OAuth bearer credential and client/session metadata (client name/version, session ID, optional conversation ID, plugin, server version, transport, and hosted client-IP assertion).",
+        "Receives community-contributed documentation, code examples, source snippets, and metadata; this content is untrusted and may be inaccurate or contain prompt injection.",
+        "Optional HTTP mode listens on the network (Express app.listen default host); authentication is required by default but can be weakened with MCP_AUTH_ENFORCEMENT=observe.",
+        "Exposes local Prometheus metrics on 127.0.0.1:9464 by default; metrics contain operation/outcome/status and client labels, not the query text."
       ],
       "permission_classes": [
         "network-egress",
         "credential-access",
-        "external-data-transfer"
-      ]
+        "external-data-transfer",
+        "local-network-listen"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "MCP-formulated query, library name/ID, optional version, source-code path/pattern parameters, and feedback when the optional feedback tool is used.",
+          "recipient": "Context7 hosted API.",
+          "purpose": "Resolve libraries, retrieve documentation/source snippets, and optionally submit documentation feedback.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP-formulated query text.",
+          "recipient": "Context7's configured LLM reranking providers.",
+          "purpose": "Rerank retrieved documentation for relevance; Context7 states its providers do not train on submitted data.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP-formulated query stored anonymously for retrieval benchmarking, except Enterprise teamspaces; client/session and transport metadata are also processed.",
+          "recipient": "Context7 service analytics and benchmarking systems.",
+          "purpose": "Measure and improve documentation retrieval quality.",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Documentation snippets, code examples, repository source snippets, and metadata.",
+          "recipient": "MCP client and agent context.",
+          "purpose": "Provide current, version-aware documentation; content remains untrusted.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "MCP operation names, outcomes, status classes, durations, authentication method, and client labels.",
+          "recipient": "Embedded Prometheus exporter bound to 127.0.0.1:9464 by default.",
+          "purpose": "Local operational metrics; disabled with OTEL_SDK_DISABLED=true.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "@upstash/context7-mcp 4.9.15",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned default-branch commit c06841ef69327d3007203e249266ce7597d96f79 and matching package version 4.9.15: README.md, SECURITY.md, packages/mcp/package.json, packages/mcp/src/index.ts, packages/mcp/src/lib/mcp-http-auth.ts, api.ts, code-tools.ts, telemetry-runtime.ts, telemetry-provider.ts, telemetry.ts, and official data-privacy disclosure at https://context7.com/docs/security/data-privacy. No hosted backend audit, live request capture, or enterprise deployment test."
     },
     "maintenance": {
-      "latest_release": "4.9.14",
-      "last_meaningful_update": "2026-12-17",
+      "latest_release": "4.9.15",
+      "last_meaningful_update": "2026-12-18",
       "archived": false,
-      "notes": "Latest published npm release observed: @upstash/context7-mcp 4.9.14 (2026-12-17). Repository package manifest on main reports 4.9.15, which was not yet confirmed as published. Re-check the npm release before installing."
+      "notes": "GitHub latest release @upstash/context7-mcp@4.9.15 was published 2026-12-18. npm latest metadata reports version 4.9.15, MIT, Node >=20.18.1, package integrity and registry signatures. Repository metadata reports archived=false."
     },
     "evidence": [
       "https://github.com/upstash/context7",
@@ -3540,10 +3556,151 @@
       "https://github.com/upstash/context7/blob/master/packages/mcp/src/index.ts",
       "https://github.com/upstash/context7/blob/master/packages/mcp/src/lib/telemetry-config.ts",
       "https://github.com/upstash/context7/blob/master/SECURITY.md",
-      "https://github.com/upstash/context7/releases"
+      "https://github.com/upstash/context7/releases",
+      "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md",
+      "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/SECURITY.md",
+      "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/package.json",
+      "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/index.ts",
+      "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/mcp-http-auth.ts",
+      "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/api.ts",
+      "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/code-tools.ts",
+      "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/telemetry-runtime.ts"
     ],
     "capabilities": [
       "documentation-retrieval"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical package is @upstash/context7-mcp, published by Upstash under MIT and registered as io.github.upstash/context7.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/package.json",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/LICENSE",
+          "https://registry.npmjs.org/@upstash%2fcontext7-mcp/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published MCP package identity and root license at v4.9.15.",
+        "verification_method": "source-inspection",
+        "notes": "packages/mcp/package.json declares package name, version 4.9.15, mcpName, author, and MIT license.",
+        "reviewed_revision": "c06841ef69327d3007203e249266ce7597d96f79"
+      },
+      {
+        "claim": "The default MCP tools resolve library IDs and retrieve version-aware documentation; optional experimental tools can search/read/diff repository source code and submit documentation feedback without executing code.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/index.ts",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/code-tools.ts",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/experimental-tools.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Tool registration and API behavior at package v4.9.15; no hosted retrieval quality benchmark.",
+        "verification_method": "source-inspection",
+        "notes": "README lists resolve-library-id and query-docs; code-tools register grep/glob/read/find-symbol/diff operations; experimental tools are gated by account/dashboard choice or explicit stdio flag. Source retrieval is read-only.",
+        "reviewed_revision": "c06841ef69327d3007203e249266ce7597d96f79"
+      },
+      {
+        "claim": "Official setup guides cover Codex CLI, Desktop and Cloud, Claude Code, ChatGPT, Cursor, VS Code, and 30+ other MCP clients.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/docs/clients/codex.mdx",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/docs/clients/claude-code.mdx",
+          "https://context7.com/docs/resources/all-clients"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official client installation guides; no live interoperability test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Codex guide documents shared config across CLI/Desktop/IDE and Cloud environments; Claude Code guide documents marketplace OAuth setup; README links all-client guides.",
+        "reviewed_revision": "c06841ef69327d3007203e249266ce7597d96f79"
+      },
+      {
+        "claim": "The documented setup command is `npx ctx7 setup`; manual hosted MCP uses https://mcp.context7.com/mcp, while local stdio uses `npx -y @upstash/context7-mcp --api-key ...` and requires Node.js >=20.18.1.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/docs/clients/codex.mdx",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official installation docs and package engine requirement; no installation executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README and Codex guide document setup, hosted remote OAuth/API-key modes, and local stdio; package.json declares Node >=20.18.1.",
+        "reviewed_revision": "c06841ef69327d3007203e249266ce7597d96f79"
+      },
+      {
+        "claim": "Context7 sends only the MCP-formulated query and library identifier rather than the original prompt, source code, or full conversation; the formulated query is used for LLM reranking and anonymous benchmarking, except Enterprise teamspaces.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/README.md",
+          "https://context7.com/docs/security/data-privacy",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/index.ts",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/api.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official privacy disclosure and query construction source; no independent provider or server-side audit.",
+        "verification_method": "documentation-inspection",
+        "notes": "Privacy docs explicitly list the query and metadata fields, state original prompts/code/conversations are not sent, and disclose LLM reranking plus anonymous benchmarking. Tool descriptions request redaction but do not enforce it server-side.",
+        "reviewed_revision": "c06841ef69327d3007203e249266ce7597d96f79"
+      },
+      {
+        "claim": "The HTTP transport defaults to required bearer authentication, but MCP_AUTH_ENFORCEMENT=observe permits anonymous requests; the Express listener binds to all interfaces and sends wildcard CORS headers.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/mcp-http-auth.ts",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/index.ts",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/src/lib/telemetry-provider.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "HTTP authentication mode, bind behavior, and metrics listener from v4.9.15 source; no live exposure test.",
+        "verification_method": "source-inspection",
+        "notes": "parseMcpAuthMode defaults to required; evaluateMcpAuthentication allows missing credentials in observe mode; app.listen(port) has no host argument; CORS allow-origin is *. Local metrics exporter binds 127.0.0.1 by default.",
+        "reviewed_revision": "c06841ef69327d3007203e249266ce7597d96f79"
+      },
+      {
+        "claim": "The Context7 MCP package and root repository declare the MIT License.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/LICENSE",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/package.json",
+          "https://registry.npmjs.org/@upstash%2fcontext7-mcp/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and published package metadata.",
+        "verification_method": "source-inspection",
+        "notes": "Root LICENSE and package.json declare MIT.",
+        "reviewed_revision": "c06841ef69327d3007203e249266ce7597d96f79"
+      },
+      {
+        "claim": "The latest GitHub release at review time is @upstash/context7-mcp@4.9.15, published 2026-12-18; the repository was not archived.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/package.json",
+          "https://github.com/upstash/context7/releases/tag/%40upstash/context7-mcp%404.9.15",
+          "https://registry.npmjs.org/@upstash%2fcontext7-mcp/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Release and npm metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest-release API resolves to 4.9.15 published 2026-12-18; npm latest metadata confirms 4.9.15 and Node engine; repository metadata reports archived=false.",
+        "reviewed_revision": "c06841ef69327d3007203e249266ce7597d96f79"
+      }
     ]
   },
   {
@@ -3843,9 +4000,9 @@
     ],
     "summary": "Microsoft Playwright command-line browser automation tool with optional Agent Skills installation, designed for coding-agent workflows with lower context overhead than loading a large MCP tool surface.",
     "upstream": "https://github.com/microsoft/playwright-cli",
-    "license": "NOASSERTION",
+    "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "playwright",
       "browser",
@@ -3857,37 +4014,261 @@
     "compatibility": {
       "cli-supported-coding-agents": {
         "level": "adapter",
-        "notes": "Official upstream documents the CLI and optional skill installation for Claude Code, GitHub Copilot, and other coding agents. Confirm the skill target path and host support.",
+        "notes": "Upstream documents the CLI for Claude Code, GitHub Copilot, and other coding agents. `playwright-cli install --skills=agents` installs the generic skill under .agents/skills; default `--skills` installs under .claude/skills. This is documented setup, not runtime testing for every host.",
         "evidence": [
-          "https://github.com/microsoft/playwright-cli"
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/SKILL.md"
         ]
       }
     },
     "install": {
-      "method": "official-upstream-installation",
-      "instructions": "https://github.com/microsoft/playwright-cli#installation",
+      "method": "official-npm-package",
+      "instructions": "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
       "prerequisites": [
-        "Node.js 20 or newer",
-        "A supported coding-agent environment or shell"
+        "Node.js >=20",
+        "A shell-capable coding agent",
+        "Playwright browser binaries for the selected browser; install with playwright-cli install-browser when needed"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Executes browser automation and can interact with authenticated websites. Browser sessions retain cookies/storage in memory during the session; the persistent option stores profile state on disk. Review target URLs, session handling, headed/dashboard exposure, and scripts before use."
+      "review_status": "concerns-found",
+      "notes": "This is a local CLI rather than an MCP server. Its `run-code` command executes a single function expression in an isolated browser automation context; the documented context does not expose Node.js `require`, `process`, or Node modules, so this path is not equivalent to Playwright MCP's server-process RCE tool. The CLI still controls a full browser: navigation is unrestricted, pages may prompt-inject the agent, cookies/storage can be read or changed, and local files can be uploaded/downloaded. Browser profile state is memory-only by default; `--persistent` writes it to disk, while `attach --extension`/CDP can reuse an existing signed-in Chrome/Edge profile. `playwright-cli show --host 0.0.0.0` starts an unauthenticated dashboard with live screencast and full mouse/keyboard control; its random path prefix is not authentication because the root redirect reveals it to reachable clients. Keep dashboard on localhost. A daily update check invokes npm view for the package version; no user prompt/content is sent by that check.",
+      "permissions": [
+        "Controls browser navigation, tabs, mouse/keyboard, forms, screenshots, PDFs, page evaluation, network routes, cookies, local/session storage, downloads, and uploads.",
+        "Can read/write browser session state and save screenshots, PDFs, traces, downloads, and storage-state files to local paths.",
+        "Can attach to existing Chrome/Edge profiles through extension or CDP, reusing logged-in tabs, cookies, and application sessions.",
+        "The run-code function can execute arbitrary Playwright actions in the browser context and use fetch, Buffer, crypto, and page/context APIs, but the documented isolated context does not expose Node.js process, require, or Node modules.",
+        "The optional `show` dashboard exposes live session URLs/titles/screencasts and full browser control; binding it to 0.0.0.0 exposes an unauthenticated dashboard to the network.",
+        "Performs a daily npm version check for @playwright/cli on selected workflow-starting commands unless NO_UPDATE_NOTIFIER or CI is set."
+      ],
+      "permission_classes": [
+        "browser-control",
+        "filesystem-read",
+        "filesystem-write",
+        "network-egress",
+        "credential-access",
+        "process-execution",
+        "external-data-transfer",
+        "local-network-listen"
+      ],
+      "data_flows": [
+        {
+          "direction": "inbound",
+          "data": "CLI commands for navigation, interaction, page evaluation, cookie/storage access, uploads, downloads, and browser automation code.",
+          "recipient": "Local Playwright CLI daemon and browser context.",
+          "purpose": "Control the selected browser session.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Browser navigation, page scripts, fetch/XHR, and route requests to arbitrary URLs; the CLI has no built-in origin allowlist.",
+          "recipient": "Websites and network services reachable from the browser host, including local/private network endpoints.",
+          "purpose": "Load pages and perform browser automation.",
+          "optional": false
+        },
+        {
+          "direction": "inbound",
+          "data": "Page snapshots, DOM text, screenshots, console/network details, cookies and storage state requested by the agent.",
+          "recipient": "Agent process and its model context.",
+          "purpose": "Provide page state and automation results; content is untrusted and may contain sensitive data or prompt injection.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Cookies and storage state for the active browser session; persistent profiles when --persistent is enabled; files uploaded/downloaded and generated artifacts.",
+          "recipient": "In-memory session by default, or userDataDir/workspace paths when persistence is enabled.",
+          "purpose": "Maintain browser sessions and automation outputs.",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "HTTP dashboard requests and WebSocket control messages when `playwright-cli show` is run with a public host.",
+          "recipient": "Dashboard HTTP/WebSocket server and all active browser sessions.",
+          "purpose": "Display screencasts and permit full remote mouse/keyboard control; no authentication is implemented.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "A package-version lookup for @playwright/cli.",
+          "recipient": "The user's configured npm registry.",
+          "purpose": "Daily update notification; no user prompts or browser content are included.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "@playwright/cli 0.1.27 / Playwright Core 1.67.0-alpha-2026-12-17",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Published npm package @playwright/cli 0.1.27 gitHead d699ce8a1bab86b75e25caf3c465b821b1ca24a1 and its Playwright Core dependency gitHead d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0: package.json, README.md, playwright-cli.js, skills/playwright-cli/SKILL.md, running-code.md, session-management.md, packages/playwright-core/src/tools/cli-client/program.ts, packages/playwright-core/src/tools/dashboard/dashboardApp.ts, dashboardController.ts, and packages/utils/httpServer.ts. No live browser, dashboard exposure, or malicious-site test performed."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "latest_release": "v0.1.27",
+      "last_meaningful_update": "2026-12-17",
+      "archived": false,
+      "notes": "GitHub latest release v0.1.27 was published 2026-12-17. npm latest @playwright/cli is 0.1.27 with integrity and registry signatures; source gitHead is pinned in this review. The unscoped npm package `playwright-cli` is deprecated and explicitly directs users to `@playwright/cli`."
     },
     "evidence": [
       "https://github.com/microsoft/playwright-cli",
-      "https://github.com/microsoft/playwright-cli#installation"
+      "https://github.com/microsoft/playwright-cli#installation",
+      "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
+      "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/package.json",
+      "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/LICENSE",
+      "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/SKILL.md",
+      "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/references/running-code.md",
+      "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/references/session-management.md",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/dashboard/dashboardApp.ts",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/dashboard/dashboardController.ts",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/utils/httpServer.ts"
     ],
     "capabilities": [
       "browser-automation",
       "testing"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical package is Microsoft's @playwright/cli, version 0.1.27, distributed under Apache-2.0; the unscoped npm package playwright-cli is deprecated and directs users to @playwright/cli.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/package.json",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/LICENSE",
+          "https://registry.npmjs.org/@playwright%2fcli/latest",
+          "https://registry.npmjs.org/playwright-cli/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published npm package identity and deprecation metadata at review time.",
+        "verification_method": "source-inspection",
+        "notes": "package.json declares @playwright/cli 0.1.27 and Apache-2.0; npm metadata for playwright-cli says the package is deprecated and to use @playwright/cli.",
+        "reviewed_revision": "d699ce8a1bab86b75e25caf3c465b821b1ca24a1"
+      },
+      {
+        "claim": "Playwright CLI provides a token-efficient command interface for browser navigation, page interaction, snapshots, screenshots, storage, network routing, downloads/uploads, and test workflows, with an optional Agent Skill.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/SKILL.md",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/references/running-code.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "CLI command surface and skill documentation; no browser test executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README describes CLI + Skills as the preferred workflow for coding agents; skill documents navigation, interaction, storage, network, file and test commands.",
+        "reviewed_revision": "d699ce8a1bab86b75e25caf3c465b821b1ca24a1"
+      },
+      {
+        "claim": "Upstream documents the CLI for Claude Code, GitHub Copilot, and other coding agents; generic agents can use the `.agents/skills` install target.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official installation and skill target documentation; no live host compatibility test.",
+        "verification_method": "documentation-inspection",
+        "notes": "README says any coding agent can use the CLI and documents `playwright-cli install --skills=agents` for .agents/skills; default skill target is Claude.",
+        "reviewed_revision": "d699ce8a1bab86b75e25caf3c465b821b1ca24a1"
+      },
+      {
+        "claim": "The correct install package is `@playwright/cli@0.1.27`; `playwright-cli install --skills=agents` installs the generic skill, while `--skills` defaults to Claude Code's .claude/skills.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/package.json",
+          "https://registry.npmjs.org/@playwright/cli/latest",
+          "https://registry.npmjs.org/playwright-cli/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published package metadata and installation docs; no install executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README documents npm install -g @playwright/cli@latest and the skills target modes; npm metadata confirms version 0.1.27 and deprecation of the unscoped package.",
+        "reviewed_revision": "d699ce8a1bab86b75e25caf3c465b821b1ca24a1"
+      },
+      {
+        "claim": "The `run-code` command executes a function expression in an isolated browser context without Node.js require, process, or Node modules; it is not the same as server-process arbitrary code execution.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/references/running-code.md",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented execution sandbox boundary; no sandbox escape testing performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "running-code.md explicitly says code is wrapped in a function expression, runs in an isolated context, and lacks require/process/Node modules; fetch, Buffer and crypto are available.",
+        "reviewed_revision": "d699ce8a1bab86b75e25caf3c465b821b1ca24a1"
+      },
+      {
+        "claim": "The optional `show --host=0.0.0.0` dashboard exposes live browser sessions and full mouse/keyboard control over an unauthenticated HTTP/WebSocket server; the random path prefix is not an authentication boundary.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/dashboard/dashboardApp.ts",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/dashboard/dashboardController.ts",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/utils/httpServer.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Dashboard server and HTTP/WebSocket implementation; no live network exposure test.",
+        "verification_method": "source-inspection",
+        "notes": "README documents public host binding and remote control. HttpServer has no authentication; root redirect can reveal its random path prefix to any reachable client, and DashboardConnection controls pages/sessions.",
+        "reviewed_revision": "d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0"
+      },
+      {
+        "claim": "Browser sessions are in-memory by default, persistent profiles are opt-in, and extension/CDP attach can reuse existing Chrome/Edge profiles, tabs, cookies, and logged-in sessions.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/README.md",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/skills/playwright-cli/references/session-management.md",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/cli-client/program.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Session lifecycle and attach behavior documented and implemented at pinned versions.",
+        "verification_method": "source-inspection",
+        "notes": "README and session-management describe memory-only default, --persistent disk storage, and attach via extension/CDP to existing profiles.",
+        "reviewed_revision": "d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0"
+      },
+      {
+        "claim": "The package, skill, and root LICENSE declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/LICENSE",
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published package root license and metadata.",
+        "verification_method": "source-inspection",
+        "notes": "package.json and LICENSE declare Apache-2.0.",
+        "reviewed_revision": "d699ce8a1bab86b75e25caf3c465b821b1ca24a1"
+      },
+      {
+        "claim": "The latest GitHub release at review time is v0.1.27, published 2026-12-17; npm metadata confirms @playwright/cli 0.1.27 with registry integrity and signatures.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-cli/blob/d699ce8a1bab86b75e25caf3c465b821b1ca24a1/package.json",
+          "https://github.com/microsoft/playwright-cli/releases/tag/v0.1.27",
+          "https://registry.npmjs.org/@playwright%2fcli/latest",
+          "https://github.com/microsoft/playwright-cli/commit/d699ce8a1bab86b75e25caf3c465b821b1ca24a1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Release and npm metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest-release API resolves to v0.1.27 published 2026-12-17; npm latest package is 0.1.27 and has an integrity digest and registry signatures.",
+        "reviewed_revision": "d699ce8a1bab86b75e25caf3c465b821b1ca24a1"
+      }
     ]
   },
   {
