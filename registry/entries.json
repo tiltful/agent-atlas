@@ -3254,7 +3254,7 @@
       "latest_release": "skill/plugin 2.15.0 (2026-08-13); CLI package 2.5.0",
       "last_meaningful_update": "2026-12-19",
       "archived": false,
-      "notes": "GitHub reports latest skill/plugin release v2.15.0 published 2026-08-13; the pinned main commit is dated 2026-12-19. The npm CLI package metadata separately reports version 2.5.0. The CLI's release train is distinct from the skill/plugin release train."
+      "notes": "GitHub reports latest skill/plugin release v2.15.0 published 2026-08-13; the pinned main commit is dated 2026-12-19. The npm CLI package metadata separately reports version 2.5.0. Exact-HEAD smoke, asset-sync, pytest and Linux/Windows tarball checks passed. Semantic release failed with npm E401 for NPM_TOKEN; the failure handler then received GitHub 422 because the semantic-release label was absent. The repository is not archived."
     },
     "evidence": [
       "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/commit/8e8e3f93225267bf1e3fc11809c111a8e289f943",
