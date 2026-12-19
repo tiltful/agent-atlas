@@ -10529,7 +10529,7 @@
           "optional": true
         },
         {
-          "direction": "local",
+          "direction": "outbound",
           "data": "MCP client metadata and designated bypass-request IP/user-agent records",
           "recipient": "Configured Redis/Upstash service",
           "purpose": "Restore client metadata and track bypass requests; bypass tracking buckets have a seven-day TTL",
