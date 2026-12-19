@@ -2443,9 +2443,7 @@
         "surfaces": [
           "terminal CLI"
         ],
-        "versions": [
-          "v2.6.4"
-        ],
+        "versions": "v2.6.4",
         "notes": "Primary documented surface. Project instructions/config, .opencode/skills, agents, plugins, and local/remote MCP are supported.",
         "evidence": [
           "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
@@ -2465,9 +2463,7 @@
         "surfaces": [
           "desktop app"
         ],
-        "versions": [
-          "v2.6.4"
-        ],
+        "versions": "v2.6.4",
         "notes": "Official desktop application is included in the release; GUI plugin parts load through desktop configuration and project approval.",
         "evidence": [
           "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
@@ -2481,9 +2477,7 @@
           "web app",
           "paired local server"
         ],
-        "versions": [
-          "v2.6.4"
-        ],
+        "versions": "v2.6.4",
         "notes": "Official web interface connects to an OpenCode server through the pairing flow; this is not equivalent to a hosted cloud execution guarantee.",
         "evidence": [
           "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
