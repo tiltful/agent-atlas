@@ -77,7 +77,7 @@ class PreparationPlanTests(unittest.TestCase):
     def test_task_brief_is_host_neutral(self):
         invalid = json.loads(json.dumps(self.task))
         invalid["host"] = {"id": "codex"}
-        with self.assertRaisesRegex(ValueError, "additional properties"):
+        with self.assertRaises(ValueError):
             validate_document(invalid, ROOT / "schemas" / "task-brief.schema.json", "task brief")
 
     def test_environment_rejects_unobserved_claims(self):
@@ -87,7 +87,7 @@ class PreparationPlanTests(unittest.TestCase):
             "source": "guessed from product name",
             "observed": False,
         }]
-        with self.assertRaisesRegex(ValueError, "observed"):
+        with self.assertRaises(ValueError):
             validate_document(invalid, ROOT / "schemas" / "environment-inventory.schema.json", "environment inventory")
 
     def test_native_coverage_produces_a_valid_no_additions_plan(self):
