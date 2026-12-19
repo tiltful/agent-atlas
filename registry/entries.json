@@ -4973,11 +4973,11 @@
       "backend",
       "databases"
     ],
-    "summary": "Official Supabase skill collection covering Supabase products, client libraries, authentication, migrations, Row Level Security, and PostgreSQL best practices.",
+    "summary": "Official Supabase Agent Skills for Supabase product development and PostgreSQL best practices, with a docs-only MCP configuration and instructions for broader remote MCP/CLI workflows.",
     "upstream": "https://github.com/supabase/agent-skills",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "supabase",
       "postgresql",
@@ -4987,35 +4987,296 @@
       "agent-skills"
     ],
     "compatibility": {
-      "agent-skills-format": {
+      "agent-skills-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "npx skills CLI"
+        ],
+        "notes": "The upstream README and Supabase AI Skills docs document all-skill and per-skill installation through `npx skills add`; target-client behavior is delegated to the CLI and was not runtime-tested.",
+        "evidence": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://supabase.com/docs/guides/getting-started/ai-skills"
+        ]
+      },
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude Code plugin marketplace"
+        ],
+        "notes": "The README documents `claude plugin marketplace add` and separate installation of the Supabase and Postgres plugins. No live plugin installation was performed.",
+        "evidence": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.claude-plugin/marketplace.json"
+        ]
+      },
+      "github-copilot": {
+        "level": "adapter",
+        "surfaces": [
+          "Agent Skills CLI"
+        ],
+        "notes": "Named by the upstream README among 18+ compatible agents; the documented installation route is through the Agent Skills CLI, not a separately tested Copilot plugin.",
+        "evidence": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://supabase.com/docs/guides/getting-started/ai-skills"
+        ]
+      },
+      "cursor": {
+        "level": "adapter",
+        "surfaces": [
+          "Agent Skills CLI"
+        ],
+        "notes": "Named by the upstream README among 18+ compatible agents; the documented installation route is through the Agent Skills CLI, not a separately tested Cursor plugin.",
+        "evidence": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://supabase.com/docs/guides/getting-started/ai-skills"
+        ]
+      },
+      "cline": {
+        "level": "adapter",
+        "surfaces": [
+          "Agent Skills CLI"
+        ],
+        "notes": "Named by the upstream README among 18+ compatible agents; the documented installation route is through the Agent Skills CLI, not a separately tested Cline plugin.",
+        "evidence": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://supabase.com/docs/guides/getting-started/ai-skills"
+        ]
+      },
+      "other-agent-hosts": {
         "level": "unknown",
-        "notes": "The upstream repository documents the Agent Skills format and skills CLI installation. Confirm the target client's discovery path and select only the required skill."
+        "notes": "The README claims compatibility with 18+ agents but does not provide a complete host-by-host compatibility matrix in the inspected sources.",
+        "evidence": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md"
+        ]
       }
     },
     "install": {
-      "method": "upstream-skills-installation",
+      "method": "agent-skills-cli-or-claude-code-plugin",
       "instructions": "https://supabase.com/docs/guides/getting-started/ai-skills",
       "prerequisites": [
-        "An agent client that supports the selected skill installation/discovery mechanism"
+        "Install only the required skill rather than the whole collection by default.",
+        "Treat the repository's .mcp.json as docs-only: it enables the docs feature group and does not by itself establish database or account access.",
+        "If enabling broader Supabase MCP tools, scope the connection to one project, use read-only mode where possible, and enable only the required feature groups.",
+        "Use a scoped personal access token or project-scoped OAuth grant; do not rely on a legacy full-access token.",
+        "Review SQL and migration actions before execution; do not assume destructive SQL confirmation is always available."
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Skills are instructions and may reference scripts or remote services. Supabase-specific tasks can involve database schemas, migrations, credentials, and production data; inspect the exact skill and use least-privilege project credentials."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review covered both skill manifests, the repository's docs-only .mcp.json, Claude Code marketplace metadata, the security checklist and selected Postgres RLS/privilege references. The default .mcp.json points to https://mcp.supabase.com/mcp?features=docs, limiting that checked-in configuration to documentation tools. The Supabase skill separately instructs agents to use remote MCP `execute_sql`/`apply_migration` and Supabase CLI database commands; the broader official MCP toolset can also deploy Edge Functions, create secrets, manage projects/branches, change storage settings, and query logs. These actions run with the authenticated user's permissions. Official Supabase docs warn about prompt injection from untrusted database content, recommend project scoping/read-only/restricted feature groups/manual approval, and state that destructive SQL confirmation can miss operations or be unavailable/auto-answered by some clients. A database-password CLI command such as `supabase db push --remote` is not limited by the PAT's Management API permission scopes. The skill itself correctly recommends scoped PATs and secret handling, but the integration remains privileged and requires explicit per-action review. No database or MCP calls were executed.",
+      "permissions": [
+        "The checked-in .mcp.json configures the remote Supabase MCP endpoint with features=docs only; it does not enable database/account tools by default.",
+        "The Supabase skill documents OAuth 2.1 or scoped PAT authentication for the remote MCP server and use of the Supabase CLI.",
+        "When broader MCP feature groups are enabled, tools can execute SQL, apply migrations, deploy Edge Functions, create secrets, read logs, manage projects and organizations, manage branches, and modify Storage settings.",
+        "The skill instructs use of supabase db query and MCP execute_sql for direct database changes; these operations can mutate the connected database.",
+        "CLI commands using SUPABASE_DB_PASSWORD or --password are not restricted by Management API PAT permission scopes.",
+        "The Postgres skill includes security-sensitive RLS, privilege, and SECURITY DEFINER guidance; changes require project-specific review and tests."
+      ],
+      "permission_classes": [
+        "network-egress",
+        "external-data-transfer",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "database-access"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Supabase OAuth authorization or scoped personal access token, project reference, feature selection, SQL statements, and Management API requests",
+          "recipient": "mcp.supabase.com and api.supabase.com",
+          "purpose": "Authenticate and access documentation, project/database tools, logs, and account APIs according to enabled feature groups and granted scopes",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Documentation snippets, project metadata, database query results, schema details, logs, advisors, and deployment responses",
+          "recipient": "Agent host and local project workflow",
+          "purpose": "Provide context for Supabase implementation, debugging, database changes, and security review",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "SQL queries, migration definitions, database configuration changes, Edge Function source/deployment requests, and Storage/account operations",
+          "recipient": "Supabase project services and database",
+          "purpose": "Perform user-requested database and platform operations through enabled MCP tools or CLI commands",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Documentation and changelog fetch requests",
+          "recipient": "supabase.com",
+          "purpose": "Retrieve current feature documentation and breaking-change information before implementation",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Skill reference files, project schema files, migration files, and generated release artifacts",
+          "recipient": "Local project filesystem",
+          "purpose": "Guide code changes and build immutable per-skill release archives",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at the exact supabase/agent-skills commit. Inspected README.md, LICENSE, package.json, AGENTS.md/CLAUDE.md, .mcp.json, Claude Code marketplace manifest, both SKILL.md files, selected RLS/privilege references, skill feedback guidance, and the release builder. Also consulted current official Supabase AI Skills, MCP security, and PAT documentation. Excludes every Postgres reference file, external Supabase MCP server implementation/dependencies, live OAuth/client behavior, database execution, and production project behavior."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "latest_release": "v0.1.9",
+      "last_meaningful_update": "2026-10-02",
+      "archived": false,
+      "notes": "The inspected default-branch HEAD is c9be0e931b7930f7d02126d04774d904c381e7d7 (2026-10-02); package.json reports version 0.1.9. The latest published GitHub release is v0.1.9 (2026-09-28) and includes index.json plus two per-skill tarballs. GitHub repository metadata reports archived=false; its repository-level pushed_at is newer than the inspected main HEAD and is not treated as the main-branch update date."
     },
     "evidence": [
-      "https://github.com/supabase/agent-skills",
-      "https://supabase.com/docs/guides/getting-started/ai-skills"
+      "https://github.com/supabase/agent-skills/commit/c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/AGENTS.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/CLAUDE.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/LICENSE",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/package.json",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.mcp.json",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.claude-plugin/marketplace.json",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase/SKILL.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/SKILL.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/references/security-privileges.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/references/security-rls-basics.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/references/security-rls-performance.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase/references/skill-feedback.md",
+      "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/scripts/build-release.ts",
+      "https://api.github.com/repos/supabase/agent-skills",
+      "https://api.github.com/repos/supabase/agent-skills/releases?per_page=5",
+      "https://supabase.com/docs/guides/getting-started/ai-skills",
+      "https://supabase.com/docs/guides/getting-started/mcp",
+      "https://supabase.com/docs/guides/platform/personal-access-tokens"
     ],
     "capabilities": [
       "database-engineering",
       "backend-development"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is Supabase's supabase/agent-skills repository, whose README and package metadata identify it as the official Supabase Agent Skills collection.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/package.json",
+          "https://github.com/supabase/agent-skills/commit/c9be0e931b7930f7d02126d04774d904c381e7d7"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner and stated purpose at the pinned default-branch HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README describes Supabase Agent Skills and package.json identifies Supabase as author.",
+        "reviewed_revision": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+      },
+      {
+        "claim": "The collection contains two skills: a comprehensive Supabase product-development skill and a PostgreSQL best-practices skill covering query performance, connections, schema, locking, data access, monitoring and security/RLS.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase/SKILL.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of the two skill directories and their stated capability scope; does not assert that every recommendation is correct for every Postgres version or deployment.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README lists both skills; the Supabase skill covers Supabase products and workflows, while the Postgres skill declares eight categories and provides reference material.",
+        "reviewed_revision": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+      },
+      {
+        "claim": "The upstream claims compatibility with 18+ AI agents, explicitly naming Claude Code, GitHub Copilot, Cursor and Cline; it documents Agent Skills CLI installation and a Claude Code plugin marketplace route. No live compatibility tests were performed.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/AGENTS.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.claude-plugin/marketplace.json",
+          "https://supabase.com/docs/guides/getting-started/ai-skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented compatibility claims and installation routes only; no host-by-host runtime matrix or minimum versions are claimed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README lists the named clients and 18+ compatibility claim; it documents npx skills and Claude plugin commands. Supabase docs describe project/global CLI installation and --all for detected agents.",
+        "reviewed_revision": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+      },
+      {
+        "claim": "The README and official Supabase docs document all-skill and per-skill installation with npx skills; the repository also documents two separate Claude Code plugins.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.claude-plugin/marketplace.json",
+          "https://supabase.com/docs/guides/getting-started/ai-skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of installation commands and marketplace metadata; no package or plugin was installed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README provides npx skills add commands and Claude marketplace commands; official docs confirm project-scope default and --global/--all options.",
+        "reviewed_revision": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+      },
+      {
+        "claim": "The default checked-in MCP config is docs-only, but the Supabase skill also documents privileged SQL/CLI workflows and the broader MCP server exposes database, project, Edge Function, Storage and branching operations; SQL confirmation and PAT limitations require careful handling.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.mcp.json",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase/SKILL.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/SKILL.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/references/security-privileges.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/references/security-rls-basics.md",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/references/security-rls-performance.md",
+          "https://supabase.com/docs/guides/getting-started/mcp",
+          "https://supabase.com/docs/guides/platform/personal-access-tokens"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of the checked-in MCP config, skill instructions and selected security references plus current official Supabase MCP/PAT documentation; no MCP or database calls were executed.",
+        "verification_method": "source-inspection",
+        "notes": "The checked-in .mcp.json sets features=docs. The skill describes execute_sql and CLI database mutations. Current MCP docs warn about prompt injection, require project scoping/read-only/manual approvals, and state destructive SQL confirmation can miss operations or be unavailable/auto-answered. PAT docs state database-password commands are not limited by PAT permission scopes.",
+        "reviewed_revision": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+      },
+      {
+        "claim": "The inspected default-branch HEAD is c9be0e931b7930f7d02126d04774d904c381e7d7 dated 2026-10-02; package.json is version 0.1.9 and the latest published release is v0.1.9 dated 2026-09-28; the repository is not archived.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/supabase/agent-skills/commit/c9be0e931b7930f7d02126d04774d904c381e7d7",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/package.json",
+          "https://api.github.com/repos/supabase/agent-skills",
+          "https://github.com/supabase/agent-skills/releases/tag/v0.1.9"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub commit, repository, package and release metadata observed on 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "The pinned main commit is dated 2026-10-02; package.json reports 0.1.9; GitHub releases list v0.1.9 as latest; repository metadata reports archived=false.",
+        "reviewed_revision": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+      },
+      {
+        "claim": "The repository root LICENSE and package.json declare MIT; the Postgres skill also declares MIT in its frontmatter.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/LICENSE",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/package.json",
+          "https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root repository license and package declaration; no legal opinion on third-party references or external documentation.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned root LICENSE contains the MIT grant and package.json declares license=MIT; the Postgres skill frontmatter also declares MIT.",
+        "reviewed_revision": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+      }
     ]
   },
   {

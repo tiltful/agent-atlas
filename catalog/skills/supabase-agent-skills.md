@@ -1,54 +1,73 @@
 # Supabase Agent Skills
 
-> Official Supabase skill collection covering Supabase products, client libraries, authentication, migrations, Row Level Security, and PostgreSQL best practices.
-
 - **ID:** `supabase-agent-skills`
-- **Type:** skill
-- **Category:** software-engineering / backend / databases
+- **Type:** Skill collection and Claude Code plugin
 - **Capabilities:** `database-engineering`, `backend-development`
-- **Status:** researching
+- **Status:** Researching
 - **Upstream:** https://github.com/supabase/agent-skills
-- **License:** NOASSERTION (not independently confirmed)
-- **Last checked:** 2026-12-18
+- **Reviewed revision:** [`c9be0e931b79`](https://github.com/supabase/agent-skills/commit/c9be0e931b7930f7d02126d04774d904c381e7d7)
+- **License:** MIT
 
-## What it does
+## What it provides
 
-Official Supabase skill collection covering Supabase products, client libraries, authentication, migrations, Row Level Security, and PostgreSQL best practices.
+Two official skills:
 
-## When to use it
+- `supabase` — Supabase products and workflows including Database, Auth, Edge Functions, Realtime, Storage, client libraries, SSR, CLI, MCP, migrations, RLS, security reviews, and debugging.
+- `supabase-postgres-best-practices` — PostgreSQL guidance across query performance, connection management, schema design, security/RLS, concurrency, data access, monitoring, and advanced features. Its guidance is intended for Postgres beyond Supabase too.
 
-Use when a project uses Supabase or needs Supabase-specific database, Auth, Storage, Realtime, Edge Functions, CLI, or PostgreSQL/RLS guidance.
-
-## When not to use it
-
-Do not add it to projects that do not use Supabase merely for generic PostgreSQL work; use the focused Postgres material only when its scope fits.
+The repository also includes a Claude Code marketplace manifest, a docs-only `.mcp.json`, and immutable per-skill release artifacts.
 
 ## Compatibility
 
-The upstream repository documents the following compatibility information:
+The upstream README claims compatibility with 18+ AI agents and names Claude Code, GitHub Copilot, Cursor, and Cline. It documents installation through the Agent Skills CLI and a dedicated Claude Code plugin marketplace.
 
-The upstream repository documents the Agent Skills format and skills CLI installation. Confirm the target client's discovery path and select only the required skill.
+These are upstream-documented routes, not live compatibility tests. No host-specific minimum versions or behavior were independently reproduced.
 
-Agent Skills format compatibility does not guarantee that every client discovers every skill or supports every optional frontmatter field. Check the target platform's current documentation.
+## Installation
 
-## Requirements and installation
+Use the [official Supabase AI Skills documentation](https://supabase.com/docs/guides/getting-started/ai-skills) for all-skill or per-skill installation. The repository also documents separate Claude Code plugins for the Supabase and Postgres skills.
 
-See the [official upstream instructions](https://supabase.com/docs/guides/getting-started/ai-skills). Select individual skills where supported instead of installing an entire collection by default.
+The checked-in [`.mcp.json`](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.mcp.json) configures only `features=docs`. This is not equivalent to enabling database or account access.
 
-## Security and privacy
+## Security review
 
-Skills are instructions and may reference scripts or remote services. Supabase-specific tasks can involve database schemas, migrations, credentials, and production data; inspect the exact skill and use least-privilege project credentials.
+**Concerns found — scoped review.**
 
-Atlas has not performed an independent code/security review. Review the exact selected skill, its referenced files, scripts, and requested permissions before installation.
+Static review at revision `c9be0e931b7930f7d02126d04774d904c381e7d7` covered both skill manifests, the docs-only MCP configuration, Claude Code marketplace metadata, the security checklist, and selected Postgres RLS/privilege references. Current official Supabase MCP and PAT documentation was also consulted.
 
-## Maintenance
+Findings and boundaries:
 
-- Latest release: not checked.
-- Last meaningful update: not checked.
-- Archived: unknown.
-- Maintenance state: re-check upstream before installation.
+- The checked-in `.mcp.json` points to the remote Supabase MCP server with `features=docs`, limiting that configuration to documentation tools.
+- The broader Supabase MCP server can expose tools for SQL execution and migrations, Edge Function deployment/secrets, project and branch management, Storage settings, and log queries. These capabilities require separate configuration and authorization.
+- The main skill instructs agents to use `execute_sql` or `supabase db query` for direct database changes. These can mutate the connected database.
+- Supabase warns about prompt injection from untrusted database content. Its destructive-SQL confirmation can miss operations or be unavailable/auto-answered by some clients; manual review remains necessary.
+- A CLI command using `SUPABASE_DB_PASSWORD` or `--password` is not constrained by Management API PAT permission scopes. Prefer scoped PATs and project-scoped MCP access.
+
+The skill itself contains useful security guidance, including avoiding service-role keys in public clients, RLS safeguards, and scoped tokens. The concerns are about the privileges of the broader integration and the limits of its confirmation mechanisms, not a finding that the checked-in docs-only MCP config grants database access.
+
+This is not a full audit of every Postgres reference, the external MCP server implementation/dependencies, live OAuth/client behavior, or any database. No MCP or database action was executed.
+
+## License
+
+The root LICENSE and package.json declare MIT. The Postgres skill also declares MIT in its frontmatter.
+
+## Maintenance and provenance
+
+- Default-branch HEAD inspected: `c9be0e931b7930f7d02126d04774d904c381e7d7` (2026-10-02).
+- Package version: `0.1.9`.
+- Latest published release: [`v0.1.9`](https://github.com/supabase/agent-skills/releases/tag/v0.1.9) (2026-09-28), containing an index and two skill tarballs.
+- Repository archived: no.
 
 ## Evidence
 
-- [Canonical repository](https://github.com/supabase/agent-skills)
-- [Installation/documentation](https://supabase.com/docs/guides/getting-started/ai-skills)
+- [Pinned README](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/README.md)
+- [Pinned AGENTS.md](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/AGENTS.md)
+- [Pinned Claude Code marketplace manifest](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.claude-plugin/marketplace.json)
+- [Pinned Supabase skill](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase/SKILL.md)
+- [Pinned Postgres best-practices skill](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/SKILL.md)
+- [Pinned MCP configuration](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/.mcp.json)
+- [Pinned root license](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/LICENSE)
+- [Official Supabase MCP security documentation](https://supabase.com/docs/guides/getting-started/mcp)
+- [Official Supabase PAT documentation](https://supabase.com/docs/guides/platform/personal-access-tokens)
+
+Last checked: 2026-12-19.
