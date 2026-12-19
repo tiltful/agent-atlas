@@ -7356,11 +7356,11 @@
       "agent-platforms",
       "terminal-coding-agents"
     ],
-    "summary": "Open-source terminal-based AI pair programmer with repository-aware editing, CLI commands, and explicitly configured read-only context files.",
+    "summary": "Standalone terminal-first AI pair programmer with multi-provider model support, Git-aware editing, repository maps, Architect/Editor modes, read-only context files and an optional local browser UI. Shell execution is user-triggered or explicitly configured, but project-level .aider.conf.yml is auto-discovered and can load commands on startup.",
     "upstream": "https://github.com/Aider-AI/aider",
     "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "aider",
       "terminal-agent",
@@ -7369,65 +7369,298 @@
       "context-files",
       "cli"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "aider-cli": {
+        "level": "native",
+        "surfaces": [
+          "terminal CLI",
+          "PowerShell",
+          "Bash",
+          "Zsh"
+        ],
+        "versions": "0.86.2",
+        "notes": "Primary agent surface with repository-aware editing, Architect/Editor modes, read-only context files, explicit shell command prompts and automatic Git commits.",
+        "evidence": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/README.md",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/args.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/coders/base_coder.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/commands.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/usage/commands.md"
+        ]
+      },
+      "aider-browser": {
+        "level": "native",
+        "surfaces": [
+          "local browser UI"
+        ],
+        "versions": "0.86.2",
+        "notes": "Optional local Streamlit browser interface launched by the CLI; not a hosted cloud agent or remote workspace.",
+        "evidence": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/main.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/args.py"
+        ]
+      }
+    },
     "install": {
-      "method": "official-cli-installation",
-      "instructions": "https://aider.chat/docs/install.html"
+      "method": "official-python-package-installation",
+      "instructions": "https://aider.chat/docs/install.html",
+      "prerequisites": [
+        "Python >=3.10 and <3.13 according to the published aider-chat 0.86.2 package metadata",
+        "A configured model provider/API key or supported local model",
+        "A Git repository is recommended for change tracking; Aider can be run without Git using --no-git"
+      ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Aider reads project files and can execute code-editing workflows in the local repository. Review command execution settings, model/provider data handling, and all explicitly loaded context files.",
+      "review_status": "concerns-found",
+      "notes": "Aider is less autonomous than tool-rich agents in its default interactive workflow: model-suggested shell commands are shown for explicit user approval, and --yes-always is not enabled by default; the explicit_yes_required path for suggested shell commands still rejects implicit yes. However, the project configuration boundary is important: Aider automatically discovers .aider.conf.yml in the current directory and Git root without a trust prompt. That file can set `load`, and `--load` executes slash commands from a file on startup; `/run` directly invokes the host shell through subprocess with shell=True. A checked-in project config can therefore arrange command execution when Aider is launched in an untrusted repository. Project config can also set lint-cmd while auto-lint defaults to true, causing the configured command to run after edits. Aider has no OS sandbox in the reviewed shell runner. Auto-commits and auto-accept-architect both default to true, creating side effects without a separate approval step. --yes-always itself defaults to unset/false in ordinary interactive mode; the programmatic return_coder path sets it true when unspecified. Treat repository config, loaded command files, and configured lint/test commands as executable trust inputs.",
       "permissions": [
-        "Reads project files and writes code edits in the local workspace",
-        "Executes terminal commands for code editing, tests, and build tasks",
-        "Sends prompts and selected code context to the configured model provider; provider may be local or remote"
+        "Reads repository maps and files explicitly added to the chat; --read-only constrains Aider's editing behavior for selected files but is not an OS access-control boundary.",
+        "Applies code edits in the local working tree and automatically commits LLM changes by default; --no-auto-commits disables that behavior.",
+        "Architect mode automatically accepts editor-model changes by default; --no-auto-accept-architect disables it.",
+        "Suggests shell commands for interactive execution; model-suggested commands require an explicit yes response. The --yes-always option is not enabled by default and does not bypass the explicit_yes_required prompt used for suggested commands.",
+        "The user-issued /run command executes a shell command directly; run_cmd uses subprocess with shell=True under the current OS user. There is no OS sandbox in the reviewed runner.",
+        "Automatically discovers .aider.conf.yml in the current directory, Git root and home directory; project config can set load, yes-always, lint-cmd and other runtime options without a separate repository trust prompt.",
+        "The --load option executes slash commands from a file on startup. A loaded /run command invokes the host shell; project config can therefore turn repository-controlled command files into startup execution.",
+        "Automatic linting defaults to true when a lint command is configured; automatic testing defaults to false. Project config can supply lint/test commands.",
+        "Sends selected code context, repository map content, prompts and command output to the configured model provider; provider may be remote or local. API credentials can be supplied through environment variables, config or a project .env file."
       ],
       "permission_classes": [
         "filesystem-read",
         "filesystem-write",
         "shell-execution",
+        "process-execution",
         "network-egress",
+        "credential-access",
         "external-data-transfer"
       ],
       "data_flows": [
         {
           "direction": "outbound",
-          "data": "Prompts, selected code context, and project files included in the conversation",
-          "recipient": "Configured model provider (local or remote)",
-          "purpose": "Generate code suggestions, explanations, and edits",
-          "optional": false
-        },
-        {
-          "direction": "inbound",
-          "data": "Model responses, code suggestions, and generated edit content",
-          "recipient": "Aider process and local workspace",
-          "purpose": "Display responses and apply user-approved code edits",
+          "data": "Prompts, repository map, selected source files, command output and chat context.",
+          "recipient": "Configured model provider (remote API or local model endpoint).",
+          "purpose": "Generate code suggestions, explanations, edits and commit messages.",
           "optional": false
         },
         {
           "direction": "local",
-          "data": "Repository files and terminal command output",
-          "recipient": "Local Aider process and project workspace",
-          "purpose": "Inspect files, edit code, and run tests/build commands",
+          "data": "Repository files, edits, Git metadata, shell commands and command output.",
+          "recipient": "Local Aider process and host shell.",
+          "purpose": "Inspect and edit code, run explicitly requested commands and create Git commits.",
           "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Project .aider.conf.yml, .env, loaded command files and configured lint/test commands.",
+          "recipient": "Aider configuration loader and local command runner.",
+          "purpose": "Configure the agent and run requested or configured project workflows.",
+          "optional": true
         }
-      ]
+      ],
+      "reviewed_version": "aider-chat 0.86.2 (PyPI); source tag v0.86.2 at 253f0368b873ba30d8ee26e463718f0c03614ddf",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned source review at tag v0.86.2 commit 253f0368b873ba30d8ee26e463718f0c03614ddf: README.md, LICENSE.txt, pyproject.toml, aider/args.py, aider/main.py, aider/io.py, aider/commands.py, aider/run_cmd.py, aider/coders/base_coder.py, aider/website/docs/config/aider_conf.md, aider/website/docs/config/options.md and aider/website/docs/usage/commands.md. Main branch head 5dc9490bb35f9729ef2c95d00a19ccd30c26339c (2026-05-22) and PyPI aider-chat metadata were separately checked for maintenance/version status. No live install, malicious project-config, command-file, or model-provider data-flow test."
     },
     "maintenance": {
-      "latest_release": "v0.86.0",
-      "last_meaningful_update": null,
+      "latest_release": "aider-chat 0.86.2 (PyPI; latest GitHub Releases entry remains v0.86.0)",
+      "last_meaningful_update": "2026-05-22",
       "archived": false,
-      "notes": "Latest GitHub release observed v0.86.0 from 2025-08-09; repository last pushed 2026-05-22. Re-check maintenance and provider compatibility before long-term adoption."
+      "notes": "PyPI latest aider-chat 0.86.2 was uploaded 2026-02-12 and has requires_python >=3.10,<3.13. GitHub's latest Releases entry is still v0.86.0 (2025-08-09); tag v0.86.2 exists but has no GitHub Release entry. Latest main commit is 5dc9490bb35f9729ef2c95d00a19ccd30c26339c dated 2026-05-22. Repository is not archived, but release cadence and recent maintenance are weak relative to active agent platforms."
     },
     "evidence": [
       "https://aider.chat/docs/usage/conventions.html",
       "https://aider.chat/docs/config/aider_conf.html",
       "https://aider.chat/docs/usage/commands.html",
       "https://github.com/Aider-AI/aider",
-      "https://github.com/Aider-AI/aider/releases/tag/v0.86.0"
+      "https://github.com/Aider-AI/aider/releases/tag/v0.86.0",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/README.md",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/LICENSE.txt",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/pyproject.toml",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/args.py",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/main.py",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/io.py",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/commands.py",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/run_cmd.py",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/coders/base_coder.py",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/config/aider_conf.md",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/config/options.md",
+      "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/usage/commands.md",
+      "https://pypi.org/project/aider-chat/0.86.2/",
+      "https://github.com/Aider-AI/aider/commit/5dc9490bb35f9729ef2c95d00a19ccd30c26339c"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "Aider is the Apache-2.0-licensed terminal pair-programming project maintained in Aider-AI/aider; the latest published aider-chat package at review time is 0.86.2.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/README.md",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/LICENSE.txt",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/pyproject.toml",
+          "https://pypi.org/project/aider-chat/0.86.2/",
+          "https://github.com/Aider-AI/aider/tree/253f0368b873ba30d8ee26e463718f0c03614ddf"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Canonical upstream identity and exact PyPI package/source tag.",
+        "verification_method": "source-inspection",
+        "notes": "Pinned LICENSE is Apache-2.0; PyPI reports aider-chat 0.86.2 and source tag v0.86.2 resolves to the reviewed commit.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "Aider provides repository-aware code editing, repo maps, Architect/Editor modes, read-only context files, explicit /run shell commands, optional local browser UI and automatic Git commits.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/README.md",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/args.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/coders/base_coder.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/commands.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/main.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/usage/commands.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release source and usage docs; no live feature execution test.",
+        "verification_method": "source-inspection",
+        "notes": "The release contains terminal CLI, Architect/Editor, /read-only, /run, optional browser mode and Git-aware editing/commits; no native MCP/skills/hooks/plugin registry is asserted.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "Aider is a terminal-first agent with an optional local browser UI; the browser interface is launched locally and is not a hosted cloud agent or remote workspace.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/args.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/main.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release CLI surface and startup code; no live browser launch test.",
+        "verification_method": "source-inspection",
+        "notes": "The browser option starts a local Streamlit application; no cloud-hosted agent surface is documented in the reviewed release.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "The published aider-chat 0.86.2 package requires Python >=3.10 and <3.13; official install methods include aider-install, uv, pipx and pip.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/pyproject.toml",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/config/options.md",
+          "https://pypi.org/project/aider-chat/0.86.2/",
+          "https://aider.chat/docs/install.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned package metadata and official install documentation; no install executed.",
+        "verification_method": "metadata-inspection",
+        "notes": "PyPI package metadata requires Python >=3.10,<3.13; docs describe installer, uv, pipx and pip paths.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "Aider automatically loads project-root .aider.conf.yml; the config can set load to execute slash commands at startup, and /run invokes the host shell via subprocess with shell=True.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/main.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/args.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/commands.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/run_cmd.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/config/aider_conf.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned config discovery, argument parser, command loader and shell runner source; no malicious-repository execution test.",
+        "verification_method": "source-inspection",
+        "notes": "The loader searches cwd and Git root by default; load executes commands from a file on startup; cmd_load dispatches each line; /run calls run_cmd; run_cmd uses subprocess shell=True. No trust gate was identified in this path.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "Interactive model-suggested shell commands require explicit user confirmation; --yes-always is not enabled by default and does not bypass the explicit_yes_required prompt used for suggested commands.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/args.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/io.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/coders/base_coder.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned prompt and shell-command approval implementation; no live terminal prompt test.",
+        "verification_method": "source-inspection",
+        "notes": "--yes-always defaults to None; confirm_ask returns 'no' for explicit_yes_required when yes_always is set; run_shell_commands marks model-suggested commands explicit_yes_required.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "Aider automatically commits LLM changes by default and automatically accepts Architect-mode editor changes by default; auto-lint defaults to true when lint commands are configured.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/args.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/coders/base_coder.py",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/config/options.md",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/aider/website/docs/config/aider_conf.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release defaults and official configuration docs; no live commit/lint test.",
+        "verification_method": "source-inspection",
+        "notes": "--auto-commits and --auto-accept-architect default true; auto-lint defaults true, while auto-test defaults false. These are workflow side effects, not a sandbox.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "The Aider repository and aider-chat package declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/LICENSE.txt",
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/pyproject.toml",
+          "https://pypi.org/project/aider-chat/0.86.2/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned repository license and package metadata.",
+        "verification_method": "source-inspection",
+        "notes": "LICENSE.txt contains Apache-2.0 and pyproject lists the Apache Software License classifier.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "The latest PyPI package is aider-chat 0.86.2 from 2026-02-12; GitHub Releases still lists v0.86.0 from 2025-08-09, while main last advanced on 2026-05-22.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/pyproject.toml",
+          "https://pypi.org/project/aider-chat/0.86.2/",
+          "https://github.com/Aider-AI/aider/releases/tag/v0.86.0",
+          "https://github.com/Aider-AI/aider/commit/5dc9490bb35f9729ef2c95d00a19ccd30c26339c"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "PyPI release metadata and GitHub release/main-branch metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "PyPI package 0.86.2 and tag v0.86.2 exist, but no GitHub Release entry exists for 0.86.2. Repo is not archived; last main commit is 2026-05-22.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      },
+      {
+        "claim": "The published aider-chat 0.86.2 package requires Python 3.10–3.12, while the current installation guide describes a broader Python 3.8–3.13 range; exact support outside package metadata is unresolved.",
+        "evidence_class": "compatibility",
+        "assessment": "unknown",
+        "sources": [
+          "https://github.com/Aider-AI/aider/blob/253f0368b873ba30d8ee26e463718f0c03614ddf/pyproject.toml",
+          "https://pypi.org/project/aider-chat/0.86.2/",
+          "https://aider.chat/docs/install.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Compare pinned package metadata with current official installation guide; no install matrix run.",
+        "verification_method": "documentation-inspection",
+        "notes": "The package metadata is narrower than the guide's stated range; use the package's requires_python field for installation eligibility until docs are reconciled.",
+        "reviewed_revision": "253f0368b873ba30d8ee26e463718f0c03614ddf"
+      }
     ]
   },
   {
