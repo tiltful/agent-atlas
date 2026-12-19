@@ -2610,47 +2610,289 @@
       "competitor-analysis",
       "positioning"
     ],
-    "summary": "Structured competitor deep-dive templates and competitive intelligence workflows using public information and customer feedback.",
+    "summary": "A Claude Code PM skill with competitor deep-dive, sales battle-card and perceptual-positioning templates, backed by public-source citation standards and reference guides.",
     "upstream": "https://github.com/slgoodrich/agents/tree/main/plugins/ai-pm-copilot/skills/competitive-analysis-templates",
-    "license": "NOASSERTION",
+    "license": "PolyForm-Noncommercial-1.0.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "competitor-analysis",
-      "reviews",
+      "battle-cards",
       "positioning",
-      "customer-feedback"
-    ],
-    "compatibility": {
-      "claude-code": {
-        "level": "unknown",
-        "notes": "Parent repository targets Claude Code; plugin manifest and installation not inspected."
-      },
-      "other-agents": {
-        "level": "unknown"
-      }
-    },
-    "install": {
-      "method": "inspect-parent-plugin",
-      "instructions": "https://github.com/slgoodrich/agents"
-    },
-    "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review all prompts/templates and any browser or scraping dependencies."
-    },
-    "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not checked."
-    },
-    "evidence": [
-      "https://github.com/slgoodrich/agents",
-      "https://github.com/slgoodrich/agents/blob/main/plugins/ai-pm-copilot/skills/competitive-analysis-templates/SKILL.md"
+      "customer-feedback",
+      "win-loss"
     ],
     "capabilities": [
       "competitive-intelligence",
-      "customer-research"
+      "customer-research",
+      "product-strategy",
+      "web-research",
+      "decision-support",
+      "writing-editing",
+      "agent-platform",
+      "workflow-automation"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude Code plugin marketplace",
+          "Skills",
+          "market-analyst agent"
+        ],
+        "notes": "The skill is packaged in the ai-pm-copilot Claude Code plugin; its market-analyst agent loads it automatically for competitor deep-dives, battle cards and positioning."
+      },
+      "claude-code-agent-teams": {
+        "level": "adapter",
+        "surfaces": [
+          "Agent Teams plugin"
+        ],
+        "notes": "The parent repository also provides an experimental agent-teams plugin requiring Claude Code's Agent Teams feature; the competitive-analysis-templates skill itself belongs to ai-pm-copilot and does not require the team plugin."
+      },
+      "codex": {
+        "level": "no",
+        "notes": "The upstream README and manifests document Claude Code plugin distribution only; no Codex plugin or Agent Skills compatibility route is documented."
+      },
+      "cursor": {
+        "level": "no",
+        "notes": "No Cursor plugin manifest or Cursor installation route is documented at the pinned revision."
+      },
+      "windsurf": {
+        "level": "no",
+        "notes": "No Windsurf manifest or installation route is documented at the pinned revision."
+      },
+      "other-agent-hosts": {
+        "level": "unknown",
+        "notes": "No cross-host compatibility statement or runtime tests were found; do not infer support from Markdown skill content alone."
+      }
+    },
+    "install": {
+      "method": "claude-code-marketplace-plugin",
+      "instructions": "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/README.md",
+      "prerequisites": [
+        "Use Claude Code and add the upstream marketplace with `/plugin marketplace add https://github.com/slgoodrich/agents`.",
+        "Install the `ai-pm-copilot` plugin with `/plugin install ai-pm-copilot`.",
+        "The parent repository and both plugins are licensed PolyForm Noncommercial 1.0.0; this is not a general commercial-use license.",
+        "The skill expects Claude Code's market-analyst agent and built-in WebSearch/WebFetch tools for current competitor research."
+      ]
+    },
+    "security": {
+      "review_status": "reviewed",
+      "notes": "Scoped static review of the target skill, its three templates and three reference guides, parent plugin manifests, market-analyst/context-scanner agent definitions, pm-setup command, root README/LICENSE and .gitignore. The skill is Markdown-only: no scripts, hooks, MCP configuration, API credentials or direct external service integration. The market-analyst agent uses Claude Code WebSearch/WebFetch for public competitor research and Read/Glob/Grep for local context. The pm-setup command is user-invoked (`disable-model-invocation: true`), asks before scanning and validates findings before saving; `.claude/` is ignored by the repository's .gitignore. No malicious behavior or material external data-transfer risk was identified. Two functional permission mismatches remain: market-analyst instructs itself to save competitive-landscape.md but its declared tools omit Write; pm-setup instructs the agent to run `ls` and `mkdir -p` although its allowed-tools list omits Bash. These are execution/capability defects, not evidence of malicious behavior. The root LICENSE and both plugin manifests declare PolyForm Noncommercial 1.0.0; the license permits noncommercial purposes and does not grant general commercial-use rights.",
+      "permissions": [
+        "Read project context and selected source files through Read, Glob and Grep.",
+        "Search public competitor websites, pricing pages, review sites and news with Claude Code WebSearch/WebFetch.",
+        "Spawn the context-scanner utility agent through Task when the user explicitly accepts a codebase scan.",
+        "Write product and competitive context into `.claude/product-context/` after presenting findings and obtaining user validation."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "network-egress",
+        "background-execution"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Competitor names, product categories, public research queries and URLs requested by the market-analyst agent",
+          "recipient": "Claude Code's configured WebSearch/WebFetch services",
+          "purpose": "Find public competitor features, pricing, reviews, press releases and market information; the skill requires public sources and citation dates",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Public competitor websites, pricing pages, reviews, news articles, press releases and product documentation",
+          "recipient": "Claude Code agent context",
+          "purpose": "Synthesize sourced competitor deep-dives, battle cards and positioning maps",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "User-validated product basics, tech stack, integrations, goals, metrics, team context and competitive findings",
+          "recipient": "Project-local `.claude/product-context/` files and Claude project memory",
+          "purpose": "Reuse PM context across the agents; `.claude/` is ignored by the upstream repository's .gitignore",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "3b5835b16649b8386ca2fdc90f564a8717b8c916",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at the pinned slgoodrich/agents main commit. Covered the root README and LICENSE, marketplace and ai-pm-copilot/agent-teams plugin manifests, target SKILL.md, all three target templates and three reference guides, market-analyst and context-scanner agent definitions, pm-setup command, and root .gitignore. No plugin installation, WebSearch/WebFetch runtime, subagent run, file write, or commercial-use scenario was tested."
+    },
+    "maintenance": {
+      "latest_release": null,
+      "last_meaningful_update": "2026-04-10",
+      "archived": false,
+      "notes": "The inspected default-branch HEAD is 3b5835b16649b8386ca2fdc90f564a8717b8c916 dated 2026-04-10. GitHub lists no published releases and reports archived=false. The repository tree contains 19 SKILL.md files across two Claude Code plugins, 15 agent definitions and four commands. No GitHub Actions workflow or automated test suite was found at this revision. The target skill is one of 17 skills in ai-pm-copilot (nine agents, one command); the separate agent-teams plugin contains two skills, six agents and three commands."
+    },
+    "evidence": [
+      "https://github.com/slgoodrich/agents/commit/3b5835b16649b8386ca2fdc90f564a8717b8c916",
+      "https://api.github.com/repos/slgoodrich/agents/git/trees/3b5835b16649b8386ca2fdc90f564a8717b8c916?recursive=1",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/README.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/LICENSE",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/.claude-plugin/marketplace.json",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/.claude-plugin/plugin.json",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/agent-teams/.claude-plugin/plugin.json",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/SKILL.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/assets/competitor-deep-dive-template.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/assets/battle-card-template.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/assets/positioning-map-template.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/references/competitive-intel-guide.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/references/battle-card-guide.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/references/positioning-guide.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/agents/market-analyst.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/agents/context-scanner.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/commands/pm-setup.md",
+      "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/.gitignore",
+      "https://polyformproject.org/licenses/noncommercial/1.0.0",
+      "https://api.github.com/repos/slgoodrich/agents",
+      "https://api.github.com/repos/slgoodrich/agents/releases?per_page=5"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is slgoodrich/agents, a Claude Code product-management toolkit whose ai-pm-copilot plugin contains the competitive-analysis-templates skill.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/slgoodrich/agents/commit/3b5835b16649b8386ca2fdc90f564a8717b8c916",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/README.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/.claude-plugin/marketplace.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/.claude-plugin/plugin.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository, plugin and target-skill identity at the pinned main HEAD.",
+        "verification_method": "source-inspection",
+        "notes": "The root README and marketplace manifest identify the repository and ai-pm-copilot plugin; the target SKILL.md frontmatter identifies competitive-analysis-templates.",
+        "reviewed_revision": "3b5835b16649b8386ca2fdc90f564a8717b8c916"
+      },
+      {
+        "claim": "The target skill provides three reusable artifacts—competitor deep-dive, sales battle card and positioning/perceptual map—plus three detailed reference guides for competitive intelligence, battle cards and positioning.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/SKILL.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/assets/competitor-deep-dive-template.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/assets/battle-card-template.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/assets/positioning-map-template.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/references/competitive-intel-guide.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/references/battle-card-guide.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/references/positioning-guide.md",
+          "https://api.github.com/repos/slgoodrich/agents/git/trees/3b5835b16649b8386ca2fdc90f564a8717b8c916?recursive=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inventory of the target skill directory; no output artifact was generated or quality-tested.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned tree contains the three asset templates and three reference guides; SKILL.md describes when and how to use them.",
+        "reviewed_revision": "3b5835b16649b8386ca2fdc90f564a8717b8c916"
+      },
+      {
+        "claim": "The skill requires public, verifiable competitor information, URL and access-date attribution for factual claims, explicit notes when pricing/data are unavailable, and prohibits fabricated features, testimonials, market share and customer case studies.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/SKILL.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/agents/market-analyst.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/references/competitive-intel-guide.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Review of evidence and research instructions in the skill, its reference guide and the parent market-analyst agent.",
+        "verification_method": "source-inspection",
+        "notes": "SKILL.md and market-analyst.md mandate WebSearch, source URLs and access dates, disclosure of missing data and no fabrication.",
+        "reviewed_revision": "3b5835b16649b8386ca2fdc90f564a8717b8c916"
+      },
+      {
+        "claim": "The target skill is distributed through the native Claude Code ai-pm-copilot plugin. The parent repository's separate agent-teams plugin is experimental and requires Claude Code Agent Teams; no Codex, Cursor or Windsurf route is documented.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/README.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/.claude-plugin/marketplace.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/.claude-plugin/plugin.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/agent-teams/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of plugin manifests and installation/compatibility statements; no live host installation or runtime test.",
+        "verification_method": "documentation-inspection",
+        "notes": "README documents `/plugin marketplace add` and `/plugin install ai-pm-copilot`; it identifies Agent Teams as an experimental Claude Code feature. No other host manifest or installation path was found.",
+        "reviewed_revision": "3b5835b16649b8386ca2fdc90f564a8717b8c916"
+      },
+      {
+        "claim": "Installation requires adding the slgoodrich/agents Claude marketplace and installing ai-pm-copilot; the skill's market-analyst agent uses Claude Code WebSearch/WebFetch and the three PM skills listed in its agent frontmatter.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/README.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/.claude-plugin/marketplace.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/.claude-plugin/plugin.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/agents/market-analyst.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of installation instructions, plugin metadata and agent tool/skill frontmatter; no installation was performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README gives the exact marketplace/install commands; market-analyst frontmatter loads competitive-analysis-templates and declares WebSearch/WebFetch.",
+        "reviewed_revision": "3b5835b16649b8386ca2fdc90f564a8717b8c916"
+      },
+      {
+        "claim": "The target skill has no scripts, hooks, MCP server or credential handling. Public web research uses the host's WebSearch/WebFetch tools; local product context is written only after user validation and `.claude/` is gitignored. Two declared-tool mismatches affect execution: market-analyst lacks Write while instructing file save, and pm-setup uses shell commands without allowing Bash.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/skills/competitive-analysis-templates/SKILL.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/agents/market-analyst.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/agents/context-scanner.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/commands/pm-setup.md",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/.gitignore",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/.claude-plugin/plugin.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static security and permission review of the target skill, its parent agent, setup command, context scanner and repository ignore policy. No runtime execution or full audit of all parent-plugin agents/skills.",
+        "verification_method": "source-inspection",
+        "notes": "The target skill is Markdown-only and contains no direct network/code integration. market-analyst tools omit Write despite a save-to-file instruction. pm-setup allowed-tools omits Bash despite `ls`/`mkdir -p` instructions. `.gitignore` excludes `.claude/`; context-scanner uses Write after user validation. No malicious behavior was found.",
+        "reviewed_revision": "3b5835b16649b8386ca2fdc90f564a8717b8c916"
+      },
+      {
+        "claim": "The root LICENSE, ai-pm-copilot plugin manifest and agent-teams plugin manifest declare PolyForm Noncommercial License 1.0.0; the license permits noncommercial purposes and does not grant general commercial-use rights.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/LICENSE",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/ai-pm-copilot/.claude-plugin/plugin.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/plugins/agent-teams/.claude-plugin/plugin.json",
+          "https://github.com/slgoodrich/agents/blob/3b5835b16649b8386ca2fdc90f564a8717b8c916/.claude-plugin/marketplace.json",
+          "https://polyformproject.org/licenses/noncommercial/1.0.0"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root and plugin license declarations cross-checked against the official PolyForm Noncommercial 1.0.0 text; not a legal opinion on a specific user's proposed use.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE and both marketplace/plugin manifests name PolyForm-Noncommercial-1.0.0. The official license text states that any noncommercial purpose is permitted; it does not grant a general commercial-purpose license.",
+        "reviewed_revision": "3b5835b16649b8386ca2fdc90f564a8717b8c916"
+      },
+      {
+        "claim": "The inspected main HEAD is 3b5835b16649b8386ca2fdc90f564a8717b8c916 dated 2026-04-10; GitHub lists no releases, reports archived=false, and the repository has no Actions workflows or automated test suite at the pinned revision.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/slgoodrich/agents/commit/3b5835b16649b8386ca2fdc90f564a8717b8c916",
+          "https://api.github.com/repos/slgoodrich/agents",
+          "https://api.github.com/repos/slgoodrich/agents/releases?per_page=5",
+          "https://api.github.com/repos/slgoodrich/agents/git/trees/3b5835b16649b8386ca2fdc90f564a8717b8c916?recursive=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub commit, repository, release and tree metadata observed on 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "The pinned HEAD is dated 2026-04-10; releases endpoint is empty; repository metadata reports archived=false; recursive tree has no .github/workflows files or tests.",
+        "reviewed_revision": "3b5835b16649b8386ca2fdc90f564a8717b8c916"
+      }
     ]
   },
   {
