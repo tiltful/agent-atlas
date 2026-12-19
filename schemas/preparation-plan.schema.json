@@ -344,7 +344,8 @@
         "reference",
         "description",
         "confidence",
-        "verification"
+        "verification",
+        "status"
       ],
       "properties": {
         "kind": {
@@ -380,6 +381,13 @@
             "version-checked",
             "not-tested",
             "failed"
+          ]
+        },
+        "status": {
+          "enum": [
+            "usable",
+            "unverified",
+            "blocked"
           ]
         }
       }
