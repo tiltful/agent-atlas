@@ -550,7 +550,8 @@
         "credential-access",
         "account-write",
         "external-data-transfer",
-        "background-execution"
+        "background-execution",
+        "account-read"
       ],
       "data_flows": [
         {
