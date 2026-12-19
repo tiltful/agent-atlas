@@ -17,7 +17,7 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Define bounded subagent delegation, host capability checks, independent review, and manual fallback when spawning is unavailable.
 - [x] Add an evidence-backed host adapter registry for Claude Code, OpenCode, Gemini CLI, GitHub Copilot, Goose, and Cline, with a discovery CLI and validation.
 - [ ] Build safe host-specific role renderers with explicit tool allowlists and target-version checks.
-- [x] Write live agent-team handoff acceptance scenarios.\n- [ ] Execute agent-team handoff scenarios on hosts with documented subagent support.
+- [x] Write live agent-team handoff acceptance scenarios.- [ ] Execute agent-team handoff scenarios on hosts with documented subagent support.
 - [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
 - [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
@@ -31,7 +31,8 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Add optional structured inbound/outbound/local data-flow metadata.
 - [x] Define claim-scoped evidence classes, verification states, invalidation triggers, and security-review boundaries.
 - [x] Add a weekly date-based freshness report for catalog records and scoped security reviews.
-- [ ] Add source-aware freshness checks that compare upstream releases/commits and detect changed installation or permission behavior.
+- [x] Add scheduled source reachability checks with bounded content fingerprints, redirect visibility, safe-public-destination enforcement, and optional baseline comparison.
+- [ ] Add provider-specific upstream metadata checks for releases/commits and claim-aware semantic diffs; byte fingerprints alone are not semantic verification.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
 - [x] Add source-backed game-development and 3D skill families plus focused editor integrations for Blender, Godot, Unity, and Unreal.
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.
@@ -79,14 +80,14 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 6. **Approval and rollback:** acceptance tests confirm that no installer, credential grant, hook, service, or configuration write occurs before explicit approval, and that the proposed rollback is actionable.
 7. **Maintainer quality:** schema validation and tests pass across the supported Python matrix, and a tagged release documents versioning and migration policy.
 
-### Current readiness snapshot (2026-12-18)
+### Current readiness snapshot (2026-12-19)
 
 - 52 catalog records, 39 task capabilities, and 10 host-platform records.
 - 2 catalog records are marked verified; 50 remain research leads and are excluded from default install recommendations.
 - Structured permission classes and data flows exist for a limited set of high-value records; most catalog entries remain unassessed in those fields.
 - The resolver supports project inventory, canonical capability aliases, native/installed capability coverage, surface/version-scoped compatibility, explicit security metadata gates, candidate dependency/conflict visibility, bounded set-level selection plans, and metadata-only selection snapshots bound to catalog/platform/capability input digests. Lock creation validates the report schema and recomputes candidate eligibility and relationship constraints against current inputs.
 - The catalog currently declares no dependency, conflict, or overlap edges. Every future edge must carry relation-specific source URLs and pass validator checks; graph behavior remains covered by synthetic tests until real upstream evidence supports curated edges.
-- A weekly workflow generates date-based catalog and security-review freshness reports. It does not yet verify semantic changes in upstream sources.
+- A weekly workflow generates date-based catalog and security-review freshness reports. A separate weekly source-check workflow checks unique source URLs with bounded HTTP reads and fingerprints. Neither mechanism verifies semantic changes in upstream sources or whether a source still supports a claim.
 - Cross-agent acceptance scenarios and portable agent-team blueprints are documented, but have not yet been executed across multiple real host products.
 - Team blueprints are role specifications, not executable subagents; actual delegation behavior still requires live acceptance testing on supported hosts.
 - Host adapter mappings document formats and permissions but do not yet render or install native role files.
