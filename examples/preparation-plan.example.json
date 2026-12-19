@@ -1,0 +1,171 @@
+{
+  "format": "agent-atlas-preparation-plan",
+  "format_version": 1,
+  "generated_at": "2026-12-19T12:00:00Z",
+  "task": {
+    "outcome": "Implement a safe, tested PostgreSQL schema migration in a Go gRPC backend service.",
+    "required_capabilities": [
+      {
+        "id": "backend-development",
+        "reason": "The change must fit the existing Go service architecture and API boundaries.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Existing service tests pass",
+          "No unrelated API changes"
+        ]
+      },
+      {
+        "id": "database-engineering",
+        "reason": "The migration must preserve data and support a safe rollback.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Migration applies on a disposable database",
+          "Rollback procedure is documented",
+          "Existing data remains valid"
+        ]
+      }
+    ],
+    "constraints": {
+      "offline": false,
+      "allowed_licenses": [
+        "MIT",
+        "Apache-2.0"
+      ],
+      "disallowed_permission_classes": [
+        "credential-write"
+      ],
+      "project_scope": "project",
+      "privacy": "restricted",
+      "budget": "Prefer existing local tooling; avoid new paid services."
+    },
+    "deliverables": [
+      "Migration files",
+      "Tests",
+      "Rollback notes"
+    ],
+    "non_goals": [
+      "No production deployment",
+      "No credential rotation"
+    ]
+  },
+  "project": {
+    "name": "example-service",
+    "stack": [
+      "Go",
+      "PostgreSQL",
+      "gRPC"
+    ],
+    "scope": "project"
+  },
+  "host": {
+    "id": "codex",
+    "name": "OpenAI Codex",
+    "version": "record-the-observed-version",
+    "surface": "CLI",
+    "os": "Linux (WSL)"
+  },
+  "catalog_snapshot": {
+    "registry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "platforms_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "capabilities_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "coverage": {
+    "required": [
+      "backend-development",
+      "database-engineering"
+    ],
+    "covered_by_host_native": [
+      "backend-development"
+    ],
+    "covered_by_project_instructions": [],
+    "covered_by_project_configuration": [],
+    "covered_by_local_scripts": [
+      "database-engineering"
+    ],
+    "covered_by_existing_integrations": [
+      "database-engineering"
+    ],
+    "covered_by_installed_atlas_entries": [],
+    "unverified_existing": [],
+    "gaps": []
+  },
+  "capability_decisions": [
+    {
+      "capability": "backend-development",
+      "reason": "The change must fit the existing Go service architecture and API boundaries.",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Existing service tests pass",
+        "No unrelated API changes"
+      ],
+      "coverage_status": "covered-by-host-native",
+      "action": "no-change",
+      "target_integration_form": "native",
+      "project_scope": "project",
+      "confidence": "high",
+      "sources": [
+        {
+          "kind": "host-native",
+          "reference": "Observed active workspace file and terminal tools in this session",
+          "description": "Observed native host capability",
+          "confidence": "high",
+          "verification": "observed",
+          "status": "usable"
+        }
+      ],
+      "candidates": [],
+      "explanation": "Reuse observed native host capability; no duplicate component is needed."
+    },
+    {
+      "capability": "database-engineering",
+      "reason": "The migration must preserve data and support a safe rollback.",
+      "priority": "critical",
+      "acceptance_criteria": [
+        "Migration applies on a disposable database",
+        "Rollback procedure is documented",
+        "Existing data remains valid"
+      ],
+      "coverage_status": "covered-by-local-script",
+      "action": "use-local-script",
+      "target_integration_form": "local-script",
+      "project_scope": "project",
+      "confidence": "high",
+      "sources": [
+        {
+          "kind": "local-script",
+          "reference": "scripts/db/migrate.sh",
+          "description": "Project migration and rollback runner",
+          "confidence": "high",
+          "verification": "executed-successfully",
+          "status": "usable"
+        },
+        {
+          "kind": "existing-integration",
+          "reference": "compose.yaml",
+          "description": "Existing project integration: Local PostgreSQL test service (project scope)",
+          "confidence": "high",
+          "verification": "smoke-tested",
+          "status": "usable"
+        }
+      ],
+      "candidates": [],
+      "explanation": "Reuse the successfully executed project migration runner; no duplicate component is needed."
+    }
+  ],
+  "selection_plans": [],
+  "selection_search": {
+    "algorithm": "bounded-deterministic-depth-first",
+    "state_limit": 5000,
+    "explored_states": 0,
+    "truncated": false
+  },
+  "decision": "no-additions-needed",
+  "warnings": [
+    "Illustrative fixture only; replace every host/project fact with current observations."
+  ],
+  "safety": {
+    "automatic_installation": false,
+    "approval_required": true,
+    "note": "This example is illustrative and does not authorize side effects."
+  }
+}

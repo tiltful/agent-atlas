@@ -8,6 +8,7 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 
 - [x] Add a root-level agent entry point (`ATLAS.md`) with assess → verify → propose → approve → install → verify workflow.
 - [x] Add a machine-readable repository manifest and schema.
+- [x] Define host-neutral task briefs and observed project/host inventories, and emit an approval-gated preparation plan that distinguishes native, project, local-script, and installed-integration coverage from true gaps.
 - [x] Add thin host-specific entry points while retaining shared instructions as the canonical source.
 - [x] Document cross-agent project instruction files, scoped rules, skills, agents, prompts, hooks, MCP configuration, and memory.
 - [x] Define an opt-in workflow for identifying recurring capability gaps from prior conversations without storing private transcripts.

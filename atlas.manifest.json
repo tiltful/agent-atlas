@@ -71,7 +71,10 @@
     "metadata_lock": "schemas/metadata-lock.schema.json",
     "freshness_report": "schemas/freshness-report.schema.json",
     "source_check_report": "schemas/source-check-report.schema.json",
-    "github_metadata_report": "schemas/github-metadata-report.schema.json"
+    "github_metadata_report": "schemas/github-metadata-report.schema.json",
+    "task_brief": "schemas/task-brief.schema.json",
+    "environment_inventory": "schemas/environment-inventory.schema.json",
+    "preparation_plan": "schemas/preparation-plan.schema.json"
   },
   "agents": {
     "roles": "agents/roles.json",
@@ -91,5 +94,10 @@
   "claim_review_ledger": "registry/entries.json",
   "claim_review_report_schema": "schemas/claim-review-report.schema.json",
   "claim_review_tool": "scripts/review_claims.py",
-  "catalog_review_checklist": "docs/catalog-review-checklist.md"
+  "catalog_review_checklist": "docs/catalog-review-checklist.md",
+  "task_preparation": "scripts/prepare.py",
+  "task_preparation_guide": "docs/task-preparation.md",
+  "task_brief_schema": "schemas/task-brief.schema.json",
+  "environment_inventory_schema": "schemas/environment-inventory.schema.json",
+  "preparation_plan_schema": "schemas/preparation-plan.schema.json"
 }

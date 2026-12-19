@@ -15,7 +15,7 @@ This document defines how an AI agent should use Agent Atlas when the repository
 
 ## Phase A — establish context
 
-Collect only relevant information: task and outcome; root and nested project instructions and scoped rules; skills, agents, prompts, hooks, MCP configuration, memory, architecture, manifests, build/test commands, runtime and deployment; active AI product, exact surface, version and available tools; constraints such as offline/online, budget, privacy, license policy, OS and permissions. Use [project context discovery](project-context-discovery.md) to distinguish file types and host-specific loading behavior. Do not assume similarly named files are loaded by every agent.
+Collect only relevant information. Keep the requested outcome and constraints in a host-neutral task brief; keep project and active-host facts in a separate observed environment inventory. Inspect root and nested project instructions and scoped rules; skills, agents, prompts, hooks, MCP configuration, memory, architecture, manifests, build/test commands, runtime and deployment; active AI product, exact surface, version and available tools; constraints such as offline/online, budget, privacy, license policy, OS and permissions. Use [project context discovery](project-context-discovery.md) to distinguish file types and host-specific loading behavior. Do not assume similarly named files are loaded by every agent.
 
 Do not infer the active agent from the underlying model name. A model can be hosted in multiple products with different capabilities. If the user explicitly requests recommendations based on prior conversations, use [history-informed capability discovery](history-informed-capability-discovery.md) as an optional evidence source. Do not search unrelated history without consent, assume access that the host does not provide, or copy private transcripts into Atlas.
 
@@ -63,11 +63,19 @@ Capability IDs are retrieval hints, not proof of fit. Rank candidates qualitativ
 
 When the user asks for a history-based capability audit, extract recurring workflows and explicit future intentions—not a biography or a list of every topic discussed. Distinguish reusable procedures from project knowledge, external access needs, native host features, and one-off tasks. Check existing project/agent capabilities before proposing additions. Return a prioritized gap report with brief non-sensitive evidence, the best integration form, candidate sources, expected value, risks, and confidence. Treat a chat mention as a discovery signal, not as evidence that a specific package is suitable. See [the dedicated workflow](history-informed-capability-discovery.md).
 
-### Optional machine-assisted gap analysis
+### Optional machine-assisted task preparation
 
-If the repository's optional Python tooling is available, use `scripts/resolve.py` after inspecting the project and host. Create an inventory from observed facts (see `examples/project-inventory.example.json`), then run the [resolver](resolver.md) to compare required capabilities with native and already-installed capabilities. Do not guess installed state, host versions, or native support.
+If the repository's optional Python tooling is available, create a host-neutral task brief from the user's requested outcome and an [observed environment inventory](task-preparation.md) from the actual project and active host. Run:
 
-The resolver's score is a transparent retrieval heuristic, not a trust or security score. Treat `research-lead-only` results as research tasks. If the inventory shows no remaining gaps, recommend no additions. If the resolver is unavailable, perform the same analysis manually; the CLI is never a prerequisite.
+```bash
+python scripts/prepare.py --task-brief task-brief.json --environment environment-inventory.json --output preparation-plan.json
+```
+
+The [preparation planner](task-preparation.md) separates host-native features, project instructions/configuration, local scripts, installed integrations, and catalog candidates. Existing but untested scripts/integrations are surfaced for review instead of being silently treated as working. The same task brief can be reused with different host inventories. The tool does not scan the filesystem, run scripts, install components, or change configuration.
+
+The planner applies explicit offline, license, permission-class, and privacy constraints to catalog candidates. Budget is surfaced for human assessment, not automatically priced. Candidate rankings remain retrieval heuristics, not trust or security scores. Treat `research-lead-only` results as research tasks. A zero-gap result is a valid no-additions-needed outcome.
+
+For lower-level resolver use, `scripts/resolve.py` still accepts the version 1 [project inventory](../examples/project-inventory.example.json) and emits the [resolution report](resolver.md). If the preparation planner is unavailable, perform the same comparison manually; the CLI is never a prerequisite.
 
 A metadata lockfile may be generated only after an explicit selection. It snapshots Atlas record metadata and does not pin an upstream artifact or authorize installation.
 

@@ -1,0 +1,701 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/schemas/preparation-plan.schema.json",
+  "title": "Agent Atlas Task Preparation Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "generated_at",
+    "task",
+    "project",
+    "host",
+    "catalog_snapshot",
+    "coverage",
+    "capability_decisions",
+    "selection_plans",
+    "selection_search",
+    "decision",
+    "warnings",
+    "safety"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-preparation-plan"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "required_capabilities",
+        "constraints",
+        "deliverables",
+        "non_goals"
+      ],
+      "properties": {
+        "outcome": {
+          "type": "string"
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          }
+        },
+        "constraints": {
+          "$ref": "#/$defs/constraints"
+        },
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "non_goals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "stack",
+        "scope"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "enum": [
+            "project",
+            "user",
+            "workspace",
+            "system"
+          ]
+        }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "version",
+        "surface",
+        "os"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "surface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "os": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "catalog_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry_sha256",
+        "platforms_sha256",
+        "capabilities_sha256"
+      ],
+      "properties": {
+        "registry_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "platforms_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "capabilities_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "covered_by_host_native",
+        "covered_by_project_instructions",
+        "covered_by_project_configuration",
+        "covered_by_local_scripts",
+        "covered_by_existing_integrations",
+        "covered_by_installed_atlas_entries",
+        "unverified_existing",
+        "gaps"
+      ],
+      "properties": {
+        "required": {
+          "$ref": "#/$defs/string_array"
+        },
+        "covered_by_host_native": {
+          "$ref": "#/$defs/string_array"
+        },
+        "covered_by_project_instructions": {
+          "$ref": "#/$defs/string_array"
+        },
+        "covered_by_project_configuration": {
+          "$ref": "#/$defs/string_array"
+        },
+        "covered_by_local_scripts": {
+          "$ref": "#/$defs/string_array"
+        },
+        "covered_by_existing_integrations": {
+          "$ref": "#/$defs/string_array"
+        },
+        "covered_by_installed_atlas_entries": {
+          "$ref": "#/$defs/string_array"
+        },
+        "unverified_existing": {
+          "$ref": "#/$defs/string_array"
+        },
+        "gaps": {
+          "$ref": "#/$defs/string_array"
+        }
+      }
+    },
+    "capability_decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capability_decision"
+      }
+    },
+    "selection_plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/selection_plan"
+      }
+    },
+    "selection_search": {
+      "$ref": "#/$defs/selection_search"
+    },
+    "decision": {
+      "enum": [
+        "no-additions-needed",
+        "research-required",
+        "all-candidates-blocked",
+        "no-catalog-candidate"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automatic_installation",
+        "approval_required",
+        "note"
+      ],
+      "properties": {
+        "automatic_installation": {
+          "const": false
+        },
+        "approval_required": {
+          "const": true
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "string_array": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "reason",
+        "priority",
+        "acceptance_criteria"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "preferred_integration_form": {
+          "enum": [
+            "project-instructions",
+            "on-demand-skill",
+            "configure-integration",
+            "agent",
+            "plugin",
+            "local-script",
+            "memory",
+            "manual-fallback"
+          ]
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "offline": {
+          "type": "boolean"
+        },
+        "allowed_licenses": {
+          "$ref": "#/$defs/string_array"
+        },
+        "disallowed_permission_classes": {
+          "$ref": "#/$defs/string_array"
+        },
+        "project_scope": {
+          "enum": [
+            "project",
+            "user",
+            "workspace",
+            "system"
+          ]
+        },
+        "privacy": {
+          "enum": [
+            "normal",
+            "restricted",
+            "sensitive"
+          ]
+        },
+        "budget": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "reference",
+        "description",
+        "confidence",
+        "verification",
+        "status"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "host-native",
+            "host-tool",
+            "project-instruction",
+            "project-configuration",
+            "local-script",
+            "existing-integration",
+            "installed-atlas-entry"
+          ]
+        },
+        "reference": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "verification": {
+          "enum": [
+            "observed",
+            "inspected",
+            "executed-successfully",
+            "smoke-tested",
+            "version-checked",
+            "not-tested",
+            "failed"
+          ]
+        },
+        "status": {
+          "enum": [
+            "usable",
+            "unverified",
+            "blocked"
+          ]
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type",
+        "upstream",
+        "compatibility_level",
+        "compatibility_notes",
+        "candidate_class",
+        "license",
+        "security_review",
+        "permission_classes",
+        "evidence",
+        "target_integration_form",
+        "confidence",
+        "blocked_by_constraints",
+        "constraint_notes",
+        "cautions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string"
+        },
+        "upstream": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "compatibility_level": {
+          "enum": [
+            "native",
+            "adapter",
+            "mcp",
+            "manual",
+            "unknown",
+            "no"
+          ]
+        },
+        "compatibility_notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidate_class": {
+          "enum": [
+            "eligible-for-human-review",
+            "research-lead-only",
+            "blocked-by-known-conflict",
+            "blocked-by-missing-dependencies",
+            "blocked-by-incompatible-host"
+          ]
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "security_review": {
+          "enum": [
+            "not-reviewed",
+            "reviewed",
+            "concerns-found",
+            "not-applicable"
+          ]
+        },
+        "permission_classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "target_integration_form": {
+          "enum": [
+            "on-demand-skill",
+            "agent",
+            "configure-integration",
+            "plugin",
+            "memory",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "blocked_by_constraints": {
+          "type": "boolean"
+        },
+        "constraint_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cautions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "capability_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "reason",
+        "priority",
+        "acceptance_criteria",
+        "coverage_status",
+        "action",
+        "target_integration_form",
+        "project_scope",
+        "confidence",
+        "sources",
+        "candidates",
+        "explanation"
+      ],
+      "properties": {
+        "capability": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coverage_status": {
+          "enum": [
+            "covered-by-host-native",
+            "covered-by-project-instructions",
+            "covered-by-project-configuration",
+            "covered-by-local-script",
+            "covered-by-existing-integration",
+            "covered-by-installed-atlas-entry",
+            "present-but-unverified",
+            "gap"
+          ]
+        },
+        "action": {
+          "enum": [
+            "no-change",
+            "reuse-existing",
+            "use-local-script",
+            "review-existing",
+            "add-project-instructions",
+            "create-local-script",
+            "add-on-demand-skill",
+            "add-agent",
+            "configure-integration",
+            "research-candidate",
+            "manual-fallback"
+          ]
+        },
+        "target_integration_form": {
+          "enum": [
+            "none",
+            "native",
+            "project-instructions",
+            "project-configuration",
+            "local-script",
+            "configure-integration",
+            "on-demand-skill",
+            "agent",
+            "plugin",
+            "memory",
+            "manual-fallback",
+            "unknown"
+          ]
+        },
+        "project_scope": {
+          "enum": [
+            "project",
+            "user",
+            "workspace",
+            "system"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        },
+        "explanation": {
+          "type": "string"
+        }
+      }
+    },
+    "selection_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_entries",
+        "entries",
+        "dependency_entries",
+        "covered_capabilities",
+        "score",
+        "review_status",
+        "explanation"
+      ],
+      "properties": {
+        "root_entries": {
+          "$ref": "#/$defs/string_array"
+        },
+        "entries": {
+          "$ref": "#/$defs/string_array"
+        },
+        "dependency_entries": {
+          "$ref": "#/$defs/string_array"
+        },
+        "covered_capabilities": {
+          "$ref": "#/$defs/string_array"
+        },
+        "score": {
+          "type": "number"
+        },
+        "review_status": {
+          "enum": [
+            "eligible-for-human-review",
+            "research-lead-only"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        }
+      }
+    },
+    "selection_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "state_limit",
+        "explored_states",
+        "truncated"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "bounded-deterministic-depth-first"
+        },
+        "state_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "explored_states": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

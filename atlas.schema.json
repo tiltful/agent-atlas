@@ -30,7 +30,12 @@
     "claim_review_ledger",
     "claim_review_report_schema",
     "claim_review_tool",
-    "catalog_review_checklist"
+    "catalog_review_checklist",
+    "task_preparation",
+    "task_preparation_guide",
+    "task_brief_schema",
+    "environment_inventory_schema",
+    "preparation_plan_schema"
   ],
   "properties": {
     "format": {
@@ -233,7 +238,10 @@
         "metadata_lock",
         "freshness_report",
         "source_check_report",
-        "github_metadata_report"
+        "github_metadata_report",
+        "task_brief",
+        "environment_inventory",
+        "preparation_plan"
       ],
       "properties": {
         "inventory": {
@@ -257,6 +265,18 @@
           "minLength": 1
         },
         "github_metadata_report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_brief": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment_inventory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preparation_plan": {
           "type": "string",
           "minLength": 1
         }
@@ -335,6 +355,26 @@
       "minLength": 1
     },
     "catalog_review_checklist": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_preparation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_preparation_guide": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_brief_schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment_inventory_schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preparation_plan_schema": {
       "type": "string",
       "minLength": 1
     }
