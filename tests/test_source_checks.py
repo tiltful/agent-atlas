@@ -89,6 +89,17 @@ class SourceCheckTests(unittest.TestCase):
         validator = Draft202012Validator(schema, format_checker=FormatChecker())
         self.assertEqual(list(validator.iter_errors(report)), [])
 
+
+    def test_rejects_nonstandard_ports_before_dns_lookup(self):
+        with self.assertRaises(check_sources.UnsafeSourceError):
+            check_sources.assert_public_http_url("https://example.com:8443/source")
+
+    def test_rejects_loopback_and_embedded_credentials(self):
+        with self.assertRaises(check_sources.UnsafeSourceError):
+            check_sources.assert_public_http_url("http://127.0.0.1/admin")
+        with self.assertRaises(check_sources.UnsafeSourceError):
+            check_sources.assert_public_http_url("https://user:pass@example.com/")
+
     def test_classifies_http_statuses(self):
         self.assertEqual(check_sources.classify_http_status(200), "reachable")
         self.assertEqual(check_sources.classify_http_status(302), "reachable")
