@@ -481,9 +481,8 @@
         "network-egress",
         "external-data-transfer",
         "credential-access",
-        "database-read",
-        "database-write",
-        "local-network-listen"
+        "database-access",
+        "database-access"
       ],
       "data_flows": [
         {
@@ -741,8 +740,7 @@
         "process-execution",
         "network-egress",
         "credential-access",
-        "external-data-transfer",
-        "local-network-listen"
+        "external-data-transfer"
       ],
       "data_flows": [
         {
