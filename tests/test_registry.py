@@ -145,9 +145,23 @@ class RegistryTests(unittest.TestCase):
         report = build_report(entries, generated_on="2026-12-19")
         self.assertEqual(report["coverage"]["entry_count"], len(entries))
         by_class = {item["evidence_class"]: item for item in report["coverage"]["by_evidence_class"]}
-        self.assertEqual(by_class["capability"]["reviewed_claims"], 61)
-        self.assertEqual(by_class["security"]["reviewed_claims"], 90)
-        self.assertEqual(by_class["security"]["entries_without_reviews"], len(entries) - 50)
+        for evidence_class, summary in by_class.items():
+            expected_reviews = sum(
+                1
+                for entry in entries
+                for review in entry.get("claim_reviews", [])
+                if review["evidence_class"] == evidence_class
+            )
+            expected_unreviewed = sum(
+                1
+                for entry in entries
+                if not any(
+                    review["evidence_class"] == evidence_class
+                    for review in entry.get("claim_reviews", [])
+                )
+            )
+            self.assertEqual(summary["reviewed_claims"], expected_reviews)
+            self.assertEqual(summary["entries_without_reviews"], expected_unreviewed)
         self.assertEqual(len(report["coverage"]["by_entry"]), len(entries))
         self.assertEqual(len(report["coverage"]["by_entry"][0]["dimensions"]), 7)
 
