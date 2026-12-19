@@ -491,6 +491,7 @@
         "additionalProperties": false,
         "required": [
           "claim",
+          "evidence_class",
           "assessment",
           "sources",
           "reviewed_on",
@@ -553,6 +554,17 @@
               "null"
             ],
             "pattern": "^[a-f0-9]{40,64}$"
+          },
+          "evidence_class": {
+            "enum": [
+              "identity",
+              "capability",
+              "compatibility",
+              "installation",
+              "security",
+              "maintenance",
+              "license"
+            ]
           }
         },
         "allOf": [
