@@ -3685,11 +3685,11 @@
       "serverless",
       "devops"
     ],
-    "summary": "Official Cloudflare-maintained Agent Skills for Workers, Agents SDK, Durable Objects, frameworks on Workers, storage, and the wider Cloudflare developer platform.",
+    "summary": "Cloudflare-maintained Agent Skills and plugin for Workers, Durable Objects, Agents SDK, and wider Cloudflare development workflows, with optional remote API MCP integration.",
     "upstream": "https://github.com/cloudflare/skills",
     "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "cloudflare",
       "workers",
@@ -3699,79 +3699,307 @@
       "cloud"
     ],
     "compatibility": {
-      "claude-code": {
-        "level": "native",
-        "notes": "Official plugin marketplace installation is documented.",
-        "evidence": [
-          "https://github.com/cloudflare/skills"
-        ]
-      },
       "codex": {
         "level": "native",
-        "notes": "Official Codex plugin marketplace installation is documented.",
+        "surfaces": [
+          "Codex plugin marketplace"
+        ],
+        "notes": "The upstream README documents codex plugin marketplace add and codex plugin add; no runtime test or minimum version is recorded.",
         "evidence": [
-          "https://github.com/cloudflare/skills"
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md"
+        ]
+      },
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude Code plugin marketplace"
+        ],
+        "notes": "The upstream README documents plugin marketplace registration and installation; no runtime test or minimum version is recorded.",
+        "evidence": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md"
         ]
       },
       "github-copilot": {
         "level": "native",
-        "notes": "VS Code plugin-from-source installation is documented.",
+        "surfaces": [
+          "VS Code agent plugins"
+        ],
+        "notes": "The upstream README documents VS Code's Chat: Install Plugin From Source route and requires chat.plugins.enabled; this is not a claim about every GitHub Copilot surface.",
         "evidence": [
-          "https://github.com/cloudflare/skills"
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md"
         ]
       },
       "cursor": {
         "level": "native",
-        "notes": "Cursor Marketplace and remote-rule routes are documented.",
+        "surfaces": [
+          "Cursor Marketplace",
+          "Remote Rule (GitHub)"
+        ],
+        "notes": "The upstream README documents Marketplace and remote-rule installation paths; no runtime test is recorded.",
         "evidence": [
-          "https://github.com/cloudflare/skills"
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md"
         ]
       },
       "opencode": {
         "level": "manual",
-        "notes": "Upstream lists the standard OpenCode skill directory for clone/copy installation.",
+        "surfaces": [
+          "User skill directory"
+        ],
+        "notes": "The upstream README lists ~/.config/opencode/skills/ for clone/copy installation; no native plugin route is claimed here.",
         "evidence": [
-          "https://github.com/cloudflare/skills"
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md"
         ]
       },
       "pi": {
         "level": "manual",
-        "notes": "Upstream lists the Pi skill directory for clone/copy installation.",
+        "surfaces": [
+          "User skill directory"
+        ],
+        "notes": "The upstream README lists ~/.pi/agent/skills/ for clone/copy installation; no native plugin route is claimed here.",
         "evidence": [
-          "https://github.com/cloudflare/skills"
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md"
+        ]
+      },
+      "agent-skills-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "npx skills CLI",
+          "GitHub CLI gh skill"
+        ],
+        "notes": "The upstream documents npx skills add and gh skill install; exact downstream client behavior depends on the selected CLI and host.",
+        "evidence": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md"
+        ]
+      },
+      "cloudflare-mcp-clients": {
+        "level": "mcp",
+        "surfaces": [
+          "Remote Streamable HTTP MCP"
+        ],
+        "notes": "The bundled MCP config points to https://mcp.cloudflare.com/mcp. Cloudflare documents OAuth and bearer-token connection options; host authentication and scope handling are client-dependent and were not runtime-tested.",
+        "evidence": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/mcp.json",
+          "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/"
         ]
       }
     },
     "install": {
-      "method": "official-plugin-marketplace-or-agent-skills-cli",
-      "instructions": "https://github.com/cloudflare/skills#installing",
+      "method": "official-agent-plugin-or-agent-skills-install",
+      "instructions": "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md",
       "prerequisites": [
-        "Cloudflare account or API credentials for tasks accessing Cloudflare resources",
-        "Review MCP permissions and credential scope"
+        "Choose the exact host-specific plugin or skills-only installation route.",
+        "Review the bundled remote MCP server and its OAuth/API-token scopes separately from the static skill files.",
+        "Use least-privilege Cloudflare credentials; do not paste API tokens into chat.",
+        "Inspect the selected skill's scripts and data flows before execution."
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Official first-party content may also configure Cloudflare MCP. Review OAuth/API scopes, account access, network calls, and project changes.",
+      "review_status": "concerns-found",
+      "notes": "Scoped static review at the pinned revision covered the root README and plugin/MCP manifests, the top-level Cloudflare product-selection skill, the Turnstile Spin skill, and all four scripts in its scripts/ directory. The Turnstile widget-create script returns the created widget secret in JSON on stdout; auth-probe uses a POST request to test Account.Turnstile:Edit and attempts a DELETE cleanup if the probe unexpectedly creates a widget; persist-skill shallow-clones the moving default branch and copies its contents into the project. The bundled remote MCP server can call Cloudflare APIs using the scopes granted by OAuth or a bearer API token; Cloudflare's current documentation describes account reads and writes. This is not a repository-wide audit: the remaining skill implementations, external MCP server implementation/dependencies, runtime behavior, client permission prompts, and telemetry retention were not fully inspected. Review the exact selected skill and grant only required scopes before use.",
       "permissions": [
-        "May access Cloudflare APIs through MCP",
-        "May modify Cloudflare resources when authorized"
-      ]
+        "Plugin may connect to the remote Cloudflare MCP endpoint; API access is governed by OAuth scopes or the bearer token supplied by the user.",
+        "Turnstile Spin scripts execute Bash, curl, Python, jq, and Git; they access Cloudflare API endpoints and GitHub.",
+        "The auth probe reads CLOUDFLARE_API_TOKEN and account identifiers, then sends an authenticated POST request; if the API unexpectedly accepts the probe payload, it attempts to delete the created widget.",
+        "The widget creation script creates a Turnstile widget and emits both sitekey and secret in JSON to stdout; stdout may be captured by the invoking agent or its logs.",
+        "The persist-skill script clones the current default branch and writes the selected skill bundle into a project-local directory."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Cloudflare OAuth credentials or API token, account identifiers, and API operation parameters",
+          "recipient": "mcp.cloudflare.com and api.cloudflare.com",
+          "purpose": "Authenticate and read or modify Cloudflare account resources within granted scopes",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Cloudflare account metadata, resource records, API responses, and documentation search results",
+          "recipient": "Agent host and project workflow",
+          "purpose": "Provide context for Cloudflare development and operations",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Git clone and sparse-checkout requests for the Cloudflare Skills repository",
+          "recipient": "github.com",
+          "purpose": "Download the current Turnstile Spin skill bundle during persistence",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Downloaded SKILL.md, references, and shell scripts",
+          "recipient": "Project filesystem",
+          "purpose": "Persist a skill bundle in the selected project directory",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Turnstile widget sitekey and secret returned as JSON on stdout",
+          "recipient": "Calling agent process and any configured output logs",
+          "purpose": "Pass newly created widget credentials to the orchestration workflow",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at the exact cloudflare/skills commit. Inspected README.md, root LICENSE, plugin.json, .claude-plugin/plugin.json, .codex-plugin/plugin.json, mcp.json, .mcp.json, skills/cloudflare/SKILL.md, skills/turnstile-spin/SKILL.md, and all four scripts under skills/turnstile-spin/scripts/. Excludes the other skill implementations, external Cloudflare MCP server implementation/dependencies, runtime execution, real client authorization prompts, and telemetry retention."
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": "2026-12-18",
+      "last_meaningful_update": "2026-12-17",
       "archived": false,
-      "notes": "Updated 2026-12-18; versioned skill release not recorded."
+      "notes": "The inspected default-branch HEAD is 632f781b4a1f889050af7dbf70e83375135ba1ad (2026-12-17). GitHub returned no published releases. The Codex/plugin manifest declares plugin version 1.0.4; this is a plugin manifest version, not a GitHub release."
     },
     "evidence": [
-      "https://github.com/cloudflare/skills",
-      "https://github.com/cloudflare/skills#skills"
+      "https://github.com/cloudflare/skills/commit/632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/cloudflare/SKILL.md",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/mcp.json",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.mcp.json",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.codex-plugin/plugin.json",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.claude-plugin/plugin.json",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/LICENSE",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/SKILL.md",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/scripts/auth-probe.sh",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/scripts/persist-skill.sh",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/scripts/validate.sh",
+      "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/scripts/widget-create.sh",
+      "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/"
     ],
     "capabilities": [
       "cloudflare-development",
       "cloud-infrastructure",
       "backend-development"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is Cloudflare's cloudflare/skills repository, described by its README as a collection of Agent Skills for building on Cloudflare.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md",
+          "https://github.com/cloudflare/skills/commit/632f781b4a1f889050af7dbf70e83375135ba1ad"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner, and stated purpose at the pinned default-branch HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README names the collection and links it to Cloudflare development; GitHub repository metadata identifies the owner as Cloudflare.",
+        "reviewed_revision": "632f781b4a1f889050af7dbf70e83375135ba1ad"
+      },
+      {
+        "claim": "The repository contains product-selection and product-specific skills for Workers, Agents SDK, Durable Objects, storage, frameworks, Cloudflare One, and other Cloudflare developer workflows; its plugin also bundles a remote Cloudflare API MCP server.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/cloudflare/SKILL.md",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/mcp.json",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.codex-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Collection-level capability inventory and plugin configuration; does not assert every individual skill's behavior or quality.",
+        "verification_method": "source-inspection",
+        "notes": "The README lists the skill families and MCP server; the top-level skill describes product discovery, and the pinned MCP/plugin manifests configure the remote server.",
+        "reviewed_revision": "632f781b4a1f889050af7dbf70e83375135ba1ad"
+      },
+      {
+        "claim": "The upstream documents plugin or skill installation paths for Codex, Claude Code, VS Code/GitHub Copilot, Cursor, npx skills, GitHub CLI, and manual skill-directory use for OpenCode and Pi.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented installation routes only. No live installation or host runtime test was performed, and no minimum host versions are claimed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README names each host surface and its install/copy route. Documentation of a route is not reproduced runtime compatibility.",
+        "reviewed_revision": "632f781b4a1f889050af7dbf70e83375135ba1ad"
+      },
+      {
+        "claim": "The documented plugin installation can install Cloudflare skills together with a remote MCP server; skills-only CLI and manual-copy routes are also documented.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/README.md",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/mcp.json",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.mcp.json",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.codex-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of installation instructions and bundled configuration; no command was executed and no account was connected.",
+        "verification_method": "source-inspection",
+        "notes": "The README distinguishes plugin installation from skills-only installation; plugin manifests reference MCP configuration whose endpoint is mcp.cloudflare.com.",
+        "reviewed_revision": "632f781b4a1f889050af7dbf70e83375135ba1ad"
+      },
+      {
+        "claim": "The inspected Turnstile Spin workflow contains executable scripts that call Cloudflare APIs and GitHub, create/delete Turnstile widgets, write project files, and emit widget secrets to stdout.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/SKILL.md",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/scripts/auth-probe.sh",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/scripts/persist-skill.sh",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/scripts/validate.sh",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/skills/turnstile-spin/scripts/widget-create.sh",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/mcp.json",
+          "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of the Turnstile Spin skill and all four bundled scripts plus the remote MCP configuration; not a review of every skill or the external MCP server implementation.",
+        "verification_method": "source-inspection",
+        "notes": "widget-create.sh prints sitekey and secret in its JSON success output; auth-probe.sh uses POST for scope probing and attempts DELETE cleanup on unexpected creation; persist-skill.sh clones unpinned main and copies scripts into the project. The remote MCP server is scope-authorized and may read/write Cloudflare resources. Material concerns remain; no full security audit or runtime test is claimed.",
+        "reviewed_revision": "632f781b4a1f889050af7dbf70e83375135ba1ad"
+      },
+      {
+        "claim": "The inspected default-branch HEAD is 632f781b4a1f889050af7dbf70e83375135ba1ad dated 2026-12-17; the repository is not archived and GitHub reports no published releases at review time.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cloudflare/skills/commit/632f781b4a1f889050af7dbf70e83375135ba1ad",
+          "https://api.github.com/repos/cloudflare/skills",
+          "https://api.github.com/repos/cloudflare/skills/releases?per_page=5",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.codex-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Repository metadata and release listing observed on 2026-12-19; plugin manifest version is recorded separately from GitHub release state.",
+        "verification_method": "metadata-inspection",
+        "notes": "The pinned commit is dated 2026-12-17; repository metadata reports archived=false; the releases endpoint returned an empty list; plugin.json declares 1.0.4.",
+        "reviewed_revision": "632f781b4a1f889050af7dbf70e83375135ba1ad"
+      },
+      {
+        "claim": "The repository root LICENSE and plugin manifests declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/LICENSE",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/plugin.json",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.claude-plugin/plugin.json",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.codex-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root repository license and plugin manifest declarations only; no claim is made about third-party assets or content fetched at runtime.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE contains Apache License 2.0 terms and the inspected plugin manifests declare Apache-2.0.",
+        "reviewed_revision": "632f781b4a1f889050af7dbf70e83375135ba1ad"
+      }
     ]
   },
   {
