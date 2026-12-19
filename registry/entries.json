@@ -7978,7 +7978,7 @@
         "reviewer": "AI-assisted source review",
         "scope": "Inventory of the pinned recursive tree and a comparison of the repository's own skill/test-count statements; SKILL.md file count is not equated with unique top-level installable skills.",
         "verification_method": "source-inspection",
-        "notes": "The recursive tree lists 216 files ending in SKILL.md and 17 plugin directories. The README resource table says 174, the catalog intro says 175, Agents.md says 133, tests/README says 123 skills/1114 scenarios, and README says 129/1169. The discrepancy is unresolved and must remain visible.",
+        "notes": "The recursive tree lists 216 files ending in SKILL.md and 17 plugin directories. The README resource table says 174, the catalog intro says 175, Agents.md says 133, tests/README says 123 skills/1114 scenarios, and README says 129/1169. The discrepancy is unresolved and must remain visible. The root README also links to `AGENTS.md`, but the actual file is `Agents.md`, a case mismatch that breaks the link on case-sensitive paths.",
         "reviewed_revision": "a50fc3f32c922763fef923d8ce4623fd5badbf73"
       },
       {
