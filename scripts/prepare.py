@@ -22,7 +22,6 @@ if __package__:
         canonicalize_capabilities,
         capability_index,
         read_json,
-        registry_digest,
         resolve_inventory,
         resolve_platform,
         write_json,
@@ -34,8 +33,7 @@ else:  # Running as: python scripts/prepare.py
         canonicalize_capabilities,
         capability_index,
         read_json,
-        registry_digest,
-        resolve_inventory,
+            resolve_inventory,
         resolve_platform,
         write_json,
     )
@@ -104,6 +102,54 @@ def constraint_notes(entry: dict[str, Any], constraints: dict[str, Any]) -> list
         if required_outbound:
             notes.append("blocked: required outbound data flow conflicts with the task privacy constraint")
     return notes
+
+
+def observed_resource_constraint_state(
+    resource: dict[str, Any],
+    constraints: dict[str, Any],
+    *,
+    require_license: bool = False,
+) -> tuple[str | None, list[str]]:
+    """Return a blocking/unverified reason for observed executable resources."""
+    notes: list[str] = []
+    permissions = resource.get("permission_classes")
+    flows = resource.get("data_flows")
+    allowed_licenses = set(constraints.get("allowed_licenses") or [])
+    disallowed = set(constraints.get("disallowed_permission_classes") or [])
+
+    if constraints.get("offline"):
+        if permissions is None:
+            notes.append("unknown: permission metadata is missing for the offline constraint")
+        elif set(permissions).intersection({"network-egress", "external-data-transfer"}):
+            notes.append("blocked: resource declares network-egress or external-data-transfer under an offline constraint")
+    if disallowed:
+        if permissions is None:
+            notes.append("unknown: permission metadata is missing for disallowed permission classes")
+        else:
+            conflicts = sorted(set(permissions).intersection(disallowed))
+            if conflicts:
+                notes.append("blocked: resource declares disallowed permission classes: " + ", ".join(conflicts))
+    if require_license and allowed_licenses:
+        license_id = resource.get("license")
+        if not license_id:
+            notes.append("unknown: resource license is not identified")
+        elif license_id not in allowed_licenses:
+            notes.append(f"blocked: resource license {license_id} is not in the allowed license set")
+    if constraints.get("privacy") in {"restricted", "sensitive"}:
+        if flows is None:
+            notes.append("unknown: data-flow metadata is missing for the task privacy constraint")
+        else:
+            required_outbound = [
+                flow for flow in flows
+                if flow.get("direction") == "outbound" and flow.get("optional") is False
+            ]
+            if required_outbound:
+                notes.append("blocked: required outbound data flow conflicts with restricted/sensitive privacy")
+    if any(note.startswith("blocked:") for note in notes):
+        return "blocked", notes
+    if notes:
+        return "unverified", notes
+    return None, notes
 
 
 def build_preparation_plan(
@@ -175,49 +221,6 @@ def build_preparation_plan(
             if state in {"usable", "unverified"} and not atlas_installed:
                 resolver_native.add(capability)
 
-    host = environment["host"]
-    for item in host.get("native_capabilities", []):
-        add_resource([item["id"]], "host-native", item["source"], "Observed native host capability", "observed", "usable", "high")
-    for item in host.get("available_tools", []):
-        add_resource(item["capabilities"], "host-tool", item["source"], f"Observed host tool: {item['name']}", "observed", "usable", "high")
-
-    project = environment["project"]
-    for item in project.get("instruction_files", []):
-        add_resource(item.get("capabilities", []), "project-instruction", item["path"], f"Observed {item['kind']} ({item['scope']} scope)", "observed", "usable", "medium")
-    for item in project.get("configuration_files", []):
-        add_resource(item.get("capabilities", []), "project-configuration", item["path"], f"Observed {item['kind']} configuration ({item['scope']} scope)", "observed", "usable", "medium")
-    for item in project.get("local_scripts", []):
-        verification = item["verification"]
-        state = "usable" if verification == "executed-successfully" else "failed" if verification == "failed" else "unverified"
-        confidence = "high" if state == "usable" else "low"
-        add_resource(item["capabilities"], "local-script", item["path"], item["description"], verification, state, confidence)
-        if state == "unverified":
-            warnings.append(f"Local script {item['path']} is present but has not been executed successfully; validate it before adding a duplicate.")
-        elif state == "failed":
-            warnings.append(f"Local script {item['path']} was observed but marked failed; it does not count as capability coverage.")
-
-    for item in project.get("integrations", []):
-        verification = item["verification"]
-        state = "usable" if verification == "smoke-tested" else "failed" if verification == "failed" else "unverified"
-        confidence = "high" if state == "usable" else "low"
-        reference = item.get("source") or item["name"]
-        capabilities = list(item["capabilities"])
-        atlas_id = item.get("catalog_entry_id")
-        if atlas_id:
-            if atlas_id not in entries_by_id:
-                raise ValueError(f"unknown installed Atlas catalog entry: {atlas_id}")
-            if not capabilities:
-                capabilities = list(entries_by_id[atlas_id].get("capabilities", []))
-            if state != "failed":
-                installed_ids.add(atlas_id)
-            add_resource(capabilities, "installed-atlas-entry", reference, f"Installed Atlas entry: {item['name']} ({item['scope']} scope)", verification, state, confidence, atlas_installed=True)
-        else:
-            add_resource(capabilities, "existing-integration", reference, f"Existing project integration: {item['name']} ({item['scope']} scope)", verification, state, confidence)
-        if state == "unverified":
-            warnings.append(f"Integration {item['name']} is present but not smoke-tested; verify it before proposing a duplicate.")
-        elif state == "failed":
-            warnings.append(f"Integration {item['name']} was observed but marked failed; it does not count as capability coverage.")
-
     task = task_brief["task"]
     constraints = {
         "offline": False,
@@ -227,6 +230,74 @@ def build_preparation_plan(
         "privacy": "normal",
         **task.get("constraints", {}),
     }
+
+    host = environment["host"]
+    for item in host.get("native_capabilities", []):
+        add_resource([item["id"]], "host-native", item["source"], "Observed native host capability", "observed", "usable", "high")
+    for item in host.get("available_tools", []):
+        constraint_state, constraint_warnings = observed_resource_constraint_state(item, constraints, require_license=False)
+        state = "failed" if constraint_state == "blocked" else "unverified" if constraint_state == "unverified" else "usable"
+        for note in constraint_warnings:
+            warnings.append(f"Host tool {item['name']}: {note}")
+        add_resource(item["capabilities"], "host-tool", item["source"], f"Observed host tool: {item['name']}", "observed", state, "high" if state == "usable" else "low")
+
+    project = environment["project"]
+    for item in project.get("instruction_files", []):
+        add_resource(item.get("capabilities", []), "project-instruction", item["path"], f"Observed {item['kind']} ({item['scope']} scope)", "observed", "usable", "medium")
+    for item in project.get("configuration_files", []):
+        add_resource(item.get("capabilities", []), "project-configuration", item["path"], f"Observed {item['kind']} configuration ({item['scope']} scope)", "observed", "usable", "medium")
+    for item in project.get("local_scripts", []):
+        verification = item["verification"]
+        state = "usable" if verification == "executed-successfully" else "failed" if verification == "failed" else "unverified"
+        constraint_state, constraint_warnings = observed_resource_constraint_state(item, constraints, require_license=True)
+        if constraint_state == "blocked":
+            state = "failed"
+        elif constraint_state == "unverified" and state == "usable":
+            state = "unverified"
+        for note in constraint_warnings:
+            warnings.append(f"Local script {item['path']}: {note}")
+        confidence = "high" if state == "usable" else "low"
+        add_resource(item["capabilities"], "local-script", item["path"], item["description"], verification, state, confidence)
+        if state == "unverified":
+            warnings.append(f"Local script {item['path']} is present but has not been verified successfully against task constraints; validate it before adding a duplicate.")
+        elif state == "failed":
+            warnings.append(f"Local script {item['path']} was observed but failed or conflicts with task constraints; it does not count as capability coverage.")
+
+    for item in project.get("integrations", []):
+        verification = item["verification"]
+        state = "usable" if verification == "smoke-tested" else "failed" if verification == "failed" else "unverified"
+        reference = item.get("source") or item["name"]
+        capabilities = list(item["capabilities"])
+        atlas_id = item.get("catalog_entry_id")
+        resource_for_constraints = dict(item)
+        if atlas_id:
+            if atlas_id not in entries_by_id:
+                raise ValueError(f"unknown installed Atlas catalog entry: {atlas_id}")
+            catalog_entry = entries_by_id[atlas_id]
+            if not capabilities:
+                capabilities = list(catalog_entry.get("capabilities", []))
+            catalog_security = catalog_entry.get("security") or {}
+            resource_for_constraints.setdefault("permission_classes", catalog_security.get("permission_classes"))
+            resource_for_constraints.setdefault("data_flows", catalog_security.get("data_flows"))
+            resource_for_constraints.setdefault("license", catalog_entry.get("license"))
+        constraint_state, constraint_warnings = observed_resource_constraint_state(resource_for_constraints, constraints, require_license=True)
+        if constraint_state == "blocked":
+            state = "failed"
+        elif constraint_state == "unverified" and state == "usable":
+            state = "unverified"
+        for note in constraint_warnings:
+            warnings.append(f"Integration {item['name']}: {note}")
+        confidence = "high" if state == "usable" else "low"
+        if atlas_id:
+            if state != "failed":
+                installed_ids.add(atlas_id)
+            add_resource(capabilities, "installed-atlas-entry", reference, f"Installed Atlas entry: {item['name']} ({item['scope']} scope)", verification, state, confidence, atlas_installed=True)
+        else:
+            add_resource(capabilities, "existing-integration", reference, f"Existing project integration: {item['name']} ({item['scope']} scope)", verification, state, confidence)
+        if state == "unverified":
+            warnings.append(f"Integration {item['name']} is present but not fully verified against task constraints; validate it before proposing a duplicate.")
+        elif state == "failed":
+            warnings.append(f"Integration {item['name']} was observed but failed or conflicts with task constraints; it does not count as capability coverage.")
     normalized_inventory = {
         "format": "agent-atlas-project-inventory",
         "format_version": 1,
@@ -245,7 +316,6 @@ def build_preparation_plan(
     resolution = resolve_inventory(normalized_inventory, entries, platforms_data, capabilities_data)
     candidates_by_capability: dict[str, list[dict[str, Any]]] = {capability: [] for capability in required_ids}
     viable_resolution_candidates: list[dict[str, Any]] = []
-    candidate_summaries_by_id: dict[str, dict[str, Any]] = {}
 
     for candidate in resolution["candidates"]:
         entry = entries_by_id[candidate["id"]]
@@ -270,7 +340,6 @@ def build_preparation_plan(
             "constraint_notes": notes,
             "cautions": candidate.get("cautions", []),
         }
-        candidate_summaries_by_id[candidate["id"]] = summary
         for capability in candidate["matched_capabilities"]:
             if capability in candidates_by_capability:
                 candidates_by_capability[capability].append(summary)
