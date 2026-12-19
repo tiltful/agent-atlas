@@ -553,7 +553,8 @@
               "string",
               "null"
             ],
-            "pattern": "^[a-f0-9]{40,64}$"
+            "pattern": "^[a-f0-9]{40,64}$",
+            "description": "Immutable upstream revision identifier, or a SHA-1 fingerprint of the exact retrieved source content when the upstream publishes no immutable revision. Use reviewed_revision_kind to distinguish these cases."
           },
           "evidence_class": {
             "enum": [
@@ -565,6 +566,15 @@
               "maintenance",
               "license"
             ]
+          },
+          "reviewed_revision_kind": {
+            "type": "string",
+            "enum": [
+              "upstream-commit",
+              "upstream-tag",
+              "content-sha1"
+            ],
+            "description": "Provenance kind for reviewed_revision. content-sha1 identifies a retrieved mutable documentation snapshot, not an upstream release or commit."
           }
         },
         "allOf": [
