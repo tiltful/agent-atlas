@@ -7,7 +7,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from scripts.validate_registry import claim_evidence_errors, relationship_errors
+from scripts.validate_registry import claim_evidence_errors, claim_review_errors, relationship_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,6 +73,35 @@ class RegistryTests(unittest.TestCase):
         errors = list(validator.iter_errors(invalid))
         self.assertTrue(any("reviewed_revision" in error.absolute_path for error in errors))
         self.assertTrue(any("scope" in error.absolute_path for error in errors))
+
+    def test_verified_claims_require_semantic_confirmation(self):
+        entries = load_json("registry/entries.json")
+        verified = next(item for item in entries if item["status"] == "verified")
+        self.assertEqual(claim_review_errors(verified), [])
+        missing = {**verified, "claim_reviews": []}
+        self.assertTrue(any("no matching claim_reviews" in error for error in claim_review_errors(missing)))
+        contradicted = {**verified, "claim_reviews": [dict(verified["claim_reviews"][0], assessment="contradicted"), *verified["claim_reviews"][1:]]}
+        self.assertTrue(any("assessment=confirmed" in error for error in claim_review_errors(contradicted)))
+
+    def test_claim_review_report_distinguishes_unreviewed_and_changed_sources(self):
+        from scripts.review_claims import build_report
+        entries = load_json("registry/entries.json")
+        verified = next(item for item in entries if item["status"] == "verified")
+        verified["claim_reviews"] = [dict(verified["claim_reviews"][0], assessment="changed-but-unassessed")]
+        report = build_report(entries, generated_on="2026-12-19")
+        states = {item["claim"]: item["assessment"] for item in report["claims"]}
+        self.assertEqual(states[verified["claim_evidence"][0]["claim"]], "changed-but-unassessed")
+        verified["claim_reviews"] = []
+        report = build_report(entries, generated_on="2026-12-19")
+        states = {item["claim"]: item["assessment"] for item in report["claims"]}
+        self.assertEqual(states[verified["claim_evidence"][0]["claim"]], "unreviewed")
+
+    def test_claim_review_report_matches_schema(self):
+        from scripts.review_claims import build_report
+        report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
+        schema = load_json("schemas/claim-review-report.schema.json")
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(report)), [])
 
     def test_catalog_evidence_urls_are_unique_per_entry(self):
         entries = load_json("registry/entries.json")
