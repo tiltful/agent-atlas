@@ -9508,11 +9508,11 @@
       "debugging",
       "mcp"
     ],
-    "summary": "Sentry-maintained remote and stdio MCP service for human-in-the-loop coding-agent workflows focused on Sentry issues, errors, traces, logs, and performance investigations.",
+    "summary": "Sentry-maintained remote and stdio MCP service for human-in-the-loop developer workflows, exposing issue/event/trace/log inspection, Seer analysis, triage, project/team administration, alerts and snapshot workflows.",
     "upstream": "https://github.com/getsentry/toolkit",
-    "license": "NOASSERTION",
+    "license": "FSL-1.1-Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "sentry",
       "mcp",
@@ -9522,37 +9522,245 @@
       "traces"
     ],
     "compatibility": {
-      "mcp-compatible-clients": {
+      "Claude Code": {
+        "level": "adapter",
+        "notes": "README documents the sentry-mcp Claude Code plugin marketplace and automatic subagent delegation, plus `claude mcp add` stdio configuration."
+      },
+      "Codex": {
+        "level": "adapter",
+        "notes": "README documents the deployed remote MCP endpoint and standard stdio `sentry mcp` command for other clients; no Codex runtime test was performed."
+      },
+      "Other MCP clients": {
         "level": "mcp",
-        "notes": "The current upstream toolkit documents a deployed remote MCP service and a stdio option for self-hosted Sentry; exact tools and authentication depend on deployment/client.",
-        "evidence": [
-          "https://github.com/getsentry/toolkit"
-        ]
+        "notes": "The upstream documents Streamable HTTP at `https://mcp.sentry.dev/mcp` and stdio through `sentry mcp` or legacy `@sentry/mcp-server`; supported authentication and tools depend on host and transport."
+      },
+      "Self-hosted Sentry": {
+        "level": "manual",
+        "notes": "The stdio CLI supports `SENTRY_HOST`/`SENTRY_URL` host scoping and optional plain HTTP for isolated internal deployments; remote hosted service targets Sentry SaaS."
       }
     },
     "install": {
-      "method": "official-upstream-installation",
-      "instructions": "https://github.com/getsentry/toolkit#sentry-mcp",
+      "method": "remote-http-or-sentry-cli-stdio",
+      "instructions": "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/README.md",
       "prerequisites": [
-        "MCP-capable client or supported local CLI runtime"
+        "A Sentry organization and user or org auth token with required scopes",
+        "A supported MCP client; local stdio requires the Sentry CLI or Node.js >=22.15 for the legacy npm package",
+        "For AI-powered natural-language search tools: a configured OpenAI, Azure OpenAI, Anthropic or OpenRouter provider key and explicit EMBEDDED_AGENT_PROVIDER when multiple keys are set"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Can expose sensitive production telemetry, stack traces, user metadata, and organization/project data. Use least-privilege Sentry access, scope to the required organization/project, review remote vs stdio behavior, and verify any additional LLM provider data flow."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of Sentry MCP documentation, manifests, tool/skill definitions, stdio credential routing and telemetry. The registry manifest reports version 0.40.0; root package and npm package development versions differ and are not used as the published MCP version. The tool catalog contains 89 definitions across six skill groups; inspect (54 tools) and Seer (20 tools) are marked default-enabled, while docs, triage, project-management and snapshots are opt-in. The tool scope union includes alerts:write, saved_query:read/write and event:read in addition to the narrower README example scope list; use the actual requiredScopes per tool and least-privilege token. Tools include writes and destructive operations such as issue updates, alert/monitor deletion, team/project changes and snapshot approvals; descriptions say when user intent is required but no universal confirmation gate was established in this review. Remote Sentry-Bearer authentication forwards the upstream token through Sentry API calls without storing, validating, exchanging or refreshing it in the worker; client/provider remains responsible for token lifetime. The stdio CLI has host-scoping checks and supports plain HTTP for isolated self-hosted deployments, which is unsafe over untrusted networks. MCP telemetry is enabled by default unless opted out; initMcpTelemetry attaches stored user ID/email, captures Vercel AI SDK inputs/outputs, and sends events to Sentry's telemetry project. The telemetry envelope redactor removes selected credential patterns but does not scrub arbitrary issue content or email fields. Users can opt out with SENTRY_CLI_NO_TELEMETRY=1, DO_NOT_TRACK=1 or the CLI telemetry preference. The repository is licensed under Functional Source License 1.1 with a future Apache 2.0 grant after two years; current license terms prohibit Competing Use, so it is not Apache-2.0 today. No malicious behavior was established; no account, token, MCP endpoint or LLM provider was exercised. This is a scoped static review, not a formal security audit.",
+      "reviewed_version": "0.40.0",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned commit 9ca76bebe6393c6b350db32eeec9d635cfed8eca: root README and license; MCP Registry manifest; CLI stdio package metadata and README; generated 89-tool and six-skill definitions; stdio auth and credential routing; MCP telemetry initialization, telemetry opt-out logic, credential redaction and MCP event scrubber; embedded LLM provider factory; Claude plugin manifests. The remote Cloudflare worker implementation, full tool handlers, Sentry SaaS backend, external provider retention, every plugin/agent workflow, dependencies and live runtime behavior remain outside scope.",
+      "permissions": [
+        "Use stored Sentry CLI login or SENTRY_AUTH_TOKEN and refresh/reroute credentials across accessible Sentry organizations",
+        "Read Sentry issues, events, attachments, traces, logs, replays, releases, projects, teams, monitors and other telemetry available to the token",
+        "Write Sentry issue comments, update issue state/assignment/priority, create/update/delete alerts and monitors, manage projects/teams and approve snapshots when corresponding scopes allow",
+        "Send natural-language search prompts to a configured OpenAI, Azure OpenAI, Anthropic or OpenRouter provider for AI-powered query translation",
+        "Send MCP telemetry, including user identifiers and Vercel AI SDK inputs/outputs, to Sentry's telemetry project unless telemetry is disabled",
+        "Run local Sentry CLI/npm server processes and read local credential store and environment variables",
+        "Send Sentry API tokens to the configured Sentry host; remote Sentry-Bearer mode forwards the token to the upstream Sentry API"
+      ],
+      "permission_classes": [
+        "account-read",
+        "account-write",
+        "credential-access",
+        "network-egress",
+        "process-execution",
+        "external-data-transfer",
+        "filesystem-read"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Sentry auth tokens, issue queries, project/team operations and other tool requests",
+          "recipient": "Configured Sentry SaaS or self-hosted API host",
+          "purpose": "Authenticate and perform read/write operations using the token's scopes",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Issues, events, traces, logs, attachments, replays, project metadata and action results",
+          "recipient": "Agent host",
+          "purpose": "Support debugging, observability and Sentry administration workflows",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Natural-language search inputs and associated AI query-generation context",
+          "recipient": "Configured OpenAI, Azure OpenAI, Anthropic or OpenRouter provider",
+          "purpose": "Translate natural-language searches into Sentry query syntax for AI-powered search tools",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP telemetry, including stored user ID/email and Vercel AI SDK inputs/outputs",
+          "recipient": "Sentry CLI telemetry project",
+          "purpose": "Collect MCP usage, errors and embedded-agent instrumentation; enabled by default unless opted out",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Stored Sentry credentials, account metadata and provider API keys",
+          "recipient": "Local CLI/MCP process and credential store",
+          "purpose": "Authenticate the MCP server and configure embedded LLM providers",
+          "optional": true
+        }
+      ]
     },
     "maintenance": {
-      "latest_release": null,
+      "latest_release": "0.40.0",
       "last_meaningful_update": null,
       "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "notes": "The MCP Registry manifest and published stdio package entry both report 0.40.0. The root workspace package and internal package metadata carry development versions and are not the published MCP release identifier. The pinned commit is the reviewed main snapshot; GitHub archive state and remote deployment version were not independently checked."
     },
     "evidence": [
-      "https://github.com/getsentry/toolkit",
-      "https://github.com/getsentry/toolkit#sentry-mcp"
+      "https://github.com/getsentry/toolkit/commit/9ca76bebe6393c6b350db32eeec9d635cfed8eca",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/README.md",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/LICENSE.md",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/server.json",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/package.json",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp/server.ts",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-server/README.md",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/toolDefinitions.json",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/skillDefinitions.json",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/docs/operations/stdio-auth.md",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp.ts",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp/server.ts",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/telemetry.ts",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/telemetry/credential-redaction.ts",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/telem/sentry.ts",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/internal/agents/provider-factory.ts",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/plugins/sentry-mcp/.claude-plugin/plugin.json",
+      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/plugins/sentry-mcp-experimental/.claude-plugin/plugin.json"
     ],
     "capabilities": [
       "observability"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is the Sentry-maintained `getsentry/toolkit` repository; its MCP Registry manifest identifies the Sentry server as `io.github.getsentry/sentry-mcp` at version 0.40.0.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/README.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/server.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-server/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of repository README, MCP registry manifest and stdio package documentation.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README describes the toolkit and Sentry MCP service; the MCP Registry manifest identifies the package, remote endpoint and published version.",
+        "reviewed_revision": "9ca76bebe6393c6b350db32eeec9d635cfed8eca"
+      },
+      {
+        "claim": "The MCP tool catalog contains 89 tool definitions grouped into six skill packs: inspect, Seer, docs, triage, project-management and snapshots; tool families cover issue/event/trace/log inspection, AI analysis, alerts, project/team changes and snapshot approval.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/toolDefinitions.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/skillDefinitions.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Parsed generated tool/skill definitions and compared them with the README; no tool call was executed.",
+        "verification_method": "source-inspection",
+        "notes": "The generated tool and skill definitions provide the inventory and tool counts. inspect and Seer are marked default-enabled in the definitions; other skills are opt-in, with host/self-hosted configuration affecting the active set.",
+        "reviewed_revision": "9ca76bebe6393c6b350db32eeec9d635cfed8eca"
+      },
+      {
+        "claim": "The repository documents a Claude Code plugin/subagent, remote Streamable HTTP MCP and local stdio through Sentry CLI or the legacy npm package; self-hosted Sentry is supported through the stdio path.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/README.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/server.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-server/README.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/plugins/sentry-mcp/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the README, plugin manifests and MCP registry manifest; no host was configured.",
+        "verification_method": "source-inspection",
+        "notes": "These are documented routes, not reproduced runtime tests. The hosted remote endpoint is intended for Sentry SaaS; self-hosted support uses the local CLI/stdio server.",
+        "reviewed_revision": "9ca76bebe6393c6b350db32eeec9d635cfed8eca"
+      },
+      {
+        "claim": "The documented install options are `https://mcp.sentry.dev/mcp`, `sentry mcp`, and legacy `npx @sentry/mcp-server`; local stdio requires Node.js >=22.15 when using the npm package and a Sentry CLI login or token.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/README.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/server.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-server/README.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/docs/operations/stdio-auth.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected install instructions, package engine requirement and auth flow; no install or login was performed.",
+        "verification_method": "source-inspection",
+        "notes": "The registry manifest lists the published 0.40.0 npm package and Streamable HTTP remote. README documents CLI login, npm login, token env and host-specific options.",
+        "reviewed_revision": "9ca76bebe6393c6b350db32eeec9d635cfed8eca"
+      },
+      {
+        "claim": "Sentry MCP can use broad Sentry read/write scopes, forward upstream tokens, run AI-powered query generation through configured LLM providers, and send default-on MCP telemetry including stored user identifiers and AI SDK inputs/outputs to Sentry.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/README.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/toolDefinitions.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/skillDefinitions.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/docs/operations/stdio-auth.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp.ts",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp/server.ts",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/telemetry.ts",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/telemetry/credential-redaction.ts",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/telem/sentry.ts",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/internal/agents/provider-factory.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static permission/data-flow review of generated tool definitions, auth routing and telemetry configuration; no Sentry account, remote endpoint, LLM provider or token was used.",
+        "verification_method": "source-inspection",
+        "notes": "The review found writes/deletes among the 89 tools, scope requirements beyond the README's example list, remote Sentry-Bearer pass-through, optional plain-HTTP self-hosted configuration, default-on telemetry with user ID/email and Vercel AI input/output capture, and credential-only redaction. Telemetry opt-outs exist. No universal approval gate or full remote worker audit was established.",
+        "reviewed_revision": "9ca76bebe6393c6b350db32eeec9d635cfed8eca"
+      },
+      {
+        "claim": "The repository license is Functional Source License 1.1 with an Apache 2.0 future grant; package metadata uses the shorthand `FSL-1.1-ALv2`.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/LICENSE.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/package.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp/server.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the root license and package metadata; no legal opinion is offered.",
+        "verification_method": "source-inspection",
+        "notes": "LICENSE.md identifies FSL-1.1-Apache-2.0 and grants Apache 2.0 on the second anniversary; current terms exclude Competing Use. This is not Apache-2.0 today.",
+        "reviewed_revision": "9ca76bebe6393c6b350db32eeec9d635cfed8eca"
+      },
+      {
+        "claim": "The MCP Registry manifest and stdio package README identify published version 0.40.0; the registry manifest exposes both stdio npm and remote Streamable HTTP transports.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/server.json",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-server/README.md",
+          "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp/server.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Time-bounded version and distribution metadata review; no live endpoint check.",
+        "verification_method": "source-inspection",
+        "notes": "The MCP Registry manifest reports 0.40.0. Internal workspace package versions are development versions and were not treated as published releases. Remote deployment parity and archived status were not checked.",
+        "reviewed_revision": "9ca76bebe6393c6b350db32eeec9d635cfed8eca"
+      }
     ]
   },
   {
