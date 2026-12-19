@@ -3989,7 +3989,7 @@
         "assessment": "confirmed",
         "sources": [
           "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/LICENSE",
-          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.codex-plugin/plugin.json",
+          "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/plugin.json",
           "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.claude-plugin/plugin.json",
           "https://github.com/cloudflare/skills/blob/632f781b4a1f889050af7dbf70e83375135ba1ad/.codex-plugin/plugin.json"
         ],
