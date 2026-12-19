@@ -87,6 +87,13 @@ def constraint_notes(entry: dict[str, Any], constraints: dict[str, Any]) -> list
     permissions = set(raw_permissions or [])
     allowed_licenses = set(constraints.get("allowed_licenses") or [])
     disallowed_permissions = set(constraints.get("disallowed_permission_classes") or [])
+    security_constrained = bool(
+        constraints.get("offline")
+        or constraints.get("disallowed_permission_classes")
+        or constraints.get("privacy") in {"restricted", "sensitive"}
+    )
+    if security_constrained and security.get("review_status") not in {"reviewed", "concerns-found", "not-applicable"}:
+        notes.append("unknown: security review is incomplete for the task's permission/data-flow constraints")
     if constraints.get("offline"):
         if raw_permissions is None or "unknown" in permissions:
             notes.append("unknown: permission metadata is missing for the offline constraint")
