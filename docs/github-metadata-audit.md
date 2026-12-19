@@ -32,6 +32,8 @@ A difference is a review candidate, not an instruction to rewrite the catalog:
 - `Other` or `NOASSERTION` license results remain ambiguous; do not infer a license from repository visibility.
 - Repository-level metadata cannot establish security, compatibility, installation safety, or whether the upstream source still supports a catalog claim.
 
+The checker accepts only canonical HTTPS GitHub repository URLs (default HTTPS port only), rejects redirects that change the API origin, and caps each API response at 2 MB. These bounds prevent malformed catalog URLs, cross-origin redirects, and unexpectedly large API responses from expanding the audit's network surface.
+
 The report never modifies registry data, entry status, or human-readable pages. It is a weekly and manual GitHub Actions workflow; its artifact is intended for maintainer review. Network/API failures are recorded in the report rather than changing catalog state.
 
 See [the evidence model](evidence-and-verification.md) and [the source reachability checker](source-checks.md).
