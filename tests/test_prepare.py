@@ -249,6 +249,35 @@ class PreparationPlanTests(unittest.TestCase):
         self.assertEqual(plan["decision"], "research-required")
         self.assertTrue(any("permission metadata is missing" in warning for warning in plan["warnings"]))
 
+    def test_security_constraints_block_unreviewed_empty_permission_and_flow_lists(self):
+        candidate = {
+            "id": "unreviewed-empty-metadata",
+            "name": "Unreviewed Empty Metadata",
+            "type": "skill",
+            "summary": "A candidate whose empty security arrays have not been reviewed",
+            "status": "researching",
+            "capabilities": ["backend-development"],
+            "last_checked": "2026-12-19",
+            "compatibility": {"codex": {"level": "adapter", "surfaces": ["CLI"]}},
+            "security": {
+                "review_status": "not-reviewed",
+                "permission_classes": [],
+                "data_flows": [],
+            },
+            "license": "MIT",
+            "maintenance": {"archived": False},
+            "upstream": "https://example.test/unreviewed-empty-metadata",
+            "evidence": ["https://example.test/unreviewed-empty-metadata/docs"],
+        }
+        for constraints in ({"offline": True}, {"privacy": "sensitive"}):
+            with self.subTest(constraints=constraints):
+                task = json.loads(json.dumps(self.task))
+                task["task"]["constraints"] = constraints
+                plan = self.build(task=task, entries=[candidate])
+                result = plan["capability_decisions"][0]["candidates"][0]
+                self.assertTrue(result["blocked_by_constraints"])
+                self.assertTrue(any("security review is incomplete" in note for note in result["constraint_notes"]))
+
     def test_sensitive_privacy_blocks_candidates_with_unassessed_data_flows(self):
         task = json.loads(json.dumps(self.task))
         task["task"]["constraints"] = {"privacy": "sensitive"}
