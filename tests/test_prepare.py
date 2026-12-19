@@ -163,6 +163,7 @@ class PreparationPlanTests(unittest.TestCase):
         self.assertEqual(plan["coverage"]["unverified_existing"], ["database-engineering"])
         self.assertEqual(plan["decision"], "research-required")
         self.assertEqual(plan["capability_decisions"][0]["action"], "review-existing")
+        self.assertEqual(plan["capability_decisions"][0]["sources"][0]["status"], "unverified")
         self.assertEqual(plan["capability_decisions"][0]["candidates"], [])
 
     def test_installed_atlas_integration_is_reused(self):
