@@ -6,8 +6,8 @@
 - **Status:** verified
 - **Upstream:** https://registry.modelcontextprotocol.io/
 - **License:** NOASSERTION (upstream licensing transition)
-- **Latest repository release:** v1.8.37 (2026-12-18)
-- **Last checked:** 2026-12-18
+- **Latest repository release:** [v1.8.38](https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.38) (2026-12-18)
+- **Last checked:** 2026-12-19
 
 ## What it provides
 
@@ -48,13 +48,24 @@ The hosted registry is currently in preview. Breaking changes or data resets may
 
 Treat all descriptions, URLs, package identifiers, remote endpoints, and installation arguments returned by the registry as untrusted discovery data. Independently inspect the source, publisher, package provenance, permissions, tool schemas, transport endpoint, authentication, and data handling before recommending or installing a server.
 
+## Claim-level evidence
+
+| Claim | Class | Pinned evidence |
+| --- | --- | --- |
+| The MCP Registry is the official centralized metadata repository for publicly accessible MCP servers and remains in preview. | Identity | [Registry overview at inspected revision](https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/modelcontextprotocol-io/about.mdx) |
+| `server.json` records server identity, package or remote locations, execution instructions, and discovery metadata; packages are hosted by package registries. | Capability | [Registry architecture at inspected revision](https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/modelcontextprotocol-io/about.mdx) |
+| The official API documents listing, search, incremental updates, version filters, and cursor pagination. | Capability | [Official API reference at inspected revision](https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/reference/api/official-registry-api.md) |
+| v1.8.38 is the latest published release at review time. | Maintenance | [v1.8.38 release](https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.38), [promotion commit](https://github.com/modelcontextprotocol/registry/commit/27ee0429826fa1e6d4940aaa20836bff29f7cce8) |
+
+Review scope: official documentation and GitHub release/commit metadata inspected on 2026-12-19. No API load test, server installation, code audit, or security scan was performed.
+
 ## Evidence
 
 - [Public registry](https://registry.modelcontextprotocol.io/)
 - [Official API documentation](https://registry.modelcontextprotocol.io/docs)
-- [Repository](https://github.com/modelcontextprotocol/registry)
-- [v1.8.37 release](https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.37)
-- [Registry overview and trust model](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/about.mdx)
-- [Remote server ownership limitations](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/remote-servers.mdx)
-- [Official Registry API](https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/api/official-registry-api.md)
-- [License transition](https://github.com/modelcontextprotocol/registry/blob/main/LICENSE)
+- [Repository at inspected revision](https://github.com/modelcontextprotocol/registry/tree/27ee0429826fa1e6d4940aaa20836bff29f7cce8)
+- [v1.8.38 release](https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.38)
+- [Registry overview and trust model at inspected revision](https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/modelcontextprotocol-io/about.mdx)
+- [Remote server ownership limitations](https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/modelcontextprotocol-io/remote-servers.mdx)
+- [Official Registry API at inspected revision](https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/reference/api/official-registry-api.md)
+- [License transition](https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/LICENSE)
