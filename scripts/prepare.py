@@ -33,7 +33,7 @@ else:  # Running as: python scripts/prepare.py
         canonicalize_capabilities,
         capability_index,
         read_json,
-            resolve_inventory,
+        resolve_inventory,
         resolve_platform,
         write_json,
     )
@@ -83,24 +83,37 @@ def source_form(source_kind: str) -> str:
 def constraint_notes(entry: dict[str, Any], constraints: dict[str, Any]) -> list[str]:
     notes: list[str] = []
     security = entry.get("security") or {}
-    permissions = set(security.get("permission_classes") or [])
+    raw_permissions = security.get("permission_classes")
+    permissions = set(raw_permissions or [])
     allowed_licenses = set(constraints.get("allowed_licenses") or [])
     disallowed_permissions = set(constraints.get("disallowed_permission_classes") or [])
+    review_status = security.get("review_status", "not-reviewed")
 
-    if constraints.get("offline") and permissions.intersection({"network-egress", "external-data-transfer"}):
-        notes.append("blocked: offline task constraint conflicts with declared network/external-data-transfer permissions")
+    if constraints.get("offline"):
+        if raw_permissions is None or "unknown" in permissions or review_status == "not-reviewed":
+            notes.append("blocked: permission metadata is missing or unreviewed for the offline constraint")
+        elif permissions.intersection({"network-egress", "external-data-transfer"}):
+            notes.append("blocked: offline task constraint conflicts with declared network/external-data-transfer permissions")
     if allowed_licenses and entry.get("license") not in allowed_licenses:
         notes.append(f"blocked: license {entry.get('license') or 'unknown'} is not in the allowed license set")
-    conflicts = sorted(permissions.intersection(disallowed_permissions))
-    if conflicts:
-        notes.append("blocked: disallowed permission classes: " + ", ".join(conflicts))
+    if disallowed_permissions:
+        if raw_permissions is None or "unknown" in permissions or review_status == "not-reviewed":
+            notes.append("blocked: permission metadata is missing or unreviewed for disallowed permission classes")
+        else:
+            conflicts = sorted(permissions.intersection(disallowed_permissions))
+            if conflicts:
+                notes.append("blocked: disallowed permission classes: " + ", ".join(conflicts))
     if constraints.get("privacy") in {"restricted", "sensitive"}:
-        required_outbound = [
-            flow for flow in security.get("data_flows") or []
-            if flow.get("direction") == "outbound" and flow.get("optional") is False
-        ]
-        if required_outbound:
-            notes.append("blocked: required outbound data flow conflicts with the task privacy constraint")
+        flows = security.get("data_flows")
+        if flows is None or review_status == "not-reviewed":
+            notes.append("blocked: data-flow metadata is missing or unreviewed for the task privacy constraint")
+        else:
+            required_outbound = [
+                flow for flow in flows
+                if flow.get("direction") == "outbound" and flow.get("optional") is False
+            ]
+            if required_outbound:
+                notes.append("blocked: required outbound data flow conflicts with the task privacy constraint")
     return notes
 
 
