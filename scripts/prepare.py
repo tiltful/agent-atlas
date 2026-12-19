@@ -127,6 +127,9 @@ def observed_resource_constraint_state(
     flows = resource.get("data_flows")
     allowed_licenses = set(constraints.get("allowed_licenses") or [])
     disallowed = set(constraints.get("disallowed_permission_classes") or [])
+    security_constrained = bool(constraints.get("offline") or disallowed or constraints.get("privacy") in {"restricted", "sensitive"})
+    if security_constrained and resource.get("security_review") == "not-reviewed":
+        notes.append("unknown: catalog security review is not complete for the task constraints")
 
     if constraints.get("offline"):
         if permissions is None:
@@ -288,6 +291,7 @@ def build_preparation_plan(
             if not capabilities:
                 capabilities = list(catalog_entry.get("capabilities", []))
             catalog_security = catalog_entry.get("security") or {}
+            resource_for_constraints["security_review"] = catalog_security.get("review_status", "not-reviewed")
             resource_for_constraints.setdefault("permission_classes", catalog_security.get("permission_classes"))
             resource_for_constraints.setdefault("data_flows", catalog_security.get("data_flows"))
             resource_for_constraints.setdefault("license", catalog_entry.get("license"))
