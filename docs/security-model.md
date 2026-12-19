@@ -2,7 +2,7 @@
 
 Agent Atlas catalogs third-party instructions, executable tools, MCP servers, plugins, and agent platforms. A catalog listing is not a trust mark. Security review must be scoped to a specific upstream version, installation route, and target environment. Records with `review_status: reviewed` or `concerns-found` must include `reviewed_version`, `reviewed_on`, and a concise `review_scope`.
 
-Optional structured `security.permission_classes` records summarize access/action classes such as filesystem writes, shell execution, credential access, and account writes. Optional `security.data_flows` records describe known inbound, outbound, and local data movement. If either field is absent, that aspect is not assessed; absence must never be interpreted as no permissions or no data leaving the environment.
+Structured `security.permissions`, `security.permission_classes`, and `security.data_flows` records summarize the inspected access/action surface and known inbound, outbound, and local data movement. A completed `reviewed` record must include all three fields, even when an inspected list is empty. An empty list means the scoped review found no items in that category; use the explicit `unknown` permission class when the permission surface cannot be determined. For `concerns-found`, omitted fields remain explicitly unassessed and must not be interpreted as no permissions or no data leaving the environment.
 
 The controlled permission classes are `filesystem-read`, `filesystem-write`, `shell-execution`, `process-execution`, `network-egress`, `credential-access`, `account-read`, `account-write`, `browser-control`, `desktop-control`, `external-data-transfer`, `background-execution`, `database-access`, and `unknown`. They describe potential access/action categories, not a complete OS-level sandbox policy. Data-flow directions are from the user's environment: `outbound` leaves it, `inbound` enters it, and `local` stays within it.
 
@@ -26,7 +26,7 @@ Review the applicable surfaces for each item:
 ## Review states
 
 - `not-reviewed`: no scoped security inspection has been completed.
-- `reviewed`: the recorded version and installation route were inspected against the applicable threat surfaces. The registry must record the exact `reviewed_version`, `reviewed_on` date, and `review_scope`. This is not a formal audit or a guarantee of safety.
+- `reviewed`: the recorded version and installation route were inspected against the applicable threat surfaces. The registry must record the exact `reviewed_version`, `reviewed_on` date, `review_scope`, and explicit `permissions`, `permission_classes`, and `data_flows` lists. Empty lists mean no items were found in that category during the scoped review; use `unknown` when the access surface is unresolved. This is not a formal audit or a guarantee of safety.
 - `concerns-found`: a scoped review of the recorded version was completed and material risks or unclear behavior were found; record the version/date/scope, describe the concerns, and do not recommend routine installation.
 - `not-applicable`: use only for metadata-only records that do not execute or install code or expose privileged actions. If the service receives search terms or other data, record those flows separately in `security.data_flows`; this status is not a privacy or trust endorsement.
 
