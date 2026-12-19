@@ -615,6 +615,7 @@ def validate_manifest() -> bool:
         manifest.get("resolver"),
         manifest.get("resolver_guide"),
         manifest.get("evidence_policy"),
+        manifest.get("catalog_review_checklist"),
         manifest.get("acceptance_results_template"),
         *manifest.get("resolver_schemas", {}).values(),
         *manifest.get("host_entrypoints", {}).values(),
