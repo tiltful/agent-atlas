@@ -24,6 +24,8 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Install report validation dependency
+        run: python -m pip install -r requirements-dev.txt
       - name: Check upstream source URLs
         run: python scripts/check_sources.py --output source-check-report.json --timeout 12 --max-bytes 65536 --workers 6
       - name: Validate report schema and summarize
