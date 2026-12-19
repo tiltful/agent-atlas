@@ -4,6 +4,16 @@ The optional resolver turns Atlas from a searchable catalog into a repeatable ga
 
 It is deliberately advisory. It does not inspect a filesystem on its own, infer facts that were not supplied, install packages, execute upstream code, or claim that a candidate is safe.
 
+## Task preparation plan
+
+For an end-to-end handoff, prefer the host-neutral [task preparation contract](task-preparation.md). It separates task requirements from observed project/host facts, then emits per-capability decisions and a no-additions-needed result when existing resources are sufficient:
+
+```bash
+python scripts/prepare.py --task-brief task-brief.json --environment environment-inventory.json --output preparation-plan.json
+```
+
+The planner uses the resolver internally but does not scan files or install anything. Use it when the task and environment need to be recorded separately or when project instructions, local scripts, and non-Atlas integrations must be distinguished from native host features. The lower-level resolver input below remains useful for simple, already-normalized project inventories.
+
 ## Input contract
 
 Start from [the inventory example](../examples/project-inventory.example.json). The format is \`agent-atlas-project-inventory\`, version 1:
