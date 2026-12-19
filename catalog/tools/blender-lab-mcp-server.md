@@ -35,7 +35,7 @@ The add-on manifest sets `blender_version_min = "5.1.0"`. The official page desc
 
 ## Security warning
 
-<badge color="danger">High-impact local code execution</badge>
+**High-impact local code execution.**
 
 The `execute_blender_code` tool runs supplied Python with full `bpy` access inside Blender. The background variant opens a supplied `.blend` file and executes Python in a separate Blender process. Both are marked destructive in MCP tool annotations.
 
