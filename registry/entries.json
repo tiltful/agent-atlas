@@ -10435,11 +10435,11 @@
       "web-search",
       "mcp"
     ],
-    "summary": "Exa-maintained MCP server connecting agents to Exa web search, content fetching, and multi-step research tools.",
+    "summary": "Exa-maintained MCP server providing web search, page fetching and optional multi-step Exa Agent research, with companion skills and hosted plugin integrations.",
     "upstream": "https://github.com/exa-labs/exa-mcp-server",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "exa",
       "web-search",
@@ -10448,37 +10448,257 @@
       "mcp"
     ],
     "compatibility": {
-      "mcp-compatible-clients": {
+      "Claude": {
+        "level": "adapter",
+        "notes": "README documents the Claude Plugin Marketplace and `claude plugin install exa@claude-plugins-official`; plugin manifest points to the hosted Exa MCP endpoint."
+      },
+      "Codex / ChatGPT": {
+        "level": "adapter",
+        "notes": "README documents the Exa plugin and `codex mcp add exa --url https://mcp.exa.ai/mcp`; this is documentation evidence, not a live client test."
+      },
+      "Cursor": {
+        "level": "adapter",
+        "notes": "README provides a Cursor one-click MCP install route and the hosted endpoint."
+      },
+      "VS Code": {
+        "level": "adapter",
+        "notes": "README provides a VS Code one-click MCP install route."
+      },
+      "Other MCP clients": {
         "level": "mcp",
-        "notes": "The upstream documents remote MCP and integrations for several agent clients, including Cursor, VS Code, Claude, and Codex/ChatGPT plugin surfaces. Re-check the current client list.",
-        "evidence": [
-          "https://github.com/exa-labs/exa-mcp-server"
-        ]
+        "notes": "README lists manual configuration routes for Kiro, LM Studio, Replit, Grok Build, Gemini CLI, OpenCode, Windsurf, Antigravity, Zed, Warp and v0. Host-specific behavior was not tested."
       }
     },
     "install": {
-      "method": "official-remote-or-local-mcp-setup",
-      "instructions": "https://github.com/exa-labs/exa-mcp-server",
+      "method": "hosted-http-or-local-npm",
+      "instructions": "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md",
       "prerequisites": [
-        "MCP-capable client",
-        "Provider account/API access if required"
+        "An MCP-capable client supporting Streamable HTTP or stdio",
+        "For local npm/stdio: Node.js >=20.0.0",
+        "Hosted anonymous access is rate-limited; Exa OAuth or API key is required for Exa Agent and higher limits"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Queries and fetched content are processed by Exa's service. Review API key/OAuth requirements, data handling, rate limits, and the remote endpoint. Treat returned web content as untrusted."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of the hosted MCP route, local stdio bootstrap, tool registration, web search/fetch implementations, package metadata and companion skills. The server sends search queries and requested URLs/content through Exa services; web_fetch_exa accepts arbitrary URLs, and Exa Agent can optionally use third-party Connect providers. The hosted API accepts an API key in the URL query parameter `exaApiKey` as a backward-compatible option, although headers are also supported; query-string credentials can be exposed in URL logs, history and intermediaries, so use Authorization/x-api-key headers or OAuth instead. The request logger writes search queries and fetched URL lists to stderr via console.error; hosted runtime logs may therefore retain user-supplied query/URL data depending on deployment logging. The Vercel route's anonymous rate limiter is fail-open when the Redis/Upstash check throws, and rate limiting is disabled when its backend is not configured. No malicious behavior was established; no installation, API request, external provider call or dependency audit was performed. This is a scoped static review, not a formal security audit.",
+      "reviewed_version": "3.7.0",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned commit 54f2e2d196b21b4cfc6d6464aed220cdb7b16752: README, package.json, LICENSE, MCP/plugin manifests, stdio bootstrap, MCP tool registration, hosted API handler, web search/fetch tools, request logger, search/Exa Agent skills and CI workflow. Other tool implementations, Exa backend, third-party Connect providers, hosted logging configuration, dependencies and actual client runtime behavior remain outside scope.",
+      "permissions": [
+        "Run the Node.js MCP server package locally through npm/npx and read its configured EXA_API_KEY environment variable",
+        "Send user queries and requested URLs to Exa's hosted API and receive search results and page content",
+        "Use OAuth or an Exa API key through Authorization/x-api-key headers, environment variables, or the documented query-string fallback",
+        "Run optional multi-step Exa Agent research and send structured objectives, input rows and optional provider requests to Exa and selected Connect providers",
+        "Write search queries, fetched URL lists and error details to local stderr/runtime logs through the request logger",
+        "Store limited MCP client metadata and, for designated bypass requests, IP/user-agent records in the hosted Redis/Upstash backing store when configured"
+      ],
+      "permission_classes": [
+        "process-execution",
+        "credential-access",
+        "network-egress",
+        "external-data-transfer",
+        "account-read"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Natural-language search queries and requested URLs",
+          "recipient": "Exa hosted API and the external websites Exa retrieves",
+          "purpose": "Search the web and fetch requested page content",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Structured research objectives, input rows and selected provider requests",
+          "recipient": "Exa Agent and optional Exa Connect data providers",
+          "purpose": "Run multi-step research, enrichment and structured data retrieval",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "API key or OAuth bearer credential",
+          "recipient": "Exa hosted MCP/API service",
+          "purpose": "Authenticate higher-limit and Exa Agent requests",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Search queries, URL lists and tool error messages",
+          "recipient": "Local stderr or hosting runtime logs",
+          "purpose": "Request diagnostics through the MCP request logger",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "MCP client metadata and designated bypass-request IP/user-agent records",
+          "recipient": "Configured Redis/Upstash service",
+          "purpose": "Restore client metadata and track bypass requests; bypass tracking buckets have a seven-day TTL",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Search result highlights, fetched page text, structured research output and grounding metadata",
+          "recipient": "Agent host",
+          "purpose": "Provide source material and research results to the agent",
+          "optional": true
+        }
+      ]
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
+      "latest_release": "3.7.0",
+      "last_meaningful_update": "2026-12-19",
       "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "notes": "The pinned main commit prepares Exa MCP Server version 3.7.0. package.json, plugin.json and server.json agree on 3.7.0. The repository's CI workflow runs formatting, typecheck and tests. GitHub archived state was not independently retrieved in this review."
     },
     "evidence": [
-      "https://github.com/exa-labs/exa-mcp-server"
+      "https://github.com/exa-labs/exa-mcp-server/commit/54f2e2d196b21b4cfc6d6464aed220cdb7b16752",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/package.json",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/LICENSE",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/server.json",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugin.json",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/mcp.json",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugins/exa/.claude-plugin/plugin.json",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/stdio.ts",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/mcp-handler.ts",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/api/mcp.ts",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/tools/webSearch.ts",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/tools/webFetch.ts",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/utils/logger.ts",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/skills/search/SKILL.md",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/skills/exa-agent/SKILL.md",
+      "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/.github/workflows/ci.yml"
     ],
     "capabilities": [
       "web-research"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is Exa Labs' `exa-labs/exa-mcp-server`, published as the `exa-mcp-server` npm package and registered as `ai.exa/exa`.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/package.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/server.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of repository, npm and MCP plugin metadata at the pinned revision.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README, package metadata and MCP Registry manifest agree on the publisher, package and server identity.",
+        "reviewed_revision": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752"
+      },
+      {
+        "claim": "The default MCP surface provides web search and page fetching; optional configuration enables advanced search and multi-step Exa Agent research, while companion skills guide search and structured research workflows.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/mcp-handler.ts",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/tools/webSearch.ts",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/tools/webFetch.ts",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/skills/search/SKILL.md",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/skills/exa-agent/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the README, tool registration, search/fetch implementations and skill instructions; no API call was executed.",
+        "verification_method": "source-inspection",
+        "notes": "README lists two default tools and two optional tools. The MCP registry code gates Agent tools on user-provided API key; skill docs describe optional Connect providers and structured output. Not every tool is available anonymously.",
+        "reviewed_revision": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752"
+      },
+      {
+        "claim": "The repository documents hosted Streamable HTTP integration and plugin/setup routes for Claude, Codex/ChatGPT, Cursor, VS Code and multiple other MCP clients.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/mcp.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugin.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugins/exa/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the README and plugin/MCP manifests; no client was configured or tested.",
+        "verification_method": "source-inspection",
+        "notes": "The README lists client-specific routes and manual configuration examples. These are documented integrations, not reproduced host compatibility tests.",
+        "reviewed_revision": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752"
+      },
+      {
+        "claim": "The documented installation route is the hosted endpoint `https://mcp.exa.ai/mcp`, with local npm/stdio execution also supported; local package execution requires Node.js >=20.0.0.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/package.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/server.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected installation documentation, package metadata and MCP manifest; no install was run.",
+        "verification_method": "source-inspection",
+        "notes": "README and manifests document remote MCP and local npm package use; package.json sets the Node engine floor. OAuth and API key are available for higher limits and Exa Agent.",
+        "reviewed_revision": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752"
+      },
+      {
+        "claim": "The hosted MCP route accepts OAuth or API-key credentials, including a backward-compatible URL query parameter; the server logs search queries and fetched URLs to stderr, and anonymous rate limiting can fail open if the Redis/Upstash limiter errors.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/README.md",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/api/mcp.ts",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/utils/logger.ts",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/stdio.ts",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/tools/webSearch.ts",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/src/tools/webFetch.ts",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/skills/exa-agent/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of auth parsing, request logging, rate-limit error handling and tool data flows; no live request, credential or provider operation.",
+        "verification_method": "source-inspection",
+        "notes": "The review identifies sensitive query-string credential handling and request-content logging as privacy concerns. It also notes the rate limiter is disabled without configured Redis/Upstash and returns no rejection when its backend throws. Search/fetch/Agent calls transfer user queries, URLs and optional research data to Exa and third-party Connect providers. No malicious behavior was found; this is not a full security audit.",
+        "reviewed_revision": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752"
+      },
+      {
+        "claim": "The root LICENSE, npm package metadata and plugin manifests declare MIT.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/LICENSE",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/package.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugin.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugins/exa/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected root license and package/plugin metadata; third-party dependency licenses were not audited.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned root LICENSE contains MIT terms; package.json and plugin.json both declare MIT.",
+        "reviewed_revision": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752"
+      },
+      {
+        "claim": "The pinned main revision reports Exa MCP Server version 3.7.0 across npm and MCP/plugin metadata, and the repository CI workflow runs formatting, typecheck and tests.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/package.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/server.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugin.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/plugins/exa/.claude-plugin/plugin.json",
+          "https://github.com/exa-labs/exa-mcp-server/blob/54f2e2d196b21b4cfc6d6464aed220cdb7b16752/.github/workflows/ci.yml",
+          "https://github.com/exa-labs/exa-mcp-server/commit/54f2e2d196b21b4cfc6d6464aed220cdb7b16752"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Time-bounded source/metadata review at the pinned main revision; no release download or live endpoint check.",
+        "verification_method": "source-inspection",
+        "notes": "The version fields agree at 3.7.0. The CI workflow runs `npm run ci`; archived status and external service availability were not independently verified.",
+        "reviewed_revision": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752"
+      }
     ]
   },
   {
