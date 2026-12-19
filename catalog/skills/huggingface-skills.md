@@ -32,7 +32,7 @@ The Claude and Cursor marketplace manifests intentionally expose only `hf-cli`; 
 
 ## Security and data handling
 
-<badge color="warning">Concerns found — scoped static review</badge>
+**Concerns found — scoped static review.**
 
 This collection can do materially more than read documentation:
 
