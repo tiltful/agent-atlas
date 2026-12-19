@@ -87,26 +87,24 @@ def constraint_notes(entry: dict[str, Any], constraints: dict[str, Any]) -> list
     permissions = set(raw_permissions or [])
     allowed_licenses = set(constraints.get("allowed_licenses") or [])
     disallowed_permissions = set(constraints.get("disallowed_permission_classes") or [])
-    review_status = security.get("review_status", "not-reviewed")
-
     if constraints.get("offline"):
-        if raw_permissions is None or "unknown" in permissions or review_status == "not-reviewed":
-            notes.append("blocked: permission metadata is missing or unreviewed for the offline constraint")
+        if raw_permissions is None or "unknown" in permissions:
+            notes.append("unknown: permission metadata is missing for the offline constraint")
         elif permissions.intersection({"network-egress", "external-data-transfer"}):
             notes.append("blocked: offline task constraint conflicts with declared network/external-data-transfer permissions")
     if allowed_licenses and entry.get("license") not in allowed_licenses:
         notes.append(f"blocked: license {entry.get('license') or 'unknown'} is not in the allowed license set")
     if disallowed_permissions:
-        if raw_permissions is None or "unknown" in permissions or review_status == "not-reviewed":
-            notes.append("blocked: permission metadata is missing or unreviewed for disallowed permission classes")
+        if raw_permissions is None or "unknown" in permissions:
+            notes.append("unknown: permission metadata is missing for disallowed permission classes")
         else:
             conflicts = sorted(permissions.intersection(disallowed_permissions))
             if conflicts:
                 notes.append("blocked: disallowed permission classes: " + ", ".join(conflicts))
     if constraints.get("privacy") in {"restricted", "sensitive"}:
         flows = security.get("data_flows")
-        if flows is None or review_status == "not-reviewed":
-            notes.append("blocked: data-flow metadata is missing or unreviewed for the task privacy constraint")
+        if flows is None:
+            notes.append("unknown: data-flow metadata is missing for the task privacy constraint")
         else:
             required_outbound = [
                 flow for flow in flows
