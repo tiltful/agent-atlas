@@ -1,108 +1,80 @@
-# UI UX Pro Max
+# UI/UX Pro Max
 
-> Local design-intelligence database plus a multi-host installer and optional companion tools.
+> NextLevelBuilder's UI/UX design intelligence skill with local searchable design data, design-system generation and CLI adapters for multiple AI coding assistants.
 
 - **ID:** `ui-ux-pro-max`
-- **Type:** skill collection
-- **Category:** UI design / design systems / UX
-- **Capabilities:** `ui-design`, `frontend-engineering`, `web-performance`, `mobile-development`, `workflow-automation`, `testing`, `browser-automation`, `skill-portability`, `agent-platform`
-- **Status:** Researching
+- **Type:** skill
+- **Category:** ui-design / design-systems / ux
+- **Capabilities:** `ui-design`
+- **Status:** researching
 - **Upstream:** https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - **Reviewed revision:** [`8e8e3f932252`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/commit/8e8e3f93225267bf1e3fc11809c111a8e289f943)
-- **Plugin version:** 2.15.0
-- **CLI package version:** 2.5.0
-- **Latest GitHub release:** v2.15.0 (2026-08-13)
+- **Skill/plugin version:** `2.15.0`
+- **CLI package version:** `2.5.0`
 - **License:** MIT
 - **Last checked:** 2026-12-19
 
 ## What it provides
 
-The repository has seven canonical skills: `ui-ux-pro-max`, `ui-styling`, `design-system`, `brand`, `design`, `slides` and `banner-design`. Six companion skills are mirrored into the CLI bundle; the core skill is generated separately from templates.
+The repository bundles searchable design intelligence for UI styles, color palettes, typography, UX/accessibility guidelines, charts and technology stacks. It includes a Python search/design-system generator and an npm CLI that installs assistant-specific skill files, data and scripts.
 
-The core search engine reads bundled local CSV data and provides:
+The upstream metadata advertises 80 UI styles, 194 color palettes, 74 font pairings, 141 UX guidelines and 25 chart types. There is inventory drift: the Python `STACK_CONFIG` contains 23 stacks, while the README/release/skill.json describe 22; the plugin manifest and AGENTS.md describe 23. The skill.json lists 20 platforms, while the CLI supports 26 concrete platform types.
 
-- 80 searchable UI styles (51 marked active).
-- 194 palettes and 74 font pairings.
-- 141 UX guidelines.
-- 25 chart types and 23 stack guides.
+## Compatibility and installation
 
-There is a metadata mismatch: the plugin manifest says 23 stacks, while the marketplace description says 22.
+- **Claude Code:** official plugin marketplace and bundled skills.
+- **Codex, Cursor, Windsurf, Copilot, Kiro, Gemini CLI, OpenCode and others:** CLI-generated adapters.
+- **CLI install:** `npx ui-ux-pro-max-cli init --ai <platform>`.
+- **Global install:** `npm install -g ui-ux-pro-max-cli`, then `uipro init --ai <platform> --global`.
 
-## Compatibility
+Node/npm is required for the CLI; Python 3 is required for the bundled search/design-system scripts. The default installer uses assets bundled in the npm package and does not require a GitHub PAT. A PAT is optional for higher public GitHub API rate limits.
 
-Claude Code has a native plugin/marketplace manifest. The `uipro` CLI also provides host-specific file layouts for Codex, Cursor, Windsurf, Antigravity, GitHub Copilot, Gemini CLI, Kiro, OpenCode, Roo Code, Qoder, Trae, Continue, CodeBuddy, Droid, KiloCode, Warp, Augment, CodeWhale, ZCode, Kimi, MiniMax, Amazon Q, OpenClaw and AutoClaw.
+The skill/plugin release is `2.15.0`; the npm CLI has its own version `2.5.0`. These are separate release tracks.
 
-The CLI enum contains **25 named host IDs plus `universal` and `all`**. The CLI README documents only 12 host commands, so the remaining identifiers are code-level support declarations rather than individually documented or runtime-tested integrations.
-
-## Installation
-
-For Claude Code, use the marketplace documented in the [upstream README](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/README.md). For other hosts:
-
-```bash
-uipro init --ai <host>
-```
-
-- Use `uipro init --dry-run` before changing host files.
-- `--force` overwrites existing bundled skill files; inspect the plan first.
-- `uipro uninstall` asks for confirmation before removing installed files.
-- `uipro update` updates the npm CLI package, then asks you to rerun `uipro init --force` to refresh skill files.
-
-The plugin and CLI have separate version numbers: plugin 2.15.0, npm CLI 2.5.0.
-
-## Security and data handling
+## Security and privacy
 
 **Concerns found — scoped static review.**
 
-### Core design-intelligence skill
+- The CLI accepts an optional GitHub PAT as `--token` for versions/update (and init, where the default bundled-template path does not use it). Passing a token on the command line exposes it to shell history or process-argument inspection. Prefer `UI_PRO_MAX_GITHUB_TOKEN` in the environment. The CLI also falls back to `GITHUB_TOKEN`; upstream warns that CI may inject a broadly privileged token.
+- `uipro init --force` overwrites generated skill files. Use the supported `--dry-run` preview first when installing into an existing project.
+- `uipro uninstall` removes the generated platform directories/files it recognizes. Review the target and platform before running it.
+- The legacy ZIP extraction helper interpolates paths into shell/PowerShell command strings. Its `legacy` option is not exposed by the current public CLI entrypoint, so this path is not reachable through documented commands; it should be hardened before being re-exposed.
+- Design-system persistence sanitizes project/page names with `safe_slug` and writes files atomically. Default persistence does not overwrite an existing MASTER.md; explicit `--force` does.
+- `uipro update` validates the release version and invokes npm with an explicit argument array; on Windows it uses the shell only to launch `npm.cmd`.
 
-The core `ui-ux-pro-max` search engine reads local CSV data and runs with Python 3.x; it does not need a network connection or API credentials. The skill explicitly says not to include private project data in search queries or persisted output.
+The core skill search reads bundled local data and does not send design queries to a remote LLM. That statement does not apply to optional companion skills: logo/icon generation sends prompts to external providers, and ui-styling can run the shadcn CLI. The optional `stack/` example adds Playwright, Chrome DevTools and shadcn MCP servers using unpinned `@latest` packages; its Claude settings enable all project MCP servers and grant `Read(//home/**)`. The stack is not required for core search. Review these integrations separately before enabling them. This is a scoped static review, not a formal security audit.
 
-Design-system files are written only when the user passes `--persist` or `--preview` and selects an output directory. Existing `MASTER.md` files are skipped by default; `--force` is required to overwrite them.
+## Optional integrations and permissions
 
-### Optional companion skills
+- The `design` companion skill can send logo/icon prompts to Gemini, AtlasCloud, MuAPI or MartLLM using API keys from environment or local `.env` files.
+- The `ui-styling` helper invokes `npx shadcn@<resolved-version> add`, supports `--dry-run` and explicit overwrite, but changes project files/dependencies.
+- The optional `stack/` directory starts Playwright, Chrome DevTools and shadcn MCP servers from unpinned `@latest` packages. Its settings enable all project MCP servers and grant `Read(//home/**)`; its `.gitignore` excludes `package-lock.json`. Do not copy this configuration without narrowing permissions and pinning dependencies.
+- The Google Fonts catalog refresh is maintainer-only; live mode needs `GOOGLE_FONTS_API_KEY` and explicit `--approve-changes`.
 
-- **Logo and icon generation:** the `design` companion skill can send prompts/brand descriptors to Gemini, AtlasCloud, MuAPI or MartLLM. API keys are read from environment variables or local `.env` files. The logo generator validates public HTTPS redirects before downloading generated images.
-- **shadcn component installation:** `ui-styling` invokes the shadcn CLI through `npx`, resolves a project version where available, and uses argument arrays rather than a shell string. It supports `--dry-run` and explicit `--overwrite`, but it can add files and dependencies.
-- **Google Fonts refresh:** the maintainer-only catalog script uses the Google Fonts API in `--live` mode, requires `GOOGLE_FONTS_API_KEY`, validates the response and requires `--approve-changes` before accepting catalog changes.
+## Maintenance
 
-### Optional website-design stack
-
-The `stack/` directory is a separate example environment, not a prerequisite for the core skill. It adds Playwright MCP, Chrome DevTools MCP and shadcn MCP servers via `npx` with unpinned `@latest` versions. Its Claude settings set `enableAllProjectMcpServers: true` and grant `Read(//home/**)` plus those MCP tools. The setup script installs npm dependencies and Chromium.
-
-The stack's `.gitignore` excludes `package-lock.json`, so its sample dependency install is not reproducible from a committed lockfile. Do not copy its MCP/settings configuration blindly; review each server and narrow filesystem permissions first.
-
-### CLI installer
-
-The installer supports `--dry-run`, explicit `--force` overwrite and confirmation before uninstall. It installs files into host-specific directories and can update the global npm CLI package. The GitHub token is optional for public releases; the CLI docs recommend `UI_PRO_MAX_GITHUB_TOKEN` and warn that the `GITHUB_TOKEN` fallback may be broader. Avoid passing tokens as command-line arguments where shell history/process listings may expose them.
-
-No malicious behavior was established. The review did not install the CLI, connect MCP servers, authenticate with image providers, generate assets, run browser audits or modify a production project.
-
-## Maintenance and CI
-
-- Main HEAD inspected: `8e8e3f93225267bf1e3fc11809c111a8e289f943` (2026-12-19).
-- Latest GitHub release: v2.15.0 (2026-08-13).
-- Repository archived: no.
-- Exact-HEAD smoke, asset-sync, pytest and Linux/Windows tarball checks passed.
-- **Semantic release failed:** npm rejected `NPM_TOKEN` with E401. The failure handler then failed to create its GitHub issue because the `semantic-release` label was missing. This is a release-pipeline configuration problem, not a failure of the Python/search tests.
-- The tree contains 115 test files and six GitHub Actions workflows.
+- Latest GitHub skill/plugin release: `v2.15.0`, published 2026-08-13.
+- Reviewed main commit: 2026-12-19.
+- CLI package version: `2.5.0`.
+- Upstream CI validates CSV/semantic data, runs Python tests and relevance evaluation, performs domain/stack smoke tests, checks asset synchronization, typechecks and builds. At the reviewed HEAD, smoke, asset-sync, pytest and Linux/Windows tarball checks passed; semantic-release failed because npm rejected `NPM_TOKEN` (E401), then issue creation failed because the `semantic-release` label was missing.
 
 ## Evidence
 
-- [Pinned README](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/README.md)
-- [Pinned AGENTS.md](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/AGENTS.md)
-- [Pinned CLAUDE.md](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/CLAUDE.md)
-- [Pinned MIT LICENSE](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/LICENSE)
-- [Pinned Claude plugin manifest](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude-plugin/plugin.json)
-- [Pinned Agent Skills marketplace](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.agents/plugins/marketplace.json)
-- [Pinned CLI README](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/README.md)
-- [Pinned CLI host type definitions](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/types/index.ts)
-- [Pinned core skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/ui-ux-pro-max/SKILL.md)
-- [Pinned design companion skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/SKILL.md)
-- [Pinned logo generator](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/scripts/logo/generate.py)
-- [Pinned icon generator](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/scripts/icon/generate.py)
-- [Pinned shadcn component installer](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/ui-styling/scripts/shadcn_add.py)
-- [Pinned optional stack MCP config](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/.mcp.json)
-- [Pinned optional stack permissions](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/.claude/settings.json)
-- [Pinned Google Fonts refresh script](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/scripts/refresh-google-fonts.py)
-
-Last checked: 2026-12-19.
+- [Pinned upstream commit](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/commit/8e8e3f93225267bf1e3fc11809c111a8e289f943)
+- [README](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/README.md)
+- [MIT license](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/LICENSE)
+- [Skill metadata](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/skill.json)
+- [Claude plugin manifest](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude-plugin/plugin.json)
+- [CLI package metadata](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/package.json)
+- [CLI entrypoint](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/index.ts)
+- [CLI init command](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/commands/init.ts)
+- [CLI update command](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/commands/update.ts)
+- [Platform template installer](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/utils/template.ts)
+- [Legacy ZIP extraction helper](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/utils/extract.ts)
+- [GitHub release/token helper](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/utils/github.ts)
+- [Uninstall command](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/commands/uninstall.ts)
+- [Local search script](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/src/ui-ux-pro-max/scripts/search.py)
+- [Design-system persistence](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/src/ui-ux-pro-max/scripts/design_system.py)
+- [Stack configuration](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/src/ui-ux-pro-max/scripts/core.py)
+- [Security policy](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/SECURITY.md)
+- [Upstream CI](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.github/workflows/tests.yml)
