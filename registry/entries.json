@@ -326,7 +326,8 @@
         "claim": "SKILL.md requires name and description frontmatter; license, compatibility, metadata, and allowed-tools are optional, with allowed-tools marked experimental.",
         "evidence_class": "capability",
         "sources": [
-          "https://agentskills.io/specification"
+          "https://agentskills.io/specification",
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
         ],
         "reviewed_on": "2026-12-19",
         "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
