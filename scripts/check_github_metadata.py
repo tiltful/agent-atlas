@@ -27,15 +27,27 @@ class UnsafeRedirectError(ValueError):
 class ApiRedirectHandler(HTTPRedirectHandler):
     def redirect_request(self, req: Request, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Request | None:
         parsed = urlparse(newurl)
-        if parsed.scheme != "https" or parsed.hostname != "api.github.com":
-            raise UnsafeRedirectError("GitHub API redirect left api.github.com")
+        if (
+            parsed.scheme != "https"
+            or parsed.hostname != "api.github.com"
+            or parsed.port not in {None, 443}
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
+            raise UnsafeRedirectError("GitHub API redirect left the canonical HTTPS api.github.com origin")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def extract_github_repo(value: str) -> str | None:
     """Return owner/repo for a GitHub repository or subdirectory URL."""
     parsed = urlparse(value)
-    if parsed.scheme != "https" or parsed.hostname not in {"github.com", "www.github.com"}:
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname not in {"github.com", "www.github.com"}
+        or parsed.port not in {None, 443}
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
         return None
     parts = [part for part in parsed.path.split("/") if part]
     if len(parts) < 2:
@@ -75,7 +87,10 @@ def fetch_json(path: str, token: str | None, timeout: float) -> tuple[int, dict[
     opener = build_opener(ApiRedirectHandler())
     try:
         with opener.open(request, timeout=timeout) as response:
-            payload = json.loads(response.read(2_000_000).decode("utf-8"))
+            raw_payload = response.read(2_000_001)
+            if len(raw_payload) > 2_000_000:
+                return int(response.status), None, "GitHub API response exceeded the 2 MB safety limit"
+            payload = json.loads(raw_payload.decode("utf-8"))
             if not isinstance(payload, dict):
                 return int(response.status), None, "GitHub API response was not a JSON object"
             return int(response.status), payload, None

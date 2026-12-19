@@ -3,6 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 from pathlib import Path
+from urllib.request import Request
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -16,6 +17,27 @@ class GitHubMetadataTests(unittest.TestCase):
         self.assertEqual(check_github_metadata.extract_github_repo("https://github.com/example/project.git"), "example/project")
         self.assertIsNone(check_github_metadata.extract_github_repo("https://example.com/project"))
         self.assertIsNone(check_github_metadata.extract_github_repo("http://github.com/example/project"))
+        self.assertIsNone(check_github_metadata.extract_github_repo("https://github.com:444/example/project"))
+        self.assertIsNone(check_github_metadata.extract_github_repo("https://user@github.com/example/project"))
+
+    def test_api_redirects_must_stay_on_canonical_https_origin(self):
+        handler = check_github_metadata.ApiRedirectHandler()
+        request = Request("https://api.github.com/repos/example/project")
+        for target in (
+            "http://api.github.com/repos/example/project",
+            "https://api.github.com:8443/repos/example/project",
+            "https://user@api.github.com/repos/example/project",
+            "https://example.com/repos/example/project",
+        ):
+            with self.subTest(target=target):
+                with self.assertRaises(check_github_metadata.UnsafeRedirectError):
+                    handler.redirect_request(request, None, 302, "Found", {}, target)
+
+        redirected = handler.redirect_request(
+            request, None, 301, "Moved", {}, "https://api.github.com/repos/example/renamed"
+        )
+        self.assertIsNotNone(redirected)
+        self.assertEqual(redirected.full_url, "https://api.github.com/repos/example/renamed")
 
     def test_collects_unique_repositories_and_all_entry_ids(self):
         entries = [
