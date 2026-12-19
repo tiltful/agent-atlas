@@ -5,7 +5,7 @@
 - **ID:** `ponytail`
 - **Type:** skill / agent plugin
 - **Category:** software engineering / coding workflow
-- **Capabilities:** `code-quality`, `coding-workflow`, `code-review`, `security-review`, `testing`, `agent-automation`, `usage-observability`
+- **Capabilities:** `code-quality`, `security-review`, `testing`, `workflow-automation`, `github-automation`, `skill-portability`, `observability`, `agent-platform`
 - **Status:** Researching
 - **Upstream:** https://github.com/DietrichGebert/ponytail
 - **Reviewed revision:** [`c01848810e99`](https://github.com/DietrichGebert/ponytail/commit/c01848810e995f356b91dfcf5d1d24fa8c5dda67)
