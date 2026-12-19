@@ -409,12 +409,13 @@
     ],
     "capabilities": [
       "code-quality",
-      "coding-workflow",
-      "code-review",
       "security-review",
       "testing",
-      "agent-automation",
-      "usage-observability"
+      "workflow-automation",
+      "github-automation",
+      "skill-portability",
+      "observability",
+      "agent-platform"
     ],
     "compatibility": {
       "claude-code": {
