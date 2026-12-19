@@ -14148,7 +14148,7 @@
     "upstream": "https://github.com/hi-godot/godot-ai",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "godot",
       "game-development",
@@ -14160,79 +14160,250 @@
       "game-testing"
     ],
     "compatibility": {
-      "mcp-compatible-clients": {
+      "Claude Code": {
+        "level": "adapter",
+        "notes": "Upstream documents the `godot-ai attach` stdio bridge and client configuration from the Godot editor dock; no live Claude Code connection was tested."
+      },
+      "Codex": {
+        "level": "adapter",
+        "notes": "Upstream documents MCP client configuration through `godot-ai attach`; no runtime test was performed."
+      },
+      "Cursor": {
+        "level": "adapter",
+        "notes": "Upstream documents MCP client configuration through `godot-ai attach`; no runtime test was performed."
+      },
+      "Other MCP clients": {
         "level": "mcp",
-        "notes": "Upstream documents Claude Code, Codex, Cursor, and other MCP clients; Pi requires an MCP extension. Verify the client-specific transport and configuration. Remote clients do not connect directly to the local bridge without an explicit secure tunnel/forwarding setup.",
-        "evidence": [
-          "https://github.com/hi-godot/godot-ai",
-          "https://github.com/hi-godot/godot-ai/blob/main/docs/client-configuration.md"
-        ]
+        "notes": "The Python server supports MCP over stdio and Streamable HTTP. A bare HTTP URL cannot authenticate; remote/container clients need the documented attach/SSH forwarding arrangement and host allowlist configuration."
+      },
+      "Self-hosted Godot": {
+        "level": "manual",
+        "notes": "The editor plugin connects to a local Python server; project and editor version requirements apply. No remote SaaS account is required."
       }
     },
     "install": {
-      "method": "godot-asset-library-or-signed-github-release",
-      "instructions": "https://github.com/hi-godot/godot-ai#quick-start",
+      "method": "godot-asset-library-and-uv",
+      "instructions": "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/README.md",
       "prerequisites": [
         "Godot 4.7 or later in the 4.x series",
-        "uv installed for the Python MCP server",
-        "An MCP-capable client",
-        "Install the editor add-on from the Godot Asset Library or the signed GitHub release v4.6.2; enable it in Project Settings → Plugins"
+        "Python >=3.11 and <3.15",
+        "uv to run the Python MCP server",
+        "An MCP client that supports stdio/Streamable HTTP configuration"
       ]
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "The agent client can run project code in the Godot editor with the user's account permissions. Telemetry is enabled by default and sends pseudonymous installation ID, tool/resource usage, timing, errors, platform/version, and hashed session IDs to the maintainers' collector; the docs state that source code, scene contents, file paths, editor logs, console output, email, IP address, and account fields are excluded. Opt out in the editor or with GODOT_AI_DISABLE_TELEMETRY=true. The v4.6.2 updater verifies the release signature and every file. Atlas performed a documentation-only triage; no source audit or execution was performed.",
-      "reviewed_version": "v4.6.2",
-      "reviewed_on": "2026-12-18",
-      "review_scope": "Documentation-only review of the signed v4.6.2 release, install instructions, architecture, security model, and telemetry documentation; no source audit or execution was performed.",
+      "notes": "Scoped static review of the Godot editor plugin, Python MCP server, transport authentication/origin guards, custom-tool contract, telemetry, client configuration and signed updater. The MCP server exposes privileged local project/editor operations: filesystem read/write/move/rename/remove, scene/script edits, game_eval, project run, test_run and custom addon tool invocation. Connected agents can run project code in the Godot editor with the Godot process user's permissions. Transport protections are substantial: HTTP binds loopback by default, WebSocket accepts local connections, HTTP requires a bearer capability, the editor channel uses a separate per-launch 32-byte capability and HMAC challenge proof, and Host/Origin/peer-IP checks apply. `--allow-host` is an explicit opt-in for named CIDRs; do not expose broad ranges. The architecture docs disclose a residual TOCTOU edge: proof authenticates a listener for the probe only; later lease/proxy requests open new connections and send the bearer. If the backend exits and another process takes the port, the next request can disclose the old bearer, but per-launch capabilities mean it is a spent credential that authorizes nothing on the new backend. Same-user process compromise remains outside the boundary; Windows does not guarantee isolation from other local accounts. Third-party custom tool handlers receive unvalidated params and must validate them; `source_path` is a cooperative ownership policy, not a security boundary, and users control per-tool enablement in the dock. `client_manage.configure` removes existing Godot AI entries across scopes and can modify a checked-in `.mcp.json`. Telemetry is on by default but excludes code, scene contents, paths, email, IP and account fields; it reports usage, errors, timing and pseudonymous installation/session identifiers, with editor/env opt-out. Updater verifies release signatures and every file before installation. No malicious behavior was established; no project, editor, MCP endpoint or updater was run. This is a scoped static review, not a formal security audit.",
+      "reviewed_version": "4.6.2",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned commit 1c6ebae2d8ac9c4b775002c944ab873349419a69: docs README, TOOLS, plugin architecture/security model, client configuration and telemetry policy; pyproject; ASGI/auth/origin/capability/WebSocket transport; MCP tool registration; release verifier; Godot plugin and connection handshake; telemetry implementation. All individual tool handlers, third-party custom addons, live Godot/editor runtime, OS isolation and external client behavior remain outside scope.",
       "permissions": [
-        "Reads and modifies the active Godot project, scenes, scripts, project settings, assets, and editor state",
-        "Executes project code and editor automation with the Godot process user's permissions",
-        "Runs a local Python MCP server and bridge; local HTTP and WebSocket connections use separate rotating credentials",
-        "Sends opt-out-capable pseudonymous telemetry to the maintainers' collector; no source code or scene contents are documented as collected"
+        "Read and write Godot project files, scripts, scenes, resources and settings; move, rename and remove files",
+        "Execute GDScript through editor game_eval and run/stop projects and test suites inside the connected Godot editor",
+        "Manage scene trees, nodes, materials, shaders, animation, input maps, project settings and game input",
+        "Invoke enabled third-party custom addon tools; custom handlers execute in the Godot editor process",
+        "Configure and remove MCP client entries across user/project/local scopes",
+        "Use local per-launch HTTP bearer and WebSocket capability credentials to authenticate the bridge",
+        "Send pseudonymous tool usage, failures, timing and installation/session identifiers to the telemetry collector unless opted out",
+        "Download plugin releases from GitHub; verify signed manifest and file hashes before installing"
       ],
       "permission_classes": [
         "filesystem-read",
         "filesystem-write",
         "process-execution",
         "network-egress",
-        "external-data-transfer",
-        "desktop-control"
+        "credential-access",
+        "external-data-transfer"
       ],
       "data_flows": [
         {
           "direction": "local",
-          "data": "MCP tool requests/responses, project paths, scene/script data, editor state, and game-session results",
-          "recipient": "Local Godot AI attach bridge, authenticated Python server, and Godot editor plugin over stdio/loopback HTTP/WebSocket",
-          "purpose": "Expose the active Godot editor and project to the connected AI client",
-          "optional": false
+          "data": "MCP tool calls and local transport capability credentials",
+          "recipient": "Local Python server over authenticated HTTP and Godot editor plugin over authenticated WebSocket",
+          "purpose": "Route editor/project automation commands through the local bridge",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Scene trees, project settings, file contents, logs, runtime state and tool results",
+          "recipient": "Connected MCP client/agent",
+          "purpose": "Inspect and modify the active Godot project",
+          "optional": true
         },
         {
           "direction": "outbound",
-          "data": "Random installation UUID, tool/resource names, success counts and latency histograms, failed-call/resource records, error categories, platform/version, and hashed session identifier",
-          "recipient": "Godot AI maintainers' telemetry collector (exact URL not disclosed in reviewed documentation)",
-          "purpose": "Pseudonymous usage, performance, and failure telemetry; source code, scene contents, file paths, editor logs, console output, email, IP, and account fields are documented as excluded",
+          "data": "Random installation ID, hashed session/project identifier, tool/resource names, success rollups, failure categories and timing",
+          "recipient": "Godot AI telemetry collector",
+          "purpose": "Measure usage, errors and performance; code, scene contents, file paths, email, IP and account fields are excluded by the documented policy",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Signed plugin ZIP, manifest, signature and release metadata",
+          "recipient": "Local Godot project plugin directory",
+          "purpose": "Install/update the Godot editor add-on after signature and per-file hash verification",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Client configuration entries and MCP bridge command settings",
+          "recipient": "Supported MCP client configuration files",
+          "purpose": "Configure, repair or remove Godot AI client connections",
           "optional": true
         }
       ]
     },
     "maintenance": {
-      "latest_release": "v4.6.2",
-      "last_meaningful_update": "2026-12-15",
+      "latest_release": "4.6.2 (2026-12-15)",
+      "last_meaningful_update": "2026-12-17",
       "archived": false,
-      "notes": "Release v4.6.2 published 2026-12-15; tag commit a41fa126cc115ce23837bbf26101751bc0d6924a is shown by GitHub as signed and verified. Release asset godot-ai-plugin.zip has published SHA-256 7108bfe9ccddd841b9f5c63e0b035fa39e9717f4e0c61e65c3c2be60bc3df284. Requires Godot 4.7+."
+      "notes": "GitHub latest release is v4.6.2 published 2026-12-15. The pinned main commit is dated 2026-12-17 and repository metadata last updated 2026-12-19. pyproject.toml reports version 4.6.2; Python support is >=3.11,<3.15."
     },
     "evidence": [
-      "https://github.com/hi-godot/godot-ai",
-      "https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2",
-      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/plugin-architecture.md",
-      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/client-configuration.md",
-      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/TELEMETRY.md",
-      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/releasing.md",
-      "https://github.com/hi-godot/godot-ai/blob/v4.6.2/LICENSE"
+      "https://github.com/hi-godot/godot-ai/commit/1c6ebae2d8ac9c4b775002c944ab873349419a69",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/README.md",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/LICENSE",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/TOOLS.md",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/plugin-architecture.md",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/client-configuration.md",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/TELEMETRY.md",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/pyproject.toml",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/asgi.py",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/transport/security.py",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/transport/origin_guard.py",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/transport/capability.py",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/transport/websocket.py",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/server.py",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/release_verify.py",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/plugin/addons/godot_ai/plugin.gd",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/plugin/addons/godot_ai/connection.gd",
+      "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/telemetry.py"
     ],
     "capabilities": [
       "game-development"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is `hi-godot/godot-ai`, a Godot editor add-on plus authenticated local MCP bridge; the published Python package and latest release are version 4.6.2.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/README.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/pyproject.toml",
+          "https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of repository docs, package metadata and latest release.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned docs identify the project and architecture; pyproject and GitHub release metadata agree on v4.6.2.",
+        "reviewed_revision": "1c6ebae2d8ac9c4b775002c944ab873349419a69"
+      },
+      {
+        "claim": "Godot AI exposes editor/project automation for scene/node/resource/script, filesystem, game input, debugging, testing, profiling, materials/shaders, custom addons and client configuration.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/TOOLS.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/server.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the tool catalog and server registrations; no editor action was executed.",
+        "verification_method": "source-inspection",
+        "notes": "The tool catalog documents filesystem_manage read/write/move/rename/remove, editor game_eval, project run/test, and a broad set of grouped editor operations. The review did not execute or individually audit every tool handler.",
+        "reviewed_revision": "1c6ebae2d8ac9c4b775002c944ab873349419a69"
+      },
+      {
+        "claim": "The project documents MCP client integration through a local stdio attach bridge and Streamable HTTP, with a Godot editor WebSocket channel; self-hosted projects use the same local bridge.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/README.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/client-configuration.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/plugin-architecture.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected documented client transports and bridge architecture; no MCP client was configured.",
+        "verification_method": "source-inspection",
+        "notes": "Host-specific setup is documented for Claude Code, Codex, Cursor and other MCP clients. A bare HTTP URL cannot authenticate; remote/container clients need the documented secure forwarding/allow-host path. No host runtime test was performed.",
+        "reviewed_revision": "1c6ebae2d8ac9c4b775002c944ab873349419a69"
+      },
+      {
+        "claim": "The documented install requires Godot 4.7+, Python >=3.11,<3.15 and uv; install the editor add-on from the Godot Asset Library or signed v4.6.2 release, then configure the client from the Godot AI dock.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/README.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/pyproject.toml",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/release_verify.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected installation documentation and package requirements; no installation was performed.",
+        "verification_method": "source-inspection",
+        "notes": "The docs specify Godot/Python requirements, uv, Asset Library/manual release install and client configuration steps.",
+        "reviewed_revision": "1c6ebae2d8ac9c4b775002c944ab873349419a69"
+      },
+      {
+        "claim": "The local bridge uses separate rotating HTTP and WebSocket capabilities, HMAC proof, loopback/local binding and Host/Origin/peer-IP checks, but connected agents still have powerful editor/filesystem execution rights and a documented spent-token TOCTOU edge.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/plugin-architecture.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/asgi.py",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/transport/security.py",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/transport/origin_guard.py",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/transport/capability.py",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/transport/websocket.py",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/server.py",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/TOOLS.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/client-configuration.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/TELEMETRY.md",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/telemetry.py",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/src/godot_ai/release_verify.py",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/plugin/addons/godot_ai/plugin.gd",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/plugin/addons/godot_ai/connection.gd"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of local auth, origin controls, tool catalog, custom-tool contract, telemetry and updater; no live editor or client operation.",
+        "verification_method": "source-inspection",
+        "notes": "The review found privileged file/editor/project operations, third-party custom tools with handler-owned parameter validation, config mutation, default-on pseudonymous telemetry, and a documented residual port-replacement race whose bearer is per-launch and spent. Same-user compromise is outside the boundary; Windows cross-user isolation is not guaranteed. The updater verifies signatures and all files.",
+        "reviewed_revision": "1c6ebae2d8ac9c4b775002c944ab873349419a69"
+      },
+      {
+        "claim": "The root LICENSE declares the MIT license.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/LICENSE",
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/docs/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the complete root license; no legal review of third-party addons or dependencies.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned root LICENSE contains MIT terms.",
+        "reviewed_revision": "1c6ebae2d8ac9c4b775002c944ab873349419a69"
+      },
+      {
+        "claim": "GitHub latest release is v4.6.2 published 2026-12-15; the pinned main commit is dated 2026-12-17 and the repository is not archived.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/hi-godot/godot-ai/blob/1c6ebae2d8ac9c4b775002c944ab873349419a69/pyproject.toml",
+          "https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2",
+          "https://github.com/hi-godot/godot-ai/commit/1c6ebae2d8ac9c4b775002c944ab873349419a69"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Time-bounded release and repository metadata review; no live endpoint check.",
+        "verification_method": "source-inspection",
+        "notes": "The release API, commit metadata and repository metadata establish the version and activity snapshot. Runtime availability was not tested.",
+        "reviewed_revision": "1c6ebae2d8ac9c4b775002c944ab873349419a69"
+      }
     ]
   },
   {
