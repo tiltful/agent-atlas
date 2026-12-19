@@ -35,6 +35,8 @@ def assert_public_http_url(value: str) -> None:
         raise UnsafeSourceError("only absolute HTTP(S) URLs are allowed")
     if parsed.username or parsed.password:
         raise UnsafeSourceError("URLs containing credentials are not allowed")
+    if parsed.port is not None and parsed.port not in {80, 443}:
+        raise UnsafeSourceError("only standard HTTP(S) ports 80 and 443 are allowed")
     host = parsed.hostname.rstrip(".").lower()
     if host in {"localhost", "localhost.localdomain"} or host.endswith(".localhost"):
         raise UnsafeSourceError("localhost destinations are not allowed")
