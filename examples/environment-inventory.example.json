@@ -23,9 +23,7 @@
         "path": "go.mod",
         "kind": "project-manifest",
         "scope": "project",
-        "capabilities": [
-          "backend-development"
-        ],
+        "capabilities": [],
         "observed": true
       }
     ],
