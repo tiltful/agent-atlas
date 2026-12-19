@@ -10219,11 +10219,11 @@
       "browser-automation",
       "mcp"
     ],
-    "summary": "Firecrawl-maintained MCP server for web search, page scraping, crawling, mapping, browser interaction, document parsing, multi-source research, and monitoring.",
+    "summary": "Firecrawl-maintained MCP server exposing web search, scraping, crawling, mapping, remote browser interaction, document parsing, multi-source research, monitoring and Alexandria data-provider tools.",
     "upstream": "https://github.com/firecrawl/firecrawl-mcp-server",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "firecrawl",
       "web-search",
@@ -10233,39 +10233,197 @@
       "mcp"
     ],
     "compatibility": {
-      "mcp-compatible-clients": {
+      "MCP clients": {
         "level": "mcp",
-        "notes": "The upstream describes support for MCP clients and both cloud and self-hosted use. Verify the currently supported transport, authentication, and client configuration.",
-        "evidence": [
-          "https://github.com/firecrawl/firecrawl-mcp-server"
-        ]
+        "notes": "The package implements MCP over stdio and Streamable HTTP. README documents remote and local setup paths for Claude Code, Cursor, Windsurf and VS Code; these are documentation claims, not reproduced client compatibility tests."
+      },
+      "Claude Code": {
+        "level": "adapter",
+        "notes": "README documents `claude mcp add --web firecrawl https://mcp.firecrawl.dev/v2/mcp-search`; this adds the search-only connector listing, with owner approval potentially required on Team/Enterprise."
+      },
+      "Cursor": {
+        "level": "adapter",
+        "notes": "README documents local npx MCP setup and links to current Cursor MCP configuration docs; no runtime test was performed."
+      },
+      "Windsurf": {
+        "level": "adapter",
+        "notes": "README documents a `model_config.json` MCP server entry; no runtime test was performed."
+      },
+      "VS Code": {
+        "level": "adapter",
+        "notes": "README documents one-click and manual `.vscode/mcp.json` setup with a password-masked API-key input; no runtime test was performed."
       }
     },
     "install": {
-      "method": "official-remote-or-local-mcp-setup",
-      "instructions": "https://github.com/firecrawl/firecrawl-mcp-server",
+      "method": "remote-http-or-local-npx",
+      "instructions": "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/README.md",
       "prerequisites": [
-        "MCP-capable client",
-        "Provider account/API access if required"
+        "An MCP-capable client supporting the chosen transport",
+        "For local npx: Node.js >=22.18.0 and npm/npx",
+        "A Firecrawl account/API key for the full authenticated tool surface; the hosted keyless endpoint exposes only a limited, rate-limited set"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Web search, scraping, crawling, and browser interaction send requests to external sites and may process private URLs or content. Review credentials, data handling, egress, browser access, usage limits, and billing. Treat fetched page content as untrusted prompt-injection material."
+      "review_status": "concerns-found",
+      "notes": "Scoped static code/config review at the pinned upstream commit. The local npx/stdio mode runs a Node package with the host's environment and defaults to local file access for firecrawl_parse; local installation therefore needs filesystem and secret isolation. The hosted deployment requires a credential, uses OAuth/API-key authentication, sets safeMode and upload-based file parsing, and restricts Host/Origin on its local HTTP mode. However safeMode is not a blanket read-only boundary: firecrawl_interact remains available and explicitly runs Bash, Python or Node code in an isolated Firecrawl-hosted browser; form submissions can affect the target site, and optional team-scoped browser profiles can reuse saved state. Safe mode narrows scrape action types and removes crawl webhooks, but skipTlsVerification remains an accepted scrape/parse option, so callers must not enable it for untrusted endpoints. Arbitrary URL fetching, outbound content transfer, remote browser activity, API credentials and potentially billable operations are inherent to the integration. No malicious behavior was established; no package was installed and no live MCP/API/browser operation was executed. This is a scoped static review, not a formal security audit.",
+      "reviewed_version": "3.46.0",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned commit ea0bad168a7f42a89092c698315457594ab30beb: README, package.json, LICENSE, CLI entrypoint, core MCP server, hosted auth and tool guard, Dockerfile, and CI/publish workflows. Inspected transport setup, credentials, safeMode, local-vs-upload file parsing, browser interaction, TLS-verification options and release pipeline. Dependencies were not independently audited; no install, runtime test, external request or security audit was performed.",
+      "permissions": [
+        "Launch and run the Node.js MCP server package through npx or Docker on the configured host",
+        "Read local files supplied to firecrawl_parse in local file-access mode",
+        "Read the configured Firecrawl API key or OAuth credential and send it to the Firecrawl API as an authorization credential",
+        "Send user-supplied URLs, search queries, scrape options and selected document content to Firecrawl services and retrieve content from external websites",
+        "Control an isolated Firecrawl-hosted browser, including navigation, clicks, form input and remote Bash/Python/Node code execution through firecrawl_interact",
+        "Reuse optional team-scoped saved browser profiles in hosted browser sessions",
+        "Upload local documents through the hosted two-phase parse flow when using hosted file-access mode",
+        "Trigger potentially billable search, scrape, crawl, parse, agent, monitoring and data-provider operations"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "browser-control",
+        "external-data-transfer"
+      ]
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
+      "latest_release": "3.46.0",
+      "last_meaningful_update": "2026-12-19",
       "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "notes": "The pinned main commit prepares firecrawl-mcp 3.46.0; its changelog dates that release 2026-12-18. GitHub repository archived state was not independently retrieved in this review, so it remains unknown. CI builds and tests the package; the publish workflow uses npm provenance and publishes the MCP Registry manifest via GitHub OIDC."
     },
     "evidence": [
-      "https://github.com/firecrawl/firecrawl-mcp-server"
+      "https://github.com/firecrawl/firecrawl-mcp-server/commit/ea0bad168a7f42a89092c698315457594ab30beb",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/README.md",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/package.json",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/LICENSE",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/index.ts",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/server.ts",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/service/auth.ts",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/service/tool-guard.ts",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/Dockerfile",
+      "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/.github/workflows/ci.yml"
     ],
     "capabilities": [
       "web-research",
       "data-extraction",
       "browser-automation"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is the Firecrawl-maintained `firecrawl/firecrawl-mcp-server` repository, whose npm package is `firecrawl-mcp` and whose MCP registry identity is `io.github.firecrawl/firecrawl-mcp-server`.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/README.md",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of repository identity and package metadata at the pinned commit.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README, package metadata and repository manifest identify the project and distributable package.",
+        "reviewed_revision": "ea0bad168a7f42a89092c698315457594ab30beb"
+      },
+      {
+        "claim": "The package provides MCP tools for search, scrape, map, crawl, browser interaction, document parsing, multi-source agent research, monitoring, usage and Alexandria provider discovery/execution.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/README.md",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/server.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the feature inventory and representative tool registration/configuration paths; no live tool call was made.",
+        "verification_method": "source-inspection",
+        "notes": "README feature inventory and server registrations support the listed capabilities. Tool availability varies by profile and credentials; the review does not claim every tool is exposed in every deployment.",
+        "reviewed_revision": "ea0bad168a7f42a89092c698315457594ab30beb"
+      },
+      {
+        "claim": "The server supports stdio and Streamable HTTP transports and documents host setup routes for Claude Code, Cursor, Windsurf and VS Code.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/README.md",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/index.ts",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/server.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected transport selection, endpoint setup and README client configuration examples.",
+        "verification_method": "source-inspection",
+        "notes": "The source selects stdio or Streamable HTTP; README documents client-specific configuration paths. These are source/documentation findings, not reproduced host tests.",
+        "reviewed_revision": "ea0bad168a7f42a89092c698315457594ab30beb"
+      },
+      {
+        "claim": "The documented installation options include hosted keyless MCP, hosted OAuth/API-key HTTP, local npx, and Docker; the current package requires Node.js >=22.18.0 for local execution.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/README.md",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/package.json",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/Dockerfile"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected installation documentation, package engine metadata and container entrypoint; no installation was run.",
+        "verification_method": "source-inspection",
+        "notes": "README documents hosted endpoints, OAuth/API-key setup, npx and Docker. package.json sets the Node engine floor. README explicitly says keyless hosted access is rate-limited and exposes only three tools, while the search-only endpoint exposes twelve.",
+        "reviewed_revision": "ea0bad168a7f42a89092c698315457594ab30beb"
+      },
+      {
+        "claim": "Local mode can read local files for parsing and run a locally launched Node server; hosted mode requires credentials, uses upload-based file parsing and safeMode, while firecrawl_interact can execute Bash/Python/Node code in an isolated remote browser and submit forms on target sites.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/README.md",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/index.ts",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/server.ts",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/service/auth.ts",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/src/service/tool-guard.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of local and hosted configuration, authentication, parse schemas, safeMode action filters, interaction tool description and tool guard. No host or browser execution.",
+        "verification_method": "source-inspection",
+        "notes": "The review distinguishes local process/filesystem permissions from remote browser execution. The README says the remote browser does not receive the end user's own browser cookies by default, while optional team-scoped saved profiles may be reused. Hosted safeMode restricts selected scrape/crawl actions and webhooks but does not remove firecrawl_interact; skipTlsVerification remains in scrape/parse schemas. These are conditional capabilities, not proof of malicious behavior.",
+        "reviewed_revision": "ea0bad168a7f42a89092c698315457594ab30beb"
+      },
+      {
+        "claim": "The root LICENSE and npm package metadata declare the MIT license.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/LICENSE",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the root license text and package metadata at the pinned revision; bundled third-party dependency licenses were not audited.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned root LICENSE contains MIT terms and package.json declares `MIT`.",
+        "reviewed_revision": "ea0bad168a7f42a89092c698315457594ab30beb"
+      },
+      {
+        "claim": "The pinned commit prepares package version 3.46.0; the changelog dates that release 2026-12-18, and the repository contains CI and an OIDC-based npm/MCP Registry publish workflow.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/README.md",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/package.json",
+          "https://github.com/firecrawl/firecrawl-mcp-server/blob/ea0bad168a7f42a89092c698315457594ab30beb/.github/workflows/ci.yml",
+          "https://github.com/firecrawl/firecrawl-mcp-server/commit/ea0bad168a7f42a89092c698315457594ab30beb"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Time-bounded source/commit inspection; release/version and automation were checked, but GitHub archived state and dependency advisories were not independently audited.",
+        "verification_method": "source-inspection",
+        "notes": "The commit is dated 2026-12-19 and includes the 3.46.0 changelog/package version. CI runs build and tests; publish workflow uses npm provenance and GitHub OIDC. Archived status was not independently verified.",
+        "reviewed_revision": "ea0bad168a7f42a89092c698315457594ab30beb"
+      }
     ]
   },
   {
