@@ -3123,8 +3123,8 @@
         "level": "mcp",
         "notes": "Official docs list remote HTTP and local stdio transports, with host guides for VS Code 1.101+, Claude applications, Codex, Cursor, OpenCode, Windsurf, Zed, and Copilot CLI/IDEs. This confirms documented setup paths, not live host interoperability.",
         "evidence": [
-          "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md",
-          "https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md"
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/remote-server.md"
         ]
       },
       "claude-code": {
