@@ -2425,11 +2425,11 @@
       "agent-platforms",
       "coding-agents"
     ],
-    "summary": "Open-source AI coding agent with skills, agents, MCP, plugins, and custom commands.",
-    "upstream": "https://opencode.ai/docs/",
-    "license": "NOASSERTION",
+    "summary": "Open-source, multi-surface AI coding agent (CLI, desktop, web) with project instructions, on-demand skills, configurable primary/subagents, permission policies, local/remote MCP, and executable plugins.",
+    "upstream": "https://github.com/anomalyco/opencode",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "opencode",
       "skills",
@@ -2437,20 +2437,316 @@
       "mcp",
       "plugins"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "opencode-cli": {
+        "level": "native",
+        "surfaces": [
+          "terminal CLI"
+        ],
+        "versions": [
+          "v2.6.4"
+        ],
+        "notes": "Primary documented surface. Project instructions/config, .opencode/skills, agents, plugins, and local/remote MCP are supported.",
+        "evidence": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/config.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/plugin/skill-scan.ts",
+          "https://opencode.ai/docs/agents/",
+          "https://opencode.ai/docs/skills/",
+          "https://opencode.ai/docs/permissions/",
+          "https://opencode.ai/docs/mcp-servers/",
+          "https://opencode.ai/docs/plugins/",
+          "https://opencode.ai/docs/build/plugins/",
+          "https://opencode.ai/docs/config/"
+        ]
+      },
+      "opencode-desktop": {
+        "level": "native",
+        "surfaces": [
+          "desktop app"
+        ],
+        "versions": [
+          "v2.6.4"
+        ],
+        "notes": "Official desktop application is included in the release; GUI plugin parts load through desktop configuration and project approval.",
+        "evidence": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+          "https://opencode.ai/docs/plugins/",
+          "https://opencode.ai/docs/build/plugins/"
+        ]
+      },
+      "opencode-web": {
+        "level": "native",
+        "surfaces": [
+          "web app",
+          "paired local server"
+        ],
+        "versions": [
+          "v2.6.4"
+        ],
+        "notes": "Official web interface connects to an OpenCode server through the pairing flow; this is not equivalent to a hosted cloud execution guarantee.",
+        "evidence": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+          "https://opencode.ai/docs/"
+        ]
+      }
+    },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review plugins, MCP commands, scripts, and tool permissions."
+      "review_status": "concerns-found",
+      "notes": "OpenCode's permission system is configurable but its documented defaults are permissive: the built-in default rules allow most actions, ask for .env reads, and allow external_directory access unless explicitly restricted. The default build agent has full access; the plan agent denies ordinary edits and asks before shell commands. Project/global rules can refine permissions, while managed policy has higher precedence. Local MCP servers are spawned as processes with the host environment inherited in addition to configured variables. Plugins are executable server/TUI/GUI code, can add tools, hooks, integrations and agents, and local .opencode/plugins are auto-discovered. Package plugins can be configured with mutable tags/ranges and checked/updated automatically; exact versions and full Git commit hashes remain pinned. No OS-level sandbox guarantee was established by this review. Treat project plugins and MCP commands as trusted code; add explicit deny/ask policies for external directories, shell, credential files, and tool access.",
+      "permissions": [
+        "Reads and writes project files through built-in tools; default build agent is full-access and default permission rules allow most actions.",
+        "Can read and edit paths outside the active project: external_directory is allowed by default unless a stricter rule is configured.",
+        "Executes shell commands; unmatched permission actions ask, but default built-in rules and agent-specific policies can allow operations without prompting.",
+        "Starts local MCP server processes over stdio. The process receives configured environment variables plus the host process environment inherited by the process spawner.",
+        "Connects to remote MCP servers over Streamable HTTP, supports OAuth/PKCE and configured headers, and sends tool arguments/resources to those endpoints.",
+        "Loads executable plugins in server, TUI, and desktop GUI contexts; plugins can register tools, hooks, integrations, commands, and agents.",
+        "Can automatically install missing package plugins and check/update unpinned npm/Git plugins at startup and on a periodic schedule; exact package versions and full commit hashes are pinned.",
+        "Sends prompts and selected project context to the configured model provider; provider may be remote or local."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer",
+        "background-execution"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Prompts, selected project files/context, and tool outputs used for inference.",
+          "recipient": "Configured model provider (remote provider or local model endpoint).",
+          "purpose": "Generate plans, code edits, and tool decisions.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Project files, shell commands, command output, and configured process environment.",
+          "recipient": "Local OpenCode process and spawned local MCP servers.",
+          "purpose": "Read/edit code, run developer commands, and provide MCP tools.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool arguments, selected resources, OAuth tokens or configured API-key headers.",
+          "recipient": "Configured remote MCP server and its upstream services.",
+          "purpose": "Retrieve external context or perform integration actions.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Plugin lifecycle events, session/tool context, and plugin API calls.",
+          "recipient": "Installed OpenCode server/TUI/GUI plugin code.",
+          "purpose": "Add hooks, tools, integrations, commands, agents, and UI functionality.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "OpenCode v2.6.4",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned source review at a448ad5c1c124f63b3395a2099a9f19269282247: README.md, LICENSE, package.json, packages/core/src/permission.ts, packages/core/src/permission/policy.ts, packages/core/src/mcp/stdio.ts, packages/core/src/plugin.ts, packages/core/src/plugin/skill.ts, packages/core/src/config.ts, packages/core/src/config/plugin/mcp.ts, packages/core/src/config/plugin/skill-scan.ts, and packages/cli/src/services/plugin-startup.ts. Current official docs reviewed for agents, skills, permissions, MCP, plugins, config, and enterprise policy. No live installation, permission, plugin, MCP, or OS sandbox test."
     },
     "evidence": [
       "https://opencode.ai/docs/",
       "https://opencode.ai/docs/skills/",
       "https://opencode.ai/docs/agents/",
       "https://opencode.ai/docs/mcp/",
-      "https://opencode.ai/docs/plugins/"
+      "https://opencode.ai/docs/plugins/",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/LICENSE",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/package.json",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/permission.ts",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/permission/policy.ts",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/mcp/stdio.ts",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/plugin.ts",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/plugin/skill-scan.ts",
+      "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/cli/src/services/plugin-startup.ts",
+      "https://opencode.ai/docs/mcp-servers/",
+      "https://opencode.ai/docs/permissions/",
+      "https://opencode.ai/docs/build/plugins/",
+      "https://opencode.ai/docs/config/",
+      "https://registry.npmjs.org/@opencode%2fcli/latest",
+      "https://github.com/anomalyco/opencode/releases/tag/v2.6.4"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "install": {
+      "method": "official-cli-desktop-or-web-installation",
+      "instructions": "https://opencode.ai/docs/",
+      "prerequisites": [
+        "macOS, Linux, or Windows on supported ARM64/x64 hardware for the CLI",
+        "Use the standalone Windows binary or supported desktop installer; package-manager installation is not supported on Windows",
+        "A configured model provider/account or supported local model"
+      ]
+    },
+    "maintenance": {
+      "latest_release": "v2.6.4",
+      "last_meaningful_update": "2026-12-19",
+      "archived": false,
+      "notes": "GitHub latest release v2.6.4 published 2026-12-18; source default branch advanced on 2026-12-19. npm @opencode/cli latest is 2.6.4, MIT, with SHA-512 integrity, npm signatures and SLSA provenance metadata. Exact CLI release and source commit pinned for this review."
+    },
+    "claim_reviews": [
+      {
+        "claim": "OpenCode is the canonical open-source AI coding-agent project maintained in anomalyco/opencode; release v2.6.4 includes CLI, desktop, and web application surfaces.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/LICENSE",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/package.json",
+          "https://github.com/anomalyco/opencode/releases/tag/v2.6.4"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Canonical upstream repository and v2.6.4 release identity.",
+        "verification_method": "source-inspection",
+        "notes": "Pinned repository identifies the project and its release surfaces; the repository is not an unrelated marketplace wrapper.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      },
+      {
+        "claim": "OpenCode provides project instructions, reusable SKILL.md skills, primary agents and subagents, configurable permissions, local and remote MCP servers, and executable plugins.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/config.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/plugin/skill-scan.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/plugin/agent.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/mcp/index.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/plugin.ts",
+          "https://opencode.ai/docs/agents/",
+          "https://opencode.ai/docs/skills/",
+          "https://opencode.ai/docs/permissions/",
+          "https://opencode.ai/docs/mcp-servers/",
+          "https://opencode.ai/docs/plugins/",
+          "https://opencode.ai/docs/build/plugins/",
+          "https://opencode.ai/docs/config/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned source modules and official feature docs; no live feature execution test.",
+        "verification_method": "source-inspection",
+        "notes": "Pinned source includes config discovery, skill scanning, agent and MCP services, and plugin runtime. Docs describe the supported project/global locations and workflows.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      },
+      {
+        "claim": "OpenCode v2.6.4 documents native CLI, desktop, and web/paired-server surfaces; web pairing is not evidence of a hosted cloud execution environment.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+          "https://opencode.ai/docs/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Release README and official product documentation for the named surfaces.",
+        "verification_method": "documentation-inspection",
+        "notes": "README describes CLI, desktop and web access; the web flow pairs a client with an OpenCode server. No cross-surface runtime test was performed.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      },
+      {
+        "claim": "The official v2 installation guide supports a shell installer, Homebrew, npm @opencode/cli, and standalone binaries; the npm package has a postinstall script that selects the platform binary.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/package.json",
+          "https://opencode.ai/docs/",
+          "https://registry.npmjs.org/@opencode%2fcli/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release README/package metadata and official install docs; no installation executed.",
+        "verification_method": "source-inspection",
+        "notes": "Release README lists supported install routes. Current docs explain npm postinstall behavior and Windows package-manager limitation. npm package metadata is version 2.6.4 and publishes integrity/signature/provenance metadata.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      },
+      {
+        "claim": "OpenCode's documented default permission policy is permissive: most actions are allowed, .env reads ask, and external_directory access is allowed unless explicitly restricted; the default build agent has full access.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/permission.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/permission/policy.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/agent.ts",
+          "https://opencode.ai/docs/permissions/",
+          "https://opencode.ai/docs/agents/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned permission and agent source plus current official defaults documentation; no runtime permission test.",
+        "verification_method": "source-inspection",
+        "notes": "Docs explicitly state no matching rule defaults to ask but built-in default rules allow most actions; external_directory defaults allow, and build is full-access. Users should configure explicit restrictions.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      },
+      {
+        "claim": "OpenCode starts local MCP servers as child processes with configured environment merged into the host process environment, and remote MCP servers receive tool calls over Streamable HTTP with OAuth or configured headers.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/mcp/stdio.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/mcp/index.ts",
+          "https://opencode.ai/docs/mcp-servers/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned local stdio process implementation and official local/remote MCP configuration docs.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned stdio transport uses the execution environment spawner with extendEnv=true; docs describe local command launch, remote HTTP, OAuth/PKCE and headers.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      },
+      {
+        "claim": "OpenCode plugins are executable code loaded into server, TUI, or desktop GUI contexts; they can add tools, hooks, integrations, commands and agents, and package plugins may be automatically installed or updated.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/plugin.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/core/src/config/plugin/source.ts",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/packages/cli/src/services/plugin-startup.ts",
+          "https://opencode.ai/docs/plugins/",
+          "https://opencode.ai/docs/build/plugins/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned plugin lifecycle/source loader and official plugin configuration/runtime docs.",
+        "verification_method": "source-inspection",
+        "notes": "Docs state local .opencode/plugins are discovered, package plugins load from npm/Git, updates occur on startup/periodically, and exact versions/full commits stay pinned. Plugin parts execute in their corresponding host processes.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      },
+      {
+        "claim": "The OpenCode repository and published @opencode/cli 2.6.4 package declare MIT; npm metadata includes SHA-512 integrity, signatures and SLSA provenance.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/LICENSE",
+          "https://registry.npmjs.org/@opencode%2fcli/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned repository license and exact published CLI package metadata.",
+        "verification_method": "metadata-inspection",
+        "notes": "Repository LICENSE is MIT and npm package 2.6.4 reports MIT; package distribution exposes integrity, signatures, and SLSA provenance.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      },
+      {
+        "claim": "The latest GitHub release at review time is v2.6.4, published 2026-12-18; the repository is not archived and its default branch had commits on 2026-12-19.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anomalyco/opencode/releases/tag/v2.6.4",
+          "https://github.com/anomalyco/opencode/blob/a448ad5c1c124f63b3395a2099a9f19269282247/README.md",
+          "https://api.github.com/repos/anomalyco/opencode"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "GitHub release and repository metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "Latest release API reports v2.6.4; repository archived=false and pushed_at 2026-12-19.",
+        "reviewed_revision": "a448ad5c1c124f63b3395a2099a9f19269282247"
+      }
     ]
   },
   {
