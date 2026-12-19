@@ -10,21 +10,22 @@ Atlas is a knowledge base, not a runtime or installer. Do not require its CLI or
 
 ## Workflow
 
-1. Understand the requested outcome, constraints, privacy requirements, budget, and authorization.
-2. Inventory root and nested project instructions, host-specific rules, skills, agent definitions, hooks, MCP configuration, prompts, manifests, architecture, and test/deployment workflow. Use [the project context discovery guide](docs/project-context-discovery.md) to distinguish always-on instructions from on-demand skills, memory, and executable configuration. Do not expose secrets. If the user explicitly asks for recommendations based on prior conversations, follow [history-informed capability discovery](docs/history-informed-capability-discovery.md); never assume broad history access or store private transcripts in Atlas.
-3. Identify the actual host product, surface, version, enabled tools, integrations, and native capabilities from runtime evidence.
-4. Translate the task into required outcomes. Use the capability vocabulary in registry/capabilities.json to discover relevant records; distinguish task capability from component type.
-5. Compare requirements with existing native and installed capabilities. Exclude duplicates and project-local solutions that already solve the need.
-6. Search Atlas, then use [the federated discovery source map](docs/discovery-sources.md) to search the target host's official marketplace, domain-specific registries, package indexes, and upstream projects. Search by task outcome and integration form (skill, agent, plugin, MCP, CLI, editor API, asset, or project-local script), not by popularity or filename alone. Verify promising candidates against current canonical upstream documentation, and continue beyond the listed sources when they do not cover the task.
-7. Compare compatibility for the exact host surface, version, permissions, data exposure, license, maintenance, operational cost, conflicts, and removal path. Mark unknowns explicitly.
-8. Present the smallest justified plan, including rejected alternatives and exact proposed changes.
-9. Do not install, execute installers, change configuration, add credentials/scopes, enable hooks, or transmit private project data until the user approves those concrete actions.
-10. When work benefits from distinct contexts or independent review, select the smallest suitable team pattern from [the agent-team registry](agents/teams.json), check actual subagent support for the active host, and delegate using bounded briefs. If spawning is unsupported or unknown, execute the roles sequentially in the primary agent instead.
-11. After approval, use the host's supported mechanisms, preserve existing configuration, inspect diffs, install narrowly, run relevant tests, and verify the capability is actually available.
+1. Understand the requested outcome, constraints, privacy requirements, budget, and authorization. Keep the task requirements host-neutral; use the [task brief schema](schemas/task-brief.schema.json) when a structured brief is useful.
+2. Inventory root and nested project instructions, host-specific rules, skills, agent definitions, hooks, MCP configuration, prompts, manifests, architecture, and test/deployment workflow. Use [the project context discovery guide](docs/project-context-discovery.md) to distinguish always-on instructions from on-demand skills, memory, and executable configuration. Do not expose secrets.
+3. Identify the actual host product, surface, version, enabled tools, integrations, and native capabilities from runtime evidence. Record these separately in an [observed environment inventory](schemas/environment-inventory.schema.json); never infer availability from a product name.
+4. If the optional Python tooling is available, validate the task brief and observed inventory and run [the task preparation planner](docs/task-preparation.md). It compares native host capabilities, project instructions/configuration, local scripts, installed integrations, and catalog candidates. It does not scan or change the project.
+5. Translate the task into required outcomes. Use the capability vocabulary in registry/capabilities.json to discover relevant records; distinguish task capability from component type.
+6. Compare requirements with existing native and installed capabilities. Exclude duplicates and project-local solutions that already solve the need; surface untested local resources for validation rather than assuming they work.
+7. Search Atlas, then use [the federated discovery source map](docs/discovery-sources.md) to search the target host's official marketplace, domain-specific registries, package indexes, and upstream projects. Search by task outcome and integration form (skill, agent, plugin, MCP, CLI, editor API, asset, or project-local script), not by popularity or filename alone. Verify promising candidates against current canonical upstream documentation, and continue beyond the listed sources when they do not cover the task.
+8. Compare compatibility for the exact host surface, version, permissions, data exposure, license, maintenance, operational cost, conflicts, and removal path. Mark unknowns explicitly.
+9. Present the smallest justified plan, including rejected alternatives and exact proposed changes. A zero-gap result is valid: if existing capabilities already satisfy the task, recommend no installation.
+10. Do not install, execute installers, change configuration, add credentials/scopes, enable hooks, or transmit private project data until the user approves those concrete actions.
+11. When work benefits from distinct contexts or independent review, select the smallest suitable team pattern from [the agent-team registry](agents/teams.json), check actual subagent support for the active host, and delegate using bounded briefs. If spawning is unsupported or unknown, execute the roles sequentially in the primary agent instead.
+12. After approval, use the host's supported mechanisms, preserve existing configuration, inspect diffs, install narrowly, run relevant tests, and verify the capability is actually available.
 
 ## Agent teams and subagents
 
-Use [the orchestration guide](docs/agent-teams.md) and [role registry](agents/roles.json) to select task specialists. The primary agent remains accountable for planning, user consent, synthesis, and final verification. Do not spawn by default; do not assume that role files create subagents; do not delegate recursively.
+Use [the orchestration guide](docs/agent-teams.md) and [role registry](agents/roles.json) to select task specialists. The primary agent remains the orchestrator and chooses the smallest useful team. Do not spawn by default; do not assume that role files create subagents; do not delegate recursively.
 
 ## Non-negotiable rules
 
@@ -41,6 +42,7 @@ Use [the orchestration guide](docs/agent-teams.md) and [role registry](agents/ro
 ## Read next
 
 - [Detailed consumption protocol](docs/agent-consumption-protocol.md)
+- [Task brief, environment inventory, and preparation plan](docs/task-preparation.md)
 - [Agent roles and subagent orchestration](docs/agent-teams.md)
 - [Machine-readable repository map](atlas.manifest.json)
 - [Catalog records and schemas](registry/README.md)
