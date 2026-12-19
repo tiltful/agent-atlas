@@ -230,6 +230,24 @@ class PreparationPlanTests(unittest.TestCase):
         self.assertTrue(any("offline" in note for note in decision["candidates"][0]["constraint_notes"]))
         self.assertEqual(plan["selection_plans"], [])
 
+    def test_existing_integration_with_unknown_network_permissions_is_not_assumed_offline_safe(self):
+        task = json.loads(json.dumps(self.task))
+        task["task"]["constraints"] = {"offline": True}
+        environment = json.loads(json.dumps(self.environment))
+        environment["project"]["integrations"] = [{
+            "name": "Existing remote helper",
+            "source": "project/mcp.json",
+            "scope": "project",
+            "capabilities": ["backend-development"],
+            "verification": "smoke-tested",
+            "observed": True,
+        }]
+        plan = self.build(task=task, environment=environment, entries=[])
+        self.assertEqual(plan["coverage"]["unverified_existing"], ["backend-development"])
+        self.assertEqual(plan["capability_decisions"][0]["action"], "review-existing")
+        self.assertEqual(plan["decision"], "research-required")
+        self.assertTrue(any("permission metadata is missing" in warning for warning in plan["warnings"]))
+
     def test_candidate_target_form_is_derived_from_component_type(self):
         candidate = {
             "id": "backend-skill",
