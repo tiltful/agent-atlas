@@ -227,6 +227,7 @@ def build_preparation_plan(
                 "description": description,
                 "confidence": confidence,
                 "verification": verification,
+                "status": {"usable": "usable", "unverified": "unverified", "failed": "blocked"}.get(state, "unverified"),
             }
             sources_by_capability[capability].append(source)
             if state == "usable":
