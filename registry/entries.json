@@ -3936,7 +3936,7 @@
       {
         "claim": "The README statement that 'nothing happens without your explicit approval' is not a valid general security guarantee: current official docs document automatic tool-approval modes, path/URL bypasses, and cloud MCP calls without per-call approval.",
         "evidence_class": "security",
-        "assessment": "confirmed",
+        "assessment": "contradicted",
         "sources": [
           "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/README.md",
           "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli.md",
@@ -3947,7 +3947,7 @@
         "scope": "Compare the pinned release README marketing statement with the current pinned official permission and MCP documentation.",
         "verification_method": "documentation-inspection",
         "notes": "The README's broad statement is contradicted by documented --allow-all/--yolo modes and autonomous MCP calls in delegated cloud workflows.",
-        "reviewed_revision": "contradicted"
+        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
       }
     ]
   },
