@@ -56,7 +56,9 @@ The generated document follows [`preparation-plan.schema.json`](../schemas/prepa
 | Existing project instructions or configuration cover it | `reuse-existing` | Preserve and follow the current project setup. |
 | A local script was executed successfully and covers it | `use-local-script` | Reuse the script; do not add a duplicate integration. |
 | A local script or integration exists but is not verified | `review-existing` | Validate the existing resource before searching for a duplicate. |
-| No existing resource covers it and a catalog candidate exists | `research-candidate` | Verify the exact candidate and its risks; this is not an install recommendation. |
+| No existing resource covers it and a research lead exists | `research-candidate` | Verify the exact candidate and its risks; it is not eligible for an installation recommendation. |
+| A verified candidate is eligible for human review | `add-on-demand-skill`, `add-agent`, or `configure-integration` | A proposed change only; verify the exact artifact and obtain approval before any side effect. |
+| The task brief prefers a scoped project instruction or local helper | `add-project-instructions` or `create-local-script` | Draft the smallest project-scoped artifact and ask before writing or executing it. |
 | No suitable candidate remains | `manual-fallback` | Search outside Atlas or use a manual/project-local approach. |
 
 Confidence is evidence strength, not a probability:
