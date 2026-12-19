@@ -4658,11 +4658,11 @@
       "code-review",
       "agent-skills"
     ],
-    "summary": "A multi-agent skill registry with security-focused workflows such as repository-grounded threat modeling, web security review, and code-quality checks, plus an installer for multiple coding agents.",
+    "summary": "A 97-skill registry with a multi-agent npm installer, Claude/Cursor marketplace entries and an MCP server. Includes a CLI/core runtime, Snyk Agent Scan pipeline and a broad catalog of architecture, security, cloud, development, GTM and browser-automation skills.",
     "upstream": "https://github.com/tech-leads-club/agent-skills",
-    "license": "NOASSERTION",
+    "license": "MIT (CLI/runtime); CC-BY-4.0 (first-party skills); third-party skills retain their own licenses",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "security",
       "threat-modeling",
@@ -4672,67 +4672,382 @@
       "multi-agent"
     ],
     "compatibility": {
-      "claude-code": {
+      "agent-skills-cli": {
         "level": "adapter",
-        "notes": "Upstream installer documents a Claude Code skill target.",
+        "surfaces": [
+          "npm CLI",
+          "19 documented agent targets",
+          "Local/global install",
+          "Copy or symlink mode"
+        ],
+        "notes": "The CLI supports the documented agent targets, including Codex, Claude Code, Cursor, Cline, GitHub Copilot, OpenCode, Gemini CLI and others. It installs SKILL.md directories; target-specific plugin features are not guaranteed.",
         "evidence": [
-          "https://github.com/tech-leads-club/agent-skills"
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/AGENTS.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/cli/package.json",
+          "https://api.github.com/repos/tech-leads-club/agent-skills/git/trees/790fa0e270b08398d381de1d759c1883d7daf810?recursive=1"
+        ]
+      },
+      "mcp-clients": {
+        "level": "mcp",
+        "surfaces": [
+          "MCP stdio server",
+          "search_skills",
+          "read_skill",
+          "fetch_skill_files",
+          "prepare_skill_files"
+        ],
+        "notes": "The MCP server is documented for any MCP-compatible client. It fetches the catalog from npm/jsDelivr and defaults to the latest catalog version every 15 minutes; SKILLS_CDN_REF can pin a version. prepare_skill_files writes verified files into a local cache.",
+        "evidence": [
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/mcp.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/registry.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/tools/prepare-tool.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/staging.ts"
+        ]
+      },
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude Code marketplace",
+          "agent-skills-mcp plugin"
+        ],
+        "notes": "The Claude marketplace manifest publishes one MCP plugin named agent-skills-mcp.",
+        "evidence": [
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.claude-plugin/marketplace.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/mcp.json"
         ]
       },
       "cursor": {
-        "level": "adapter",
-        "notes": "Upstream installer documents a Cursor skill target.",
+        "level": "native",
+        "surfaces": [
+          "Cursor marketplace",
+          "agent-skills plugin"
+        ],
+        "notes": "The Cursor marketplace manifest publishes one plugin named agent-skills.",
         "evidence": [
-          "https://github.com/tech-leads-club/agent-skills"
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.cursor-plugin/marketplace.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/mcp.json"
         ]
       },
-      "github-copilot": {
+      "codex": {
         "level": "adapter",
-        "notes": "Upstream installer documents a GitHub Copilot skill target.",
+        "surfaces": [
+          "CLI skill installation",
+          "MCP stdio configuration"
+        ],
+        "notes": "Codex is among the CLI's documented targets; no Codex-native marketplace manifest is included. MCP compatibility depends on the client's MCP support and configuration.",
         "evidence": [
-          "https://github.com/tech-leads-club/agent-skills"
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/cli/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/README.md"
         ]
       },
-      "windsurf": {
-        "level": "adapter",
-        "notes": "Upstream installer documents a Windsurf skill target.",
+      "other-agent-hosts": {
+        "level": "unknown",
+        "notes": "The CLI advertises 19 agent targets; do not infer native marketplace, hooks or project-setting parity from the ability to copy a SKILL.md folder.",
         "evidence": [
-          "https://github.com/tech-leads-club/agent-skills"
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/AGENTS.md"
         ]
       }
     },
     "install": {
-      "method": "npm-installer",
-      "instructions": "https://github.com/tech-leads-club/agent-skills",
+      "method": "npm-cli-or-mcp",
+      "instructions": "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
       "prerequisites": [
-        "Node.js 22 or newer",
-        "Review individual skill source and installer behavior"
+        "Use `npx @tech-leads-club/agent-skills` to select skills and agent targets; copy mode is recommended, while symlink mode is optional.",
+        "For MCP, pin `@tech-leads-club/agent-skills-mcp` to an explicit package version instead of the checked-in `@latest` example.",
+        "Set `SKILLS_CDN_REF` to an explicit `@tech-leads-club/skills-catalog` version for deterministic MCP catalog reads; the default follows npm `latest` and refreshes on a 15-minute TTL.",
+        "Review the actual SKILL.md and bundled scripts before running them. Some skills require separate AWS, Atlassian/Jira, GitHub or browser permissions.",
+        "The security scanner requires `uv` and `SNYK_TOKEN`; it is not required for ordinary CLI installation.",
+        "Review the 45 scanner allowlist entries: none currently has an expiry date.",
+        "Do not treat the upstream security claims as an independent audit; see the conditional MCP staging path-traversal and CLI ancestor-symlink findings in this review."
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Upstream describes its library as secure and validated, but Agent Atlas has not independently reproduced those checks. Review scripts, hooks, network access, package provenance, and scan reports.",
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of the CLI, MCP server, registry schema, security scanner, workflows and representative high-impact skills. Two path-confinement gaps were found. (1) MCP: SkillEntrySchema accepts `name: z.string()` without slug validation; prepare_skill_files passes the registry-supplied name to getSkillStagingDir(), which joins it into the cache path, and pruneSupersededRevisions() joins the same name then recursively removes stale child directories. The path validator checks only file_paths, while contentHash covers file paths/bytes but not the skill name or other registry metadata. A compromised/malicious catalog package could therefore use a traversal name to write outside ~/.cache/agent-skills-mcp and prune stale directories under the escaped location. Current published names are slug-safe and the registry generator slugifies source names, so this is a conditional supply-chain issue, not an observed malicious entry; it was not dynamically exploited. (2) CLI: isPathSafe() uses path.resolve(), which is lexical and does not resolve filesystem symlinks. installSkillForAgent() checks target paths lexically, and copySkillDirectory() removes/creates/copies through parent paths without validating ancestor symlinks. A project-controlled `.agents/skills` or equivalent agent target symlink can redirect copy/removal outside the project. Tests cover lexical traversal and final symlink cases but not ancestor symlinks. SECURITY.md incorrectly says resolve() eliminates symlinks. Additional findings: SECURITY.md says the MCP server never reads/writes local files, but prepare_skill_files writes verified files to ~/.cache/agent-skills-mcp and pruneSupersededRevisions removes old cache directories; the tool is readOnlyHint=false. The MCP client config uses @latest and the catalog auto-refreshes every 15 minutes unless SKILLS_CDN_REF pins it, so lockfile-style explicit-upgrade guarantees do not apply to MCP mode. The Snyk allowlist has 45 entries and none expires; matching is only skill+code, so future instances of an allowlisted rule in the same skill can be suppressed. CI invokes uvx --refresh snyk-agent-scan@latest with SNYK_TOKEN in the child environment. Fork PRs skip the normal scan unless merge queue is configured and required; repository branch protection was not verified. Workflow-level permissions include contents:write, id-token:write, issues:write and pull-requests:write. No malicious skill payload was established; review is static and scoped.",
       "permissions": [
-        "May inspect repository source and configuration",
-        "Some skills may invoke security tools or shell commands"
-      ]
+        "The npm CLI downloads the skill registry and selected skill files, writes them into the local/global agent skill directories, and updates a lockfile and JSONL audit log. It supports copy and symlink modes and can remove/update managed skills.",
+        "The MCP stdio server fetches the registry and skill files from npm/jsDelivr or unpkg. prepare_skill_files writes verified script/reference files to ~/.cache/agent-skills-mcp (mode 0600, no execute bit) and returns file:// links; it also prunes superseded revision directories after a grace period.",
+        "The MCP staging path trusts the registry-supplied skill name as a filesystem path segment. The registry schema only checks that name is a string; the staging and pruning functions do not verify that the resolved skill directory remains inside the configured staging root.",
+        "The CLI path guard uses path.resolve() without filesystem realpath resolution. The destination path may traverse an existing symlink in an ancestor directory such as a project-local .agents/skills path; copy mode removes and writes through that path.",
+        "The Snyk Agent Scan action downloads/executes snyk-agent-scan@latest via uvx and passes process.env, including SNYK_TOKEN, to the child process. The committed allowlist contains 45 skill+code exceptions with no expiry.",
+        "CI workflows run npm builds/tests, skill validation and Snyk scans. The release workflow declares contents:write, id-token:write, issues:write and pull-requests:write at workflow scope; fork PRs skip the normal Snyk scan, with merge-queue scanning documented as the required path.",
+        "The Playwright skill runs agent-authored JavaScript with Node/Playwright, can navigate external URLs, interact with authenticated sessions and capture screenshots. It warns to use environment variables for credentials and treat external page content as untrusted.",
+        "The Jira assistant skill can create/update/transition/comment on Jira issues through an authenticated Atlassian MCP server. The AWS Advisor skill uses AWS knowledge/marketplace MCP tools and bundled local report scripts; it does not itself document AWS account mutation.",
+        "The CLI supports install/remove/update operations across 19 agent targets. The lockfile and content hashes protect installed skill files, but the MCP path uses a latest registry without a per-user lockfile or signed registry metadata."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer",
+        "browser-control"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Registry metadata and selected SKILL.md/reference/script files",
+          "recipient": "npm registry, jsDelivr CDN and unpkg fallback",
+          "purpose": "Resolve the catalog package version and download selected skill content; SHA-256 verifies file paths and bytes against the fetched registry metadata",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Verified script and reference bytes from the catalog",
+          "recipient": "User cache at ~/.cache/agent-skills-mcp and selected agent skill directories",
+          "purpose": "Stage MCP scripts for deliberate interpreter execution or install CLI skills by copy/symlink; old MCP revisions are pruned",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Skill text and selected code/script content plus scan metadata",
+          "recipient": "Snyk Agent Scan service",
+          "purpose": "Static prompt-injection/malicious-skill scanning before publishing; requires SNYK_TOKEN",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "AWS documentation and Marketplace queries",
+          "recipient": "AWS Knowledge/Marketplace MCP services",
+          "purpose": "Provide documentation-backed architecture/security guidance; the reviewed AWS Advisor skill focuses on read/search operations",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Jira issue search, create/update/transition/comment requests",
+          "recipient": "Atlassian Jira MCP service",
+          "purpose": "Manage user-authorized project tickets using the configured workspace identity",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Browser navigation requests, form data, screenshots and optional environment-provided headers",
+          "recipient": "User-selected web applications and external sites via Playwright",
+          "purpose": "Run browser QA and automation scripts; external page content is treated as untrusted by the skill instructions",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Package versions, provenance attestations and release artifacts",
+          "recipient": "npm registry and GitHub Actions/Release services",
+          "purpose": "Publish the CLI, catalog and MCP packages through the CI/CD pipeline",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "790fa0e270b08398d381de1d759c1883d7daf810",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at tech-leads-club/agent-skills main HEAD 790fa0e270b08398d381de1d759c1883d7daf810. Inspected README.md, AGENTS.md, SECURITY.md, CONTRIBUTING.md, root LICENSE, package manifests, Claude/Cursor marketplace manifests, MCP config/README, MCP registry schema, staging and prepare-tool implementation, file-path validation, content hash code, MCP staging tests, CLI installer/path utilities and tests, Snyk scanner/allowlist, release and cross-platform skill-script workflows, registry generator/name slug rules, and representative security-threat-model, AWS Advisor, Playwright, Jira and GitHub skills. Tree inventory contains 97 skills across 15 categories and 19 documented CLI agent targets. Excludes running the installer/MCP server, dynamically exploiting path traversal/symlink scenarios, auditing all 97 skills and 259 code/script files, reviewing all dependencies, and validating repository branch-protection/merge-queue settings."
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": "2026-12-18",
+      "last_meaningful_update": "2026-12-14",
       "archived": false,
-      "notes": "Updated 2026-12-18; version not pinned."
+      "notes": "The inspected main HEAD is 790fa0e270b08398d381de1d759c1883d7daf810 (2026-12-14). GitHub metadata reports archived=false and pushed_at 2026-12-19T13:02:11Z. The GitHub releases endpoint returned no published releases on 2026-12-19; package.json versions at the pinned revision are CLI 1.6.3, skills-catalog 0.17.28 and MCP 0.1.12."
     },
     "evidence": [
-      "https://github.com/tech-leads-club/agent-skills",
-      "https://github.com/tech-leads-club/agent-skills/blob/main/README.md",
-      "https://agent-skills.techleads.club/skills/security-threat-model/"
+      "https://github.com/tech-leads-club/agent-skills/commit/790fa0e270b08398d381de1d759c1883d7daf810",
+      "https://api.github.com/repos/tech-leads-club/agent-skills/git/trees/790fa0e270b08398d381de1d759c1883d7daf810?recursive=1",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/AGENTS.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/SECURITY.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/CONTRIBUTING.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/LICENSE",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/cli/package.json",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/package.json",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/package.json",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.claude-plugin/marketplace.json",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.cursor-plugin/marketplace.json",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/mcp.json",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/README.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/registry.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/staging.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/tools/prepare-tool.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/tools/core/staging.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/integrity.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/__tests__/staging.test.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/tools/__tests__/staging-core.test.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/libs/core/src/lib/services/installer.service.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/libs/core/src/lib/utils.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/libs/core/src/lib/services/__tests__/installer.service.spec.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/libs/core/src/lib/utils.spec.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/src/scan-skills.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/security-scan-allowlist.yaml",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.github/workflows/release.yml",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.github/workflows/skill-scripts.yml",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/skills/(security)/security-threat-model/SKILL.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/skills/(cloud)/aws-advisor/SKILL.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/skills/(web-automation)/playwright-skill/SKILL.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/skills/(development)/jira-assistant/SKILL.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/skills/(development)/gh-address-comments/SKILL.md",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/src/utils.ts",
+      "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/src/generate-registry.ts",
+      "https://api.github.com/repos/tech-leads-club/agent-skills",
+      "https://api.github.com/repos/tech-leads-club/agent-skills/releases?per_page=5"
     ],
     "capabilities": [
       "security-review",
       "secure-coding",
       "code-quality",
-      "testing"
+      "testing",
+      "skill-discovery",
+      "workflow-automation"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is tech-leads-club/agent-skills, a multi-agent skills catalog distributed through an npm CLI, an MCP server and Claude/Cursor marketplace entries.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/AGENTS.md",
+          "https://github.com/tech-leads-club/agent-skills/commit/790fa0e270b08398d381de1d759c1883d7daf810",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.claude-plugin/marketplace.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.cursor-plugin/marketplace.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner and distribution surfaces at the pinned main HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README and manifests identify the project and its npm CLI/MCP distribution.",
+        "reviewed_revision": "790fa0e270b08398d381de1d759c1883d7daf810"
+      },
+      {
+        "claim": "The pinned catalog contains 97 skills across 15 categories and documents 19 CLI agent targets. The repository includes a CLI/core installer, a separate MCP server, a registry package, a Snyk scan pipeline and cross-platform selftests for bundled skill scripts.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/AGENTS.md",
+          "https://api.github.com/repos/tech-leads-club/agent-skills/git/trees/790fa0e270b08398d381de1d759c1883d7daf810?recursive=1",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/cli/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.github/workflows/skill-scripts.yml"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of the pinned registry/tree and project packages; does not imply all skills or scripts have equivalent quality or test coverage.",
+        "verification_method": "source-inspection",
+        "notes": "The generated skills-registry.json contains 97 skill entries; README lists 19 supported agents; package manifests separate CLI, catalog and MCP. skill-scripts.yml runs every discovered selftest.py on Ubuntu, macOS and Windows.",
+        "reviewed_revision": "790fa0e270b08398d381de1d759c1883d7daf810"
+      },
+      {
+        "claim": "The CLI supports 19 documented agent targets through copy/symlink installation; the MCP server is usable by MCP-compatible clients; Claude and Cursor each have a native marketplace entry. The MCP package and catalog default to mutable latest tags unless SKILLS_CDN_REF is explicitly pinned.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/AGENTS.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/cli/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.claude-plugin/marketplace.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.cursor-plugin/marketplace.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/mcp.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/registry.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documentation and manifest inspection only; no live host installation or runtime compatibility tests.",
+        "verification_method": "source-inspection",
+        "notes": "The README lists Codex, Claude Code, Cursor, Cline, GitHub Copilot, OpenCode, Gemini CLI and other targets. Claude/Cursor manifests each contain one plugin. MCP config uses @latest and registry resolution follows npm's latest tag with a 15-minute refresh; SKILLS_CDN_REF provides an optional pin.",
+        "reviewed_revision": "790fa0e270b08398d381de1d759c1883d7daf810"
+      },
+      {
+        "claim": "Install selected skills with `npx @tech-leads-club/agent-skills`, choosing agent targets and copy (recommended) or symlink mode. Configure the MCP server with `npx -y @tech-leads-club/agent-skills-mcp@latest`; pin the package and SKILLS_CDN_REF for deterministic behavior.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/mcp.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/cli/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of installation instructions and manifests; no installer or MCP server was executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README documents the CLI wizard, global/local scope, copy/symlink mode and the MCP config. The MCP README documents SKILLS_CDN_REF as the version pin.",
+        "reviewed_revision": "790fa0e270b08398d381de1d759c1883d7daf810"
+      },
+      {
+        "claim": "The MCP staging path does not validate the registry-supplied skill name before using it in a filesystem path and cache-pruning root; the registry schema only requires a string, and contentHash covers file paths/bytes but not the name. A compromised registry package could use a traversal name to write outside the MCP cache and prune stale subdirectories elsewhere. The CLI installer also uses lexical path.resolve checks without resolving ancestor symlinks, so a project-controlled symlink in an agent target directory can redirect copy/removal outside the project. SECURITY.md incorrectly claims no local filesystem access for MCP and that resolve() eliminates symlinks. Additional risks include 45 non-expiring skill+code scan allowlist entries, an unpinned `snyk-agent-scan@latest` executed with SNYK_TOKEN, mutable @latest MCP/catalog versions, and fork PR scan bypass unless merge queue is required.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/SECURITY.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/mcp.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/README.md",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/registry.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/staging.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/tools/prepare-tool.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/tools/core/staging.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/integrity.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/__tests__/staging.test.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/src/tools/__tests__/staging-core.test.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/libs/core/src/lib/services/installer.service.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/libs/core/src/lib/utils.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/libs/core/src/lib/services/__tests__/installer.service.spec.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/libs/core/src/lib/utils.spec.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/src/scan-skills.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/security-scan-allowlist.yaml",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.github/workflows/release.yml",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/.github/workflows/skill-scripts.yml",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/src/utils.ts",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/src/generate-registry.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static source review of CLI/MCP path handling, tests, registry integrity, scanner/allowlist and CI workflow. Path traversal and symlink cases were not dynamically exploited; current registry names are slug-safe.",
+        "verification_method": "source-inspection",
+        "notes": "MCP SkillEntrySchema.name is z.string() with no slug constraint; prepare-tool passes skill_name into getSkillStagingDir and pruneSupersededRevisions; both join it beneath the staging root, while prune removes stale child directories. isSafeStagingPath validates file paths only. The content hash is computed from sorted file paths and bytes, excluding name/path metadata. Current registry names match the slug pattern, but runtime parsing does not enforce it. CLI isPathSafe uses path.resolve, not realpath, and tests cover lexical traversal and final symlink handling but not symlinked ancestors. MCP prepare writes mode-0600 files to cache and prunes old revisions, contradicting SECURITY.md's no-local-filesystem-access statement. The allowlist has 45 entries with no expiresAt and matches only skill+code. scan-skills spawns uvx snyk-agent-scan@latest with process.env including SNYK_TOKEN. Fork PRs skip normal scan; merge queue is documented but repo settings were not checked.",
+        "reviewed_revision": "790fa0e270b08398d381de1d759c1883d7daf810"
+      },
+      {
+        "claim": "The software engine is MIT licensed; first-party skill files are CC-BY-4.0 unless otherwise stated, while third-party skills retain their original licenses and attribution. GitHub reports NOASSERTION because the repository has mixed licensing.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/LICENSE",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/README.md",
+          "https://github.com/tech-leads-club/agent-skills/commit/790fa0e270b08398d381de1d759c1883d7daf810"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root code license and README's separate content-license policy; no legal opinion on dependencies or individual third-party terms.",
+        "verification_method": "source-inspection",
+        "notes": "README explicitly separates MIT application source, CC-BY-4.0 maintainer-authored SKILL.md files and third-party skills with original licenses.",
+        "reviewed_revision": "790fa0e270b08398d381de1d759c1883d7daf810"
+      },
+      {
+        "claim": "The inspected main HEAD is 790fa0e270b08398d381de1d759c1883d7daf810 dated 2026-12-14; GitHub reports archived=false and no published GitHub releases, while the repository contains separately versioned npm packages.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tech-leads-club/agent-skills/commit/790fa0e270b08398d381de1d759c1883d7daf810",
+          "https://api.github.com/repos/tech-leads-club/agent-skills",
+          "https://api.github.com/repos/tech-leads-club/agent-skills/releases?per_page=5",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/cli/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/skills-catalog/package.json",
+          "https://github.com/tech-leads-club/agent-skills/blob/790fa0e270b08398d381de1d759c1883d7daf810/packages/mcp/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub commit, repository, release and package metadata checked on 2026-12-19; maintenance state is time-bound.",
+        "verification_method": "metadata-inspection",
+        "notes": "Main commit is dated 2026-12-14; repo metadata reports archived=false and pushed_at 2026-12-19; GitHub releases endpoint is empty. The pinned package manifests declare CLI 1.6.3, catalog 0.17.28 and MCP 0.1.12.",
+        "reviewed_revision": "790fa0e270b08398d381de1d759c1883d7daf810"
+      }
     ]
   },
   {
