@@ -26,7 +26,7 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 
 ### P0 — Make catalog evidence trustworthy
 
-**Status:** In progress. Semantic review outcomes, a verified-claim confirmation gate, and a per-entry/per-evidence-class coverage report are implemented. A repeatable [catalog review checklist](catalog-review-checklist.md) now defines the review procedure. The current report exposes how little of the 52-entry catalog has explicit claim-level review; systematic review of security, license, maintenance, compatibility, installation, identity, and capability remains open.
+**Status:** In progress. Semantic review outcomes, a verified-claim confirmation gate, a per-entry/per-evidence-class coverage report, and a repeatable [catalog review checklist](catalog-review-checklist.md) are implemented. The first manual batch now records all seven evidence dimensions for Humanizer and Perplexity MCP; Perplexity remains `researching` with `concerns-found` security status. Only four of 52 entries currently have structured claim reviews, so systematic catalog review remains the main P0 workload.
 
 **Problem:** The repository has strong evidence schemas and collection tooling, but only a small fraction of records are verified. Reachability, fingerprints, GitHub metadata, and revision-pinned references do not establish that a source actually supports a particular claim.
 

@@ -10,9 +10,9 @@
     ],
     "summary": "Agent skill for removing common AI-writing patterns while preserving meaning and adapting prose to the writer's voice.",
     "upstream": "https://github.com/blader/humanizer",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "writing",
       "humanizer",
@@ -22,7 +22,7 @@
     "compatibility": {
       "skills-compatible-agents": {
         "level": "adapter",
-        "notes": "Skill format; verify client discovery and installation."
+        "notes": "Pinned upstream README documents installation routes for Claude Code (2.1.142+ for plugin install), Codex, Cursor, pi, Claude Desktop, and Skills CLI-supported agents. Documentation inspected; no host runtime tests were performed."
       },
       "other-agents": {
         "level": "unknown"
@@ -30,24 +30,151 @@
     },
     "install": {
       "method": "skills-cli-or-github-cli",
-      "instructions": "https://github.com/blader/humanizer"
+      "instructions": "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/README.md"
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review bundled files; do not share private writing samples without intent."
+      "review_status": "reviewed",
+      "notes": "Static instruction skill at v5.0.0. The installed skill consists of SKILL.md, plugin metadata, and static assets; scripts/validate-package.py is a maintainer-side consistency checker, not a skill runtime. Instructions treat drafts as untrusted and say file edits require an explicit user request. The skill does permit adding a fact the agent knows to be true even when absent from the draft/supplied sources; verify any added factual detail before publication. This is a scoped review, not a formal audit.",
+      "permissions": [
+        "May read user-provided prose and, only when explicitly requested, read/write the named target prose files. No shell, process, network, credential, or background execution surface was found in the reviewed skill package."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write"
+      ],
+      "data_flows": [],
+      "reviewed_version": "5.0.0",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned commit a7d8ee075f06e624024beac0d4485b179a5e16ab: SKILL.md, README.md, LICENSE, package.json, agents/openai.yaml, plugin manifests, repository tree, and maintainer validation script. No host runtime execution or third-party Skills CLI audit."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Active repository signals observed; release metadata not checked."
+      "latest_release": "v5.0.0",
+      "last_meaningful_update": "2026-12-13",
+      "archived": false,
+      "notes": "GitHub latest release is v5.0.0 (published 2026-12-13). Pinned release commit prepares Humanizer 5.0.0; repository API reports archived=false."
     },
     "evidence": [
       "https://github.com/blader/humanizer",
-      "https://github.com/blader/humanizer/blob/main/SKILL.md"
+      "https://github.com/blader/humanizer/blob/main/SKILL.md",
+      "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/SKILL.md",
+      "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/LICENSE",
+      "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/package.json",
+      "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/README.md"
     ],
     "capabilities": [
       "writing-editing"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream project is blader/humanizer, and its root SKILL.md identifies the skill as humanizer.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/README.md",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity and root skill metadata at the v5.0.0 release commit.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README describes Humanizer as an editing skill and SKILL.md frontmatter names it humanizer.",
+        "reviewed_revision": "a7d8ee075f06e624024beac0d4485b179a5e16ab"
+      },
+      {
+        "claim": "Humanizer rewrites English prose to match the writer's voice and instructs the agent to preserve claims, attributions, citations, quotations, names, dates, and numbers.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspection of the complete skill instructions; no independent quality benchmark or model-specific behavior test.",
+        "verification_method": "documentation-inspection",
+        "notes": "The skill defines its editing purpose and explicit preservation constraints. It also permits adding a fact the agent knows to be true even when absent from supplied material; that behavior is recorded as a limitation, not endorsed as fact-checking.",
+        "reviewed_revision": "a7d8ee075f06e624024beac0d4485b179a5e16ab"
+      },
+      {
+        "claim": "The upstream README documents install paths for Claude Code, Codex, Cursor, pi, Claude Desktop, and Skills CLI-supported agents.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/README.md",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/.codex-plugin/plugin.json",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/.claude-plugin/plugin.json",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/.cursor-plugin/plugin.json",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/agents/openai.yaml"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documentation-level compatibility claims and plugin manifests; host-specific installation and runtime behavior were not executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "Claude Code plugin install requires version 2.1.142 or newer; Codex has a dedicated plugin manifest and install path. Generic Skills CLI support depends on that CLI's own supported-agent matrix.",
+        "reviewed_revision": "a7d8ee075f06e624024beac0d4485b179a5e16ab"
+      },
+      {
+        "claim": "The documented generic install route is `npx skills add blader/humanizer`; the package metadata declares MIT and contains no runtime dependencies or install lifecycle scripts.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/README.md",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspection of documented installation command and root package metadata; the Skills CLI itself was not audited.",
+        "verification_method": "source-inspection",
+        "notes": "The README documents npx skills add; package.json is private and declares no dependencies or lifecycle scripts.",
+        "reviewed_revision": "a7d8ee075f06e624024beac0d4485b179a5e16ab"
+      },
+      {
+        "claim": "At the pinned v5.0.0 commit, the skill package is instruction-and-asset based; its only repository script is a maintainer validation checker, and the skill asks for explicit authorization before editing files.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/SKILL.md",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/package.json",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/scripts/validate-package.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of the skill, package metadata, and repository tree. Does not assess the external Skills CLI or every host agent's tool sandbox.",
+        "verification_method": "source-inspection",
+        "notes": "No skill runtime scripts or install hooks were found. SKILL.md explicitly says mentioning a path alone does not authorize a write; file edits require a user request. File read/write remains the effective host permission surface.",
+        "reviewed_revision": "a7d8ee075f06e624024beac0d4485b179a5e16ab"
+      },
+      {
+        "claim": "The Humanizer repository and skill metadata declare the MIT License at the v5.0.0 release revision.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/LICENSE",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/SKILL.md",
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root LICENSE and package/skill metadata at the pinned release commit; no claim is made about unrelated third-party content in user drafts.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE contains the MIT grant and both SKILL.md and package.json declare MIT.",
+        "reviewed_revision": "a7d8ee075f06e624024beac0d4485b179a5e16ab"
+      },
+      {
+        "claim": "Humanizer v5.0.0 was published as the latest GitHub release on 2026-12-13; the repository was not archived at review time.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/CHANGELOG.md",
+          "https://github.com/blader/humanizer/releases/tag/v5.0.0",
+          "https://github.com/blader/humanizer/commit/a7d8ee075f06e624024beac0d4485b179a5e16ab"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Release and repository metadata snapshot checked on 2026-12-19; activity status is time-bound.",
+        "verification_method": "metadata-inspection",
+        "notes": "The GitHub latest-release endpoint resolved to v5.0.0, published 2026-12-13; the pinned commit is the v5.0.0 release preparation merge and repository metadata reports archived=false.",
+        "reviewed_revision": "a7d8ee075f06e624024beac0d4485b179a5e16ab"
+      }
     ]
   },
   {
@@ -61,9 +188,9 @@
     ],
     "summary": "Official MCP server exposing Perplexity API Platform search, reasoning, and research capabilities to MCP clients.",
     "upstream": "https://github.com/perplexityai/modelcontextprotocol",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "perplexity",
       "mcp",
@@ -73,7 +200,7 @@
     "compatibility": {
       "mcp-compatible-clients": {
         "level": "mcp",
-        "notes": "Verify supported transport and client configuration."
+        "notes": "Pinned v1.5.0 README documents remote Streamable HTTP and local stdio modes, with explicit Claude Code and Codex commands plus Cursor, VS Code, and Kiro setup. This is documentation evidence, not live client testing."
       },
       "specific-coding-agents": {
         "level": "unknown"
@@ -81,28 +208,181 @@
     },
     "install": {
       "method": "official-upstream-setup",
-      "instructions": "https://github.com/perplexityai/modelcontextprotocol",
+      "instructions": "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/README.md",
       "prerequisites": [
         "Perplexity API access",
         "MCP-compatible client"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Requires API credentials and sends queries to Perplexity; review data handling."
+      "review_status": "concerns-found",
+      "notes": "The official v1.5.0 security policy explicitly states that the HTTP transport does not authenticate inbound callers; any process or page able to reach /mcp can consume the operator's API quota and read tool responses. Defaults are loopback-only, empty CORS origins, and loopback Host allowlist; public exposure requires explicit allowlists and ideally an authentication-enforcing reverse proxy. The server sends bearer credentials and query/context content to the configured API base URL; PERPLEXITY_BASE_URL is configurable, so only trusted endpoints may be used. Tool annotations are read-only but do not remove outbound data exposure. These are deployment/security concerns, not evidence of malicious behavior.",
+      "permissions": [
+        "Reads PERPLEXITY_API_KEY from the environment or configured key provider and sends it as a Bearer credential to the configured API base URL.",
+        "Sends user prompts, search queries, URLs, and Context API requests to Perplexity or the configured API endpoint.",
+        "The optional self-hosted HTTP transport accepts inbound MCP requests without application-level authentication; default binding is loopback-only. Public exposure needs an authenticated reverse proxy and explicit host/origin allowlists.",
+        "Optional proxy environment variables route outbound traffic through the configured proxy."
+      ],
+      "permission_classes": [
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "User prompts, messages, search queries, and URLs submitted to the MCP tools.",
+          "recipient": "Perplexity API at PERPLEXITY_BASE_URL (default https://api.perplexity.ai), optionally via configured proxy.",
+          "purpose": "Perform web search, context retrieval, reasoning, and research.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "PERPLEXITY_API_KEY bearer credential.",
+          "recipient": "Configured API base URL; proxy may observe transport metadata.",
+          "purpose": "Authenticate API requests and associate usage with the operator's account.",
+          "optional": false
+        },
+        {
+          "direction": "inbound",
+          "data": "Search results, fetched page content, and model-generated responses.",
+          "recipient": "The connected MCP client.",
+          "purpose": "Return tool results to the agent.",
+          "optional": false
+        }
+      ],
+      "reviewed_version": "1.5.0 (npm package; gitHead 51c650ae75515583d976dd473fe98d2d296c0f48)",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Published npm package v1.5.0 and source gitHead 51c650ae75515583d976dd473fe98d2d296c0f48: README.md, package.json, LICENSE, SECURITY.md, src/http.ts, and src/server.ts. No independent live deployment, dependency audit, reverse-proxy test, or review of Perplexity's separate privacy policy."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not checked."
+      "latest_release": "npm 1.5.0",
+      "last_meaningful_update": "2026-12-12",
+      "archived": false,
+      "notes": "npm registry latest metadata resolves to @perplexity-ai/mcp-server 1.5.0, with package integrity, registry signatures, and SLSA provenance metadata. The published package gitHead is pinned for this review. GitHub latest-release endpoint has no release object; repository metadata reports archived=false."
     },
     "evidence": [
       "https://github.com/perplexityai/modelcontextprotocol",
-      "https://docs.perplexity.ai/"
+      "https://docs.perplexity.ai/",
+      "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/README.md",
+      "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/SECURITY.md",
+      "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/package.json",
+      "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/LICENSE",
+      "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/src/http.ts",
+      "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/src/server.ts"
     ],
     "capabilities": [
       "web-research"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical package is @perplexity-ai/mcp-server, published by Perplexity, with MCP name ai.perplexity/mcp-server.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/package.json",
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Package identity at the published npm package gitHead.",
+        "verification_method": "source-inspection",
+        "notes": "package.json declares the npm name, author, repository, and MCP registry name.",
+        "reviewed_revision": "51c650ae75515583d976dd473fe98d2d296c0f48"
+      },
+      {
+        "claim": "The MCP server exposes read-only Perplexity tools for web search, page context retrieval, asking, reasoning, and multi-source research.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/src/server.ts",
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Tool registration and descriptions in the v1.5.0 source; no independent output-quality or provider-side behavior test.",
+        "verification_method": "source-inspection",
+        "notes": "The source registers perplexity_search, perplexity_context, perplexity_ask, perplexity_reason, and perplexity_research with readOnlyHint annotations.",
+        "reviewed_revision": "51c650ae75515583d976dd473fe98d2d296c0f48"
+      },
+      {
+        "claim": "The official README documents Streamable HTTP and local stdio modes, including setup examples for Claude Code and Codex and configuration guidance for Cursor, VS Code, and Kiro.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/README.md",
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/src/http.ts",
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/src/index.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documentation and transport implementation for v1.5.0; no live interoperability test for each client.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README provides remote HTTP and local stdio setup, plus named client examples; compatibility is documentation-level only.",
+        "reviewed_revision": "51c650ae75515583d976dd473fe98d2d296c0f48"
+      },
+      {
+        "claim": "The documented local install uses `npx -y @perplexity-ai/mcp-server` and requires PERPLEXITY_API_KEY; the hosted remote endpoint is https://api.perplexity.ai/mcp.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/README.md",
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published v1.5.0 installation documentation and npm package metadata; no installation was executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README documents the npx package command and remote MCP endpoint; package.json declares the published package and Node engine requirement.",
+        "reviewed_revision": "51c650ae75515583d976dd473fe98d2d296c0f48"
+      },
+      {
+        "claim": "The v1.5.0 HTTP transport does not authenticate inbound callers; it defaults to loopback-only binding and deny-all CORS origins, and public exposure requires additional controls.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/SECURITY.md",
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/src/http.ts",
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official security policy and implementation at the published npm package gitHead; no live deployment test.",
+        "verification_method": "source-inspection",
+        "notes": "SECURITY.md explicitly says inbound callers are unauthenticated and recommends an authenticated reverse proxy for public exposure. The code defaults BIND_ADDRESS to 127.0.0.1 and ALLOWED_ORIGINS to an empty list.",
+        "reviewed_revision": "51c650ae75515583d976dd473fe98d2d296c0f48"
+      },
+      {
+        "claim": "The published @perplexity-ai/mcp-server v1.5.0 package declares the MIT license, matching the root LICENSE at its source gitHead.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/package.json",
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published package metadata and root license file at gitHead; does not assess third-party transitive dependencies.",
+        "verification_method": "source-inspection",
+        "notes": "package.json declares MIT and the root LICENSE contains the MIT License text.",
+        "reviewed_revision": "51c650ae75515583d976dd473fe98d2d296c0f48"
+      },
+      {
+        "claim": "The npm registry latest record at review time resolves to @perplexity-ai/mcp-server 1.5.0 and includes package integrity, signatures, and SLSA provenance metadata.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/perplexityai/modelcontextprotocol/blob/51c650ae75515583d976dd473fe98d2d296c0f48/package.json",
+          "https://registry.npmjs.org/@perplexity-ai%2fmcp-server/latest",
+          "https://github.com/perplexityai/modelcontextprotocol/commit/51c650ae75515583d976dd473fe98d2d296c0f48"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "npm dist-tag and provenance metadata snapshot checked 2026-12-19; repository activity metadata is separate.",
+        "verification_method": "metadata-inspection",
+        "notes": "The npm latest record reports version 1.5.0, an integrity digest, registry signatures, SLSA provenance, and gitHead 51c650ae75515583d976dd473fe98d2d296c0f48.",
+        "reviewed_revision": "51c650ae75515583d976dd473fe98d2d296c0f48"
+      }
     ]
   },
   {
