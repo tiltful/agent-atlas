@@ -6299,7 +6299,9 @@
     ],
     "capabilities": [
       "observability",
-      "code-quality"
+      "code-quality",
+      "security-review",
+      "workflow-automation"
     ],
     "claim_reviews": [
       {
