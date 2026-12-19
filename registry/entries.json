@@ -12938,9 +12938,9 @@
     ],
     "summary": "Blender-maintained MCP integration that exposes the Blender Python API and scene context to compatible AI clients for scene inspection and editing.",
     "upstream": "https://projects.blender.org/lab/blender_mcp",
-    "license": "NOASSERTION",
+    "license": "GPL-3.0-or-later",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "blender",
       "3d",
@@ -12970,15 +12970,18 @@
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "Blender's own security warning states that the server executes LLM-generated code in Blender without guards that prevent data deletion or remote transmission. Treat this as privileged arbitrary Python execution under the Blender process user's permissions. Use an isolated VM or a machine without sensitive data, keep backups, inspect generated code, and disable the add-on when not in use. Atlas has not independently audited the implementation.",
+      "notes": "Scoped source and documentation review of Blender Lab MCP v1.0.3. The execute_blender_code and execute_blender_code_for_cli tools are marked destructive and run supplied Python with full bpy access in the active or background Blender process. WeakSandboxForLLM is explicitly described by its source as not a real sandbox; it blocks only a small set of operators and sys.exit. The add-on exposes a localhost TCP server (default localhost:9876) to the separate stdio MCP server. Blender's official page warns that generated code can delete data or transmit it remotely. The reviewed TCP path did not establish an authentication layer. Use a disposable VM and project copy. This is a scoped source review, not a complete audit or runtime test.",
+      "reviewed_version": "v1.0.3 (commit 2cea8d566dde07fbac28a61d698909d69724e853)",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Reviewed the official Blender Lab page, v1.0.3 readme/tool inventory, add-on manifest, execute_blender_code.py, weak_sandbox.py, and local TCP server implementation at commit 2cea8d566dde07fbac28a61d698909d69724e853. No add-on was installed, no Blender project opened, and no code was executed.",
       "permissions": [
-        "Executes generated Python code inside the active Blender process with that process user's permissions",
-        "Can inspect and modify the open Blender scene and files accessible to Blender",
-        "A generated script may delete user data or transmit data to a remote location"
+        "Executes caller-supplied Python in the active Blender process with full bpy access",
+        "Can execute Python in a background Blender process against a supplied .blend file",
+        "Can read and modify scene data and files accessible to the Blender process user",
+        "Can render and write screenshots or outputs to caller-supplied paths",
+        "Generated Python can use available network APIs and transmit local data",
+        "Separate MCP server communicates with the add-on over a localhost TCP socket"
       ],
-      "reviewed_version": "v1.0.3",
-      "reviewed_on": "2026-12-18",
-      "review_scope": "Documentation-only triage of the official Blender Lab MCP page and linked release information; no source audit or execution was performed.",
       "permission_classes": [
         "filesystem-read",
         "filesystem-write",
@@ -12986,21 +12989,166 @@
         "network-egress",
         "external-data-transfer",
         "unknown"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "MCP tool calls and arguments",
+          "recipient": "Separate Blender MCP server over stdio",
+          "purpose": "Expose Blender tools to the connected MCP client",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Python source, scene queries, execution results, and image payloads",
+          "recipient": "Blender add-on over TCP (default localhost:9876)",
+          "purpose": "Execute tools in the running Blender process and return results",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Any local file contents or data selected by generated Python",
+          "recipient": "Any network destination reachable by the Blender process",
+          "purpose": "Unrestricted behavior of caller-supplied Python; not a built-in mandatory transfer",
+          "optional": true
+        }
       ]
     },
     "maintenance": {
       "latest_release": "v1.0.3",
-      "last_meaningful_update": null,
+      "last_meaningful_update": "2026-09-29",
       "archived": false,
-      "notes": "The official Blender Lab page currently links add-on release v1.0.3 and documents Blender 5.1+. Check the official release page for newer builds."
+      "notes": "Latest listed stable release is v1.0.3 (2026-09-11), pinned to commit 2cea8d566dde07fbac28a61d698909d69724e853. The main branch has a later 2026-09-29 commit adding the GPL-3.0-or-later root license, but the reviewed release tag remains v1.0.3; re-check the release page for a newer tagged build."
     },
     "evidence": [
       "https://www.blender.org/lab/mcp-server/",
-      "https://projects.blender.org/lab/blender_mcp",
+      "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/readme.md",
+      "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/readme_tools.rst",
+      "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/addon/blender_mcp_addon/blender_manifest.toml",
+      "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/mcp/blmcp/tools/execute_blender_code.py",
+      "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/addon/blender_mcp_addon/weak_sandbox.py",
+      "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/addon/blender_mcp_addon/mcp_to_blender_server.py",
       "https://projects.blender.org/lab/blender_mcp/releases"
     ],
     "capabilities": [
       "3d-content-creation"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "Blender Lab MCP is the Blender-maintained MCP integration documented on blender.org and hosted in the Blender Projects lab repository.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://www.blender.org/lab/mcp-server/",
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/readme.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Blender Lab MCP v1.0.3 source pinned to commit 2cea8d566dde07fbac28a61d698909d69724e853; source and documentation review only, no runtime execution.",
+        "verification_method": "source-inspection",
+        "notes": "The official Blender Lab page links directly to the lab/blender_mcp source repository and describes it as Blender's MCP server. The source is pinned to the v1.0.3 release commit.",
+        "reviewed_revision": "2cea8d566dde07fbac28a61d698909d69724e853",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The v1.0.3 tool surface includes direct Python execution in interactive or background Blender, scene/data-block summaries, screenshots, viewport navigation, rendering, and API/manual search.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/readme_tools.rst",
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/mcp/blmcp/tools/execute_blender_code.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Blender Lab MCP v1.0.3 source pinned to commit 2cea8d566dde07fbac28a61d698909d69724e853; source and documentation review only, no runtime execution.",
+        "verification_method": "source-inspection",
+        "notes": "The published tool inventory lists query, navigation, screenshot, rendering, and documentation tools. execute_blender_code runs Python with full bpy access; the CLI variant opens a supplied blend file in background Blender.",
+        "reviewed_revision": "2cea8d566dde07fbac28a61d698909d69724e853",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The add-on declares Blender 5.1.0 as its minimum; the integration requires a separate Blender add-on, separate MCP server process, and MCP-capable client.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/addon/blender_mcp_addon/blender_manifest.toml",
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/readme.md",
+          "https://www.blender.org/lab/mcp-server/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Blender Lab MCP v1.0.3 source pinned to commit 2cea8d566dde07fbac28a61d698909d69724e853; source and documentation review only, no runtime execution.",
+        "verification_method": "source-inspection",
+        "notes": "The v1.0.3 manifest sets blender_version_min=5.1.0. The official setup page lists Blender, add-on, LLM client, and MCP server as separate requirements. Deferred responses are supported only in interactive mode.",
+        "reviewed_revision": "2cea8d566dde07fbac28a61d698909d69724e853",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "Installation requires adding the Blender Lab add-on to Blender and separately installing/configuring the MCP server in the selected client; the official page documents both an MCP bundle and source setup.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://www.blender.org/lab/mcp-server/",
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/readme.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Blender Lab MCP v1.0.3 source pinned to commit 2cea8d566dde07fbac28a61d698909d69724e853; source and documentation review only, no runtime execution.",
+        "verification_method": "source-inspection",
+        "notes": "The Blender page describes drag-and-drop or Install from Disk for the add-on and separate MCP bundle/source installation for the server. Drag-and-drop may require two passes to add the repository and then install the add-on.",
+        "reviewed_revision": "2cea8d566dde07fbac28a61d698909d69724e853",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The execution tool runs supplied Python with full bpy access; WeakSandboxForLLM is explicitly not a real sandbox and blocks only a small set of operations, while Blender warns that generated code can delete data or transmit it remotely.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/mcp/blmcp/tools/execute_blender_code.py",
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/addon/blender_mcp_addon/weak_sandbox.py",
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/addon/blender_mcp_addon/mcp_to_blender_server.py",
+          "https://www.blender.org/lab/mcp-server/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Blender Lab MCP v1.0.3 source pinned to commit 2cea8d566dde07fbac28a61d698909d69724e853; source and documentation review only, no runtime execution.",
+        "verification_method": "source-inspection",
+        "notes": "The source marks both execute tools destructive, calls exec(code, namespace), and describes the weak sandbox as guidance rather than a security boundary. The socket server defaults to localhost:9876. The reviewed TCP path did not establish an authentication layer. This is a documented high-impact execution surface, not a claimed exploit.",
+        "reviewed_revision": "2cea8d566dde07fbac28a61d698909d69724e853",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The pinned v1.0.3 add-on manifest and Python source files declare GPL-3.0-or-later.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/addon/blender_mcp_addon/blender_manifest.toml",
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/mcp/blmcp/tools/execute_blender_code.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Blender Lab MCP v1.0.3 source pinned to commit 2cea8d566dde07fbac28a61d698909d69724e853; source and documentation review only, no runtime execution.",
+        "verification_method": "source-inspection",
+        "notes": "The add-on manifest lists SPDX:GPL-3.0-or-later and reviewed Python source files carry matching SPDX headers. The root LICENSE file is visible on the later main branch; the release tag is independently pinned by source commit.",
+        "reviewed_revision": "2cea8d566dde07fbac28a61d698909d69724e853",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The latest listed stable release is v1.0.3, published 2026-09-11; the repository main branch received a later license commit on 2026-09-29.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://projects.blender.org/lab/blender_mcp/releases",
+          "https://projects.blender.org/lab/blender_mcp/src/commit/2cea8d566dde07fbac28a61d698909d69724e853/readme.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Blender Lab MCP v1.0.3 source pinned to commit 2cea8d566dde07fbac28a61d698909d69724e853; source and documentation review only, no runtime execution.",
+        "verification_method": "source-inspection",
+        "notes": "The release listing identifies v1.0.3 as Latest and dates it 2026-09-11. The repository main page shows a later 2026-09-29 commit adding the GPL-3.0-or-later license, but no newer release was listed at review time.",
+        "reviewed_revision": "2cea8d566dde07fbac28a61d698909d69724e853",
+        "reviewed_revision_kind": "upstream-commit"
+      }
     ]
   },
   {
@@ -13017,7 +13165,7 @@
     "upstream": "https://github.com/scenario-labs/skills/tree/main/skills/dcc/blender",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "blender",
       "3d",
@@ -13044,23 +13192,55 @@
       "method": "skills-cli-selected-family",
       "instructions": "https://github.com/scenario-labs/skills/blob/main/skills/dcc/blender/README.md",
       "prerequisites": [
-        "Blender 5.2 LTS; family README reports tests on Blender 5.2.1",
-        "Install the lead skill and its sibling specialists together because they share scripts",
-        "For live GUI-only operations, a running Blender window and an MCP bridge may be required"
+        "Install only the selected Blender family and keep the lead skill and its sibling specialists side by side because they share scripts",
+        "Blender 5.2 LTS; the family README reports tests on Blender 5.2.1",
+        "For headless tasks, use the documented Blender background execution path; a live Blender window is required for real sculpt/paint brushes",
+        "For reproducible installation, pin Skills CLI version 1.7.4 and repository commit ba5474f9524b504f77834029e88bc6eac863325d rather than installing mutable main"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "The family includes Python scripts executed through Blender and skills that direct the agent to modify scenes and export assets. Review the selected skill files and scripts, use backups or disposable project copies, and approve destructive scene edits. Upstream reports headless tests, but Atlas has not independently reproduced them.",
+      "review_status": "concerns-found",
+      "notes": "Scoped review of the family README, lead SKILL.md, bx_audit.py, bx_review.py, and bx_export.py at skills-v0.64.0 commit ba5474f9524b504f77834029e88bc6eac863325d. These are agent instructions plus local Python scripts, not a sandbox or permission broker. Scripts run inside Blender, alter scene data, render/write output files, and bx_export launches a background Blender process with argv to re-import exports. The inspected subprocess path does not use shell=True. The family README reports 12 headless suites on Blender 5.2.1; blockout has no headless suite and was live-validated, while export has its own live suite. The 15-skill family was not exhaustively audited and upstream test claims were not reproduced by Atlas.",
+      "reviewed_version": "skills-v0.64.0 (commit ba5474f9524b504f77834029e88bc6eac863325d)",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Source and documentation review of the pinned Blender family README, lead SKILL.md, representative audit/review/export Python modules, and repository MIT license. Not a complete audit of all 15 skill folders; no Blender installation, project modification, or upstream test suite was run.",
       "permissions": [
-        "Reads and modifies Blender scenes through bpy and the configured execution bridge",
-        "Runs bundled Python scripts locally in Blender",
-        "Can write rendered images and exported 3D assets to configured paths"
+        "Reads and modifies Blender scene objects, meshes, materials, animation, and project data through bpy",
+        "Runs bundled Python scripts inside the Blender process",
+        "Starts a background Blender process for export round-trip checks",
+        "Writes audit reports, renders, exports, and other outputs to configured filesystem paths",
+        "The Skills CLI fetches the repository when installing or updating; optional external MCP/asset workflows may use network services"
       ],
       "permission_classes": [
         "filesystem-read",
         "filesystem-write",
-        "process-execution"
+        "process-execution",
+        "desktop-control",
+        "network-egress",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "Blender scene, project assets, script inputs, renders, and export outputs",
+          "recipient": "Local Blender process and filesystem",
+          "purpose": "Perform modeling, review, QA, rendering, and engine-ready export",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Selected skill files and update requests",
+          "recipient": "GitHub via Skills CLI",
+          "purpose": "Install or update the selected skill family",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "User-selected asset prompts or files",
+          "recipient": "Optional third-party MCP or generation provider configured by the user",
+          "purpose": "Optional asset-generation workflows; not required for local Blender skills",
+          "optional": true
+        }
       ]
     },
     "maintenance": {
@@ -13070,14 +13250,137 @@
       "notes": "Parent repository latest release observed as skills-v0.64.0 (2026-12-14); repository activity observed 2026-12-18. Family README reports 15 skills and live/headless testing on Blender 5.2.1."
     },
     "evidence": [
-      "https://github.com/scenario-labs/skills",
-      "https://github.com/scenario-labs/skills/blob/main/skills/dcc/blender/README.md",
-      "https://github.com/scenario-labs/skills/blob/main/LICENSE",
-      "https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0"
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/README.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/SKILL.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/scripts/bx_audit.py",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/scripts/bx_review.py",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-export/scripts/bx_export.py",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/LICENSE",
+      "https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0",
+      "https://agentskills.io/specification"
     ],
     "capabilities": [
       "3d-content-creation",
       "game-asset-pipeline"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "Scenario Blender Expert Skills is a 15-skill Blender family in the Scenario Labs skills repository, pinned here to the skills-v0.64.0 commit.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/README.md",
+          "https://github.com/scenario-labs/skills/commit/ba5474f9524b504f77834029e88bc6eac863325d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Blender Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative source review only, no Blender runtime tests.",
+        "verification_method": "source-inspection",
+        "notes": "The family README enumerates 15 named skills and the tag resolves to the recorded commit. This is a third-party skill collection, not a Blender plugin or engine.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The family covers Blender modeling, sculpting, retopology, UV/baking, materials, rigging, animation, Geometry Nodes, lighting, Grease Pencil, previs, QA, and multi-format export.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/SKILL.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/scripts/bx_audit.py",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-export/scripts/bx_export.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Blender Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative source review only, no Blender runtime tests.",
+        "verification_method": "source-inspection",
+        "notes": "The family README and lead router document the specialist domains, scene audit/review helpers, and FBX/GLB/USD/STL export workflows. The README reports 12 headless suites on Blender 5.2.1; blockout has no headless suite and export has a separate live suite.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The family targets Blender 5.2 LTS and reports tests on 5.2.1; some brush-driven work requires a live Blender window and cannot be treated as headless parity.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Blender Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative source review only, no Blender runtime tests.",
+        "verification_method": "source-inspection",
+        "notes": "The README states Blender 5.2 LTS (tested 5.2.1) and says real sculpt/paint brushes need a live window; hair-curve and Grease Pencil draw strokes cannot be scripted. The upstream test figures are not Atlas-reproduced.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The family is installed with the Skills CLI; sibling skills must be installed side by side because specialists import shared scripts from the lead skill, and repeatable installs should pin the CLI and commit.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/README.md",
+          "https://github.com/scenario-labs/skills/commit/ba5474f9524b504f77834029e88bc6eac863325d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Blender Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative source review only, no Blender runtime tests.",
+        "verification_method": "source-inspection",
+        "notes": "The README provides the full named-skill install command and explains sibling installation. The root README recommends pinning Skills CLI 1.7.4 and the reviewed commit instead of fetching mutable main.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The skills are instructions plus local Python scripts, not a sandbox: scripts run in Blender, can modify scenes and write exports, and the export helper starts a background Blender subprocess; approval is not enforced by the skill format.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/SKILL.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/scripts/bx_audit.py",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/scripts/bx_review.py",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-export/scripts/bx_export.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Blender Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative source review only, no Blender runtime tests.",
+        "verification_method": "source-inspection",
+        "notes": "Representative source inspection confirms Blender API access, filesystem writes, rendering/export operations, and subprocess.run with an argv list for round-trip checks. The inspected subprocess path does not use shell=True. Only representative modules were reviewed; all 15 skill folders were not audited.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The pinned Scenario skills repository is distributed under the MIT License.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/LICENSE",
+          "https://github.com/scenario-labs/skills/commit/ba5474f9524b504f77834029e88bc6eac863325d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Blender Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative source review only, no Blender runtime tests.",
+        "verification_method": "source-inspection",
+        "notes": "The repository root LICENSE at the pinned commit is the MIT License; individual skill frontmatter also declares MIT.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The reviewed family is included in Scenario's skills-v0.64.0 release published 2026-12-14; this release and commit are distinct from later mutable main updates.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0",
+          "https://github.com/scenario-labs/skills/commit/ba5474f9524b504f77834029e88bc6eac863325d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Blender Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative source review only, no Blender runtime tests.",
+        "verification_method": "source-inspection",
+        "notes": "GitHub's release record dates skills-v0.64.0 to 2026-12-14 and the tag resolves to the pinned commit. Check the upstream releases page before updating.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      }
     ]
   },
   {
@@ -13094,7 +13397,7 @@
     "upstream": "https://github.com/scenario-labs/skills/tree/main/skills/game-engines",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "gamedev",
       "godot",
@@ -13122,25 +13425,56 @@
       "method": "skills-cli-selected-engine-family",
       "instructions": "https://github.com/scenario-labs/skills#install",
       "prerequisites": [
-        "Install only the family for the engine in the target project",
-        "Godot family reports tests on Godot 4.7.2",
-        "Unity family reports tests on Unity 6.3 LTS / 6000.3.21f1 on macOS",
-        "Unreal family targets Unreal Engine 5.8; its own README says in-engine execution has not yet been verified",
-        "Roblox family reports live tests on Roblox Studio 0.743"
+        "Install only the selected engine family; sibling specialists must remain side by side because they import shared lead-skill scripts",
+        "Godot 4.7.2; Unity 6.3 LTS / 6000.3.21f1; Unreal Engine 5.8; or Roblox Studio 0.743, depending on selected family",
+        "Use each engine's README for prerequisites, including Unity Hub sign-in, Python, export templates, and optional test tooling",
+        "For reproducible installation, pin Skills CLI 1.7.4 and repository commit ba5474f9524b504f77834029e88bc6eac863325d rather than installing mutable main"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Skill families include local Python/tooling modules and engine-specific scripts that can modify project assets, source files, or editor state. Inspect the selected family, scripts, dependencies, and commands before execution. Do not interpret upstream live-test claims as an Atlas security review.",
+      "review_status": "concerns-found",
+      "notes": "Scoped review of the four family READMEs, four lead SKILL.md files, and representative runner modules gd_run.py, ut_run.py, ue_run.py, and rbx_run.py at skills-v0.64.0 commit ba5474f9524b504f77834029e88bc6eac863325d. The skills can execute local engine/editor processes, inspect and modify project files, run Python/Luau and build/test commands, and write outputs. The reviewed runner commands use argument arrays rather than shell=True. Roblox Studio RunScript is a separate live process path; the Roblox skill says its live tests used local places that were never published, and publishing/Open Cloud/Marketplace/UGC workflows were not run. Uploading assets into a shipped game sends them to Roblox and requires user approval. The skill format itself does not enforce an OS sandbox or approval gate. Unreal is especially unverified: its own README says the engine was not installed and in-engine API paths were not run. No full audit of all 52 skills or live runtime testing was performed.",
+      "reviewed_version": "skills-v0.64.0 (commit ba5474f9524b504f77834029e88bc6eac863325d)",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Documentation and representative source review of Godot, Unity, Unreal, and Roblox family READMEs, lead skills, four runner modules, and repository MIT license. No engine was installed or run by Atlas; upstream test reports were not independently reproduced; not all 52 skill folders/scripts were audited.",
       "permissions": [
-        "Reads and modifies local game project files and engine/editor state as directed by the selected skill",
-        "May execute local scripts, build/test commands, and engine automation",
-        "May create or export game assets and build artifacts"
+        "Reads and writes local game project files, scenes, assets, configuration, logs, renders, and build outputs",
+        "Launches and manages local Godot, Unity, Unreal, and Roblox Studio processes through Python subprocess APIs",
+        "Runs local Python, engine scripts, tests, imports, command-line builds, and exports",
+        "Can interact with desktop editor sessions and capture GUI output when the selected workflow requires it",
+        "May download optional test dependencies, export templates, or CLI packages",
+        "Roblox publishing or uploading assets to a shipped game sends content to Roblox and requires explicit user approval"
       ],
       "permission_classes": [
         "filesystem-read",
         "filesystem-write",
-        "process-execution"
+        "process-execution",
+        "desktop-control",
+        "network-egress",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "Game project files, scene/editor state, scripts, test results, logs, and build artifacts",
+          "recipient": "Local engine/editor processes and filesystem",
+          "purpose": "Implement, inspect, test, profile, and export game projects",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Skill install/update requests and optional engine/test dependencies",
+          "recipient": "GitHub, package registries, engine vendors, or configured dependency hosts",
+          "purpose": "Install/update skills and obtain optional tooling or export templates",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Assets or project changes explicitly selected for publishing",
+          "recipient": "Roblox services",
+          "purpose": "Upload/publish content to a Roblox experience; the skill requires user approval",
+          "optional": true
+        }
       ]
     },
     "maintenance": {
@@ -13150,17 +13484,154 @@
       "notes": "Parent repository latest release observed as skills-v0.64.0 (2026-12-14); repository activity observed 2026-12-18. Engine versions and verification status differ by family; re-check the relevant README before use."
     },
     "evidence": [
-      "https://github.com/scenario-labs/skills",
-      "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/godot/README.md",
-      "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/unity/README.md",
-      "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/unreal/README.md",
-      "https://github.com/scenario-labs/skills/blob/main/skills/game-engines/roblox/README.md",
-      "https://github.com/scenario-labs/skills/blob/main/LICENSE",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/README.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/README.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unreal/README.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/README.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/scenario-godot-expert/SKILL.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/scenario-unity-expert/SKILL.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unreal/scenario-unreal-expert/SKILL.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/scenario-roblox-expert/SKILL.md",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/scenario-godot-expert/scripts/gd_run.py",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/scenario-unity-expert/scripts/ut_run.py",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unreal/scenario-unreal-expert/scripts/ue_run.py",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/scenario-roblox-expert/scripts/rbx_run.py",
+      "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/LICENSE",
       "https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0"
     ],
     "capabilities": [
       "game-development",
       "game-asset-pipeline"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "Scenario Game Engine Expert Skills is a four-family collection of 52 Agent Skills: Godot (14), Unity (14), Unreal Engine (10), and Roblox Studio (14).",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unreal/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/README.md",
+          "https://github.com/scenario-labs/skills/commit/ba5474f9524b504f77834029e88bc6eac863325d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Game Engine Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative review only, no engine runtime testing.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned repository tree contains 14 Godot, 14 Unity, 10 Unreal, and 14 Roblox skill directories. The four family READMEs independently list those skill families.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The collection provides engine-specific specialist skills and shared Python runner/toolkit modules for gameplay, architecture, rendering, animation, UI, multiplayer, performance, pipeline automation, and export.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unreal/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/scenario-godot-expert/scripts/gd_run.py",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/scenario-unity-expert/scripts/ut_run.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Game Engine Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative review only, no engine runtime testing.",
+        "verification_method": "source-inspection",
+        "notes": "The four family READMEs document their skill domains and lead routers. Representative runner modules show local engine process management, headless jobs, test execution, and export/build workflows.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "Engine compatibility and test evidence differ: Godot 4.7.2 and Roblox Studio 0.743 report live tests; Unity 6.3 LTS 6000.3.21f1 reports 447 live tests on macOS; Unreal 5.8 is explicitly not verified in-engine.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unreal/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Game Engine Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative review only, no engine runtime testing.",
+        "verification_method": "source-inspection",
+        "notes": "Godot reports live procedures on 4.7.2.stable on macOS, with Windows runner checks but not the full live suite. Unity reports 447 live tests/checks on 6000.3.21f1 on macOS. Roblox reports live tests on local, unpublished places in Studio 0.743 on macOS; publishing/Open Cloud/Marketplace/UGC and Windows were not run. Unreal's own README says no engine installation or in-engine run was performed. These are upstream statements, not Atlas reproductions.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "Install only the selected engine family with the Skills CLI and keep its sibling skills together; pin both Skills CLI 1.7.4 and the reviewed repository commit for reproducible installs.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unreal/README.md",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/README.md",
+          "https://github.com/scenario-labs/skills/commit/ba5474f9524b504f77834029e88bc6eac863325d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Game Engine Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative review only, no engine runtime testing.",
+        "verification_method": "source-inspection",
+        "notes": "Each family README provides a named-skill npx skills add command and explains sibling installation. The root README warns that default commands fetch mutable main and recommends pinning the CLI and commit.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The skills execute local engine/editor processes and can read/write project files and build outputs; the skill format is not an OS sandbox or enforceable approval system, and Roblox publishing uploads require user approval.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/godot/scenario-godot-expert/scripts/gd_run.py",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unity/scenario-unity-expert/scripts/ut_run.py",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/unreal/scenario-unreal-expert/scripts/ue_run.py",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/scenario-roblox-expert/scripts/rbx_run.py",
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/game-engines/roblox/scenario-roblox-expert/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Game Engine Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative review only, no engine runtime testing.",
+        "verification_method": "source-inspection",
+        "notes": "Representative runners use subprocess and filesystem operations to launch engines, run scripts, and write logs/artifacts. The Roblox lead skill explicitly says files entering a shipped game upload to Roblox and need user approval. The reviewed command construction uses argv arrays, but no complete audit of all 52 skills was performed.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The pinned Scenario Labs skills repository is distributed under the MIT License.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/LICENSE",
+          "https://github.com/scenario-labs/skills/commit/ba5474f9524b504f77834029e88bc6eac863325d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Game Engine Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative review only, no engine runtime testing.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE at the reviewed commit is MIT; individual skill frontmatter also declares MIT. Third-party dependencies and generated assets remain subject to their own terms.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The reviewed engine-family snapshot is part of Scenario's skills-v0.64.0 release published 2026-12-14.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0",
+          "https://github.com/scenario-labs/skills/commit/ba5474f9524b504f77834029e88bc6eac863325d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scenario Game Engine Expert Skills source pinned to commit ba5474f9524b504f77834029e88bc6eac863325d; representative review only, no engine runtime testing.",
+        "verification_method": "source-inspection",
+        "notes": "GitHub's release record dates v0.64.0 to 2026-12-14 and the tag resolves to the pinned commit. Re-check the upstream release list before updating.",
+        "reviewed_revision": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "reviewed_revision_kind": "upstream-commit"
+      }
     ]
   },
   {
@@ -14573,7 +15044,7 @@
     "upstream": "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html",
     "license": "NOASSERTION",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "unity",
       "game-development",
@@ -14605,15 +15076,15 @@
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "Direct MCP client connections require approval in Unity Project Settings and are remembered. However, AI Gateway connections are automatically approved, and the Unity MCP configuration exposes an Auto-approve in Batch Mode setting that approves all incoming MCP connections while Unity runs in batch mode. Review connected clients and enabled tools; do not enable broad batch-mode auto-approval for untrusted environments. Unity troubleshooting docs also document editor freezes/crashes for get_components on some UI components. Atlas performed a documentation-only review; no package/source audit or execution was performed.",
+      "notes": "Documentation-only review of Unity AI Assistant package documentation track 2.9. Unity starts a local bridge and installs a relay that connects through named pipes (Windows) or Unix sockets (macOS/Linux). Direct MCP clients require first-time approval and are remembered, but AI Gateway connections are automatically approved. The configuration exposes Auto-approve in Batch Mode, which approves all incoming MCP clients while Unity runs in batch mode. Tools can read/modify scenes, assets, scripts and editor state; custom tools are also discoverable. Unity documents a get_components-on-UI-components freeze/crash issue. No package source audit or runtime test was performed; the exact installed package version and stable/preview status remain unresolved.",
       "reviewed_version": "Unity 6 (6000.0+) with AI Assistant package documentation track 2.9",
-      "reviewed_on": "2026-12-18",
-      "review_scope": "Documentation-only review of Unity's official MCP overview, setup, settings reference, and troubleshooting documentation; exact package build not resolved or installed, and no source audit or execution was performed.",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Documentation-only review of Unity's official MCP overview, setup, settings reference, and troubleshooting documentation track 2.9. Exact package build was not installed or resolved; no source audit, editor connection, or tool execution was performed.",
       "permissions": [
-        "Reads and modifies Unity scenes, assets, scripts, project data, and console output through editor tools",
-        "Exposes built-in and custom MCP tools registered by the Unity Editor",
-        "Runs a local relay process and communicates with the editor over local IPC (named pipes on Windows, Unix sockets on macOS/Linux)",
-        "Direct client connections require approval; AI Gateway and optional batch-mode auto-approval have different trust behavior"
+        "Reads and modifies Unity scenes, assets, scripts, project data, and console output through built-in or custom editor tools",
+        "Exposes tools dynamically registered by the Unity Editor to connected MCP clients",
+        "Runs a local relay process and communicates with the editor over named pipes or Unix sockets",
+        "Direct clients require approval; AI Gateway and optional batch-mode auto-approval have different trust behavior"
       ],
       "permission_classes": [
         "filesystem-read",
@@ -14624,8 +15095,8 @@
       "data_flows": [
         {
           "direction": "local",
-          "data": "MCP tool arguments/results, scene and asset data, script edits, and console output",
-          "recipient": "Local Unity MCP relay and Unity Editor bridge over stdio and local IPC",
+          "data": "MCP tool arguments, results, scene and asset data, script edits, and console output",
+          "recipient": "Unity MCP relay and Unity Editor bridge over stdio and local IPC",
           "purpose": "Expose Unity Editor capabilities to an approved AI client",
           "optional": false
         }
@@ -14645,6 +15116,121 @@
     ],
     "capabilities": [
       "game-development"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "Unity MCP is Unity's first-party MCP bridge and relay for connecting external AI clients to Unity Editor tools.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-get-started.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Unity documentation snapshot retrieved 2026-12-19 (AI Assistant docs track 2.9); SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "Unity's official package documentation describes the editor-side MCP bridge and relay installed with the AI Assistant package. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "e8c3ca67930decf6eb86c303dc63ba4a5257ce09",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Unity MCP exposes built-in and custom tools for scene management, asset operations, script editing, console access, and other registered editor workflows.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/reference/unity-mcp-reference.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Unity documentation snapshot retrieved 2026-12-19 (AI Assistant docs track 2.9); SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The overview describes built-in/custom tool registration and dynamic discovery at editor startup. Tools may read or modify project/editor state. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "e8c3ca67930decf6eb86c303dc63ba4a5257ce09",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The documented minimum is Unity 6 (6000.0) or later with com.unity.ai.assistant installed; the reviewed documentation track is package docs 2.9 and does not resolve an exact installed package build.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-get-started.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Unity documentation snapshot retrieved 2026-12-19 (AI Assistant docs track 2.9); SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The get-started page states Unity 6 (6000.0) or later. Documentation is published under the 2.9 track; the exact package version and stable/preview status must be checked in Package Manager. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "7d0da67c27b688eda5db359366556db2f888a844",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Installation requires adding com.unity.ai.assistant through Unity Package Manager, opening the project to start the bridge and install the relay, then configuring an MCP client with the relay executable and --mcp flag.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-get-started.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Unity documentation snapshot retrieved 2026-12-19 (AI Assistant docs track 2.9); SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The setup guide lists package and client prerequisites, platform-specific relay paths, automatic relay installation, and MCP configuration. Direct clients must be approved in Project Settings before invoking tools. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "7d0da67c27b688eda5db359366556db2f888a844",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Direct Unity MCP clients require approval and are remembered, AI Gateway connections are automatically approved, and Auto-approve in Batch Mode can approve all incoming clients; Unity also documents a get_components UI freeze/crash issue.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-get-started.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/reference/unity-mcp-reference.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/troubleshoot/unity-mcp-troubleshooting.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Unity documentation snapshot retrieved 2026-12-19 (AI Assistant docs track 2.9); SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The official reference documents auto-approval in batch mode, while overview/setup distinguish direct approvals from AI Gateway. Troubleshooting documents editor instability when get_components is called on some UI components. This is a documented trust/availability concern, not a source-code vulnerability finding. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "dfa968217983dd9e9ca5a4674a4cb2ef9ef9e794",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The reviewed Unity AI Assistant MCP documentation does not identify a standalone SPDX license for the package.",
+        "evidence_class": "license",
+        "assessment": "unknown",
+        "sources": [
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-get-started.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Unity documentation snapshot retrieved 2026-12-19 (AI Assistant docs track 2.9); SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The reviewed integration/setup pages do not provide a package SPDX license or standalone license grant. Resolve the exact package manifest and applicable Unity terms before redistribution; do not infer a license from the Unity brand. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "e8c3ca67930decf6eb86c303dc63ba4a5257ce09",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Unity publishes MCP documentation under the AI Assistant package documentation track 2.9, but the exact package build and stable/preview status must be resolved from the installed project.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html",
+          "https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/reference/unity-mcp-reference.html"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Unity documentation snapshot retrieved 2026-12-19 (AI Assistant docs track 2.9); SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The versioned documentation path is track 2.9. The docs do not establish the exact installed package version, release cadence, or whether the local project uses the same package build. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "103d9d87eb5eb7aeef296ca2893753ca40fbac65",
+        "reviewed_revision_kind": "content-sha1"
+      }
     ]
   },
   {
@@ -14661,7 +15247,7 @@
     "upstream": "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
     "license": "Unreal Engine EULA (bundled engine plugin; no standalone SPDX license identified)",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "unreal-engine",
       "game-development",
@@ -14702,39 +15288,48 @@
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "Documentation-only triage of Epic's Unreal Engine 5.9 documentation; no source audit or runtime execution was performed. Unreal MCP is explicitly experimental. The embedded server has no authentication and is intended for local use; by default it listens on loopback, but any local process and browser page served from an allowed loopback origin can call its tools. Adding allowed origins widens exposure. Toolsets can read or modify editor/project state; the PythonScriptingTools toolset includes an EXECUTE-mode Python runner. The optional Unreal Assistant panel launches a local external agent process through ACP. That agent's own provider may transmit chat/project context according to its separate policy.",
+      "notes": "Documentation-only review of Epic's Unreal Engine 5.9 documentation. Unreal MCP is explicitly Experimental. The embedded server runs inside Unreal Editor, has no authentication, and is intended for local use; default loopback plus an Origin allow-list is not an authentication boundary. Any local process or browser page served from an allowed loopback origin can call enabled tools. Toolsets include READ, WRITE, and EXECUTE modes; PythonScriptingTools exposes an execute_python runner inside the editor process. The optional Unreal Assistant panel launches a local ACP agent and separately stores per-user/per-project/per-command approval. No plugin source audit or live engine execution was performed.",
+      "reviewed_version": "Unreal Engine 5.9 documentation (Experimental)",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Documentation-only review of Epic's Unreal MCP, Unreal Assistant external-agent panel, and Python-with-AI-agents documentation. No plugin/package source audit, Unreal Engine installation, MCP client connection, or execution was performed.",
       "permissions": [
         "Reads editor state, levels, assets, Blueprints, and other data exposed by enabled toolsets",
         "Enabled WRITE toolsets can modify editor state and project content",
-        "The PythonScriptingTools EXECUTE toolset can run Python scripts inside the editor process",
-        "The optional Unreal Assistant external-agent panel launches a local ACP agent process",
+        "PythonScriptingTools EXECUTE mode can run Python scripts inside the editor process",
+        "The optional Unreal Assistant panel launches a local ACP agent process",
         "Custom toolsets can expose additional operations; actual permissions depend on enabled toolsets"
       ],
       "permission_classes": [
         "filesystem-read",
         "filesystem-write",
         "process-execution",
+        "desktop-control",
+        "network-egress",
         "unknown"
       ],
       "data_flows": [
         {
           "direction": "local",
           "data": "MCP requests, tool arguments, editor state, project data exposed by enabled toolsets, and tool results",
-          "recipient": "Unreal Editor's embedded MCP server over local HTTP (default http://127.0.0.1:8000/mcp; configurable)",
+          "recipient": "Unreal Editor embedded MCP server over local HTTP (default loopback endpoint)",
           "purpose": "Expose registered Unreal Editor toolsets to connected MCP clients",
           "optional": false
         },
         {
           "direction": "local",
           "data": "Chat messages and agent interaction context",
-          "recipient": "The external ACP agent process launched by Unreal Assistant",
+          "recipient": "External ACP agent process launched by Unreal Assistant",
           "purpose": "Run the user's selected external AI agent inside the editor and connect it to Unreal MCP",
           "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Prompts and project context handled by the external ACP agent",
+          "recipient": "The external agent's configured model/provider",
+          "purpose": "Model inference under the agent/provider's separate data policy; not an intrinsic Unreal MCP transfer",
+          "optional": true
         }
-      ],
-      "reviewed_version": "Unreal Engine 5.9 documentation (Experimental)",
-      "reviewed_on": "2026-12-18",
-      "review_scope": "Documentation-only review of Epic's Unreal MCP, Unreal Assistant external-agent, and Python-with-AI-agents documentation; no source audit, package audit, or execution."
+      ]
     },
     "maintenance": {
       "latest_release": null,
@@ -14754,6 +15349,118 @@
     ],
     "capabilities": [
       "game-development"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "Unreal MCP is Epic Games' first-party MCP server embedded in Unreal Editor and documented as an Experimental feature for Unreal Engine 5.9.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Epic documentation snapshot retrieved 2026-12-19; SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "Epic's official page describes the embedded server and explicitly labels the feature Experimental. The documentation reviewed is the UE 5.9 track. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "5d35ea4f66f0009681dfeaf60aef20738589e825",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Unreal MCP exposes registered editor toolsets for actors, Blueprints, materials, PCG, Niagara, Sequencer, profiling, automation, and custom tools; PythonScriptingTools can expose execute_python.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+          "https://dev.epicgames.com/documentation/unreal-engine/using-python-with-ai-agents-in-unreal-engine"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Epic documentation snapshot retrieved 2026-12-19; SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The MCP guide describes the toolset registry and built-in editor operations. Epic's Python guide documents execute_python under PythonScriptingTools with EXECUTE access mode. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "5d35ea4f66f0009681dfeaf60aef20738589e825",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The reviewed compatibility target is Unreal Engine 5.9; the server accepts MCP-compatible clients, while the optional Unreal Assistant panel documents Claude Code, Codex, Cursor, OpenCode, and custom ACP agents.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+          "https://dev.epicgames.com/documentation/unreal-engine/run-external-ai-agents-in-the-unreal-assistant-panel-in-unreal-engine"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Epic documentation snapshot retrieved 2026-12-19; SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "Epic names example MCP clients and separately lists ACP agents supported by the Unreal Assistant panel. Do not conflate the panel's ACP adapter with direct MCP client support. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "0421a2d2449cb6554952120ff9f5268de14f8941",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Installation requires enabling the Unreal MCP plugin and required toolsets, starting the editor's local MCP server, and configuring a compatible MCP client; the optional Assistant panel also requires an installed ACP adapter and project approval.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+          "https://dev.epicgames.com/documentation/unreal-engine/run-external-ai-agents-in-the-unreal-assistant-panel-in-unreal-engine"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Epic documentation snapshot retrieved 2026-12-19; SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The setup guide documents enabling the plugin/toolsets and configuring the client. The panel guide documents npm adapters/CLIs, account sign-in, and per-project/per-command approval. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "5d35ea4f66f0009681dfeaf60aef20738589e825",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The embedded Unreal MCP server has no authentication and is intended for local use; local processes and browser pages from allowed loopback origins can call tools, including WRITE and EXECUTE operations.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+          "https://dev.epicgames.com/documentation/unreal-engine/using-python-with-ai-agents-in-unreal-engine"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Epic documentation snapshot retrieved 2026-12-19; SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "Epic states the server has no authentication and checks Origin against a loopback allow-list; any local process or page served from an allowed origin can call tools. Toolsets declare READ/WRITE/EXECUTE access, and execute_python runs inside the editor. This is a documented exposure boundary, not a reported exploit. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "5d35ea4f66f0009681dfeaf60aef20738589e825",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The reviewed Unreal MCP documentation does not identify a standalone SPDX license for the bundled engine plugin; use is governed by the applicable Unreal Engine terms.",
+        "evidence_class": "license",
+        "assessment": "unknown",
+        "sources": [
+          "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor",
+          "https://dev.epicgames.com/documentation/unreal-engine/using-python-with-ai-agents-in-unreal-engine"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Epic documentation snapshot retrieved 2026-12-19; SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The reviewed Epic documentation does not publish a standalone SPDX license for the built-in plugin. Confirm the installed engine's EULA and plugin source notices before redistribution; do not infer an independent permissive license. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "5d35ea4f66f0009681dfeaf60aef20738589e825",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Epic marks Unreal MCP Experimental in the reviewed Unreal Engine 5.9 documentation and warns that APIs and data formats may change.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Mutable official Epic documentation snapshot retrieved 2026-12-19; SHA-1 identifies retrieved page content, not an upstream revision.",
+        "verification_method": "documentation-inspection",
+        "notes": "The feature status and API/data-format instability warning are explicit. Re-check documentation matching the installed engine version before relying on it. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "5d35ea4f66f0009681dfeaf60aef20738589e825",
+        "reviewed_revision_kind": "content-sha1"
+      }
     ]
   }
 ]
