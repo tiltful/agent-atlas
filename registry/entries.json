@@ -443,9 +443,9 @@
     ],
     "summary": "Framework for building and querying temporal context graphs with incremental updates and time-aware relationships for AI agents.",
     "upstream": "https://github.com/getzep/graphiti",
-    "license": "NOASSERTION",
+    "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "graphiti",
       "graph-rag",
@@ -455,34 +455,228 @@
     "compatibility": {
       "custom-applications": {
         "level": "manual",
-        "notes": "Integrate through the framework APIs."
+        "notes": "graphiti-core is a library; the application must supply authentication, authorization, tenant isolation, ingestion controls, and operations."
       },
       "mcp-clients": {
-        "level": "unknown",
-        "notes": "A maintained MCP bridge has not been verified."
+        "level": "mcp",
+        "notes": "Official reference MCP server supports HTTP and stdio transports; docs include Claude Desktop and Cursor setup. This server is explicitly not production-hardened and has no authentication or authorization; no live client test was performed."
       }
     },
     "install": {
       "method": "upstream-documentation",
-      "instructions": "https://github.com/getzep/graphiti"
+      "instructions": "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/README.md"
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Define data retention, access controls, tenant isolation, and database security."
+      "review_status": "concerns-found",
+      "notes": "The Graphiti core library is a framework; the bundled MCP and REST servers are explicitly documented as reference implementations, not production deployments. They have no authentication, no authorization, and no prompt-injection protection; any caller can read, change, or delete data in any group_id. The example Docker Compose files use default database credentials. The default MCP config binds to 127.0.0.1:8000, but the README documents exposing all interfaces with --host 0.0.0.0; do not expose this reference server to an untrusted network. The application using graphiti-core must implement authentication, authorization, tenant isolation, and input controls. Telemetry is enabled by default but the documented payload is limited to an anonymous UUID, OS/Python/architecture/version, and provider/backend types; README says it does not collect prompts, queries, graph content, API keys, IPs, or hostnames.",
+      "permissions": [
+        "MCP server accepts add, search, update, delete, and clear-graph operations against configured graph database; group_id is a data partition key, not an authorization boundary.",
+        "Sends episode content and tool inputs to the configured LLM provider without a prompt-injection filter for entity extraction and relationship resolution.",
+        "Sends text to the configured embedder provider for vector generation.",
+        "Reads LLM, embedding, and graph database credentials from environment/configuration and connects to the configured providers/database.",
+        "Starts an HTTP or stdio MCP server; HTTP defaults to 127.0.0.1:8000 but can be bound to all interfaces.",
+        "Sends anonymous usage telemetry (provider/backend types, platform, Python version, architecture, Graphiti version) to PostHog by default; GRAPHITI_TELEMETRY_ENABLED=false disables it."
+      ],
+      "permission_classes": [
+        "network-egress",
+        "external-data-transfer",
+        "credential-access",
+        "database-access"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Episode content and MCP tool inputs submitted for memory ingestion.",
+          "recipient": "Configured LLM provider (OpenAI by default; Anthropic, Gemini, Groq, Azure or compatible endpoints when configured).",
+          "purpose": "Extract entities, facts, summaries, and temporal relationships.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Episode text and entity/fact content to be embedded.",
+          "recipient": "Configured embedding provider (OpenAI by default; Voyage, Gemini, Azure or other configured provider).",
+          "purpose": "Generate embeddings for semantic retrieval.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Episodes, entity nodes, facts, embeddings, and group IDs.",
+          "recipient": "Configured graph database (FalkorDB by default, Neo4j, Neptune, or Relate).",
+          "purpose": "Persist temporal context graph and provenance.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Anonymous UUID, operating system, Python version, architecture, Graphiti version, and provider/backend type choices.",
+          "recipient": "PostHog at us.i.posthog.com.",
+          "purpose": "Anonymous product usage statistics.",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "MCP requests for search, add, update, delete, and clear operations.",
+          "recipient": "Reference MCP server and configured graph database.",
+          "purpose": "Expose graph operations to connected agents; no caller authentication or per-group authorization is implemented.",
+          "optional": false
+        }
+      ],
+      "reviewed_version": "graphiti-core 1.0.1 / MCP server 2.0.0",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned default-branch commit cdb6ff92721d4b575ea7e5c70465b3cb0791552f: README.md, SECURITY.md, LICENSE, pyproject.toml, mcp_server/pyproject.toml, mcp_server/README.md, mcp_server/.env.example, mcp_server/src/config/schema.py, mcp_server/src/graphiti_mcp_server.py, graphiti_core/graphiti.py, and graphiti_core/telemetry/telemetry.py. No live server exposure test, database isolation test, or LLM-provider network capture."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not checked."
+      "latest_release": "v1.0.1 (graphiti-core); MCP server package 2.0.0",
+      "last_meaningful_update": "2026-12-17",
+      "archived": false,
+      "notes": "GitHub latest release v1.0.1 was published 2026-12-17. MCP server pyproject declares version 2.0.0. The latest default-branch commit on 2026-12-18 is a CLA-signing commit; repository metadata reports archived=false."
     },
     "evidence": [
       "https://github.com/getzep/graphiti",
-      "https://arxiv.org/abs/2501.13956"
+      "https://arxiv.org/abs/2501.13956",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/README.md",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/SECURITY.md",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/LICENSE",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/pyproject.toml",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/pyproject.toml",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/README.md",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/src/config/schema.py",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/src/graphiti_mcp_server.py",
+      "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/graphiti_core/telemetry/telemetry.py"
     ],
     "capabilities": [
       "agent-memory",
       "knowledge-graphs"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical project is getzep/graphiti; graphiti-core 1.0.1 and the bundled MCP server package 2.0.0 are distributed from this repository under Apache-2.0.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/pyproject.toml",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/pyproject.toml",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Core and MCP server package identity/version metadata at the pinned default-branch revision.",
+        "verification_method": "source-inspection",
+        "notes": "Root pyproject declares graphiti-core 1.0.1 and Apache-2.0; mcp_server/pyproject declares package mcp-server 2.0.0.",
+        "reviewed_revision": "cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+      },
+      {
+        "claim": "Graphiti builds temporal context graphs from episodes, entities, and relationships, preserves provenance and validity windows, and supports incremental updates and historical queries.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/README.md",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/graphiti_core/graphiti.py",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/src/graphiti_mcp_server.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Framework documentation and implementation; no performance or retrieval-quality benchmark run.",
+        "verification_method": "documentation-inspection",
+        "notes": "README describes temporal graphs and provenance; core and MCP server expose episode ingestion, semantic/hybrid search, and graph maintenance operations.",
+        "reviewed_revision": "cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+      },
+      {
+        "claim": "The official MCP reference server supports HTTP and stdio transports and documents integration for Claude Desktop, Cursor, and other MCP clients.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/README.md",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/src/config/schema.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Transport and client setup documentation; no live client interoperability test.",
+        "verification_method": "documentation-inspection",
+        "notes": "ServerConfig defaults to HTTP at 127.0.0.1:8000 and accepts stdio; README documents both client classes and setup paths.",
+        "reviewed_revision": "cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+      },
+      {
+        "claim": "The core library installs with `pip install graphiti-core[falkordb]`; the MCP reference server is installed from mcp_server with `uv sync` and requires Python 3.11+ plus a graph database and LLM credentials.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/README.md",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/README.md",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/pyproject.toml",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/pyproject.toml"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Installation commands and runtime requirements from official documentation and package metadata; no install executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README documents pip/uv extras; MCP server README documents uv sync and Docker Compose; both pyprojects require Python >=3.11.",
+        "reviewed_revision": "cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+      },
+      {
+        "claim": "The bundled MCP and REST reference servers have no authentication, no authorization, no prompt-injection protection, and no isolation between group_id values; any caller can read, change, or delete data across groups.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/SECURITY.md",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/README.md",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/README.md",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/src/graphiti_mcp_server.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Explicit project security policy and MCP server documentation; no live exploit or deployment test performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "SECURITY.md states these limitations are intentional and out of scope; mcp_server README warns not to expose the server to untrusted networks and says group_id is not an access boundary.",
+        "reviewed_revision": "cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+      },
+      {
+        "claim": "Graphiti telemetry is enabled by default and sends an anonymous UUID, OS/Python/architecture/version, and provider/backend type metadata to PostHog; source and README state it does not collect prompts, queries, graph content, API keys, IPs, or hostnames.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/graphiti_core/telemetry/telemetry.py",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/graphiti_core/graphiti.py",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Telemetry implementation and published telemetry disclosure; no network capture performed.",
+        "verification_method": "source-inspection",
+        "notes": "Telemetry defaults GRAPHITI_TELEMETRY_ENABLED to true; source captures graphiti_initialized with provider/backend types. README documents the collected and excluded fields.",
+        "reviewed_revision": "cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+      },
+      {
+        "claim": "The Graphiti core package and repository declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/LICENSE",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/pyproject.toml",
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/mcp_server/pyproject.toml"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and package metadata at pinned revision.",
+        "verification_method": "source-inspection",
+        "notes": "Root LICENSE and graphiti-core pyproject declare Apache-2.0; MCP server is in the same repository and does not declare a conflicting license.",
+        "reviewed_revision": "cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+      },
+      {
+        "claim": "The latest Graphiti GitHub release at review time is v1.0.1, published 2026-12-17; the repository was not archived.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getzep/graphiti/blob/cdb6ff92721d4b575ea7e5c70465b3cb0791552f/pyproject.toml",
+          "https://github.com/getzep/graphiti/releases/tag/v1.0.1",
+          "https://github.com/getzep/graphiti/commit/cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Release and repository metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest-release API resolves to v1.0.1 published 2026-12-17; repository metadata reports archived=false. The 2026-12-18 default-branch HEAD commit is a CLA-signing commit.",
+        "reviewed_revision": "cdb6ff92721d4b575ea7e5c70465b3cb0791552f"
+      }
     ]
   },
   {
@@ -495,9 +689,9 @@
     ],
     "summary": "Persistent session-memory system that captures agent observations, compresses context, and makes relevant history searchable across sessions and supported clients.",
     "upstream": "https://github.com/thedotmack/claude-mem",
-    "license": "NOASSERTION",
+    "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "memory",
       "claude-code",
@@ -509,41 +703,246 @@
     "compatibility": {
       "claude-code": {
         "level": "native",
-        "notes": "Official plugin installation documented."
+        "notes": "Official Claude Code plugin marketplace and hook integration are documented; hooks capture tool activity and session events."
       },
       "codex": {
         "level": "adapter",
-        "notes": "Listed by upstream docs; feature parity requires validation."
+        "notes": "Upstream lists Codex support, but the README distinguishes agents that record sessions from clients that only search memory. Live compatibility and exact feature parity were not tested."
       },
       "cursor": {
         "level": "adapter",
-        "notes": "Listed by upstream docs; feature parity requires validation."
+        "notes": "Upstream lists Cursor support; actual capture/search coverage depends on the selected adapter and was not live-tested."
       },
       "opencode": {
         "level": "adapter",
-        "notes": "Listed by upstream docs; feature parity requires validation."
+        "notes": "Upstream documents OpenCode 1.3.4+ and a dedicated installer; live behavior was not tested."
       }
     },
     "install": {
       "method": "npx-or-plugin-marketplace",
-      "instructions": "https://docs.claude-mem.ai/introduction"
+      "instructions": "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/README.md"
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Persists session observations; inspect storage, retention, redaction, and deletion controls."
+      "review_status": "concerns-found",
+      "notes": "The default worker and SQLite database are local, but this is not a local-only system. Hooks automatically capture prompts/tool inputs/results for memory processing. The default observer path sends prompts and transcript context to Anthropic's API; alternate configured providers receive the same context. Anonymous PostHog telemetry is enabled by default (opt-out). Optional Cloud Sync uploads observations, session summaries, user prompts, agent work state, and screenshots when image keeping is enabled. The worker binds to 127.0.0.1 by default. <private> tags are stripped from automatic capture before storage, but explicit saves on the local worker preserve the text as sent, including those tags. Review provider configuration and retention before using sensitive material.",
+      "permissions": [
+        "Installs and registers executable agent lifecycle hooks and starts/manages a local worker process; hook commands run local Node/Bun scripts.",
+        "Reads agent prompts, tool inputs, tool outputs, and selected file context for automatic observation capture; writes sessions, observations, summaries, indexes, logs, settings, and PID files under ~/.claude-mem/.",
+        "Reads the Claude Code OAuth token from the platform-native credential store at spawn time and injects it into worker subprocesses; the security policy states claude-mem does not transmit this token.",
+        "Sends prompt/transcript context to the configured observer LLM provider (Anthropic by default) for summarization and observation extraction.",
+        "Sends whitelisted usage analytics and redacted error/stack information to PostHog by default; telemetry can be disabled with the CLI command or DO_NOT_TRACK=1.",
+        "Optional Cloud Sync uploads observations, session summaries, user prompts, work state/to-do lists, and converted screenshots when image retention is enabled."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "Agent prompts, tool inputs/results, selected file context, session summaries, and observations.",
+          "recipient": "Local worker and SQLite database under ~/.claude-mem/.",
+          "purpose": "Capture and index persistent memory for later sessions.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Prompts and transcript/tool context used for observations and summaries.",
+          "recipient": "Anthropic API through Claude Agent SDK by default, or the explicitly configured alternate provider.",
+          "purpose": "Generate compressed observations and session summaries.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Whitelisted usage analytics and redacted error messages/stack traces, keyed by a random install UUID.",
+          "recipient": "PostHog.",
+          "purpose": "Product analytics and error reporting.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Observations, session summaries, user prompts, agent work state/to-do lists, and converted screenshots when image keeping is enabled.",
+          "recipient": "cmem.ai Cloud Sync hub under the user's account.",
+          "purpose": "Synchronize memory across devices.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Converted screenshots when image inference is separately enabled.",
+          "recipient": "The configured observer model provider.",
+          "purpose": "Generate image-aware observations.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "17.14.1",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned v17.14.1 release commit d21a600128bc6402139f6625fa2a320d1064a6ec: README.md, package.json, .github/SECURITY.md, plugin/hooks/hooks.json, docs/public/telemetry.mdx, docs/public/cloud-sync.mdx, and documented default worker/provider behavior. No live install, host runtime test, cloud-sync test, or independent dependency audit."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not checked."
+      "latest_release": "v17.14.1",
+      "last_meaningful_update": "2026-12-18",
+      "archived": false,
+      "notes": "GitHub latest release v17.14.1 was published 2026-12-18; reviewed source commit is the same release revision. Repository metadata reports archived=false."
     },
     "evidence": [
       "https://github.com/thedotmack/claude-mem",
-      "https://docs.claude-mem.ai/introduction"
+      "https://docs.claude-mem.ai/introduction",
+      "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/README.md",
+      "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/package.json",
+      "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/.github/SECURITY.md",
+      "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/plugin/hooks/hooks.json",
+      "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/docs/public/telemetry.mdx",
+      "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/docs/public/cloud-sync.mdx"
     ],
     "capabilities": [
       "agent-memory"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical package is the Apache-2.0-licensed `claude-mem` project by Alex Newman, published as version 17.14.1.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/package.json",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/README.md",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published package identity and release metadata at v17.14.1.",
+        "verification_method": "source-inspection",
+        "notes": "package.json declares package name, author, repository, version 17.14.1, and Apache-2.0 license.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      },
+      {
+        "claim": "Claude-Mem captures agent lifecycle/tool observations, summarizes them into persistent memory, stores them in local SQLite, and exposes MCP search and work-state tools.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/README.md",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/plugin/hooks/hooks.json",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of the plugin hook configuration and product documentation; no runtime behavior test.",
+        "verification_method": "documentation-inspection",
+        "notes": "README describes the local worker, observer, SQLite storage, MCP search tools and persistent memory; hooks include SessionStart, UserPromptSubmit, PostToolUse, PreToolUse, Stop, SubagentStop and SessionEnd.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      },
+      {
+        "claim": "Upstream documents support for Claude Code, Codex, Cursor, OpenCode and 11 more agents, while explicitly noting that Copilot CLI, Goose, Roo Code, Warp, Zed and Amp receive memory search only and do not record sessions.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/README.md",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/plugin/hooks/hooks.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented support matrix and root Claude Code hook configuration; no live tests across clients.",
+        "verification_method": "documentation-inspection",
+        "notes": "README distinguishes session recording from search-only support; OpenCode has a documented 1.3.4+ requirement. This is not uniform feature parity.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      },
+      {
+        "claim": "The documented installer is `npx claude-mem install --setup browser` (or `--setup defer`), requires Node.js 20.19+ or 22.12+ and Bun >=1.2.16, and installs the runtime/hooks rather than merely the npm SDK.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/README.md",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/package.json",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Installation documentation and package engine requirements; no installation executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README distinguishes the installer from `npm install -g claude-mem`, which installs the SDK/library only; package.json declares Node and Bun engine requirements.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      },
+      {
+        "claim": "The default local runtime stores memory in ~/.claude-mem and binds its worker to 127.0.0.1, but telemetry is on by default and optional Cloud Sync uploads prompts and observations.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/.github/SECURITY.md",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/docs/public/telemetry.mdx",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/docs/public/cloud-sync.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Privacy and network behavior documented by the project; no packet capture or live configuration test.",
+        "verification_method": "documentation-inspection",
+        "notes": "SECURITY.md states local storage paths, localhost binding, PostHog telemetry opt-out, and optional Cloud Sync content categories.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      },
+      {
+        "claim": "The default observer path sends prompts and transcript context to Anthropic's API; configured alternate providers receive the same context, while Claude OAuth tokens are read from the platform credential store and injected into worker subprocesses but not transmitted by claude-mem.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/.github/SECURITY.md",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Provider and credential data flows as documented in the v17.14.1 security policy.",
+        "verification_method": "documentation-inspection",
+        "notes": "SECURITY.md explicitly lists Anthropic and alternate provider data flows and states the Claude OAuth token is not transmitted by claude-mem.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      },
+      {
+        "claim": "Automatic capture strips <private> tags before storage, but explicit saves on the local worker preserve the text as sent, so the tags are not a guarantee for explicit memory saves.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/.github/SECURITY.md",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/docs/public/cloud-sync.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Privacy-tag behavior documented by the project; no runtime test of every save path.",
+        "verification_method": "documentation-inspection",
+        "notes": "The security policy explicitly distinguishes automatic capture from explicit saves on the local worker; Cloud Sync separately documents prompt upload behavior.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      },
+      {
+        "claim": "The Claude-Mem package and its plugin metadata declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/LICENSE",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/package.json",
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and package/plugin metadata at the pinned release revision.",
+        "verification_method": "source-inspection",
+        "notes": "LICENSE and package.json declare Apache-2.0.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      },
+      {
+        "claim": "Claude-Mem v17.14.1 was the latest GitHub release at review time, published 2026-12-18; the repository was not archived.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/thedotmack/claude-mem/blob/d21a600128bc6402139f6625fa2a320d1064a6ec/CHANGELOG.md",
+          "https://github.com/thedotmack/claude-mem/releases/tag/v17.14.1",
+          "https://github.com/thedotmack/claude-mem/commit/d21a600128bc6402139f6625fa2a320d1064a6ec"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Release and repository metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest-release API resolves to v17.14.1 published 2026-12-18; repository metadata reports archived=false.",
+        "reviewed_revision": "d21a600128bc6402139f6625fa2a320d1064a6ec"
+      }
     ]
   },
   {
