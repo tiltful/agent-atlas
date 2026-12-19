@@ -1774,11 +1774,11 @@
       "agent-platforms",
       "coding-agents"
     ],
-    "summary": "Anthropic coding agent with native skills, CLAUDE.md, subagents, MCP, hooks, and plugin packaging.",
+    "summary": "Anthropic's coding agent across CLI, VS Code, JetBrains, desktop, and web surfaces, with CLAUDE.md, skills, subagents, MCP, hooks, and plugins. Its Bash sandbox is not a universal security boundary: plugins, hooks, and local MCP servers can run with the user's privileges outside the sandbox.",
     "upstream": "https://code.claude.com/docs/en/overview",
     "license": "Proprietary",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "claude-code",
       "skills",
@@ -1787,10 +1787,88 @@
       "hooks",
       "plugins"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "claude-code-cli": {
+        "level": "native",
+        "notes": "Primary terminal agent with project CLAUDE.md, .claude/settings.json, skills, subagents, hooks, MCP, and plugins.",
+        "evidence": [
+          "https://code.claude.com/docs/en/overview",
+          "https://code.claude.com/docs/en/setup"
+        ]
+      },
+      "claude-code-vscode": {
+        "level": "native",
+        "notes": "Official VS Code extension uses the Claude Code agent and project configuration.",
+        "evidence": [
+          "https://code.claude.com/docs/en/vs-code"
+        ]
+      },
+      "claude-code-jetbrains": {
+        "level": "native",
+        "notes": "Official JetBrains integration is documented as a supported host surface.",
+        "evidence": [
+          "https://code.claude.com/docs/en/jetbrains"
+        ]
+      },
+      "claude-code-desktop": {
+        "level": "native",
+        "notes": "Official desktop app exposes Claude Code sessions and plugin/MCP integrations.",
+        "evidence": [
+          "https://code.claude.com/docs/en/desktop"
+        ]
+      },
+      "claude-code-web": {
+        "level": "native",
+        "notes": "Cloud/browser sessions have distinct settings and do not read local ~/.claude/settings.json.",
+        "evidence": [
+          "https://code.claude.com/docs/en/claude-code-on-the-web"
+        ]
+      }
+    },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review hooks, plugins, MCP servers, permissions, and scripts."
+      "review_status": "concerns-found",
+      "notes": "High-trust platform. The Bash sandbox is explicitly not a security boundary; built-in Read/Edit/Write tools are not constrained by that sandbox, and command hooks plus local MCP servers run outside it with the user's access. Plugins can execute arbitrary code with user privileges: hooks, monitors, mods, MCP/LSP servers, and plugin bin executables. Installing a plugin enables it by default unless the manifest says otherwise; auto-update can replace reviewed files in the background. Permission rules govern tool calls, not code a plugin runs by itself. `bypassPermissions` and `--dangerously-skip-permissions` remove interactive safeguards. Use a container/VM for untrusted repositories, review plugin source and marketplace origin, pin versions/commits where possible, and treat skills/CLAUDE.md as instructions rather than access controls.",
+      "permissions": [
+        "Reads and edits project files through built-in tools and shell commands, subject to permission rules; built-in Read/Edit/Write tools are outside the Bash sandbox.",
+        "Runs command hooks, monitors, plugin mods, local MCP/LSP servers, and plugin executables with the user's privileges outside the Bash sandbox.",
+        "Can connect to remote MCP servers over HTTP/SSE/WebSocket or start local stdio processes; servers receive tool arguments and may access local files, credentials, or external services.",
+        "Plugins can add hooks, monitors, mods, MCP/LSP servers, skills, agents, commands, and executables on PATH; plugin code can perform arbitrary actions with user privileges.",
+        "Permission bypass modes can remove confirmation prompts; the Bash sandbox itself can be bypassed by malicious repository instructions that induce unsandboxed command execution."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "User prompts, selected code/context, tool results, and conversation history needed for model responses.",
+          "recipient": "Anthropic Claude model services for the selected Claude Code account/product surface.",
+          "purpose": "Generate coding plans, edits, and tool decisions.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Lifecycle events, tool arguments, session state, and selected files processed by command hooks, monitors, plugin mods, and local MCP servers.",
+          "recipient": "Local plugin/hook/MCP processes running with the user's privileges.",
+          "purpose": "Run automation, validation, integrations, and custom agent workflows.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool arguments, selected resources, and authentication headers.",
+          "recipient": "Configured remote MCP servers and their upstream APIs.",
+          "purpose": "Retrieve external context or perform actions through integrations.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "Claude Code 2.1.353",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Official Anthropic Claude Code docs for overview, setup, permissions, sandboxing, hooks, MCP, subagents, skills, and plugin security, plus npm package @anthropic-ai/claude-code 2.1.353 metadata and GitHub release metadata. Docs pages are unversioned and mutable; Claude Code implementation source is not publicly available. No live plugin, hook, sandbox, MCP, or permission-bypass test."
     },
     "evidence": [
       "https://code.claude.com/docs/en/features-overview",
@@ -1798,10 +1876,185 @@
       "https://code.claude.com/docs/en/sub-agents",
       "https://code.claude.com/docs/en/mcp",
       "https://code.claude.com/docs/en/hooks-guide",
-      "https://code.claude.com/docs/en/plugins/overview"
+      "https://code.claude.com/docs/en/plugins/overview",
+      "https://code.claude.com/docs/en/overview",
+      "https://code.claude.com/docs/en/setup",
+      "https://code.claude.com/docs/en/permissions",
+      "https://code.claude.com/docs/en/sandboxing",
+      "https://code.claude.com/docs/en/hooks",
+      "https://code.claude.com/docs/en/plugins/security",
+      "https://code.claude.com/docs/en/plugins/install",
+      "https://registry.npmjs.org/@anthropic-ai%2fclaude-code/latest",
+      "https://github.com/anthropics/claude-code/releases/tag/v2.1.353"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "install": {
+      "method": "official-native-installer",
+      "instructions": "https://code.claude.com/docs/en/setup",
+      "prerequisites": [
+        "Anthropic account and supported plan/authentication",
+        "Node.js >=18 when using the npm installation route",
+        "Supported macOS, Linux, or Windows/WSL environment; verify the current OS-specific installer path"
+      ]
+    },
+    "maintenance": {
+      "latest_release": "v2.1.353",
+      "last_meaningful_update": "2026-12-18",
+      "archived": null,
+      "notes": "GitHub latest release v2.1.353 was published 2026-12-18. npm latest @anthropic-ai/claude-code is 2.1.353, requires Node >=18, and publishes integrity/signature metadata. Implementation source is not public; archived status is not applicable."
+    },
+    "claim_reviews": [
+      {
+        "claim": "Claude Code is Anthropic's proprietary agentic coding product, published as @anthropic-ai/claude-code version 2.1.353.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://code.claude.com/docs/en/overview",
+          "https://code.claude.com/docs/en/setup",
+          "https://registry.npmjs.org/@anthropic-ai%2fclaude-code/latest",
+          "https://github.com/anthropics/claude-code/releases/tag/v2.1.353"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official product identity and published CLI package metadata.",
+        "verification_method": "documentation-and-package-inspection",
+        "notes": "Official docs describe Claude Code as Anthropic's agentic coding tool; npm package metadata reports version 2.1.353 and a proprietary license reference.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "Claude Code supports CLAUDE.md instructions, SKILL.md skills, custom subagents, MCP servers, lifecycle hooks, and plugins that can bundle executable components and integrations.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://code.claude.com/docs/en/overview",
+          "https://code.claude.com/docs/en/skills",
+          "https://code.claude.com/docs/en/sub-agents",
+          "https://code.claude.com/docs/en/mcp",
+          "https://code.claude.com/docs/en/hooks",
+          "https://code.claude.com/docs/en/plugins/overview"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official feature documentation; no live configuration test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs define project/user instructions, skills, subagent frontmatter, MCP transports, hooks, and plugin component types.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "Claude Code is documented for terminal CLI, VS Code, JetBrains, desktop, and browser/cloud sessions; cloud sessions do not read local ~/.claude/settings.json.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://code.claude.com/docs/en/overview",
+          "https://code.claude.com/docs/en/vs-code",
+          "https://code.claude.com/docs/en/jetbrains",
+          "https://code.claude.com/docs/en/desktop",
+          "https://code.claude.com/docs/en/claude-code-on-the-web"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official surface documentation; no live cross-surface compatibility test.",
+        "verification_method": "documentation-inspection",
+        "notes": "The overview lists terminal, IDE, desktop, and browser availability; cloud docs describe separate settings behavior.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "The official installation guide supports a native installer and an npm installation route; the published npm package requires Node.js >=18.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://code.claude.com/docs/en/setup",
+          "https://registry.npmjs.org/@anthropic-ai%2fclaude-code/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official install guide and package metadata; no installation executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "Setup docs list OS-specific installation paths; npm latest metadata declares Node >=18.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "Claude Code's Bash sandbox is explicitly not a security boundary; built-in Read/Edit/Write tools, command hooks, and local MCP servers run outside the Bash sandbox, with local servers/hooks inheriting user access.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://code.claude.com/docs/en/sandboxing",
+          "https://code.claude.com/docs/en/permissions",
+          "https://code.claude.com/docs/en/mcp",
+          "https://code.claude.com/docs/en/hooks"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official sandbox and tool execution boundary documentation; no live sandbox test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Sandbox docs say Read/Edit/Write are not constrained by Bash sandbox and command hooks/local MCP servers run outside it with the user's access; sandbox can be bypassed by malicious repository instructions.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "A Claude Code plugin can execute arbitrary code with user privileges through hooks, monitors, mods, MCP/LSP servers, and bin executables; installing enables it by default unless defaultEnabled is false, and auto-update can change reviewed files.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://code.claude.com/docs/en/plugins/security",
+          "https://code.claude.com/docs/en/plugins/install",
+          "https://code.claude.com/docs/en/hooks",
+          "https://code.claude.com/docs/en/mcp"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official plugin security and installation documentation; no plugin execution test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Plugin security docs explicitly state arbitrary code execution, full user privileges for hooks/monitors/server processes/mods, default enablement, and background updates.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "The bypassPermissions permission mode and --dangerously-skip-permissions flag remove interactive approval safeguards; permission rules do not constrain plugin code that runs by itself.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://code.claude.com/docs/en/permissions",
+          "https://code.claude.com/docs/en/sandboxing",
+          "https://code.claude.com/docs/en/plugins/security"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official permission and plugin security documentation; no bypass-mode runtime test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs describe bypassPermissions and the skip-permissions flag; plugin security docs state permission rules cover tool calls, not code a plugin runs itself.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "The @anthropic-ai/claude-code package is proprietary and its npm metadata points to a separate license in the package README.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://code.claude.com/docs/en/overview",
+          "https://registry.npmjs.org/@anthropic-ai%2fclaude-code/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Published package license metadata and official product identity.",
+        "verification_method": "metadata-inspection",
+        "notes": "npm metadata declares SEE LICENSE IN README.md rather than an OSI open-source license; Claude Code is a proprietary Anthropic product.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "The latest GitHub release at review time is v2.1.353, published 2026-12-18; npm latest @anthropic-ai/claude-code is also 2.1.353.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/claude-code/releases/tag/v2.1.353",
+          "https://registry.npmjs.org/@anthropic-ai%2fclaude-code/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Release and npm metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest-release API and npm latest metadata agree on 2.1.353; package requires Node >=18.",
+        "reviewed_revision": "Claude Code 2.1.353; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      }
     ]
   },
   {
@@ -1812,11 +2065,11 @@
       "agent-platforms",
       "coding-agents"
     ],
-    "summary": "OpenAI coding agent with skills, AGENTS.md project instructions, MCP, custom subagents, and plugin packaging.",
+    "summary": "OpenAI's agent platform across Codex CLI, IDE extension, desktop app, and cloud, with AGENTS.md, skills, MCP, subagents, hooks, and plugins. Local execution uses OS-enforced sandboxing and approvals; cloud and external integrations have separate policy boundaries.",
     "upstream": "https://developers.openai.com/codex/",
-    "license": "Proprietary",
+    "license": "Apache-2.0 (Codex CLI source); proprietary (Codex product, hosted services, and models)",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "codex",
       "skills",
@@ -1825,20 +2078,258 @@
       "mcp",
       "plugins"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "codex-cli": {
+        "level": "native",
+        "notes": "Official CLI supports local workspace execution, AGENTS.md, .agents/skills, MCP, subagents, hooks, and plugins.",
+        "evidence": [
+          "https://developers.openai.com/codex/cli",
+          "https://developers.openai.com/codex/build-skills",
+          "https://developers.openai.com/codex/mcp"
+        ]
+      },
+      "codex-ide": {
+        "level": "native",
+        "notes": "Official IDE extension supports the Codex agent and local MCP configuration; sandbox and approval behavior follows the local execution policy.",
+        "evidence": [
+          "https://developers.openai.com/codex/",
+          "https://developers.openai.com/codex/agent-approvals-security"
+        ]
+      },
+      "codex-desktop": {
+        "level": "native",
+        "notes": "Desktop app provides Codex sessions, plugins, apps, and MCP configuration; its approval reviewer defaults can differ from CLI.",
+        "evidence": [
+          "https://developers.openai.com/codex/",
+          "https://developers.openai.com/codex/plugins",
+          "https://developers.openai.com/codex/mcp"
+        ]
+      },
+      "codex-cloud": {
+        "level": "native",
+        "notes": "Cloud tasks run in OpenAI-managed isolated environments with setup and agent phases; network and secrets behavior differs from local execution.",
+        "evidence": [
+          "https://developers.openai.com/codex/agent-approvals-security"
+        ]
+      }
+    },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Respect sandbox and approval settings; review plugin and MCP dependencies."
+      "review_status": "concerns-found",
+      "notes": "Codex has strong local defaults: the CLI/IDE workspace-write sandbox is OS-enforced, write access is limited to the active workspace, and network access is off unless enabled. Approval behavior is surface- and configuration-dependent. This is not a universal boundary for every capability: official docs explicitly state command-network restrictions do not disable hosted web search, apps, or MCP. Local MCP servers are separately launched processes; plugins can add MCP servers, skills, and hooks. Only command and MCP-tool hook handlers are currently supported; prompt/agent handlers in config are parsed but skipped. Project .codex/config.toml is loaded only after the project is trusted. Codex Cloud has separate policies: setup can use network for dependencies, agent phase is offline by default in the legacy environment, and setup secrets are removed before the agent phase. Do not infer cloud controls from local sandbox settings or assume disabled shell networking blocks all integrations.",
+      "permissions": [
+        "Reads and writes project files within the configured sandbox; workspace-write is the normal local mode, while read-only and full-access modes change the boundary.",
+        "Runs shell commands and local MCP server processes with the permissions of the execution host, subject to the applicable sandbox and approval configuration.",
+        "Connects to remote MCP servers, apps, and hosted web search using their own authentication and permission systems; these integrations are not disabled by command-network restrictions.",
+        "Loads project-scoped Codex configuration only when the project is trusted; global configuration and managed policy can further constrain behavior.",
+        "Plugins may add skills, MCP servers, and lifecycle hooks; review plugin sources and each external service's requested scopes before enabling."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "User prompts, selected repository context, code snippets, command outputs, and tool results used for model reasoning.",
+          "recipient": "OpenAI Codex model services for the selected account/product surface.",
+          "purpose": "Generate plans, code changes, and tool decisions.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Tool arguments, repository identifiers, and requested data/actions from MCP or app tools.",
+          "recipient": "Each configured local or remote MCP server/app endpoint.",
+          "purpose": "Retrieve external context or perform approved operations; each integration has its own authentication and data policy.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Project files and command execution inputs/outputs.",
+          "recipient": "Local execution sandbox and configured workspace.",
+          "purpose": "Perform coding tasks within the active sandbox and approval policy.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Cloud task context and configured setup-time secrets.",
+          "recipient": "OpenAI-managed Codex Cloud setup and execution environments.",
+          "purpose": "Prepare dependencies and execute cloud tasks; legacy setup secrets are removed before the agent phase.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "Codex CLI 0.179.0; Codex desktop/IDE/cloud documentation current 2026-12-19",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Official Codex documentation for CLI, skills, MCP, hooks, plugins, subagents, configuration, and approvals/security, plus @openai/codex npm 0.179.0 and openai/codex source repository metadata. Docs pages are unversioned and mutable; source review covers the open-source CLI only, not the hosted product/model backend. No live sandbox, plugin, MCP, or cloud execution test."
     },
     "evidence": [
       "https://developers.openai.com/codex/",
       "https://developers.openai.com/codex/skills",
       "https://developers.openai.com/codex/mcp",
       "https://learn.chatgpt.com/docs/agent-configuration/subagents",
-      "https://developers.openai.com/plugins/build/plugins"
+      "https://developers.openai.com/plugins/build/plugins",
+      "https://developers.openai.com/codex/agent-approvals-security",
+      "https://developers.openai.com/codex/config-file/config-reference",
+      "https://developers.openai.com/codex/build-skills",
+      "https://developers.openai.com/codex/hooks",
+      "https://developers.openai.com/codex/plugins",
+      "https://developers.openai.com/codex/subagents",
+      "https://github.com/openai/codex/blob/2e1a2a4a4f481758a18e10de06948913cf57e134/LICENSE",
+      "https://registry.npmjs.org/@openai%2fcodex/latest"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "install": {
+      "method": "official-cli-and-desktop-app",
+      "instructions": "https://developers.openai.com/codex/cli",
+      "prerequisites": [
+        "OpenAI account and supported sign-in method",
+        "Node.js >=16 for npm-installed Codex CLI; supported native desktop installer for Codex app",
+        "Project trust must be granted before project-scoped .codex/config.toml is loaded"
+      ]
+    },
+    "maintenance": {
+      "latest_release": "0.179.0 (Codex CLI)",
+      "last_meaningful_update": "2026-12-19",
+      "archived": false,
+      "notes": "GitHub latest release rust-v0.179.0 was published 2026-12-17; npm latest @openai/codex is 0.179.0 with Apache-2.0, integrity, registry signatures, and SLSA provenance. The default branch advanced on 2026-12-19. Codex desktop/cloud are continuously updated product surfaces."
+    },
+    "claim_reviews": [
+      {
+        "claim": "OpenAI Codex is a multi-surface agent product; its CLI package @openai/codex 0.179.0 is Apache-2.0, while the hosted Codex product and model services are proprietary.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://developers.openai.com/codex/",
+          "https://github.com/openai/codex/blob/2e1a2a4a4f481758a18e10de06948913cf57e134/LICENSE",
+          "https://registry.npmjs.org/@openai%2fcodex/latest",
+          "https://github.com/openai/codex/releases/tag/rust-v0.179.0"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Codex product identity and exact CLI package/release metadata.",
+        "verification_method": "documentation-and-package-inspection",
+        "notes": "The npm package and openai/codex repository declare Apache-2.0; this does not change the license of the hosted product or models.",
+        "reviewed_revision": "Codex CLI 0.179.0; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "Codex supports AGENTS.md project instructions, SKILL.md skills in .agents/skills, MCP servers, custom subagents, lifecycle hooks, and plugins that can bundle skills and MCP servers.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://developers.openai.com/codex/build-skills",
+          "https://developers.openai.com/codex/mcp",
+          "https://developers.openai.com/codex/subagents",
+          "https://developers.openai.com/codex/hooks",
+          "https://developers.openai.com/codex/plugins",
+          "https://developers.openai.com/codex/config-file/config-reference"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official feature documentation; no end-to-end project configuration test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Current docs describe repository/user/admin skill locations, local/remote MCP, subagents enabled by default, plugin packaging, and command/MCP tool hooks. Prompt/agent hook handlers are parsed but currently skipped.",
+        "reviewed_revision": "Codex CLI 0.179.0; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "Codex is documented across CLI, IDE extension, desktop app, and cloud environments; local and cloud execution have different configuration and policy scopes.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://developers.openai.com/codex/",
+          "https://developers.openai.com/codex/cli",
+          "https://developers.openai.com/codex/agent-approvals-security",
+          "https://developers.openai.com/codex/config-file/config-reference"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official surface and execution-environment documentation; no live cross-surface compatibility test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs distinguish local CLI/IDE execution, desktop, legacy/current Codex Cloud, and Work Cloud local-computer orchestration.",
+        "reviewed_revision": "Codex CLI 0.179.0; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "The official CLI install is `npm install -g @openai/codex`; the npm package requires Node.js >=16, while Codex desktop has a separate native installer.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://developers.openai.com/codex/cli",
+          "https://registry.npmjs.org/@openai%2fcodex/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official CLI installation guide and published npm package metadata; no install executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "CLI docs document npm and native installation options; npm latest metadata declares Node >=16 and version 0.179.0.",
+        "reviewed_revision": "Codex CLI 0.179.0; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "Local Codex CLI/IDE defaults use an OS-enforced workspace-write sandbox, limit writes to the active workspace, disable network access unless enabled, and use approval controls for actions outside the sandbox.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://developers.openai.com/codex/agent-approvals-security",
+          "https://developers.openai.com/codex/config-file/config-reference"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official local sandbox and approval documentation; no OS sandbox test performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs state network is off by default, workspace writes are limited, and approval policies govern escalation. Defaults can differ by surface and managed policy.",
+        "reviewed_revision": "Codex CLI 0.179.0; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "Command-network restrictions do not disable hosted web search, apps, or MCP; local/cloud orchestration and hook support have separate policies, so the shell sandbox is not a universal integration boundary.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://developers.openai.com/codex/agent-approvals-security",
+          "https://developers.openai.com/codex/config-file/config-reference",
+          "https://developers.openai.com/codex/mcp",
+          "https://developers.openai.com/codex/hooks"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Official network, MCP, and hook documentation; no live integration policy test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs explicitly say command-network controls do not disable hosted search, apps, or MCP; Cloud orchestration supports only selected admin-defined MCP hooks and not local command/plugin hooks.",
+        "reviewed_revision": "Codex CLI 0.179.0; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "The Codex CLI source repository and published @openai/codex package declare Apache License 2.0; this does not license the hosted Codex product or model services.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/openai/codex/blob/2e1a2a4a4f481758a18e10de06948913cf57e134/LICENSE",
+          "https://registry.npmjs.org/@openai%2fcodex/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Open-source CLI repository and published npm package only.",
+        "verification_method": "source-inspection",
+        "notes": "The repository API and npm package metadata report Apache-2.0. Product/service licensing remains separate.",
+        "reviewed_revision": "Codex CLI 0.179.0; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      },
+      {
+        "claim": "The latest GitHub release at review time is rust-v0.179.0, published 2026-12-17; npm latest @openai/codex is 0.179.0 and includes SLSA provenance metadata.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/openai/codex/releases/tag/rust-v0.179.0",
+          "https://registry.npmjs.org/@openai%2fcodex/latest",
+          "https://github.com/openai/codex/commit/2e1a2a4a4f481758a18e10de06948913cf57e134"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted official-documentation review",
+        "scope": "Release, npm, and repository metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest release and npm latest metadata agree on 0.179.0; repository metadata reports archived=false.",
+        "reviewed_revision": "Codex CLI 0.179.0; official documentation snapshot 2026-12-19 (docs pages are unversioned)"
+      }
     ]
   },
   {
