@@ -3254,7 +3254,7 @@
       "latest_release": "skill/plugin 2.15.0 (2026-08-13); CLI package 2.5.0",
       "last_meaningful_update": "2026-12-19",
       "archived": false,
-      "notes": "GitHub reports latest skill/plugin release v2.15.0 published 2026-08-13; the pinned main commit is dated 2026-12-19. The npm CLI package metadata separately reports version 2.5.0. Exact-HEAD smoke, asset-sync, pytest and Linux/Windows tarball checks passed. Semantic release failed with npm E401 for NPM_TOKEN; the failure handler then received GitHub 422 because the semantic-release label was absent. The repository is not archived."
+      "notes": "GitHub reports latest skill/plugin release v2.15.0 published 2026-08-13; the pinned main commit is dated 2026-12-19. The npm CLI package metadata separately reports version 2.5.0. The CLI's release train is distinct from the skill/plugin release train."
     },
     "evidence": [
       "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/commit/8e8e3f93225267bf1e3fc11809c111a8e289f943",
@@ -6294,7 +6294,7 @@
     "upstream": "https://github.com/OpenMontageInc/OpenMontage",
     "license": "AGPL-3.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "video-editing",
       "video-generation",
@@ -6305,45 +6305,242 @@
       "creative-agents"
     ],
     "compatibility": {
-      "coding-agents": {
+      "Claude Code": {
         "level": "manual",
-        "notes": "Upstream describes integration with AI coding assistants through skills and a local toolchain; verify exact host setup and required services.",
-        "evidence": [
-          "https://github.com/OpenMontageInc/OpenMontage"
-        ]
+        "notes": "README documents using the repository with Claude Code by reading AGENT_GUIDE.md and PROJECT_CONTEXT.md; no dedicated plugin manifest was found in the reviewed root paths."
+      },
+      "Cursor": {
+        "level": "manual",
+        "notes": "README lists Cursor as a supported AI coding assistant; install is a local repository/toolchain workflow, not a tested plugin adapter."
+      },
+      "GitHub Copilot": {
+        "level": "manual",
+        "notes": "README lists Copilot as a supported coding assistant; no dedicated plugin or runtime integration was tested."
+      },
+      "Windsurf": {
+        "level": "manual",
+        "notes": "README lists Windsurf as a supported coding assistant; no dedicated plugin or runtime integration was tested."
+      },
+      "Codex": {
+        "level": "manual",
+        "notes": "README lists Codex as a supported coding assistant; agent behavior depends on following repository instructions and invoking the Python tool registry."
+      },
+      "Other agents": {
+        "level": "manual",
+        "notes": "Any coding agent with repository access and the ability to run Python/Node/FFmpeg commands may use the toolchain; no generic plugin adapter is included."
       }
     },
     "install": {
-      "method": "desktop-app-or-self-hosted-setup",
-      "instructions": "https://github.com/OpenMontageInc/OpenMontage#quick-start",
+      "method": "git-clone-and-make-setup",
+      "instructions": "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/README.md#quick-start",
       "prerequisites": [
-        "Review AGPL-3.0 obligations",
-        "Local runtime and media dependencies",
-        "Optional credentials for external media-generation providers"
+        "Python 3.10+",
+        "FFmpeg",
+        "Node.js patched release 22.23.4+, 24.22.1+ or 26.12.1+ and npm",
+        "An AI coding assistant with repository and terminal access",
+        "Optional provider API credentials in a local .env file for cloud generation; local tools can work without some keys"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Complex media pipeline with local tools, scripts, external providers, generated assets, and optional credentials. Review provider routing, filesystem access, command execution, and asset provenance.",
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of the instruction-driven architecture, provider guide, environment template, tool registry, BaseTool, CostTracker, config, setup and test network guard. The system can read/write project/media files, invoke local Python/Node/FFmpeg subprocesses and send prompts/assets to many external media providers using API keys loaded from .env (which is gitignored). The tool registry discovers/returns tool objects but has no central execute/approval wrapper; BaseTool.execute is implemented by individual tools. AGENT_GUIDE explicitly states that orchestration, creative decisions, review and checkpoint policy live in the external agent's instructions, not Python code. CostTracker.reserve enforces the single-action threshold and first-paid-tool approval when the agent calls it, but the default budget mode is `warn`, so total-budget overrun warns rather than hard-blocks; the hard cap is opt-in. These approval/budget controls are not a sandbox and can be bypassed by directly invoking a tool without the orchestration flow. The network guard in tests/conftest.py blocks sockets only inside pytest; it is not a production network sandbox, and its own documentation says subprocess calls are outside its reach. BaseTool.run_command uses argument arrays without shell=True, a positive control. .env and provider credentials are gitignored, but local files/credentials remain accessible to the process. No malicious behavior was established; no provider API call, setup, file write or render was performed. This is a scoped static review, not a formal security audit of 100+ tools/providers.",
+      "reviewed_version": "4daa0566053b",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned commit 4daa0566053be270ee6109dee0b0c940bcce7301: README/quick start, AGENT_GUIDE, PROJECT_CONTEXT, provider guide, .env.example, .gitignore, config.yaml, tool registry, BaseTool, CostTracker, Makefile, requirements and pytest network-guard fixture/spec. Inspected registry/approval architecture and cost/network boundaries; no exhaustive audit of every provider adapter/tool, third-party SDK, model service, media codec or generated pipeline was performed.",
       "permissions": [
-        "May read/write media files",
-        "May invoke local media tools and scripts",
-        "May send prompts/assets to configured external providers"
+        "Read and write local project files, source assets, media, pipeline state, checkpoints and generated outputs",
+        "Run local Python, Node/npm, FFmpeg, Remotion, and other subprocess tools through registered media tools",
+        "Read provider API keys and cloud credentials from the local .env/environment and Google service-account files when configured",
+        "Send prompts, images, video, audio, scripts and derived assets to configured third-party generation, transcription, search, stock-media and storage APIs",
+        "Receive and store generated media, provider responses, metadata and cost records in the local workspace",
+        "Make paid provider requests using configured credentials; cost/approval controls depend on the agent following the orchestration and CostTracker flow"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "credential-access",
+        "network-egress",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Creative prompts, scripts, reference images, video/audio assets and generation parameters",
+          "recipient": "Configured external media, speech, image, video, search and storage providers (for example fal.ai, OpenAI, Google, Runway, ElevenLabs and other enabled adapters)",
+          "purpose": "Generate, transform, transcribe, search for or store media assets",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Provider API keys, OAuth/service-account credentials and signed requests",
+          "recipient": "Configured provider APIs",
+          "purpose": "Authenticate paid or free provider operations",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Generated images/video/audio, transcription, stock media, provider metadata and cost estimates",
+          "recipient": "Local project workspace and pipeline",
+          "purpose": "Compose, validate and render the requested media project",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Source media, scripts, manifests, checkpoint records, decisions and rendered outputs",
+          "recipient": "Local filesystem, FFmpeg and Remotion processes",
+          "purpose": "Persist pipeline state and produce final media files",
+          "optional": true
+        }
       ]
     },
     "maintenance": {
       "latest_release": null,
       "last_meaningful_update": "2026-12-18",
       "archived": false,
-      "notes": "Updated 2026-12-18; exact release/version not pinned."
+      "notes": "The pinned main commit is dated 2026-12-18; GitHub reports the repository is not archived and last updated 2026-12-19. No GitHub release was found. The repository's provider guide includes an October 2026 refresh and a time-sensitive model map; provider schemas, entitlements and pricing must be rechecked before paid execution."
     },
     "evidence": [
-      "https://github.com/OpenMontageInc/OpenMontage",
-      "https://github.com/OpenMontageInc/OpenMontage/blob/main/docs/PROVIDERS.md",
-      "https://github.com/OpenMontageInc/OpenMontage/blob/main/LICENSE"
+      "https://github.com/OpenMontageInc/OpenMontage/commit/4daa0566053be270ee6109dee0b0c940bcce7301",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/README.md",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/LICENSE",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/AGENT_GUIDE.md",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/PROJECT_CONTEXT.md",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/docs/PROVIDERS.md",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/config.yaml",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/.env.example",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/.gitignore",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tools/tool_registry.py",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tools/base_tool.py",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tools/cost_tracker.py",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/Makefile",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/requirements.txt",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tests/conftest.py",
+      "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tests/test_network_guard.py"
     ],
     "capabilities": [
       "video-production"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is the OpenMontageInc `OpenMontage` repository, an AGPL-3.0 agentic media-production system designed to be driven by AI coding assistants.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/README.md",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of repository README and root license.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README identifies the project and the root license declares AGPL-3.0.",
+        "reviewed_revision": "4daa0566053be270ee6109dee0b0c940bcce7301"
+      },
+      {
+        "claim": "OpenMontage combines 100+ registered production tools and 60+ provider integrations for video, image, audio, motion graphics, 3D assets, web research and final rendering.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/README.md",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tools/tool_registry.py",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/docs/PROVIDERS.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected capability claims, provider guide and registry discovery/reporting; no render or provider request.",
+        "verification_method": "source-inspection",
+        "notes": "README advertises the tool/provider breadth; the tool registry dynamically discovers registered tools and provides a support envelope. This review did not validate every tool or provider count.",
+        "reviewed_revision": "4daa0566053be270ee6109dee0b0c940bcce7301"
+      },
+      {
+        "claim": "The README documents use with Claude Code, Cursor, Copilot, Windsurf and Codex through local repository instructions, Python tool registry and the local media toolchain; no host-specific plugin manifests were found in the reviewed root paths.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/README.md",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/AGENT_GUIDE.md",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/PROJECT_CONTEXT.md",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tools/tool_registry.py"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected supported-host claims and agent operating instructions; no host runtime test.",
+        "verification_method": "source-inspection",
+        "notes": "This is a manual agent workflow rather than a standardized MCP/plugin adapter. Host compatibility is documentation-only; no agent host was configured.",
+        "reviewed_revision": "4daa0566053be270ee6109dee0b0c940bcce7301"
+      },
+      {
+        "claim": "The documented installation is `git clone` followed by `make setup`, requiring Python 3.10+, FFmpeg and a patched Node.js 22/24/26 release; provider credentials are optional and configured in local .env.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/README.md",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/Makefile",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/requirements.txt",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/.env.example",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/.gitignore"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected setup commands and dependency declarations; no install or dependency execution was performed.",
+        "verification_method": "source-inspection",
+        "notes": "Makefile setup installs Python dependencies, Remotion npm dependencies, Piper TTS and warms the HyperFrames npm package; it creates .env from .env.example if absent. README documents Windows and Unix setup paths.",
+        "reviewed_revision": "4daa0566053be270ee6109dee0b0c940bcce7301"
+      },
+      {
+        "claim": "OpenMontage exposes local filesystem/process access and external provider credentials; human approval and cost governance are primarily agent-orchestrated, with a CostTracker that must be called and a test-only network guard rather than a production sandbox.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/AGENT_GUIDE.md",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tools/tool_registry.py",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tools/base_tool.py",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tools/cost_tracker.py",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/config.yaml",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tests/conftest.py",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/tests/test_network_guard.py",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/.env.example",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/.gitignore"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of approval, cost, credentials, local execution and test-network boundaries; no API call, paid request, setup or file write.",
+        "verification_method": "source-inspection",
+        "notes": "AGENT_GUIDE says the agent, not Python code, owns orchestration/creative/checkpoint decisions. ToolRegistry has no central execute/approval method; CostTracker.reserve enforces single-action and first-paid-tool approval only when invoked. Default budget mode is warn, not hard cap. pytest network guard only protects tests and explicitly does not cover subprocesses. .env is gitignored; BaseTool.run_command uses argument arrays without shell=True. No full audit of all provider tools or runtime was performed.",
+        "reviewed_revision": "4daa0566053be270ee6109dee0b0c940bcce7301"
+      },
+      {
+        "claim": "The root LICENSE declares GNU Affero General Public License v3.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/LICENSE",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected root license and README declaration; no legal opinion on dependencies or third-party assets.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned root LICENSE contains the AGPL-3.0 license text.",
+        "reviewed_revision": "4daa0566053be270ee6109dee0b0c940bcce7301"
+      },
+      {
+        "claim": "The pinned main commit is dated 2026-12-18; GitHub reports the repository is active and no published release was found.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/README.md",
+          "https://github.com/OpenMontageInc/OpenMontage/blob/4daa0566053be270ee6109dee0b0c940bcce7301/docs/PROVIDERS.md",
+          "https://github.com/OpenMontageInc/OpenMontage/commit/4daa0566053be270ee6109dee0b0c940bcce7301"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Time-bounded GitHub metadata and source review; no live provider availability, model pricing or release verification.",
+        "verification_method": "source-inspection",
+        "notes": "The repository is not archived and was updated 2026-12-19; latest GitHub release endpoint returned 404. Provider docs include an October 2026 refresh, but no single product release version was identified.",
+        "reviewed_revision": "4daa0566053be270ee6109dee0b0c940bcce7301"
+      }
     ]
   },
   {
