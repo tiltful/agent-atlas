@@ -2373,17 +2373,17 @@
   },
   {
     "id": "cursor",
-    "name": "Grok Build (formerly Cursor)",
+    "name": "Grok Build",
     "type": "agent",
     "category": [
       "agent-platforms",
       "ide-coding-agents"
     ],
-    "summary": "Grok Build is a coding-agent platform with a desktop Agents Window, terminal UI, web/cloud agents, and an Agent SDK. The stable Atlas ID remains cursor for compatibility with existing catalog and upstream identifiers.",
-    "upstream": "https://cursor.com/docs",
+    "summary": "Grok Build (the successor brand to Cursor) combines a desktop Agents Window, terminal UI (`grok`), web/cloud agents, ACP, and an Agent SDK. It supports skills, plugins, MCP, hooks, subagents, workflows and computer use. Desktop, TUI and cloud surfaces have materially different permission and sandbox behavior.",
+    "upstream": "https://docs.grok.com/build/overview",
     "license": "Proprietary",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "cursor",
       "skills",
@@ -2391,15 +2391,147 @@
       "subagents",
       "mcp",
       "hooks",
-      "grok-build",
       "grok build",
       "terminal-ui",
-      "agent-sdk"
+      "agent-sdk",
+      "grok-build",
+      "cursor-compatibility",
+      "spacexsi",
+      "xai",
+      "desktop-agent",
+      "cloud-agents",
+      "agent-client-protocol"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "grok-build-desktop": {
+        "level": "native",
+        "surfaces": [
+          "Grok Build desktop Agents Window"
+        ],
+        "versions": "3.35 (2026-12-16)",
+        "notes": "Successor to the Cursor desktop app. Supports project rules, skills, plugins, MCP, hooks, subagents, local sandboxing, cloud agents and computer use.",
+        "evidence": [
+          "https://grok.com/news/cursor-is-now-grok-build",
+          "https://docs.grok.com/build/overview",
+          "https://docs.grok.com/build/agents-window/skills",
+          "https://docs.grok.com/build/agents-window/hooks",
+          "https://docs.grok.com/build/agents-window/subagents",
+          "https://docs.grok.com/build/agents-window/agent/security/run-modes",
+          "https://docs.grok.com/build/agents-window/reference/sandbox",
+          "https://docs.grok.com/build/agents-window/cloud-agent"
+        ]
+      },
+      "grok-build-tui": {
+        "level": "native",
+        "surfaces": [
+          "terminal UI",
+          "headless CLI",
+          "ACP"
+        ],
+        "versions": "2.0.13 (2026-12-05)",
+        "notes": "Runs as `grok`; supports third-party models, skills/plugins, MCP, hooks, subagents, JavaScript workflows, remote control and ACP integration.",
+        "evidence": [
+          "https://docs.grok.com/build/overview",
+          "https://docs.grok.com/build/features/permissions",
+          "https://docs.grok.com/build/features/sandbox",
+          "https://docs.grok.com/build/features/mcp-servers",
+          "https://docs.grok.com/build/features/hooks",
+          "https://docs.grok.com/build/features/skills-plugins-marketplaces"
+        ]
+      },
+      "grok-build-cloud-agents": {
+        "level": "native",
+        "surfaces": [
+          "web/cloud agents",
+          "managed VM",
+          "self-hosted worker"
+        ],
+        "notes": "Cloud Agents run in managed VMs or self-hosted machines, support GitHub repositories, MCP, command hooks, secrets and remote desktop/computer use.",
+        "evidence": [
+          "https://docs.grok.com/build/agents-window/cloud-agent",
+          "https://docs.grok.com/build/agents-window/cloud-agent/security-network"
+        ]
+      },
+      "grok-agent-sdk": {
+        "level": "native",
+        "surfaces": [
+          "Node.js SDK",
+          "hosted or self-hosted agents"
+        ],
+        "notes": "The Agent SDK uses the Grok Build harness to define, test, evaluate and deploy agents; package name is @grok/agent-sdk (formerly @cursor/bdk).",
+        "evidence": [
+          "https://docs.grok.com/build/agents-window/agent-sdk"
+        ]
+      }
+    },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review MCP configuration, hook commands, workspace trust, and agent permissions."
+      "review_status": "concerns-found",
+      "notes": "Current official docs describe different trust boundaries across Grok Build surfaces. In the TUI, Auto permission mode is the default and automatically approves classifier-deemed safe tools; the separate sandbox is OFF by default. TUI sandbox child-network enforcement is Linux-only; model API and web-tool traffic is not blocked by child-network settings, and built-in profiles do not automatically protect credentials such as ~/.ssh. In the desktop Agents Window, Run Modes include Auto-review, Allowlist and Run Everything; Auto-review uses a backend classifier that can make mistakes and may inspect local files through read-only calls. Read Access defaults to System, allowing reads outside the workspace without approval. Some commands bypass the sandbox and require approval. Hooks fail open on non-zero exit by default unless failClosed is set; project hooks in the TUI require /hooks-trust or --trust, which also covers project MCP/LSP. Project MCP configs can be loaded from the repository and a same-named project server replaces a user server. Skills and plugins can carry scripts, hooks, MCP servers, agents and LSP servers; skill allowed-tools metadata does not grant or restrict tools. Cloud Agents run in isolated VMs with network controls, team/workspace secrets and project hooks/MCP. These are current documentation observations only: pages are mutable and no immutable docs revision or public implementation source was available, so claim_reviews remain unknown and are not promoted to confirmed.",
+      "permissions": [
+        "TUI default permission mode is Auto: a classifier automatically approves safe tool calls; dangerous tools may still prompt. Always-approve mode auto-approves calls unless deny rules or PreToolUse hooks block them.",
+        "TUI sandbox is off by default. Profiles can restrict filesystem and child network access, but child-network enforcement is Linux-only and in-process model API/web-tool traffic is not blocked by child-network settings.",
+        "Built-in TUI sandbox profiles do not automatically protect sensitive locations such as ~/.ssh; custom deny paths are required.",
+        "Desktop Agents Window Run Modes include Auto-review, Allowlist and Run Everything. Auto-review uses a backend classifier and sandbox for supported shell commands; classifier decisions can be wrong and commands requiring extra access can be rerun outside the sandbox after review/approval.",
+        "Desktop Read Access defaults to System, allowing the agent to read files outside the workspace without approval. Workspace mode is required to constrain reads to the workspace plus explicit allowlist.",
+        "Project hooks in the TUI require explicit folder trust via /hooks-trust or --trust; this trust decision also covers project MCP and LSP servers.",
+        "Hooks fail open on non-zero exit by default unless failClosed is set. Permission hooks with invalid JSON/schema block, but other failures proceed by default.",
+        "Local MCP servers run as configured stdio commands; remote servers use HTTP/SSE/Streamable HTTP and OAuth. OAuth tokens are stored under ~/.grok/mcp_credentials.json.",
+        "TUI project MCP configuration is loaded while walking from the current directory to the Git root; a project server with the same name as a user server replaces it.",
+        "Plugins can add skills, agents, hooks, MCP and LSP servers; skills are auto-discovered and can include scripts. `allowed-tools` in skill frontmatter does not grant or restrict tools.",
+        "Cloud Agents run in managed VMs with network restrictions, repository-scoped environments and workspace/team-scoped secrets. Project command hooks and configured MCP servers can run in cloud sessions.",
+        "The Auto-review classifier runs on the Grok Build backend (documented Gemini 3.5 Flash Lite with Haiku fallback) and can make read-only local file/search calls to assess a command.",
+        "Agent SDK agents can run on Grok Build-managed hosting or infrastructure controlled by the developer."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer",
+        "background-execution"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Prompts, selected project context, tool results and command-review context.",
+          "recipient": "Grok Build model services and the backend Auto-review classifier (documented Gemini 3.5 Flash Lite with Haiku fallback).",
+          "purpose": "Generate agent responses and classify shell/MCP/Fetch tool calls; the classifier may request read-only local file/search results.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Project files, shell commands, command output, hooks and plugin code.",
+          "recipient": "Local desktop/TUI agent process and sandboxed or unsandboxed child processes.",
+          "purpose": "Inspect/edit code, run developer tools and lifecycle automation.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool arguments, selected resources, OAuth tokens and configured headers.",
+          "recipient": "Configured remote MCP servers and their upstream APIs.",
+          "purpose": "Retrieve external context or perform integration actions.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "MCP tool arguments and configured environment variables.",
+          "recipient": "Local stdio MCP server processes.",
+          "purpose": "Provide filesystem, developer-tool and external-service integrations.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Selected GitHub repository contents, task context, changes, logs and configured secrets.",
+          "recipient": "Grok Build Cloud Agent managed VM or self-hosted worker.",
+          "purpose": "Execute cloud coding sessions, run hooks/MCP tools and create reviewable changes.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "Grok Build TUI 2.0.13 (2026-12-05); Desktop 3.35 (2026-12-16)",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Current official Grok Build announcement, docs and changelog snapshot checked 2026-12-19. The product announcement says Cursor became Grok Build on 2026-11-30 after SpaceX's August 2026 acquisition. Documentation pages are mutable/unversioned and no immutable docs revision or public implementation source was available. No live install, permission, sandbox, hook failure, MCP, cloud-agent or SDK test."
     },
     "evidence": [
       "https://grok.com/news/cursor-is-now-grok-build",
@@ -2411,10 +2543,204 @@
       "https://docs.grok.com/build/agents-window/hooks",
       "https://docs.grok.com/build/features/hooks",
       "https://docs.grok.com/build/agents-window/subagents",
-      "https://docs.grok.com/build/agents-window/agent-sdk"
+      "https://docs.grok.com/build/agents-window/agent-sdk",
+      "https://docs.grok.com/build/features/permissions",
+      "https://docs.grok.com/build/features/sandbox",
+      "https://docs.grok.com/build/agents-window/agent/security/run-modes",
+      "https://docs.grok.com/build/agents-window/reference/sandbox",
+      "https://docs.grok.com/build/agents-window/cloud-agent",
+      "https://docs.grok.com/build/agents-window/cloud-agent/security-network",
+      "https://grok.com/product/build/changelog",
+      "https://grok.com/legal/terms-of-service"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "install": {
+      "method": "official-desktop-and-cli-installers",
+      "instructions": "https://docs.grok.com/build/overview",
+      "prerequisites": [
+        "macOS (Apple silicon or Intel) or Linux x86_64/arm64 with glibc 2.28+; Alpine/musl is not supported",
+        "Windows: PowerShell or WSL for the terminal UI",
+        "A project folder and a supported Grok Build sign-in or configured API/model provider",
+        "Use the official desktop download for the Agents Window or the official shell/PowerShell installer for the `grok` TUI"
+      ]
+    },
+    "maintenance": {
+      "latest_release": "Grok Build TUI 2.0.13 (2026-12-05); Desktop 3.35 (2026-12-16)",
+      "last_meaningful_update": "2026-12-16",
+      "archived": false,
+      "notes": "Official announcement dated 2026-11-30 states Cursor's coding products were brought together under the Grok Build brand after SpaceX acquired Cursor in August 2026. Official changelog lists TUI 2.0.13 (Dec 5, 2026) and Desktop 3.35 (Dec 16, 2026), with active December releases. Product identity and docs are current, but evidence pages are mutable and no immutable source revision was available."
+    },
+    "claim_reviews": [
+      {
+        "claim": "Cursor's coding products were rebranded as Grok Build on 2026-11-30 following SpaceX's August 2026 acquisition of Cursor.",
+        "evidence_class": "identity",
+        "assessment": "unknown",
+        "sources": [
+          "https://grok.com/news/cursor-is-now-grok-build"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Official rebrand announcement and current product identity.",
+        "verification_method": "documentation-inspection",
+        "notes": "Current official announcement was inspected on 2026-12-19, but the page is mutable and has no immutable revision; recorded as unknown rather than confirmed.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "Grok Build currently includes a desktop Agents Window, terminal UI (`grok`), web/cloud agents, ACP support and an Agent SDK.",
+        "evidence_class": "capability",
+        "assessment": "unknown",
+        "sources": [
+          "https://grok.com/news/cursor-is-now-grok-build",
+          "https://docs.grok.com/build/overview",
+          "https://docs.grok.com/build/agents-window/cloud-agent",
+          "https://docs.grok.com/build/agents-window/agent-sdk"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current product overview, announcement and SDK/cloud documentation.",
+        "verification_method": "documentation-inspection",
+        "notes": "Current official pages describe these surfaces, but no immutable revision or live capability test is available; not promoted to confirmed.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "The Grok Build TUI, desktop app, Cloud Agents and Agent SDK are distinct supported surfaces with different configuration and security boundaries.",
+        "evidence_class": "compatibility",
+        "assessment": "unknown",
+        "sources": [
+          "https://docs.grok.com/build/overview",
+          "https://docs.grok.com/build/agents-window/agent/security/run-modes",
+          "https://docs.grok.com/build/agents-window/cloud-agent",
+          "https://docs.grok.com/build/agents-window/agent-sdk"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official documentation for TUI, desktop, cloud and SDK surfaces.",
+        "verification_method": "documentation-inspection",
+        "notes": "The docs explicitly distinguish the surfaces; pages are unversioned and no cross-surface runtime test was performed.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "The official TUI installer uses https://x.ai/cli/unified/install.sh on macOS/Linux and the PowerShell installer on Windows; supported Linux requires glibc 2.28 or later.",
+        "evidence_class": "installation",
+        "assessment": "unknown",
+        "sources": [
+          "https://docs.grok.com/build/overview"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official TUI installation guide; no install executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The guide is mutable and no immutable revision or platform install test is available; retained as unknown.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "The TUI defaults to Auto permission mode while its separate local sandbox is off by default; child-network enforcement is Linux-only and does not block in-process model API or web-tool traffic.",
+        "evidence_class": "security",
+        "assessment": "unknown",
+        "sources": [
+          "https://docs.grok.com/build/features/permissions",
+          "https://docs.grok.com/build/features/sandbox"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official TUI permission and sandbox documentation.",
+        "verification_method": "documentation-inspection",
+        "notes": "The docs state these defaults and limitations, but are unversioned; no runtime sandbox test was performed.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "Desktop Agents Window Read Access defaults to System; Auto-review uses a backend classifier that can err, and Run Everything executes all tool calls without checks.",
+        "evidence_class": "security",
+        "assessment": "unknown",
+        "sources": [
+          "https://docs.grok.com/build/agents-window/agent/security/run-modes",
+          "https://docs.grok.com/build/agents-window/reference/sandbox"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official desktop run-mode and sandbox reference documentation.",
+        "verification_method": "documentation-inspection",
+        "notes": "The docs describe these settings and warn that Auto-review is not a security boundary; pages are unversioned and no live test was performed.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "Grok Build hooks fail open on non-zero exit by default unless failClosed is enabled; TUI project hooks require folder trust.",
+        "evidence_class": "security",
+        "assessment": "unknown",
+        "sources": [
+          "https://docs.grok.com/build/features/hooks",
+          "https://docs.grok.com/build/agents-window/hooks",
+          "https://docs.grok.com/build/agents-window/subagents"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official TUI and Agents Window hook documentation.",
+        "verification_method": "documentation-inspection",
+        "notes": "The docs describe fail-open behavior and /hooks-trust; surfaces differ and the pages are mutable/unversioned.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "Grok Build supports local stdio and remote HTTP/SSE/Streamable HTTP MCP servers; TUI project MCP configuration can override same-named user servers and OAuth tokens are stored locally.",
+        "evidence_class": "security",
+        "assessment": "unknown",
+        "sources": [
+          "https://docs.grok.com/build/features/mcp-servers",
+          "https://docs.grok.com/build/agents-window/mcp"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official TUI and Agents Window MCP documentation.",
+        "verification_method": "documentation-inspection",
+        "notes": "The docs describe transports, project config precedence and credential storage; pages are mutable and no MCP runtime test was performed.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "Cloud Agents run in managed VMs with network controls, team/workspace secrets, MCP and project command hooks; team-shared sessions use team-owned service accounts by default.",
+        "evidence_class": "security",
+        "assessment": "unknown",
+        "sources": [
+          "https://docs.grok.com/build/agents-window/cloud-agent",
+          "https://docs.grok.com/build/agents-window/cloud-agent/security-network"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official Cloud Agent and security/network documentation.",
+        "verification_method": "documentation-inspection",
+        "notes": "The docs describe VM isolation, network controls, secrets and shared-agent identity; no cloud session test was performed.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "Grok Build is a proprietary product and its desktop/TUI versions are currently listed as 3.35 and 2.0.13 in the official changelog.",
+        "evidence_class": "license",
+        "assessment": "unknown",
+        "sources": [
+          "https://grok.com/news/cursor-is-now-grok-build",
+          "https://grok.com/product/build/changelog",
+          "https://grok.com/legal/terms-of-service"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official product announcement, changelog and terms.",
+        "verification_method": "documentation-inspection",
+        "notes": "No immutable license text or source revision was available; product terms are mutable and the license claim remains unknown.",
+        "reviewed_revision": null
+      },
+      {
+        "claim": "The latest official changelog snapshot lists Grok Build TUI 2.0.13 on 2026-12-05 and Desktop 3.35 on 2026-12-16, with active December 2026 releases.",
+        "evidence_class": "maintenance",
+        "assessment": "unknown",
+        "sources": [
+          "https://grok.com/product/build/changelog"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted current-documentation snapshot",
+        "scope": "Current official changelog snapshot checked 2026-12-19.",
+        "verification_method": "documentation-inspection",
+        "notes": "The changelog is mutable and unversioned; versions/dates are recorded as a research snapshot, not revision-pinned verification.",
+        "reviewed_revision": null
+      }
     ]
   },
   {
