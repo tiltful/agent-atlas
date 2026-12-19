@@ -109,7 +109,8 @@
           "reference": "Observed active workspace file and terminal tools in this session",
           "description": "Observed native host capability",
           "confidence": "high",
-          "verification": "observed"
+          "verification": "observed",
+          "status": "usable"
         }
       ],
       "candidates": [],
@@ -135,14 +136,16 @@
           "reference": "scripts/db/migrate.sh",
           "description": "Project migration and rollback runner",
           "confidence": "high",
-          "verification": "executed-successfully"
+          "verification": "executed-successfully",
+          "status": "usable"
         },
         {
           "kind": "existing-integration",
           "reference": "compose.yaml",
           "description": "Existing project integration: Local PostgreSQL test service (project scope)",
           "confidence": "high",
-          "verification": "smoke-tested"
+          "verification": "smoke-tested",
+          "status": "usable"
         }
       ],
       "candidates": [],
