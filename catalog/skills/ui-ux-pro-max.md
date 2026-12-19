@@ -42,14 +42,21 @@ The skill/plugin release is `2.15.0`; the npm CLI has its own version `2.5.0`. T
 - Design-system persistence sanitizes project/page names with `safe_slug` and writes files atomically. Default persistence does not overwrite an existing MASTER.md; explicit `--force` does.
 - `uipro update` validates the release version and invokes npm with an explicit argument array; on Windows it uses the shell only to launch `npm.cmd`.
 
-The default skill search reads bundled local data. No external MCP server, remote LLM call or design-query upload was found in the reviewed paths. This is a scoped static review, not a formal security audit.
+The core skill search reads bundled local data and does not send design queries to a remote LLM. That statement does not apply to optional companion skills: logo/icon generation sends prompts to external providers, and ui-styling can run the shadcn CLI. The optional `stack/` example adds Playwright, Chrome DevTools and shadcn MCP servers using unpinned `@latest` packages; its Claude settings enable all project MCP servers and grant `Read(//home/**)`. The stack is not required for core search. Review these integrations separately before enabling them. This is a scoped static review, not a formal security audit.
+
+## Optional integrations and permissions
+
+- The `design` companion skill can send logo/icon prompts to Gemini, AtlasCloud, MuAPI or MartLLM using API keys from environment or local `.env` files.
+- The `ui-styling` helper invokes `npx shadcn@<resolved-version> add`, supports `--dry-run` and explicit overwrite, but changes project files/dependencies.
+- The optional `stack/` directory starts Playwright, Chrome DevTools and shadcn MCP servers from unpinned `@latest` packages. Its settings enable all project MCP servers and grant `Read(//home/**)`; its `.gitignore` excludes `package-lock.json`. Do not copy this configuration without narrowing permissions and pinning dependencies.
+- The Google Fonts catalog refresh is maintainer-only; live mode needs `GOOGLE_FONTS_API_KEY` and explicit `--approve-changes`.
 
 ## Maintenance
 
 - Latest GitHub skill/plugin release: `v2.15.0`, published 2026-08-13.
 - Reviewed main commit: 2026-12-19.
 - CLI package version: `2.5.0`.
-- Upstream CI validates CSV/semantic data, runs Python tests and relevance evaluation, performs domain/stack smoke tests, checks asset synchronization, typechecks and builds.
+- Upstream CI validates CSV/semantic data, runs Python tests and relevance evaluation, performs domain/stack smoke tests, checks asset synchronization, typechecks and builds. At the reviewed HEAD, smoke, asset-sync, pytest and Linux/Windows tarball checks passed; semantic-release failed because npm rejected `NPM_TOKEN` (E401), then issue creation failed because the `semantic-release` label was missing.
 
 ## Evidence
 
