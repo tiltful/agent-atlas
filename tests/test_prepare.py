@@ -248,6 +248,30 @@ class PreparationPlanTests(unittest.TestCase):
         self.assertEqual(plan["decision"], "research-required")
         self.assertTrue(any("permission metadata is missing" in warning for warning in plan["warnings"]))
 
+    def test_sensitive_privacy_blocks_candidates_with_unassessed_data_flows(self):
+        task = json.loads(json.dumps(self.task))
+        task["task"]["constraints"] = {"privacy": "sensitive"}
+        candidate = {
+            "id": "unassessed-skill",
+            "name": "Unassessed Skill",
+            "type": "skill",
+            "summary": "A candidate with no data-flow review",
+            "status": "researching",
+            "capabilities": ["backend-development"],
+            "last_checked": "2026-12-19",
+            "compatibility": {"codex": {"level": "adapter", "surfaces": ["CLI"]}},
+            "security": {"review_status": "not-reviewed", "permission_classes": []},
+            "license": "MIT",
+            "maintenance": {"archived": False},
+            "upstream": "https://example.test/unassessed-skill",
+            "evidence": ["https://example.test/unassessed-skill/docs"],
+        }
+        plan = self.build(task=task, entries=[candidate])
+        candidate_result = plan["capability_decisions"][0]["candidates"][0]
+        self.assertTrue(candidate_result["blocked_by_constraints"])
+        self.assertTrue(any("data-flow metadata" in note for note in candidate_result["constraint_notes"]))
+        self.assertEqual(plan["decision"], "all-candidates-blocked")
+
     def test_candidate_target_form_is_derived_from_component_type(self):
         candidate = {
             "id": "backend-skill",
