@@ -1671,9 +1671,9 @@
     ],
     "summary": "Anthropic skill for distinctive frontend interfaces with intentional visual direction, typography, color, layout, and motion.",
     "upstream": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
-    "license": "NOASSERTION",
+    "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "frontend-design",
       "ui",
@@ -1683,34 +1683,168 @@
     "compatibility": {
       "claude-code": {
         "level": "native",
-        "notes": "Official Anthropic skill."
+        "surfaces": [
+          "Claude Code"
+        ],
+        "notes": "The pinned README documents adding the Anthropic skills marketplace and installing example-skills; the pinned marketplace manifest explicitly includes ./skills/frontend-design. This is documentation-level support only; no host runtime test was performed.",
+        "evidence": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/.claude-plugin/marketplace.json"
+        ]
       },
-      "agent-skills-clients": {
-        "level": "adapter",
-        "notes": "Verify client implementation and any dependencies."
+      "other-agent-skills-clients": {
+        "level": "unknown",
+        "notes": "The reviewed upstream instructions document Claude Code marketplace installation, not a general compatibility guarantee for other Agent Skills clients."
       }
     },
     "install": {
-      "method": "upstream-skill-folder",
-      "instructions": "https://github.com/anthropics/skills/tree/main/skills/frontend-design"
+      "method": "Claude Code plugin marketplace",
+      "instructions": "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+      "prerequisites": [
+        "Claude Code with plugin marketplace support"
+      ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Inspect skill and referenced files before installation."
+      "review_status": "reviewed",
+      "notes": "Scoped static review of the exact skill directory at the pinned repository revision. The directory contains only SKILL.md and LICENSE.txt; no scripts, binaries, MCP configuration, hooks, package lifecycle commands, or network endpoints are present. The instructions guide design planning and frontend implementation, so any project-file reads/writes or screenshot tooling are performed through the host agent's existing permissions; the skill itself grants no tools or permissions. No outbound data flow is declared by the skill. This is not a host-runtime test or formal security audit.",
+      "permissions": [
+        "No permissions are declared or granted by the skill; any project-file access or implementation is mediated by the host agent's existing tools and approval settings."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write"
+      ],
+      "data_flows": [],
+      "reviewed_version": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned repository revision c82f95bc9d46711013adb11f692bcd915f559ce0: complete skills/frontend-design directory (SKILL.md and LICENSE.txt), repository README, Claude Code marketplace manifest, and repository metadata. No runtime execution, host-permission test, or broader repository security audit."
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
+      "last_meaningful_update": "2026-09-03",
       "archived": false,
-      "notes": "Upstream file history showed recent changes to avoid generic defaults."
+      "notes": "No GitHub releases were listed at review time. Git history for skills/frontend-design/SKILL.md shows its latest change on 2026-09-03 (commit 41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f); repository metadata showed the project was not archived and had later activity on 2026-12-04. Skill-specific file history, not repository-wide activity, is used for last_meaningful_update."
     },
     "evidence": [
-      "https://github.com/anthropics/skills",
-      "https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md"
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/SKILL.md",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/LICENSE.txt",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/.claude-plugin/marketplace.json",
+      "https://github.com/anthropics/skills/commit/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f",
+      "https://api.github.com/repos/anthropics/skills"
     ],
     "capabilities": [
       "ui-design",
       "frontend-engineering"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream project is anthropics/skills, and the frontend-design skill is located at skills/frontend-design with a SKILL.md and a separate LICENSE.txt.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/SKILL.md",
+          "https://api.github.com/repos/anthropics/skills/git/trees/c82f95bc9d46711013adb11f692bcd915f559ce0?recursive=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity and exact skill-directory contents at the pinned repository revision.",
+        "verification_method": "source-inspection",
+        "notes": "The README identifies the repository as Anthropic's skills collection; the pinned tree lists exactly SKILL.md and LICENSE.txt under skills/frontend-design.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The frontend-design skill provides instructions for deliberate visual direction, typography, color, layout, motion, two-pass planning, implementation, and self-critique, including responsive and accessibility considerations.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Complete SKILL.md instructions; no independent visual-quality benchmark or model-specific behavior test.",
+        "verification_method": "documentation-inspection",
+        "notes": "The skill explicitly specifies a design plan, review against the brief, implementation, critique, responsive behavior, keyboard focus, reduced motion, and visual accessibility. Outcomes still depend on the host model, project brief, assets, and iteration.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The upstream documentation and marketplace manifest document frontend-design as part of the example-skills Claude Code plugin.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/.claude-plugin/marketplace.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documentation and marketplace-manifest compatibility for Claude Code only; no runtime installation or behavior test and no claim for other clients.",
+        "verification_method": "documentation-inspection",
+        "notes": "README documents the anthropics/skills marketplace and example-skills plugin; marketplace.json lists ./skills/frontend-design in that plugin. The sources do not establish universal Agent Skills client support.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The documented Claude Code installation route is to add the anthropics/skills marketplace and install example-skills@anthropic-agent-skills.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/.claude-plugin/marketplace.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented marketplace/plugin commands and manifest mapping; installation was not executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README provides /plugin marketplace add anthropics/skills followed by /plugin install example-skills@anthropic-agent-skills. The marketplace manifest includes frontend-design in example-skills.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The pinned frontend-design skill directory contains instruction and license files only, with no executable scripts, hooks, MCP configuration, or package lifecycle commands.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://api.github.com/repos/anthropics/skills/git/trees/c82f95bc9d46711013adb11f692bcd915f559ce0?recursive=1",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/SKILL.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/LICENSE.txt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of the complete skills/frontend-design directory at the pinned tree; excludes host runtime permissions and other repository skills/plugins.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned recursive tree lists only SKILL.md and LICENSE.txt in this skill directory. The instructions guide implementation but do not declare tools or execute code; any filesystem operations depend on the host agent's existing permissions. No outbound data flow is declared in the reviewed skill.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The frontend-design skill's own LICENSE.txt contains the Apache License, Version 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/LICENSE.txt",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "The license file referenced by the skill's frontmatter; no claim about unrelated repository content or third-party assets.",
+        "verification_method": "source-inspection",
+        "notes": "SKILL.md points to LICENSE.txt for complete terms, and that file begins with the Apache License, Version 2.0.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The latest recorded change to skills/frontend-design/SKILL.md is commit 41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f dated 2026-09-03; the repository was not archived and had no GitHub releases at review time.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://api.github.com/repos/anthropics/skills/commits?path=skills/frontend-design/SKILL.md&per_page=10",
+          "https://api.github.com/repos/anthropics/skills",
+          "https://api.github.com/repos/anthropics/skills/releases?per_page=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub file history, repository metadata, and releases collection checked on 2026-12-19; maintenance state is time-bound.",
+        "verification_method": "metadata-inspection",
+        "notes": "The file-specific commit history identifies 2026-09-03 as the latest SKILL.md change. Repository metadata reports archived=false and later repository activity; the releases collection is empty. Repository-wide activity is not substituted for skill-specific maintenance.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      }
     ]
   },
   {
