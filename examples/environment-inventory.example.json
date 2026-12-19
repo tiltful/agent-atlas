@@ -1,0 +1,79 @@
+{
+  "format": "agent-atlas-environment-inventory",
+  "format_version": 1,
+  "observed_at": "2026-12-19T12:00:00Z",
+  "project": {
+    "name": "example-service",
+    "stack": [
+      "Go",
+      "PostgreSQL",
+      "gRPC"
+    ],
+    "instruction_files": [
+      {
+        "path": "AGENTS.md",
+        "kind": "AGENTS.md",
+        "scope": "project",
+        "capabilities": [],
+        "observed": true
+      }
+    ],
+    "configuration_files": [
+      {
+        "path": "go.mod",
+        "kind": "project-manifest",
+        "scope": "project",
+        "capabilities": [
+          "backend-development"
+        ],
+        "observed": true
+      }
+    ],
+    "local_scripts": [
+      {
+        "path": "scripts/db/migrate.sh",
+        "description": "Project migration and rollback runner",
+        "capabilities": [
+          "database-engineering"
+        ],
+        "verification": "executed-successfully",
+        "observed": true
+      }
+    ],
+    "integrations": [
+      {
+        "name": "Local PostgreSQL test service",
+        "source": "compose.yaml",
+        "scope": "project",
+        "capabilities": [
+          "database-engineering"
+        ],
+        "verification": "smoke-tested",
+        "observed": true
+      }
+    ]
+  },
+  "host": {
+    "id": "codex",
+    "version": "record-the-observed-version",
+    "surface": "CLI",
+    "os": "Linux (WSL)",
+    "native_capabilities": [
+      {
+        "id": "backend-development",
+        "source": "Observed active workspace file and terminal tools in this session",
+        "observed": true
+      }
+    ],
+    "available_tools": [
+      {
+        "name": "terminal",
+        "source": "Observed active host tool inventory",
+        "capabilities": [
+          "testing"
+        ],
+        "observed": true
+      }
+    ]
+  }
+}
