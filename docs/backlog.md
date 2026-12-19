@@ -1,0 +1,164 @@
+# Product backlog
+
+This is the single prioritized execution backlog for Agent Atlas. The [roadmap](roadmap.md) describes the product areas and release gates; this file defines the order in which remaining gaps are closed and what "done" means.
+
+## Product north star
+
+Given an unfamiliar project, a concrete task, and any supported AI-agent product, an agent using Atlas should be able to prepare itself and the project for that task more reliably and with less effort than working without Atlas.
+
+This is deliberately **agent-neutral**. Codex is one useful acceptance-test target, not the product's center. The same workflow must work, with host-specific adaptations, for coding agents, general-purpose assistants, IDE agents, terminal agents, and future products.
+
+Atlas succeeds when it helps the executing agent:
+
+1. Understand the task, project, constraints, and actual host environment.
+2. Discover what the host can already do natively and what is already installed.
+3. Identify only the capability gaps that materially affect the task.
+4. Find and verify the smallest useful set of skills, agents, MCP servers, tools, hooks, instructions, plugins, scripts, or other mechanisms.
+5. Adapt the setup to the exact host surface/version and the project's conventions.
+6. Produce a concrete, reviewable change plan with permissions, data flows, risks, and rollback.
+7. Make approved changes and verify that the resulting capabilities are genuinely usable.
+
+Atlas must not require its CLI, a particular model, vendor, runtime, marketplace, or a prebuilt bundle. It must not install or modify anything without explicit approval.
+
+## Prioritized backlog
+
+Items are ordered by dependency and expected impact. Close them in order unless new evidence justifies changing priority. Split an item into smaller PRs when that improves reviewability, but preserve its acceptance criteria.
+
+### P0 — Make catalog evidence trustworthy
+
+**Problem:** The repository has strong evidence schemas and collection tooling, but only a small fraction of records are verified. Reachability, fingerprints, GitHub metadata, and revision-pinned references do not establish that a source actually supports a particular claim.
+
+**Work:**
+- Implement claim-aware semantic verification: map each material claim to its exact supporting source, revision, scope, and verification method.
+- Distinguish confirmed, contradicted, changed-but-unassessed, inaccessible, and unknown outcomes. A network failure or changed fingerprint must never be treated as proof that a claim is false.
+- Produce review queues for claims whose source changed, disappeared, moved, or no longer clearly supports the claim.
+- Establish a repeatable manual review checklist for security, permissions, data flows, license, maintenance, compatibility, installation path, and rollback.
+- Track review coverage per record and per dimension. Keep unknowns visible and fail closed for install recommendations.
+- Independently review the highest-value candidates first; do not bulk-promote records to verified.
+
+**Acceptance criteria:**
+- Every verified record has claim-level evidence that was semantically inspected, not merely URL-checked.
+- Reports separate source availability, source change, and claim validity.
+- Review coverage is queryable and clearly distinguishes unreviewed, reviewed, concerns, and unknown.
+- Research leads cannot silently become install recommendations.
+- Tests cover contradictory evidence, stale revisions, moved sources, transient failures, and partial claims.
+
+### P1 — Make task-to-agent preparation genuinely useful
+
+**Problem:** Atlas documents a good protocol, but the end-to-end handoff still depends heavily on the agent manually interpreting several registries and documents. The core product outcome is not "find a plugin"; it is "prepare this agent and project for this task."
+
+**Work:**
+- Define a concise, host-neutral task brief and project/host inventory contract based on observed facts.
+- Make the discovery workflow explicitly compare task requirements with native host capabilities, existing project configuration, installed integrations, and local scripts before searching for additions.
+- Define a machine-readable preparation plan that explains each required capability, its source, target integration form, host compatibility, project scope, and confidence.
+- Ensure the plan can represent "use native feature", "reuse existing setup", "add project instructions", "add an on-demand skill", "configure an integration", "use a local script", "manual fallback", and "no change".
+- Provide a concise agent-facing path so a capable agent can complete the workflow by reading one entry point and following targeted links, without having to read the entire repository.
+- Keep host-specific facts separate from task requirements so the same task can be prepared for different agents.
+
+**Acceptance criteria:**
+- A fresh agent can follow the entry point to produce a correct task/project/host assessment without maintainer assistance.
+- The same task brief can be resolved differently for two hosts without changing its task requirements.
+- Existing native and installed capabilities are not duplicated.
+- The output is actionable and cites the evidence behind every external recommendation.
+- "No additional setup needed" is a valid, tested outcome.
+
+### P2 — Complete agent-neutral host capability and adapter coverage
+
+**Problem:** The adapter registry describes several hosts, but feature-level evidence, exact product surfaces, version boundaries, and rendered configuration support remain incomplete.
+
+**Work:**
+- Audit each host record against official feature-level documentation; distinguish product, surface, plan, OS, and version where relevant.
+- Represent unknown separately from unsupported and unavailable.
+- Add or update adapters only when their format and behavior are supported by evidence.
+- Implement safe role/config renderers only for formats whose schema, tool allowlists, and version constraints are understood.
+- Keep a portable role contract as the source of intent; render host-specific files as derived artifacts.
+- Support graceful manual handoff where native delegation, hooks, or another mechanism is unavailable.
+- Maintain an extension path for new and future hosts without requiring changes to the portable core.
+
+**Acceptance criteria:**
+- Every positive host capability claim has official feature-level evidence and a defined scope.
+- Renderers reject unknown targets, unsupported fields, unsafe tool grants, and incompatible versions.
+- Generated files are deterministic, scoped, documented, and covered by fixtures.
+- No renderer installs, enables, or grants permissions by itself.
+- At least one host-specific output is validated against the real host's documented format before being called supported.
+
+### P3 — Make candidate selection reproducible and relationship-aware
+
+**Problem:** Resolver and metadata lockfiles are substantially improved, but the catalog currently has no evidence-backed real relationship edges, and selected catalog metadata is not the same as a reproducible upstream artifact.
+
+**Work:**
+- Add real dependency/conflict/overlap relationships only when relation-specific evidence exists.
+- Keep unsupported relationships absent; never manufacture graph density to make optimization appear useful.
+- Extend selection snapshots toward immutable upstream artifact identity, version/commit, checksums, and provenance when the upstream distribution supports them.
+- Make unavailable integrity metadata explicit rather than inventing checksums or treating mutable refs as immutable.
+- Validate resolver behavior against curated real relationships once evidence exists.
+
+**Acceptance criteria:**
+- Every relationship has source-backed provenance and passes graph validation.
+- Resolver output explains transitive dependencies, conflicts, exclusions, and bounded-search truncation.
+- Artifact pins are immutable where upstream supports immutability; otherwise the limitation is explicit.
+- A lock can be revalidated and reports exactly which upstream identities are no longer reproducible.
+
+### P4 — Prove the workflow with repeatable evaluations
+
+**Problem:** Specifications and synthetic tests exist, but real cross-agent portability and project handoff have not been executed. This remains a release gate, not a claim that can be satisfied by CI alone.
+
+**Work:**
+- Build task fixtures for backend, frontend, DevOps, research, design, and security workflows.
+- Add automated contract tests for discovery, plan generation, evidence gates, approval boundaries, and rollback reporting.
+- Record acceptance results with host product, exact surface/version, project type, task, expected outcome, observed outcome, artifacts, and limitations.
+- After the internal harness is stable, execute the documented live handoff scenarios across at least three unrelated agent products and at least two unrelated project types, including both a general-purpose assistant and coding-agent surfaces.
+- Keep live external tests explicitly separate from simulated or fixture-based tests.
+
+**Acceptance criteria:**
+- Tests prove both positive and negative paths, including no-op recommendations and blocked/unknown candidates.
+- No side effect occurs before approval in tested workflows.
+- Live results are reproducible enough for another maintainer to understand and repeat.
+- CI status is never presented as proof of live host compatibility.
+- Do not mark this item complete until live tests have actually been run and recorded.
+
+### P5 — Expand useful catalog coverage without lowering quality
+
+**Problem:** Broad taxonomy coverage is useful only when records are trustworthy and discoverable. Adding many weakly researched entries would make Atlas worse.
+
+**Work:**
+- Prioritize gaps revealed by real task evaluations and common project workflows.
+- Search authoritative sources and federated registries; avoid mirroring entire marketplaces.
+- Add candidates with clear integration form, capability mapping, canonical upstream identity, and evidence.
+- Keep records in research status until all required verification gates are met.
+- Remove or deprecate stale, duplicate, abandoned, or low-value records when evidence supports doing so.
+
+**Acceptance criteria:**
+- Every new record solves a demonstrated discovery gap or adds meaningful coverage.
+- No record is promoted based on popularity, stars, or presence in a marketplace.
+- Catalog growth does not reduce verified-review coverage or resolver precision.
+- Duplicate and superseded entries are identified and handled transparently.
+
+### P6 — Release and maintain the product
+
+**Problem:** Release policy and CI exist, but broad release should follow evidence quality and live portability validation, not precede them.
+
+**Work:**
+- Resolve all blocking release gates in the roadmap.
+- Publish a tagged release with a clear migration and compatibility statement.
+- Document support boundaries, known limitations, and the difference between verified metadata and security certification.
+- Establish a recurring maintenance process for evidence, adapters, and host-version changes.
+
+**Acceptance criteria:**
+- Every release gate is met or explicitly documented as a scoped exception approved by maintainers.
+- Release artifacts and metadata are reproducible.
+- The published documentation accurately reflects tested hosts and remaining unknowns.
+
+## Execution rules
+
+- Work top-down. A later item may be split or researched early, but do not use it to bypass a blocker in an earlier item.
+- Every implementation slice gets a focused PR, relevant tests, CI, review of the diff, and post-merge verification.
+- Update this backlog and the roadmap when scope or status changes. Do not leave contradictory checklists.
+- A checkbox means the acceptance criteria are met, not merely that code was written.
+- Never fabricate evidence, compatibility, licenses, versions, security findings, relationships, or test results.
+- Keep real external host testing deferred until the internal workflow and fixtures are ready; it remains a required release gate.
+- Prefer the smallest implementation that improves the end-to-end agent workflow. Do not add abstractions, adapters, or catalog entries without a demonstrated use case.
+
+## Current baseline
+
+As of 2026-12-19, the repository has a portable consumption protocol, task-oriented capability vocabulary, project-aware resolver, host adapter registry, claim-level evidence schema, source reachability/fingerprint checks, GitHub metadata audit, and CI across Python 3.10–3.13. Only two catalog records are marked verified; live cross-agent acceptance scenarios have not been executed. The current baseline and detailed release gates are maintained in [the roadmap](roadmap.md).
