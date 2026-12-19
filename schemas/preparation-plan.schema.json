@@ -288,6 +288,18 @@
           "items": {
             "type": "string"
           }
+        },
+        "preferred_integration_form": {
+          "enum": [
+            "project-instructions",
+            "on-demand-skill",
+            "configure-integration",
+            "agent",
+            "plugin",
+            "local-script",
+            "memory",
+            "manual-fallback"
+          ]
         }
       }
     },
@@ -555,6 +567,11 @@
             "reuse-existing",
             "use-local-script",
             "review-existing",
+            "add-project-instructions",
+            "create-local-script",
+            "add-on-demand-skill",
+            "add-agent",
+            "configure-integration",
             "research-candidate",
             "manual-fallback"
           ]
