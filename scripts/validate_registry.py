@@ -216,8 +216,14 @@ def claim_review_errors(entry: object) -> list[str]:
             errors.append(f"claim_reviews[{index}] duplicates a claim")
         by_claim[normalized] = record
         revision = record.get("reviewed_revision")
+        revision_kind = record.get("reviewed_revision_kind")
         sources = record.get("sources")
-        if isinstance(revision, str) and isinstance(sources, list):
+        if revision_kind == "content-sha1":
+            if not isinstance(revision, str) or re.fullmatch(r"[a-f0-9]{40}", revision) is None:
+                errors.append(f"claim_reviews[{index}] content-sha1 reviewed_revision must be a 40-character lowercase SHA-1 digest")
+            if not isinstance(sources, list) or not sources:
+                errors.append(f"claim_reviews[{index}] content-sha1 review requires at least one source URL")
+        elif isinstance(revision, str) and isinstance(sources, list):
             if not any(isinstance(source, str) and revision in source for source in sources):
                 errors.append(f"claim_reviews[{index}] has no source URL pinned to reviewed_revision")
         try:
