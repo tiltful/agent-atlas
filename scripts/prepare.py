@@ -317,9 +317,9 @@ def build_preparation_plan(
     }
 
     priority_order = {
-        "host-native": 0, "host-tool": 1, "project-configuration": 2,
-        "project-instruction": 3, "local-script": 4,
-        "existing-integration": 5, "installed-atlas-entry": 6,
+        "host-native": 0, "host-tool": 1, "local-script": 2,
+        "existing-integration": 3, "installed-atlas-entry": 4,
+        "project-configuration": 5, "project-instruction": 6,
     }
     decisions: list[dict[str, Any]] = []
     for requirement in requirements:
