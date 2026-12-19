@@ -5,13 +5,13 @@
 - **Capabilities:** `game-development`
 - **Status:** researching
 - **Upstream:** https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.9/manual/integration/unity-mcp-overview.html
-- **License:** NOASSERTION
+- **License:** NOASSERTION (no standalone SPDX license identified in the reviewed documentation)
 - **Documentation track:** AI Assistant package 2.9
-- **Last checked:** 2026-12-18
+- **Last checked:** 2026-12-19
 
 ## What it does
 
-Unity-maintained MCP bridge and local relay that expose Unity Editor tools to external AI clients. Built-in and custom tools can manage scenes, assets, scripts, and console output, and automate editor workflows.
+Unity-maintained MCP bridge and local relay that expose Unity Editor tools to external AI clients. Built-in and custom tools can manage scenes, assets, scripts, and console output, and automate in-editor workflows.
 
 The local connection path is:
 
@@ -35,12 +35,12 @@ The official setup guide names Claude Code and Cursor and describes integration 
 
 ## Security and operational caveats
 
-**Security review: concerns found; documentation-only triage.**
+**Security review: concerns found; documentation-only review.**
 
 - Direct external MCP client connections require approval and are remembered.
 - AI Gateway connections are automatically approved.
 - Unity's configuration reference exposes an **Auto-approve in Batch Mode** setting that approves all incoming MCP connections while Unity runs in batch mode. Do not enable this broadly in untrusted environments.
-- Review enabled tools and connected clients; they can read or modify project scenes, assets, scripts, and editor state.
+- Review enabled tools and connected clients; they can read or modify project scenes, assets, scripts, and editor state. Custom tools are discovered and registered by the editor.
 - Unity's troubleshooting documentation reports that `get_components` on some UI components (including Canvas-related objects) can freeze or crash the editor.
 
 Atlas has not independently audited the package or executed the integration. No telemetry or retention claim is made here because the reviewed MCP documentation did not establish one.
