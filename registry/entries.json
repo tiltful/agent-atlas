@@ -3497,8 +3497,7 @@
       "permission_classes": [
         "network-egress",
         "credential-access",
-        "external-data-transfer",
-        "local-network-listen"
+        "external-data-transfer"
       ],
       "data_flows": [
         {
@@ -4048,8 +4047,7 @@
         "network-egress",
         "credential-access",
         "process-execution",
-        "external-data-transfer",
-        "local-network-listen"
+        "external-data-transfer"
       ],
       "data_flows": [
         {
