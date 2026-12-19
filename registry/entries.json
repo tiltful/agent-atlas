@@ -6008,7 +6008,7 @@
     "upstream": "https://github.com/mindtheproduct/skills",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "product-management",
       "decision-making",
@@ -6016,42 +6016,180 @@
       "agent-skills"
     ],
     "compatibility": {
-      "agent-skills-compatible-clients": {
+      "Agent Skills-compatible clients": {
         "level": "adapter",
-        "notes": "Upstream says intended for Claude, Cursor, Codex, ChatGPT, Gemini, Cline, Windsurf, Roo, and others; individual runtime testing is not recorded.",
-        "evidence": [
-          "https://github.com/mindtheproduct/skills"
-        ]
+        "notes": "README documents installation via the open-source `skills` CLI and names Claude, Cursor, Codex, ChatGPT, Gemini, Cline, Windsurf and Roo. No individual host runtime was tested."
       }
     },
     "install": {
       "method": "skills-cli",
-      "instructions": "https://github.com/mindtheproduct/skills#install",
+      "instructions": "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/README.md",
       "prerequisites": [
-        "Node.js/npm or compatible npx runtime"
+        "Node.js/npm or compatible npx runtime",
+        "An agent client that supports the Agent Skills discovery/installation layout"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Currently described workflow is instruction-oriented. Review skill content and linked tools before supplying confidential product/customer information.",
+      "review_status": "reviewed",
+      "notes": "Static review of the only published skill and all four progressive-disclosure references. The repository currently contains one Markdown-only skill, `make-the-call`, with no scripts, executable hooks, MCP configuration, network client, credential requests or file-writing instructions. It asks the agent to work with user-provided product decision context and produce a text snapshot in the conversation; no third-party data transfer is specified. The skill includes prompt-level persona/guardrails such as not making the decision for the user and not refusing hard topics; these are not security controls and must never override higher-priority system, developer, platform or safety instructions. No malicious instructions or executable payloads were found. This is a scoped content review, not a runtime compatibility or formal security audit.",
+      "reviewed_version": "3fb3d46092c4",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned upstream commit 3fb3d46092c4149d1653fc317aed77d63f2a98ca: README, root LICENSE, the only `make-the-call/SKILL.md`, and all stage/snapshot reference files. No install, agent-host runtime, plugin execution or external tool call was performed.",
       "permissions": [
-        "Reads user-provided product context and decision materials"
+        "Reads user-provided product decision context and stakeholder asks",
+        "Produces a text snapshot in the agent conversation; no local file writes or external calls are specified"
+      ],
+      "permission_classes": [],
+      "data_flows": [
+        {
+          "direction": "inbound",
+          "data": "User-provided decision context, stakeholder asks, evidence and priorities",
+          "recipient": "Agent host",
+          "purpose": "Guide the three-stage product decision conversation",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Structured decision snapshot and reflective question",
+          "recipient": "User in the agent conversation",
+          "purpose": "Summarize the user's own decision framing and selected priority",
+          "optional": true
+        }
       ]
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": "2026-08-23",
+      "last_meaningful_update": "2026-05-05",
       "archived": false,
-      "notes": "GitHub metadata showed last update on 2026-08-23; README says additional skills are in development."
+      "notes": "The inspected upstream commit is the initial addition of `make-the-call` on 2026-05-05. GitHub repository metadata reports last updated 2026-08-23, but no later source commit or published GitHub release was found in the inspected repository. README says additional product-management practices are planned; the current repository contains one skill."
     },
     "evidence": [
-      "https://github.com/mindtheproduct/skills",
-      "https://github.com/mindtheproduct/skills/blob/main/make-the-call"
+      "https://github.com/mindtheproduct/skills/commit/3fb3d46092c4149d1653fc317aed77d63f2a98ca",
+      "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/README.md",
+      "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/LICENSE",
+      "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/SKILL.md",
+      "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-1.md",
+      "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-2.md",
+      "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-3.md",
+      "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/snapshot-template.md"
     ],
     "capabilities": [
       "decision-support",
       "product-discovery",
       "product-strategy"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is Mind the Product's `mindtheproduct/skills` repository, distributed using the Agent Skills standard.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/README.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of repository README and skill metadata.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README identifies Mind the Product, the repository and the Agent Skills format.",
+        "reviewed_revision": "3fb3d46092c4149d1653fc317aed77d63f2a98ca"
+      },
+      {
+        "claim": "The repository currently contains one skill, `make-the-call`, a three-stage practice for clarifying a product decision, stress-testing candidate problems and selecting the problem worth solving first.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/README.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/SKILL.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-1.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-2.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-3.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/snapshot-template.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the full skill and all progressive-disclosure references; no quality benchmark or product outcome test was performed.",
+        "verification_method": "source-inspection",
+        "notes": "The README lists only `make-the-call`; the skill and stage references define the three-stage workflow and exact snapshot output. Additional practices are described as planned, not currently included.",
+        "reviewed_revision": "3fb3d46092c4149d1653fc317aed77d63f2a98ca"
+      },
+      {
+        "claim": "The README documents intended use with Claude, Cursor, Codex, ChatGPT, Gemini, Cline, Windsurf, Roo and other Agent Skills-compatible clients through the skills CLI.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/README.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected supported-client claims and Agent Skills install instructions; no host was configured.",
+        "verification_method": "source-inspection",
+        "notes": "The repository contains no host-specific plugin manifests; compatibility depends on the target client's Agent Skills support and install path. No host runtime test was performed.",
+        "reviewed_revision": "3fb3d46092c4149d1653fc317aed77d63f2a98ca"
+      },
+      {
+        "claim": "The documented install command is `npx skills add mindtheproduct/skills`, or `npx skills add mindtheproduct/skills/make-the-call` for the individual skill.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected README installation instructions; no npm command was run.",
+        "verification_method": "source-inspection",
+        "notes": "The README provides both commands and points to the open-source skills CLI. No installation was executed.",
+        "reviewed_revision": "3fb3d46092c4149d1653fc317aed77d63f2a98ca"
+      },
+      {
+        "claim": "The only published skill is Markdown instruction content with four reference files and no executable scripts, hooks, MCP server or credential/network configuration.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/SKILL.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-1.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-2.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/stage-3.md",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/make-the-call/references/snapshot-template.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of all skill and reference files; no runtime or adversarial prompt-injection test.",
+        "verification_method": "source-inspection",
+        "notes": "The review found only SKILL.md and reference Markdown. Prompt-level instructions are not permission controls and cannot override higher-priority system/platform policies. No malicious content or executable payload was found.",
+        "reviewed_revision": "3fb3d46092c4149d1653fc317aed77d63f2a98ca"
+      },
+      {
+        "claim": "The root LICENSE grants the MIT license.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/LICENSE",
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the complete root license and README declaration; no legal review of external references.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned root LICENSE contains the full MIT license text and copyright notice.",
+        "reviewed_revision": "3fb3d46092c4149d1653fc317aed77d63f2a98ca"
+      },
+      {
+        "claim": "The inspected skill was first committed on 2026-05-05; no published GitHub release was found, and the README says further skills are planned.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/mindtheproduct/skills/blob/3fb3d46092c4149d1653fc317aed77d63f2a98ca/README.md",
+          "https://github.com/mindtheproduct/skills/commit/3fb3d46092c4149d1653fc317aed77d63f2a98ca"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Time-bounded repository/commit metadata review; no release or runtime check.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned initial commit date and current README establish the current one-skill scope. GitHub repository metadata last updated 2026-08-23, but this was not treated as a source release.",
+        "reviewed_revision": "3fb3d46092c4149d1653fc317aed77d63f2a98ca"
+      }
     ]
   },
   {
