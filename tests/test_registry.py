@@ -17,6 +17,26 @@ def load_json(path: str):
 
 
 class RegistryTests(unittest.TestCase):
+    def test_every_catalog_entry_has_first_pass_claim_reviews(self):
+        entries = load_json("registry/entries.json")
+        missing = [entry["id"] for entry in entries if not entry.get("claim_reviews")]
+        self.assertEqual(missing, [])
+
+    def test_final_catalog_review_batch_covers_all_seven_dimensions(self):
+        entries = load_json("registry/entries.json")
+        reviewed_ids = {
+            "blender-lab-mcp-server",
+            "scenario-blender-expert-skills",
+            "scenario-game-engine-skills",
+            "unity-mcp",
+            "unreal-mcp",
+        }
+        required = {"identity", "capability", "compatibility", "installation", "security", "license", "maintenance"}
+        for entry in entries:
+            if entry["id"] in reviewed_ids:
+                actual = {review["evidence_class"] for review in entry.get("claim_reviews", [])}
+                self.assertEqual(actual, required, entry["id"])
+
     def test_catalog_registry_matches_schema(self):
         schema = load_json("registry/schema.json")
         entries = load_json("registry/entries.json")
@@ -125,9 +145,9 @@ class RegistryTests(unittest.TestCase):
         report = build_report(entries, generated_on="2026-12-19")
         self.assertEqual(report["coverage"]["entry_count"], len(entries))
         by_class = {item["evidence_class"]: item for item in report["coverage"]["by_evidence_class"]}
-        self.assertEqual(by_class["capability"]["reviewed_claims"], 56)
-        self.assertEqual(by_class["security"]["reviewed_claims"], 85)
-        self.assertEqual(by_class["security"]["entries_without_reviews"], len(entries) - 45)
+        self.assertEqual(by_class["capability"]["reviewed_claims"], 61)
+        self.assertEqual(by_class["security"]["reviewed_claims"], 90)
+        self.assertEqual(by_class["security"]["entries_without_reviews"], len(entries) - 50)
         self.assertEqual(len(report["coverage"]["by_entry"]), len(entries))
         self.assertEqual(len(report["coverage"]["by_entry"][0]["dimensions"]), 7)
 
