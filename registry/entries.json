@@ -2238,13 +2238,12 @@
         "notes": "Dedicated Codex plugin metadata is present. The repository's 71 direct Node CLIs and documented remote MCP connections are separate integration surfaces."
       },
       "cursor": {
-        "level": "native",
+        "level": "adapter",
         "surfaces": [
-          "Cursor plugin metadata",
           "Agent Skills",
-          "MCP connections"
+          "Remote MCP connections"
         ],
-        "notes": "Cursor plugin/marketplace metadata is present; the host still needs user-authorized tool connections."
+        "notes": "README lists Cursor as a supported Agent Skills host; no dedicated Cursor plugin manifest is present in the pinned tree. Remote MCP integrations are connected separately."
       },
       "windsurf": {
         "level": "adapter",
@@ -2283,7 +2282,7 @@
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "Scoped static review of the 53-skill collection, tool registry/setup rules, all eight partner guides, representative direct CLIs, Composio documentation, conversion-tracking scripts, and partner-neutrality evaluations. The repository is a substantial tool-execution ecosystem, not just prompt text: the pinned tree contains 71 standalone Node CLI scripts, 127 MCP-enabled registry entries and 153 integration guides. The 71-file tree count differs from AGENTS.md's 67 and tools/clis/README.md's 70 indexed rows; goanyapi.js is present but omitted from that table. Representative CLIs can update ad campaigns/budgets, send emails, send push notifications, publish social posts, and create/delete provider resources. They use environment credentials and support --dry-run, but the scripts do not provide a universal human-approval gate; --dry-run is a preview, not authorization. The README says credentials are masked, but request bodies/output may still contain customer or campaign data. tools/SETUP.md provides strong safeguards: one tool at a time, minimal scopes, no credentials in chat, private local storage, read-only first checks, and explicit user approval before campaigns, sends, payments or budget changes. Several integrations add their own preview/approval gates (AdPlug, AXL, AISA). Converly transfers lead identifiers (name, email, phone, click IDs, IP and user agent) to ad/analytics destinations, with GPC and consent checks described by the vendor. AISA's current batch_use path has no max-price argument; quotes estimate cost but do not hard-cap final metered charges. Ploy's MCP permissions include production publishing, and its CLI defaults to production unless --target staging is supplied. Omnia MCP supports writes to Projects/prompts and destructive deletion of brands/prompts that can permanently remove history. Livestorm can create events, register/remove attendees and create webhooks. Manifold is mostly read-only except Search Console/Bing sitemap and URL submission. AXL can operate websites, CRM, email, payments, webinars and automations; invoke_operation writes, with consequential actions requiring approval. Composio exposes 500+ OAuth-backed tools, including Gmail send, Slack send, CRM mutations and spreadsheet writes. Eight paid Verified Partners and maintainer-owned house tools are disclosed; policy says sponsorship does not buy recommendations, but tool-awareness evals cover only three scenarios and one model, so they do not prove neutrality across every skill/partner. No malicious payload was established. This review is not a full audit of all 53 skills, 71 CLIs, 127 MCP entries, 153 guides, partner services or external server implementations.",
+      "notes": "Scoped static review of the 53-skill collection, tool registry/setup rules, all eight partner guides, representative direct CLIs, Composio documentation, conversion-tracking scripts, and partner-neutrality evaluations. The repository is a substantial tool-execution ecosystem, not just prompt text: the pinned tree contains 71 standalone Node CLI scripts, 127 MCP-enabled registry entries and 153 integration guides. The 71-file tree count differs from AGENTS.md's 67 and tools/clis/README.md's 70 indexed rows; goanyapi.js is present but omitted from that table. Representative CLIs can update ad campaigns/budgets, send emails, send push notifications, publish social posts, and create/delete provider resources. They use environment credentials and support --dry-run, but the scripts do not provide a universal human-approval gate; --dry-run is a preview, not authorization. The README says credentials are masked, but request bodies/output may still contain customer or campaign data. tools/SETUP.md provides strong safeguards: one tool at a time, minimal scopes, no credentials in chat, private local storage, read-only first checks, and explicit user approval before campaigns, sends, payments or budget changes. Several integrations add their own preview/approval gates (AdPlug, AXL, AISA). Converly transfers lead identifiers (name, email, phone, click IDs, IP and user agent; contact fields are platform-formatted/hashed) to ad/analytics destinations, with GPC and consent checks described by the vendor; its guide says data is hosted in the US, contact details are deleted after 7 days and conversion records after 30 days. AISA's current batch_use path has no max-price argument; quotes estimate cost but do not hard-cap final metered charges. Ploy's MCP permissions include production publishing, and its CLI defaults to production unless --target staging is supplied; Ploy says visitor identification needs no consent banner, but the guide correctly leaves jurisdiction-specific legality to the user. Omnia MCP supports writes to Projects/prompts and destructive deletion of brands/prompts that can permanently remove history. Livestorm can create events, register/remove attendees and create webhooks. Manifold is mostly read-only except Search Console/Bing sitemap and URL submission. AXL can operate websites, CRM, email, payments, webinars and automations; invoke_operation writes, with consequential actions requiring approval. Composio exposes 500+ OAuth-backed tools, including Gmail send, Slack send, CRM mutations and spreadsheet writes. Eight paid Verified Partners and maintainer-owned house tools are disclosed; policy says sponsorship does not buy recommendations, but tool-awareness evals cover only three scenarios and one model, so they do not prove neutrality across every skill/partner. No malicious payload was established. This review is not a full audit of all 53 skills, 71 CLIs, 127 MCP entries, 153 guides, partner services or external server implementations.",
       "permissions": [
         "Read marketing, analytics, CRM, ad-account, website, prospect, customer and campaign data through direct provider APIs, local CLIs, remote MCP servers or Composio.",
         "Use API tokens, OAuth sessions and service credentials from environment variables or the user's secret manager.",
@@ -2316,7 +2315,7 @@
         },
         {
           "direction": "outbound",
-          "data": "Lead name, email, phone, ad click IDs (gclid/gbraid/wbraid/fbclid/ttclid/li_fat_id/rdt_cid/oppref), IP address and user agent; platform-specific hashing/formatting",
+          "data": "Lead name, email, phone, ad click IDs (gclid/gbraid/wbraid/fbclid/ttclid/li_fat_id/rdt_cid/oppref), IP address and user agent; contact fields are formatted/hashed for destination platforms",
           "recipient": "Google Ads, Meta and other configured advertising/analytics destinations through Converly",
           "purpose": "Server-side conversion attribution and enhanced conversion matching; vendor docs say GPC stops collection and connected consent platforms are checked",
           "optional": true
@@ -2377,7 +2376,6 @@
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.claude-plugin/marketplace.json",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.claude-plugin/plugin.json",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.codex-plugin/plugin.json",
-      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.cursor-plugin/plugin.json",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.agents/plugins/marketplace.json",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/SETUP.md",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/REGISTRY.md",
@@ -2410,7 +2408,7 @@
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/README.md",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/adplug.json",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/magister.json",
-      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tests/clis/resend.test.cjs",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tests/clis/resend-batch-shape.test.cjs",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.github/workflows/regression-tests.yml",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.github/workflows/validate-skill.yml",
       "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/scripts/package_skills.py",
@@ -2448,7 +2446,7 @@
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/REGISTRY.md",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/README.md",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/partners.json",
-          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tests/clis/resend.test.cjs"
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tests/clis/resend-batch-shape.test.cjs"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
@@ -2497,7 +2495,6 @@
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/CLAUDE.md",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.claude-plugin/plugin.json",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.codex-plugin/plugin.json",
-          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.cursor-plugin/plugin.json",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.agents/plugins/marketplace.json",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/REGISTRY.md",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/SETUP.md"
@@ -2573,7 +2570,6 @@
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/LICENSE",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.claude-plugin/plugin.json",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.codex-plugin/plugin.json",
-          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.cursor-plugin/plugin.json",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/PARTNERS.md",
           "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/partners.json"
         ],
