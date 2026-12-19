@@ -1,0 +1,63 @@
+name: Upstream source checks
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 9 * * 2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-upstream-source-checks
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check catalog source URLs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Check upstream source URLs
+        run: python scripts/check_sources.py --output source-check-report.json --timeout 12 --max-bytes 65536 --workers 6
+      - name: Validate report schema and summarize
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+          report = json.loads(Path("source-check-report.json").read_text(encoding="utf-8"))
+          schema = json.loads(Path("schemas/source-check-report.schema.json").read_text(encoding="utf-8"))
+          Draft202012Validator(schema, format_checker=FormatChecker()).validate(report)
+          summary = report["summary"]
+          lines = [
+              "## Upstream source checks",
+              "",
+              f"- Unique URLs: {summary['total']}",
+              f"- Reachable: {summary['reachable']}",
+              f"- Restricted (401/403): {summary['restricted']}",
+              f"- Not found (404/410): {summary['not_found']}",
+              f"- Other HTTP errors: {summary['http_error']}",
+              f"- Network/DNS errors: {summary['network_error']}",
+              f"- Unsafe destinations blocked: {summary['unsafe_url']}",
+              "",
+              "This report checks reachability and a bounded byte fingerprint only. It does not verify semantic claim accuracy, license, security, or compatibility.",
+          ]
+          Path("source-check-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines))
+          PY
+      - name: Upload source check report
+        uses: actions/upload-artifact@v6
+        with:
+          name: atlas-upstream-source-check
+          path: |
+            source-check-report.json
+            source-check-summary.md
+          if-no-files-found: error
+          retention-days: 30
