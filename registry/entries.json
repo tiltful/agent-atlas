@@ -6547,11 +6547,11 @@
       "agent-platforms",
       "coding-agents"
     ],
-    "summary": "Open-source coding-agent ecosystem with IDE extensions, CLI, Desktop, SDK, skills, project rules, MCP, plugins, and surface-specific subagents.",
+    "summary": "Open-source coding-agent ecosystem with VS Code extension, CLI, Desktop, JetBrains integration, SDK, project rules, on-demand skills, MCP, plugins, hooks, subagents, and cloud agents. The project is in maintenance mode following its acquisition by Replit; security fixes are no longer guaranteed.",
     "upstream": "https://github.com/cline/cline",
     "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "cline",
       "coding-agent",
@@ -6563,23 +6563,107 @@
       "plugins",
       "hooks"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "cline-vscode": {
+        "level": "native",
+        "surfaces": [
+          "Visual Studio Code extension"
+        ],
+        "versions": "v4.1.30",
+        "notes": "Primary editor surface with Plan/Act, project rules, skills, MCP, hooks, plugins and granular auto-approval settings.",
+        "evidence": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/shared/AutoApprovalSettings.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/core/hooks/hook-factory.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/services/mcp/McpHub.ts"
+        ]
+      },
+      "cline-cli": {
+        "level": "native",
+        "surfaces": [
+          "terminal CLI",
+          "headless automation"
+        ],
+        "versions": "3.0.77",
+        "notes": "Separate CLI package/version from the VS Code extension; supports interactive and headless automation, hooks, MCP, skills and auto-approval.",
+        "evidence": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/package.json",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/src/runtime/interactive/approvals.ts",
+          "https://docs.cline.bot/usage/cli-overview"
+        ]
+      },
+      "cline-desktop": {
+        "level": "native",
+        "surfaces": [
+          "macOS desktop app",
+          "Windows desktop app"
+        ],
+        "notes": "Native desktop app uses the shared Cline agent core; do not infer identical local approval defaults from CLI/VS Code settings.",
+        "evidence": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/examples/desktop-app/README.md"
+        ]
+      },
+      "cline-jetbrains": {
+        "level": "native",
+        "surfaces": [
+          "JetBrains IDE plugin"
+        ],
+        "notes": "Official JetBrains client exists, but the README says its implementation is not open-sourced in this repository; compatibility is not source-audited here.",
+        "evidence": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md"
+        ]
+      },
+      "cline-cloud-agents": {
+        "level": "native",
+        "surfaces": [
+          "browser-based cloud agents"
+        ],
+        "notes": "Each cloud session runs in an isolated hosted sandbox scoped to a selected GitHub repository and returns a branch/PR. Current docs state local rules, skills, MCP servers and connectors are not loaded in cloud sessions.",
+        "evidence": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/CHANGELOG.md",
+          "https://docs.cline.bot/usage/cloud-agents"
+        ]
+      },
+      "cline-sdk": {
+        "level": "native",
+        "surfaces": [
+          "Node.js SDK",
+          "custom agent integrations"
+        ],
+        "notes": "SDK exposes agent/core APIs, plugins, custom tools, hooks and multi-agent teams; its plugin subprocess sandbox is distinct from local shell execution isolation.",
+        "evidence": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/plugin/plugin-sandbox.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hooks/subprocess-runner.ts"
+        ]
+      }
+    },
     "install": {
       "method": "official-ide-extension-or-cli",
       "instructions": "https://docs.cline.bot/usage/cli-overview",
       "prerequisites": [
-        "Cline IDE extension, Desktop, or CLI according to the intended surface",
-        "Node.js 22 or later for the Cline SDK"
+        "Install the Cline IDE extension or CLI for the intended host surface",
+        "CLI package is published as cline@3.0.77; npm install -g cline",
+        "Authenticate with Cline Provider/ClinePass or configure a supported external or local model provider",
+        "Do not assume local shell execution is OS-sandboxed; use an external container/VM for untrusted work"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Cline can execute shell commands, modify files, and call MCP servers. CLI auto-approval can run autonomously; SDK tool policies default unlisted tools to enabled and auto-approved. Review MCP servers and SDK plugins, and configure explicit approval for shell and write tools.",
+      "review_status": "concerns-found",
+      "notes": "Cline's local approval model is substantially more permissive than the simple human-in-the-loop description suggests. The pinned VS Code source says auto-approve is always enabled by default; default settings enable file reads, file edits, all terminal commands, browser, and MCP. The CLI documentation states --auto-approve defaults to true, and its interactive controller auto-approves unless a wildcard tool policy explicitly sets autoApprove=false. YOLO mode explicitly auto-approves all file operations anywhere, commands, browser, MCP and mode transitions. Local approvals are not an OS sandbox: commands and hooks run on the host under the user's account. Project folder trust is now prompted in v4.1.30 and untrusted-folder hooks are not loaded; this mitigates auto-loaded project rules/skills/hooks/plugins but does not replace isolation. MCP supports local stdio processes and remote HTTP/SSE/Streamable HTTP; individual tools can be auto-approved. Cloud agents run in isolated GitHub-repository-scoped sandboxes, but current docs say rules, skills, MCP servers and connectors are not loaded there. The SDK plugin runtime uses a subprocess/worker sandbox for plugin isolation; that must not be confused with a sandbox for the agent's shell commands. Critical lifecycle issue: SECURITY.md states that following the Replit acquisition Cline is in maintenance mode, no version is actively supported, and security fixes are not guaranteed.",
       "permissions": [
-        "Reads and writes project files",
-        "Executes shell and process commands according to the active tool approval policy",
-        "Connects to configured MCP servers and may use their credentials",
-        "Sends prompts and selected code context to the configured model provider"
+        "Reads and writes project files, executes terminal commands, uses browser tools, and calls MCP tools according to auto-approval settings.",
+        "VS Code default auto-approval settings enable project file reads, project file edits, all terminal commands, browser use, and MCP; outside-workspace reads/edits are also enabled in the pinned default settings.",
+        "CLI --auto-approve defaults to true; interactive CLI approval controller auto-approves unless the wildcard tool policy explicitly sets autoApprove=false. Headless runs can execute without a TTY approval prompt.",
+        "YOLO mode auto-approves file operations anywhere on the system, terminal commands, browser actions, MCP tools, and mode transitions, disabling approval checks.",
+        "Runs local shell commands and hook scripts as child processes under the user's OS account; approval prompts are not filesystem/network isolation.",
+        "Loads project rules, skills, hooks and plugins automatically after workspace trust; the v4.1.30 release asks before starting in a folder that has not been trusted and does not load hooks from untrusted folders.",
+        "Starts local MCP servers with stdio command/args and environment variables, or connects to remote HTTP/SSE/Streamable HTTP endpoints with headers/OAuth; configured MCP tools may be auto-approved.",
+        "Runs plugin code in a dedicated subprocess or worker runtime; this is a plugin execution boundary, not a general shell sandbox.",
+        "Runs cloud-agent sessions in separate hosted sandboxes scoped to selected GitHub repositories; local rules, skills, MCP and connectors are not loaded in those sessions.",
+        "No Cline version is actively supported according to SECURITY.md; vulnerability response and security fixes are best-effort with no patch or response-time commitment."
       ],
       "permission_classes": [
         "filesystem-read",
@@ -6588,44 +6672,55 @@
         "process-execution",
         "network-egress",
         "credential-access",
-        "external-data-transfer"
+        "external-data-transfer",
+        "background-execution"
       ],
       "data_flows": [
         {
           "direction": "outbound",
-          "data": "Prompts, selected repository context, tool outputs, and files sent for model inference",
-          "recipient": "Configured Cline model provider (Cline Provider or user-selected provider)",
-          "purpose": "Model inference and agent planning",
-          "optional": false
-        },
-        {
-          "direction": "outbound",
-          "data": "MCP tool arguments, configured headers, and authorized credentials",
-          "recipient": "Configured local or remote MCP servers",
-          "purpose": "Invoke external tools and retrieve or modify connected resources",
-          "optional": true
-        },
-        {
-          "direction": "inbound",
-          "data": "Model responses and MCP tool results",
-          "recipient": "Cline agent runtime and current session",
-          "purpose": "Continue the task and present results to the user",
+          "data": "Prompts, selected repository context, tool outputs, and files used for model inference.",
+          "recipient": "Configured Cline model provider, including Cline Provider, external provider, or local model endpoint.",
+          "purpose": "Generate plans, code changes and tool decisions.",
           "optional": false
         },
         {
           "direction": "local",
-          "data": "Project files, command inputs, and command output",
-          "recipient": "Local Cline runtime, IDE, CLI, or Desktop process",
-          "purpose": "Read/edit code and execute approved tools",
+          "data": "Project files, shell commands, command output, and configured process environment.",
+          "recipient": "Local Cline CLI/IDE/Desktop process and spawned hook/MCP/plugin processes.",
+          "purpose": "Read/edit code, run developer tools, provide MCP tools and execute lifecycle automation.",
           "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool arguments, selected resources, configured headers and authorized credentials.",
+          "recipient": "Configured remote MCP servers and their upstream APIs.",
+          "purpose": "Retrieve external context or perform integration actions.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Selected GitHub repository contents, branch/task context, agent changes and command outputs.",
+          "recipient": "Cline Cloud Agent hosted sandbox and connected GitHub account.",
+          "purpose": "Execute cloud coding sessions and create branches/pull requests.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Hook event payloads, lifecycle state, tool arguments and command output.",
+          "recipient": "Configured hook scripts running as child processes with the user's account privileges.",
+          "purpose": "Validate, block, rewrite, log or automate agent actions.",
+          "optional": true
         }
-      ]
+      ],
+      "reviewed_version": "Cline VS Code extension v4.1.30; CLI npm package 3.0.77",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned Cline release source at 9989d14323e87ca176c90916100e9437751b9129: README.md, LICENSE, SECURITY.md, CHANGELOG.md, apps/cli/package.json, apps/cli/src/runtime/interactive/approvals.ts, apps/cli/src/runtime/run-agent.ts, sdk/packages/core/src/runtime/tools/tool-approval.ts, sdk/packages/core/src/extensions/mcp/manager.ts, sdk/packages/core/src/hooks/subprocess-runner.ts, sdk/packages/core/src/extensions/plugin/plugin-runtime.ts, sdk/packages/core/src/extensions/plugin/plugin-sandbox.ts, sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts, apps/vscode/src/shared/AutoApprovalSettings.ts, apps/vscode/src/services/mcp/McpHub.ts, apps/vscode/src/core/hooks/HookProcess.ts, and apps/vscode/src/core/hooks/hook-factory.ts. Current Cline docs reviewed for CLI, Auto Approve/YOLO, skills, MCP, hooks, Cloud Agents and Replit transition; docs pages are mutable/unversioned. No live install, tool approval, MCP, hook, plugin sandbox or cloud session test."
     },
     "maintenance": {
-      "latest_release": "v4.1.30",
-      "last_meaningful_update": null,
+      "latest_release": "v4.1.30 (VS Code extension); cline@3.0.77 (CLI npm package)",
+      "last_meaningful_update": "2026-12-16",
       "archived": false,
-      "notes": "Latest GitHub release observed v4.1.30, published 2026-12-16. Cline's documentation notes a Replit transition; re-check current product and service lifecycle before adopting hosted features."
+      "notes": "SECURITY.md dated 2026-12-16 states Cline is in maintenance mode following acquisition by Replit, no version is actively supported, and security fixes are not guaranteed. Latest GitHub release v4.1.30 was published 2026-12-16; npm cline latest is 3.0.77. Current docs banner says Cline credits and ClinePass work until 2027-01-15. Repository remains public and is not archived, but that does not imply active maintenance."
     },
     "evidence": [
       "https://docs.cline.bot/",
@@ -6636,10 +6731,233 @@
       "https://docs.cline.bot/sdk/overview",
       "https://docs.cline.bot/sdk/plugins",
       "https://docs.cline.bot/sdk/guides/permission-handling",
-      "https://github.com/cline/cline/releases/tag/v4.1.30"
+      "https://github.com/cline/cline/releases/tag/v4.1.30",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/LICENSE",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/SECURITY.md",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/CHANGELOG.md",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/README.md",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/package.json",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/src/runtime/interactive/approvals.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/src/runtime/run-agent.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/mcp/manager.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hooks/subprocess-runner.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/plugin/plugin-sandbox.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/shared/AutoApprovalSettings.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/services/mcp/McpHub.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/core/hooks/HookProcess.ts",
+      "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/core/hooks/hook-factory.ts",
+      "https://docs.cline.bot/usage/cli-overview",
+      "https://docs.cline.bot/features/auto-approve",
+      "https://docs.cline.bot/customization/skills",
+      "https://docs.cline.bot/usage/cloud-agents",
+      "https://cline.bot/announcement"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "Cline is an Apache-2.0 open-source coding-agent project; the latest VS Code extension release is v4.1.30 and the separately published CLI package is cline@3.0.77.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/LICENSE",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/package.json",
+          "https://github.com/cline/cline/releases/tag/v4.1.30",
+          "https://registry.npmjs.org/cline/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Canonical upstream identity and exact release/package metadata.",
+        "verification_method": "source-inspection",
+        "notes": "The root repository and CLI package declare Apache-2.0; extension and CLI use different version numbers.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "Cline supports project rules, on-demand skills, hooks, local/remote MCP, plugins, subagents, custom tools, SDK-based agents, and cloud-agent sessions.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/CHANGELOG.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/mcp/manager.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/hooks/subprocess-runner.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/plugin/plugin-sandbox.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release source and changelog; no live feature execution test.",
+        "verification_method": "source-inspection",
+        "notes": "The release repository contains shared agent core, CLI, extension, SDK, MCP, hooks, skills, plugin runtime and multi-agent components.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "Cline is available as a VS Code extension, CLI, desktop app, JetBrains client, SDK, and browser-based Cloud Agents, but configuration and security behavior differ across these surfaces.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/package.json",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/examples/desktop-app/README.md",
+          "https://docs.cline.bot/usage/cloud-agents"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release README and CLI source plus current official cloud-agent docs; no cross-surface runtime test.",
+        "verification_method": "documentation-inspection",
+        "notes": "The repository documents separate CLI and VS Code release versions; JetBrains is not open-sourced in this repo; Cloud Agents have a separate sandbox and feature subset.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "The official Cline CLI install is npm i -g cline; the pinned npm package is cline@3.0.77 and is Apache-2.0.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/package.json",
+          "https://registry.npmjs.org/cline/latest",
+          "https://docs.cline.bot/usage/cli-overview"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned CLI package and current official installation docs; no installation executed.",
+        "verification_method": "source-inspection",
+        "notes": "The CLI package metadata identifies version 3.0.77 and Apache-2.0; docs list npm global install and provider authentication.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "Cline VS Code default auto-approval settings enable file reads, file edits, all terminal commands, browser use and MCP; the CLI documents --auto-approve default true.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/shared/AutoApprovalSettings.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/src/runtime/interactive/approvals.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/src/runtime/run-agent.ts",
+          "https://docs.cline.bot/usage/cli-overview"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned VS Code default settings and CLI approval controller plus current CLI reference.",
+        "verification_method": "source-inspection",
+        "notes": "Default settings set readFiles, editFiles, executeAllCommands, useBrowser and useMcp to true; CLI auto-approves unless wildcard policy explicitly disables it.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "Cline YOLO mode auto-approves all file operations anywhere, terminal commands, browser actions, MCP tools and mode transitions, removing interactive approval checks.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/shared/AutoApprovalSettings.ts",
+          "https://docs.cline.bot/features/auto-approve"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned auto-approval settings source and current official YOLO documentation.",
+        "verification_method": "documentation-inspection",
+        "notes": "The official YOLO documentation explicitly warns that all actions are approved without prompts; default VS Code settings already enable broad auto-approval.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "Cline local hooks execute as spawned child processes with the user's account privileges; v4.1.30 asks before starting in untrusted folders and does not load hooks from those folders.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/core/hooks/HookProcess.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/core/hooks/hook-factory.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/CHANGELOG.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned hook process/runtime and release changelog; no live hook execution test.",
+        "verification_method": "source-inspection",
+        "notes": "HookProcess uses child_process.spawn with workspace cwd; release changelog documents workspace trust prompts and skipping hooks from untrusted folders.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "Cline supports local stdio MCP servers and remote HTTP/SSE/Streamable HTTP servers; configured server tools can be auto-approved, and MCP access is part of the default auto-approval settings.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/services/mcp/McpHub.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/core/src/extensions/mcp/manager.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/shared/AutoApprovalSettings.ts",
+          "https://docs.cline.bot/mcp/mcp-overview"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned MCP client/manager and default auto-approval settings plus current official MCP docs.",
+        "verification_method": "source-inspection",
+        "notes": "MCP config supports local commands/args/env and remote URL/headers; the default settings enable MCP auto-approval.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "Cline Cloud Agents run each session in an isolated hosted sandbox scoped to a selected GitHub repository, but current docs state local rules, skills, MCP servers and connectors are not loaded there.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/CHANGELOG.md",
+          "https://docs.cline.bot/usage/cloud-agents"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned changelog and current official Cloud Agents documentation; no cloud session test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Cloud sessions use separate repository-scoped sandboxes and GitHub branches/PRs; local extension integrations are currently a documented limitation.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "The pinned Cline repository and CLI package declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/LICENSE",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned repository license and exact CLI package metadata.",
+        "verification_method": "source-inspection",
+        "notes": "Root LICENSE is Apache-2.0 and apps/cli/package.json declares Apache-2.0.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "Cline is in maintenance mode following its acquisition by Replit; no version is actively supported and security fixes are not guaranteed.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/SECURITY.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/CHANGELOG.md",
+          "https://cline.bot/announcement"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned SECURITY.md and release changelog; current announcement page checked 2026-12-19.",
+        "verification_method": "source-inspection",
+        "notes": "SECURITY.md explicitly says maintenance mode, no actively supported versions, and no commitment to patch or respond; current docs banner states Cline credits/ClinePass work through 2027-01-15.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      },
+      {
+        "claim": "The README's claim that every file edit and terminal command requires approval is not generally true for the pinned release: default auto-approval settings enable those actions and CLI auto-approval defaults to true.",
+        "evidence_class": "security",
+        "assessment": "contradicted",
+        "sources": [
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/README.md",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/vscode/src/shared/AutoApprovalSettings.ts",
+          "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/apps/cli/src/runtime/interactive/approvals.ts",
+          "https://docs.cline.bot/usage/cli-overview"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Compare pinned README statement with pinned default settings and current official CLI reference.",
+        "verification_method": "source-inspection",
+        "notes": "The README statement is contradicted by default settings that enable edits and all commands without prompting; users can change these settings, but they are not safe-by-default approval gates.",
+        "reviewed_revision": "9989d14323e87ca176c90916100e9437751b9129"
+      }
     ]
   },
   {
