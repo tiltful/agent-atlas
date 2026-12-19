@@ -1836,7 +1836,8 @@
         "sources": [
           "https://api.github.com/repos/anthropics/skills/commits?path=skills/frontend-design/SKILL.md&per_page=10",
           "https://api.github.com/repos/anthropics/skills",
-          "https://api.github.com/repos/anthropics/skills/releases?per_page=1"
+          "https://api.github.com/repos/anthropics/skills/releases?per_page=1",
+          "https://github.com/anthropics/skills/commit/c82f95bc9d46711013adb11f692bcd915f559ce0"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
