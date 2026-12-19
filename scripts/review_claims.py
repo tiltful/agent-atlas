@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "registry" / "entries.json"
-ASSESSMENTS = {"confirmed", "contradicted", "changed-but-unassessed", "inaccessible", "unknown"}
+ASSESSMENTS = {"confirmed", "contradicted", "changed-but-unassessed", "inaccessible", "unknown", "unreviewed"}
 
 
 def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
