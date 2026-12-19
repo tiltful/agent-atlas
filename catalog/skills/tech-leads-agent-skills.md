@@ -26,7 +26,7 @@ The checked-in MCP example uses `@latest`. The catalog also resolves npm's `late
 
 ## Security review
 
-<badge color="danger">High-risk static findings</badge>
+**High-risk static findings.**
 
 **Two path-confinement gaps require attention. Neither was dynamically exploited.**
 
