@@ -1343,7 +1343,10 @@
     "evidence": [
       "https://agentskills.io/specification",
       "https://github.com/agentskills/agentskills",
-      "https://github.com/agentskills/agentskills/blob/main/LICENSE"
+      "https://github.com/agentskills/agentskills/blob/main/LICENSE",
+      "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/clients.mdx",
+      "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/snippets/clients.jsx",
+      "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/LICENSE"
     ],
     "capabilities": [
       "skill-portability"
@@ -1383,6 +1386,80 @@
         "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
         "scope": "Root LICENSE file at the inspected repository commit; this does not assert licenses for third-party skill packages.",
         "verification_method": "source-inspection"
+      },
+      {
+        "claim": "Agent Skills is an open directory-based format originally developed by Anthropic and released as an open standard.",
+        "evidence_class": "identity",
+        "sources": [
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "Canonical upstream repository README at the pinned commit; this identifies the format project, not the authorship of every third-party skill.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The official client showcase lists multiple agent products with Agent Skills support, while implementation details and supported features remain host-specific.",
+        "evidence_class": "compatibility",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/clients.mdx",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/snippets/clients.jsx",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "Maintainer-curated client showcase and format specification at the pinned repository commit; listing is not independent runtime testing or a guarantee of feature parity.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The format specifies a skill directory and SKILL.md contract but does not prescribe one universal installation command; setup is delegated to each compatible host.",
+        "evidence_class": "installation",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/clients.mdx",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/snippets/clients.jsx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "Format and client documentation at the pinned repository commit; no host installation was executed.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "Format compliance does not establish runtime safety: skills may include executable scripts and allowed-tools is experimental with host-dependent support.",
+        "evidence_class": "security",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx",
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "Documentation-only review of the format's security boundary; no individual third-party skill package or host sandbox was audited.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The latest inspected upstream repository commit at review time was 83021e2be457a9b6679148719c1f6074f0ad975e, dated 2026-11-04; no GitHub release was listed.",
+        "evidence_class": "maintenance",
+        "sources": [
+          "https://github.com/agentskills/agentskills/commit/83021e2be457a9b6679148719c1f6074f0ad975e",
+          "https://github.com/agentskills/agentskills/releases"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "GitHub latest-commit metadata and releases page checked on 2026-12-19; no release artifact or client runtime was tested.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The upstream repository applies Apache-2.0 to code and CC-BY-4.0 to documentation, including the published specification.",
+        "evidence_class": "license",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/LICENSE",
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "Root code license and docs license at the pinned repository commit; third-party skill package licenses are outside scope.",
+        "verification_method": "documentation-inspection"
       }
     ],
     "claim_reviews": [
@@ -1429,6 +1506,104 @@
         "notes": "The LICENSE file at the pinned repository revision begins with Apache License, Version 2.0.",
         "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
         "evidence_class": "license"
+      },
+      {
+        "claim": "Agent Skills is an open directory-based format originally developed by Anthropic and released as an open standard.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical upstream repository README at the pinned commit; this identifies the format project, not the authorship of every third-party skill.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned repository describes Agent Skills as an open format, says it was originally developed by Anthropic, and states it was released as an open standard.",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The official client showcase lists multiple agent products with Agent Skills support, while implementation details and supported features remain host-specific.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/clients.mdx",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/snippets/clients.jsx",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Maintainer-curated client showcase and format specification at the pinned repository commit; listing is not independent runtime testing or a guarantee of feature parity.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned showcase enumerates clients including Claude Code, ChatGPT & Codex, Gemini CLI, Cursor, OpenCode, VS Code, and others with host-specific setup links. The specification separately marks allowed-tools experimental and says support varies by implementation.",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The format specifies a skill directory and SKILL.md contract but does not prescribe one universal installation command; setup is delegated to each compatible host.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/clients.mdx",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/snippets/clients.jsx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Format and client documentation at the pinned repository commit; no host installation was executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The specification defines the on-disk directory structure and SKILL.md fields. The official showcase links to separate setup instructions per client rather than a universal installer.",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "Format compliance does not establish runtime safety: skills may include executable scripts and allowed-tools is experimental with host-dependent support.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx",
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documentation-only review of the format's security boundary; no individual third-party skill package or host sandbox was audited.",
+        "verification_method": "documentation-inspection",
+        "notes": "The specification explicitly permits optional scripts/ executable code and marks allowed-tools experimental with implementation-dependent support. Individual skill packages and their scripts therefore require separate security and permission review.",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The latest inspected upstream repository commit at review time was 83021e2be457a9b6679148719c1f6074f0ad975e, dated 2026-11-04; no GitHub release was listed.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/agentskills/agentskills/commit/83021e2be457a9b6679148719c1f6074f0ad975e",
+          "https://github.com/agentskills/agentskills/releases"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub latest-commit metadata and releases page checked on 2026-12-19; no release artifact or client runtime was tested.",
+        "verification_method": "documentation-inspection",
+        "notes": "The repository's latest commit endpoint resolved to 83021e2 (2026-11-04), and the GitHub releases endpoint returned no published releases. The format is maintained as living documentation.",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The upstream repository applies Apache-2.0 to code and CC-BY-4.0 to documentation, including the published specification.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE",
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/LICENSE",
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root code license and docs license at the pinned repository commit; third-party skill package licenses are outside scope.",
+        "verification_method": "documentation-inspection",
+        "notes": "The repository README identifies code as Apache 2.0 and documentation as CC-BY-4.0; the docs/LICENSE file contains the Creative Commons Attribution 4.0 terms. The catalog's Apache-2.0 project-code signal does not license third-party skills.",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "reviewed_revision_kind": "upstream-commit"
       }
     ]
   },
@@ -6929,10 +7104,10 @@
       ]
     },
     "maintenance": {
-      "latest_release": "v1.8.38",
+      "latest_release": "v1.8.41",
       "last_meaningful_update": "2026-12-19",
       "archived": false,
-      "notes": "Latest release v1.8.38 was published 2026-12-18. Main branch promotion commit 27ee0429826fa1e6d4940aaa20836bff29f7cce8 was authored 2026-12-19. Official docs still describe the hosted registry as preview; breaking changes or data resets may occur before general availability."
+      "notes": "Latest release v1.8.41 was published 2026-12-19. Latest inspected main-branch promotion commit 4fff315d9cf2fddd9816d54b41f6d5999712f173 was authored 2026-12-19. Official docs still describe the hosted registry as preview; breaking changes or data resets may occur before general availability."
     },
     "evidence": [
       "https://registry.modelcontextprotocol.io/",
@@ -6942,7 +7117,13 @@
       "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/about.mdx",
       "https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/remote-servers.mdx",
       "https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/api/official-registry-api.md",
-      "https://github.com/modelcontextprotocol/registry/blob/main/LICENSE"
+      "https://github.com/modelcontextprotocol/registry/blob/main/LICENSE",
+      "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/about.mdx",
+      "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/remote-servers.mdx",
+      "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/quickstart.mdx",
+      "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/reference/api/official-registry-api.md",
+      "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/LICENSE",
+      "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.41"
     ],
     "capabilities": [
       "mcp-discovery"
@@ -6982,16 +7163,65 @@
         "verification_method": "documentation-inspection"
       },
       {
-        "claim": "The latest published registry release at review time is v1.8.38, published 2026-12-18.",
+        "claim": "The latest published registry release at review time is v1.8.41, published 2026-12-19.",
         "evidence_class": "maintenance",
         "sources": [
-          "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.38",
-          "https://github.com/modelcontextprotocol/registry/commit/27ee0429826fa1e6d4940aaa20836bff29f7cce8"
+          "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.41",
+          "https://github.com/modelcontextprotocol/registry/commit/4fff315d9cf2fddd9816d54b41f6d5999712f173"
         ],
         "reviewed_on": "2026-12-19",
-        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
         "scope": "GitHub latest-release metadata and main-branch promotion commit checked on 2026-12-19.",
         "verification_method": "metadata-inspection"
+      },
+      {
+        "claim": "The MCP Registry is a metadata discovery service for public MCP servers, not an MCP client or server runtime; consumers must integrate its REST API or downstream aggregators.",
+        "evidence_class": "compatibility",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/about.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/reference/api/official-registry-api.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "scope": "Official registry architecture and API reference at the pinned main-branch commit; no third-party client integration was exercised.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The registry hosts server metadata rather than package artifacts; package-based publishing uses the mcp-publisher CLI and public package registries, while remote-only entries require a public endpoint.",
+        "evidence_class": "installation",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/about.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/quickstart.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/remote-servers.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "scope": "Official publishing and remote-server guides at the pinned main-branch commit; no server was published or installed.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "Registry authentication verifies control of a server namespace but does not verify control of its remote URL; the registry does not contact remote servers or scan their code, so returned metadata and endpoints remain untrusted.",
+        "evidence_class": "security",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/about.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/remote-servers.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/quickstart.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "scope": "Official trust-boundary documentation at the pinned main-branch commit; no remote endpoint was contacted and no package was scanned.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The registry repository has mixed licensing: new code and specification contributions are Apache-2.0, documentation is CC-BY-4.0, and some unrelicensed legacy contributions remain MIT.",
+        "evidence_class": "license",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "scope": "Root LICENSE transition notice at the pinned main-branch commit; no legal interpretation beyond the file's stated scope.",
+        "verification_method": "documentation-inspection"
       }
     ],
     "claim_reviews": [
@@ -7038,19 +7268,84 @@
         "evidence_class": "capability"
       },
       {
-        "claim": "The latest published registry release at review time is v1.8.38, published 2026-12-18.",
+        "claim": "The latest published registry release at review time is v1.8.41, published 2026-12-19.",
         "assessment": "confirmed",
         "sources": [
-          "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.38",
-          "https://github.com/modelcontextprotocol/registry/commit/27ee0429826fa1e6d4940aaa20836bff29f7cce8"
+          "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.41",
+          "https://github.com/modelcontextprotocol/registry/commit/4fff315d9cf2fddd9816d54b41f6d5999712f173"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
         "scope": "GitHub latest-release metadata and main-branch promotion commit checked on 2026-12-19.",
         "verification_method": "metadata-inspection",
-        "notes": "The official GitHub latest-release API resolved to v1.8.38; its release page shows publication on 2026-12-18. The pinned repository commit is retained as the reviewed documentation revision; latest-release state is a time-bound metadata observation.",
-        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "notes": "The official GitHub latest-release endpoint resolved to v1.8.41, published 2026-12-19. The pinned main-branch commit 4fff315d promotes v1.8.41 in preview mode; this is a time-bound metadata observation.",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
         "evidence_class": "maintenance"
+      },
+      {
+        "claim": "The MCP Registry is a metadata discovery service for public MCP servers, not an MCP client or server runtime; consumers must integrate its REST API or downstream aggregators.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/about.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/reference/api/official-registry-api.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official registry architecture and API reference at the pinned main-branch commit; no third-party client integration was exercised.",
+        "verification_method": "documentation-inspection",
+        "notes": "The official documentation describes a REST API intended for MCP clients and downstream aggregators and distinguishes the metadata registry from package registries that host executable artifacts.",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The registry hosts server metadata rather than package artifacts; package-based publishing uses the mcp-publisher CLI and public package registries, while remote-only entries require a public endpoint.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/about.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/quickstart.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/remote-servers.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official publishing and remote-server guides at the pinned main-branch commit; no server was published or installed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The quickstart requires publishing package artifacts to their package registry before publishing metadata, then using mcp-publisher. Remote-only entries may omit packages but their endpoint must be publicly accessible.",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "Registry authentication verifies control of a server namespace but does not verify control of its remote URL; the registry does not contact remote servers or scan their code, so returned metadata and endpoints remain untrusted.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/about.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/remote-servers.mdx",
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/docs/modelcontextprotocol-io/quickstart.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official trust-boundary documentation at the pinned main-branch commit; no remote endpoint was contacted and no package was scanned.",
+        "verification_method": "documentation-inspection",
+        "notes": "The remote-server guide explicitly says namespace ownership is verified but remote URL ownership is not. The registry stores metadata and does not scan or execute the referenced server; consumers must independently vet the endpoint and package.",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "reviewed_revision_kind": "upstream-commit"
+      },
+      {
+        "claim": "The registry repository has mixed licensing: new code and specification contributions are Apache-2.0, documentation is CC-BY-4.0, and some unrelicensed legacy contributions remain MIT.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/4fff315d9cf2fddd9816d54b41f6d5999712f173/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root LICENSE transition notice at the pinned main-branch commit; no legal interpretation beyond the file's stated scope.",
+        "verification_method": "documentation-inspection",
+        "notes": "The LICENSE notice explicitly describes the Apache-2.0 transition, CC-BY-4.0 documentation terms, and MIT terms for contributions without relicense consent. NOASSERTION is therefore more accurate than a single repository-wide SPDX identifier.",
+        "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "reviewed_revision_kind": "upstream-commit"
       }
     ]
   },
