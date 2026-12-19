@@ -14,7 +14,7 @@
 
 ## What it provides
 
-The pinned repository contains 17 top-level local skills covering Hub CLI, datasets, Gradio, papers, Spaces, Trackio, vision training, ZeroGPU, sentence-transformers, Transformers.js, TRL, memory estimation and AWS/SageMaker workflows. The root README recommends `hf-cli` as the bootstrap skill; additional skills are installed on demand.
+The upstream explicitly recommends starting with `hf-cli` for core Hub operations; it is generated from the installed CLI so its command reference can track the installed version. The pinned repository contains 17 top-level local skills covering Hub CLI, datasets, Gradio, papers, Spaces, Trackio, vision training, ZeroGPU, sentence-transformers, Transformers.js, TRL, memory estimation and AWS/SageMaker workflows. The root README recommends `hf-cli` as the bootstrap skill; additional skills are installed on demand.
 
 A separate `mcp-skills/` tree publishes a curated subset for authenticated MCP clients through the Skills-over-MCP extension (SEP-2640). It is not the same collection as the local `skills/` directory: MCP skills assume remote execution, no local shell/filesystem, and are filtered by legacy/PTC profile, account capabilities and enabled tools.
 
