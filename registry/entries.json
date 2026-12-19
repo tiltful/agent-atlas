@@ -12891,19 +12891,21 @@
         "reviewed_revision_kind": "content-sha1"
       },
       {
-        "claim": "The hosted ChatGPT service is governed by OpenAI service terms that restrict copying and redistribution; the Apps SDK is a separate open-source project and does not change the hosted service's licensing status.",
+        "claim": "The hosted ChatGPT service is governed by OpenAI's applicable consumer or business service terms, which restrict copying and redistribution; the Apps SDK is a separate open-source project.",
         "evidence_class": "license",
         "assessment": "confirmed",
         "sources": [
+          "https://openai.com/policies/row-terms-of-use/",
           "https://openai.com/policies/terms-of-use/",
+          "https://openai.com/policies/business-terms/",
           "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
         "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
         "verification_method": "documentation-inspection",
-        "notes": "The EEA Terms of Use apply to ChatGPT and associated software/services and prohibit modifying, copying, leasing, selling, or distributing the Services. The Apps SDK is separately described as open source. This does not assign an SPDX license to the hosted service. SHA-1 content snapshot fingerprint, not an upstream revision.",
-        "reviewed_revision": "842bc8ef1c526870d38d04abf128d05934fff966",
+        "notes": "The global consumer Terms of Use state that they apply to ChatGPT and associated software/services, while directing EEA/UK/Swiss users to the regional terms and business/developer customers to the Business Terms. The reviewed terms restrict copying, modification, sale, or distribution of the Services. The Apps SDK is separately described as open source. This does not assign an SPDX license to the hosted service. SHA-1 content snapshot fingerprint of the ROW consumer Terms, not an upstream revision.",
+        "reviewed_revision": "d4fcba1d46dbaf9e31374e615cd5db0fb5f12f0b",
         "reviewed_revision_kind": "content-sha1"
       },
       {
