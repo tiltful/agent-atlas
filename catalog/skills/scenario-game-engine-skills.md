@@ -40,7 +40,7 @@ Engine requirements differ: Godot 4.7.2, Unity 6.3 LTS (including Unity Hub sign
 - Upstream test reports are not Atlas reproductions.
 - Godot live suites are reported on macOS; Windows evidence is more limited.
 - Unity live tests are reported on macOS; some device/store/signing flows are explicitly not run.
-- Roblox live tests are reported on macOS only.
+- Roblox live tests are reported on macOS only and used local places that were never published; publishing, Open Cloud, Marketplace/UGC uploads, and Windows were not tested.
 - Unreal 5.8 is not verified in-engine according to its own README. Its Python runner and protocol checks are offline tests using fake Unreal modules; treat all in-engine paths as unverified until tested in the target engine.
 - Do not infer equal quality or validation depth across the four families.
 
@@ -50,7 +50,7 @@ Engine requirements differ: Godot 4.7.2, Unity 6.3 LTS (including Unity Hub sign
 
 The skills include local Python/tooling modules and scripts that launch engine processes, inspect or modify projects, run tests/builds, and write logs or exports. The inspected runner modules use subprocess argument arrays; this is not an OS sandbox. Agent Skills instructions do not enforce tool permissions or approval gates.
 
-Roblox Studio automation is a separate live process path. The Roblox lead skill explicitly states that adding files to a shipped game uploads them to Roblox and requires the user's approval. Review the selected family and scripts, use a project copy, and approve external publishing separately. The full 52-skill collection was not audited.
+Roblox Studio automation is a separate live process path. Upstream live tests used local places that were never published; Open Cloud, publishing, Marketplace/UGC uploads, and Windows were not tested. The Roblox lead skill explicitly states that adding files to a shipped game uploads them to Roblox and requires the user's approval. Review the selected family and scripts, use a project copy, and approve external publishing separately. The full 52-skill collection was not audited.
 
 ## Evidence
 
