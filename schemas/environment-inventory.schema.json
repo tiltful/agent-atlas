@@ -149,6 +149,24 @@
         },
         "observed": {
           "const": true
+        },
+        "permission_classes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "data_flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/data_flow"
+          }
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -196,6 +214,24 @@
         },
         "observed": {
           "const": true
+        },
+        "permission_classes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "data_flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/data_flow"
+          }
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -289,6 +325,20 @@
         },
         "observed": {
           "const": true
+        },
+        "permission_classes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "data_flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/data_flow"
+          }
         }
       }
     },
@@ -326,6 +376,41 @@
           "items": {
             "$ref": "#/$defs/available_tool"
           }
+        }
+      }
+    },
+    "data_flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "data",
+        "recipient",
+        "purpose",
+        "optional"
+      ],
+      "properties": {
+        "direction": {
+          "enum": [
+            "local",
+            "inbound",
+            "outbound"
+          ]
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optional": {
+          "type": "boolean"
         }
       }
     }
