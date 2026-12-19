@@ -194,6 +194,7 @@ def build_preparation_plan(
             "reason": item["reason"],
             "priority": item["priority"],
             "acceptance_criteria": item.get("acceptance_criteria", []),
+            **({"preferred_integration_form": item["preferred_integration_form"]} if item.get("preferred_integration_form") else {}),
         })
     required_set = set(required_ids)
 
@@ -444,16 +445,37 @@ def build_preparation_plan(
             explanation = f"An existing source is present at {primary['reference']}, but it has not been verified successfully. Validate it before considering a duplicate."
         else:
             coverage_status = "gap"
+            preferred_form = requirement.get("preferred_integration_form")
             viable = [candidate for candidate in candidates if not candidate["blocked_by_constraints"] and not candidate["candidate_class"].startswith("blocked-")]
-            if viable:
+            if preferred_form == "project-instructions":
+                action = "add-project-instructions"
+                target_form = "project-instructions"
+                confidence = "medium"
+                explanation = "The task brief prefers a scoped project instruction for this gap. Draft the smallest relevant instruction and ask for review before writing it."
+            elif preferred_form == "local-script":
+                action = "create-local-script"
+                target_form = "local-script"
+                confidence = "medium"
+                explanation = "The task brief prefers a project-local script. Design a deterministic, reviewable script and obtain approval before creating or executing it."
+            elif viable:
                 primary_candidate = viable[0]
-                action = "research-candidate"
-                target_form = primary_candidate["target_integration_form"]
+                target_form = preferred_form or primary_candidate["target_integration_form"]
                 confidence = primary_candidate["confidence"]
-                explanation = f"No existing source covers this capability. Research {primary_candidate['id']} against current upstream documentation; this is not an installation recommendation."
+                if primary_candidate["candidate_class"] == "eligible-for-human-review":
+                    action = {
+                        "on-demand-skill": "add-on-demand-skill",
+                        "agent": "add-agent",
+                        "configure-integration": "configure-integration",
+                        "plugin": "configure-integration",
+                        "memory": "configure-integration",
+                    }.get(target_form, "research-candidate")
+                    explanation = f"Propose {primary_candidate['id']} as a {target_form} addition. Verify the exact upstream artifact, permissions, data flows, license, and rollback, then obtain approval; nothing is installed by this plan."
+                else:
+                    action = "research-candidate"
+                    explanation = f"No existing source covers this capability. Research {primary_candidate['id']} as a {target_form} candidate against current upstream documentation; it is not eligible for an installation recommendation."
             else:
                 action = "manual-fallback"
-                target_form = "manual-fallback"
+                target_form = preferred_form if preferred_form == "manual-fallback" else "manual-fallback"
                 confidence = "low"
                 explanation = "No unblocked Atlas candidate is available. Search authoritative sources or use a manual/project-local fallback."
         decisions.append({
