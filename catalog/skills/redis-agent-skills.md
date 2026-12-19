@@ -1,54 +1,67 @@
 # Redis Agent Skills
 
-> Redis-maintained Agent Skills covering core data structures, connections, search/vector retrieval, semantic caching, clustering, security, observability, and Redis Iris integrations.
+> Redis-maintained Agent Skills for Redis application development and Redis Iris integrations, distributed as standalone skills or host-specific plugins.
 
 - **ID:** `redis-agent-skills`
-- **Type:** skill
+- **Type:** skill collection
 - **Category:** backend / databases / software-engineering
 - **Capabilities:** `database-engineering`, `backend-development`, `observability`
 - **Status:** researching
 - **Upstream:** https://github.com/redis/agent-skills
-- **License:** NOASSERTION (not independently confirmed)
-- **Last checked:** 2026-12-18
+- **Reviewed revision:** [`74708dab4b3f`](https://github.com/redis/agent-skills/commit/74708dab4b3f81a9845803c3f642a4f7d443af69)
+- **License:** MIT
+- **Last checked:** 2026-12-19
 
-## What it does
+## What it provides
 
-Redis-maintained Agent Skills covering core data structures, connections, search/vector retrieval, semantic caching, clustering, security, observability, and Redis Iris integrations.
+The pinned README lists 14 skills spanning Redis data modeling, connections, Search/vector retrieval, semantic caching, clustering, security, observability, Redis documentation, and Redis Iris products for agent memory, playbooks, context gateways, intent routing and tracing.
 
-## When to use it
+The ordinary skills are mostly instructional. The Iris integrations go further: they guide the developer through provisioning hosted services, configuring credentials, wiring an agent's turn lifecycle and persisting memory or tool results.
 
-Use when a project uses Redis or needs Redis-specific data modeling, connection management, search/vector indexing, caching, clustering, ACL/TLS security, or observability guidance.
+## Compatibility and installation
 
-## When not to use it
+The README documents several distinct distribution routes:
 
-Do not install Redis Iris provisioning or product-integration skills unless the project actually uses those products; do not treat a skill as a Redis client or server.
+- **Agent Skills CLI:** `npx skills add redis/agent-skills`. This installs skill instructions, not the MCP server.
+- **Claude Code:** a dedicated Redis development plugin.
+- **Codex / ChatGPT:** a distributable plugin directory with Codex manifest and bundled skills; the README describes submitting the package through the OpenAI plugin portal.
+- **Cursor:** a dedicated plugin manifest and `/add-plugin redis` route.
+- **Redis Docs MCP:** the host-specific plugin packages include `https://redis.io/mcp`; the Agent Skills CLI route does not.
 
-## Compatibility
+The manifests bundle a read-only documentation MCP endpoint alongside the skill files. These are documented packaging paths, not live compatibility tests or proof that a plugin is currently listed in every marketplace.
 
-The upstream repository documents the following compatibility information:
+## Security and data handling
 
-The repository follows the Agent Skills format. Confirm the target agent's discovery path and inspect individual skill requirements.
+**Concerns found — scoped static review.**
 
-Agent Skills format compatibility does not guarantee that every client discovers every skill or supports every optional frontmatter field. Check the target platform's current documentation.
+- The core Redis skills are predominantly guidance, but the Iris product skills can provision hosted services and configure access to Redis databases and upstream MCP servers.
+- Agent Memory explicitly says exclusion prompts are guidance, not a guarantee: conversation content still reaches the model provider, and direct `remember()` writes bypass exclusions. The documented default TTLs are 30 days for short-term and 365 days for long-term memory.
+- The memory provisioning workflow writes a `service.yaml` and environment file. It warns agents not to print generated keys to stdout/transcripts and recommends dry-run plus explicit credential handoff.
+- Context Gateway can forward MCP requests and credentials to upstream servers, cache tool results, and store large-result handles in Redis. Review upstream trust, key scopes, cache policy and retention before enabling it.
+- The Redis Docs MCP endpoint is described as public, read-only and credential-free, but the agent's query text is sent to redis.io. The README documents disabling it if that conflicts with data policy.
 
-## Requirements and installation
+No malicious behavior was established. This is a scoped static permission/data-flow review, not a full audit of all 14 skills, the Iris service implementation, dependencies or the hosted MCP server. No plugin, provisioning command or MCP request was executed.
 
-See the [official upstream instructions](https://github.com/redis/agent-skills). Select individual skills where supported instead of installing an entire collection by default.
+## Licensing
 
-## Security and privacy
+The repository root and the Claude, Codex and Cursor plugin manifests declare MIT. This does not independently establish the licenses of dependencies or hosted third-party services.
 
-Redis security skills cover ACLs and network hardening, but the collection also includes product setup and memory integration workflows. Review each skill and any commands or credentials it requests.
+## Maintenance and provenance
 
-Atlas has not performed an independent code/security review. Review the exact selected skill, its referenced files, scripts, and requested permissions before installation.
-
-## Maintenance
-
-- Latest release: not checked.
-- Last meaningful update: not checked.
-- Archived: unknown.
-- Maintenance state: re-check upstream before installation.
+- Main HEAD inspected: `74708dab4b3f81a9845803c3f642a4f7d443af69` (2026-11-05).
+- GitHub reports the repository is not archived.
+- No published GitHub releases were returned on 2026-12-19.
+- CI validates plugin manifests, synchronized skill copies, skill structure and evaluation baselines.
 
 ## Evidence
 
-- [Canonical repository](https://github.com/redis/agent-skills)
-- [Installation/documentation](https://github.com/redis/agent-skills)
+- [Pinned README](https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/README.md)
+- [Pinned Redis security skill](https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/redis-security/SKILL.md)
+- [Pinned Redis Docs MCP skill](https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/redis-docs-mcp/SKILL.md)
+- [Pinned Agent Memory skill](https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/add-agent-memory/SKILL.md)
+- [Pinned Context Gateway skill](https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/add-context-gateway/SKILL.md)
+- [Pinned Codex plugin manifest](https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.codex-plugin/plugin.json)
+- [Pinned MCP configuration](https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.mcp.json)
+- [Pinned LICENSE](https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/LICENSE)
+
+Last checked: 2026-12-19.
