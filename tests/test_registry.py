@@ -24,7 +24,18 @@ class RegistryTests(unittest.TestCase):
         errors = [error for entry in entries for error in validator.iter_errors(entry)]
         self.assertEqual(errors, [])
 
+    def test_claim_review_accepts_content_snapshot_revision_kind(self):
+        schema = load_json("registry/schema.json")
+        entries = load_json("registry/entries.json")
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        entry = next(item for item in entries if item["id"] == "chatgpt")
+        self.assertTrue(entry["claim_reviews"])
+        self.assertEqual(list(validator.iter_errors(entry)), [])
 
+        invalid = dict(entry)
+        invalid["claim_reviews"] = [dict(entry["claim_reviews"][0], reviewed_revision_kind="invented")]
+        errors = list(validator.iter_errors(invalid))
+        self.assertTrue(any("reviewed_revision_kind" in error.absolute_path for error in errors))
 
     def test_claim_evidence_validator_requires_revision_pinned_sources(self):
         entries = load_json("registry/entries.json")
@@ -102,9 +113,9 @@ class RegistryTests(unittest.TestCase):
         report = build_report(entries, generated_on="2026-12-19")
         self.assertEqual(report["coverage"]["entry_count"], len(entries))
         by_class = {item["evidence_class"]: item for item in report["coverage"]["by_evidence_class"]}
-        self.assertEqual(by_class["capability"]["reviewed_claims"], 52)
-        self.assertEqual(by_class["security"]["reviewed_claims"], 82)
-        self.assertEqual(by_class["security"]["entries_without_reviews"], len(entries) - 44)
+        self.assertEqual(by_class["capability"]["reviewed_claims"], 56)
+        self.assertEqual(by_class["security"]["reviewed_claims"], 85)
+        self.assertEqual(by_class["security"]["entries_without_reviews"], len(entries) - 45)
         self.assertEqual(len(report["coverage"]["by_entry"]), len(entries))
         self.assertEqual(len(report["coverage"]["by_entry"][0]["dimensions"]), 7)
 
