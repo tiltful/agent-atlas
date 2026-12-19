@@ -8465,23 +8465,23 @@
     ],
     "compatibility": {
       "Claude Code": {
-        "level": "documented",
+        "level": "adapter",
         "notes": "Root README documents adding the huggingface/skills marketplace and installing hf-cli. The public marketplace exposes only hf-cli; additional skills are installed with hf skills add."
       },
       "Codex": {
-        "level": "documented",
+        "level": "manual",
         "notes": "README documents copying or symlinking selected skills into .agents/skills locations. This is a documented Agent Skills path, not a dedicated Codex plugin installation."
       },
       "Gemini CLI": {
-        "level": "documented",
+        "level": "adapter",
         "notes": "Repository includes gemini-extension.json and documents local or GitHub extension installation with --consent; it also exposes the generated AGENTS.md fallback."
       },
       "Cursor": {
-        "level": "documented",
+        "level": "adapter",
         "notes": "Cursor plugin manifests and marketplace expose hf-cli; .mcp.json configures the Hugging Face MCP endpoint. Additional workflow skills are installed with hf skills add."
       },
       "MCP clients": {
-        "level": "conditional",
+        "level": "mcp",
         "notes": "A separate curated mcp-skills/ distribution is served by hf-mcp-server using SEP-2640 skill resources. Availability is filtered by legacy/PTC profile, account capabilities and enabled tools; this is not equivalent to the local skills/ collection."
       }
     },
@@ -8494,8 +8494,7 @@
         "For Gemini CLI route: Gemini CLI extension support and explicit --consent",
         "For Codex: access to a standard .agents/skills directory",
         "For MCP route: Hugging Face MCP endpoint and an MCP client supporting the published skills resources"
-      ],
-      "notes": "The client marketplaces intentionally expose only hf-cli. Additional local skills are installed on demand with `hf skills add <skill-name>`. MCP-served skills are a distinct curated subset with profile/capability/tool filters."
+      ]
     },
     "security": {
       "review_status": "concerns-found",
