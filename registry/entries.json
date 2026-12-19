@@ -3092,7 +3092,7 @@
       "design-systems",
       "ux"
     ],
-    "summary": "Design intelligence skill with searchable UI styles, palettes, typography pairings, and UX guidance for multiple platforms.",
+    "summary": "Local design-intelligence database with seven skills, a multi-host installer, design-system generation and optional companion integrations for image generation, shadcn components and browser audits.",
     "upstream": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
     "license": "MIT",
     "status": "researching",
@@ -3139,24 +3139,30 @@
       },
       "Other listed platforms": {
         "level": "adapter",
-        "notes": "The CLI AI_TYPES union also includes Antigravity, Roo Code, Qoder, Trae, Continue, CodeBuddy, Droid, KiloCode, Warp, Augment, CodeWhale, ZCode, Kimi, MiniMax, Amazon Q, OpenClaw, AutoClaw and Universal. `skill.json` lists 20 platforms while the CLI supports 26 concrete platform types; this inventory mismatch is documented."
+        "notes": "The CLI AI_TYPES union has 27 values: 25 named host IDs plus `universal` and `all`. It includes Antigravity, Roo Code, Qoder, Trae, Continue, CodeBuddy, Droid, KiloCode, Warp, Augment, CodeWhale, ZCode, Kimi, MiniMax, Amazon Q, OpenClaw and AutoClaw. The CLI README documents only 12 host commands; skill.json advertises 20 platforms. No live host tests were performed."
+      },
+      "Antigravity": {
+        "level": "adapter",
+        "notes": "The repository includes AGENTS.md and an .agents marketplace manifest; the CLI has a dedicated Antigravity layout."
       }
     },
     "install": {
       "method": "npm-cli-and-claude-marketplace",
       "instructions": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/README.md",
       "prerequisites": [
-        "Node.js and npm/npx to run or install `ui-ux-pro-max-cli`",
-        "Python 3 to run the bundled local search and design-system scripts",
-        "A GitHub PAT is optional and is only needed to raise public GitHub API rate limits; no scopes are required for public repository access"
+        "Node.js and npm/npx to run or install `ui-ux-pro-max-cli`; Python 3 for bundled local search/design-system scripts.",
+        "For Claude Code, use the upstream Claude marketplace; for other hosts, run `uipro init --ai <host>`.",
+        "Run `uipro init --dry-run` before changing host files. `--force` overwrites existing bundled skill files.",
+        "The uninstaller asks for confirmation. `uipro update` updates the npm CLI package and then instructs the user to rerun `uipro init --force` to refresh skill files.",
+        "The optional `stack/` example and its MCP servers are not required for local design-data search."
       ]
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "Scoped static review of the CLI, search/design-system scripts, installer/uninstaller and release/update helpers. The default `uipro init` path generates files from assets bundled inside the npm package and does not need a GitHub token or network access. The CLI exposes an optional GitHub PAT as `--token` on versions/update (and accepts it on init, where the default template path does not use it); passing it on the command line exposes it in shell history/process arguments. Prefer `UI_PRO_MAX_GITHUB_TOKEN` in the environment. The CLI also falls back to `GITHUB_TOKEN`, and the README warns that GitHub Actions injects a potentially broad token. `--force` overwrites generated skill files; `--dry-run` previews install actions. The design-system persistence script sanitizes project/page names with `safe_slug` and writes atomically, while default persistence does not overwrite existing MASTER.md. A legacy ZIP extraction helper interpolates paths into shell/PowerShell command strings; its `legacy` option is not registered by the current public CLI, so this path is not reachable through documented commands, but it should be hardened before re-exposure. `uipro update` runs npm with an explicit argument array and validates release semver before global installation. No malicious behavior was established; no package installation or file write was performed. This is a scoped static review, not a formal security audit.",
+      "notes": "The core ui-ux-pro-max search engine reads bundled CSV data locally, requires Python 3.x and has no network/API dependency. It explicitly says not to include private project data in queries or persisted output; design-system files are written only with --persist/--preview, and existing MASTER.md is not overwritten unless --force is passed. The CLI installer supports dry-run, explicit --force overwrite and confirmation before uninstall; it writes host-specific skill files. The CLI enum has 25 named host IDs plus universal/all, while cli/README documents 12 and skill.json advertises 20. Plugin version is 2.15.0 and npm CLI version 2.5.0 (separate release streams). The companion design skill's logo/icon generators send prompts to Gemini, AtlasCloud, MuAPI or MartLLM using API keys read from environment/.env files; the logo generator validates public HTTPS redirects. The ui-styling helper invokes npx shadcn@<resolved-version> add with argument arrays, supports dry-run/overwrite, but modifies project files and may add dependencies. The optional stack is the highest-risk surface: its .mcp.json launches Playwright, Chrome DevTools and shadcn servers via unpinned @latest packages; .claude/settings.json enables all project MCP servers on startup and grants Read(//home/**) plus those MCP tools; setup.sh installs npm dependencies and Chromium. stack/.gitignore excludes package-lock.json, so the example dependency install is not reproducible from a committed lockfile. The stack is optional and not required for the core skill. The Google Fonts refresh script is maintainer-only; live access requires GOOGLE_FONTS_API_KEY, validates domains/sizes, stages atomic writes and requires --approve-changes. Latest HEAD's smoke, asset-sync, pytest and Linux/Windows tarball checks passed, but semantic-release failed because NPM_TOKEN is invalid and its fallback issue creation failed because the semantic-release label does not exist. No malicious payload was established; no provider credentials, MCP servers, browser sessions, image generation or production project changes were exercised.",
       "reviewed_version": "skill/plugin 2.15.0; CLI 2.5.0",
       "reviewed_on": "2026-12-19",
-      "review_scope": "Pinned commit 8e8e3f93225267bf1e3fc11809c111a8e289f943: README, root MIT license, skill and Claude plugin metadata, AGENTS.md, CLI package and entrypoint, init/update/uninstall commands, template and legacy extraction helpers, GitHub release/token helper, Python search and design-system persistence scripts, and upstream CI workflow. Data CSV contents and all bundled sub-skills were not exhaustively audited; no npm install, GitHub API request, installer run or filesystem mutation was performed.",
+      "review_scope": "Pinned commit 8e8e3f93225267bf1e3fc11809c111a8e289f943: README, root MIT license, skill and Claude plugin metadata, AGENTS.md, CLI package/entrypoint/init/update/uninstall/template/legacy extraction/GitHub helpers, Python search and design-system persistence scripts, companion design/logo/icon/shadcn scripts, optional stack MCP/settings/setup/package files, Google Fonts refresh script and upstream CI checks. Data CSV contents and all bundled companion skill behaviors were not exhaustively audited; no npm install, GitHub API request, provider API call, MCP startup, browser session, image generation or filesystem mutation was performed.",
       "permissions": [
         "Read bundled local CSV/JSON design-system data and skill templates",
         "Write platform-specific skill/instruction files and bundled data/scripts into project or home directories",
@@ -3164,14 +3170,19 @@
         "Run the Node.js CLI and Python search/design-system scripts",
         "Run npm global package installation during `uipro update`",
         "Send optional GitHub PAT credentials to the GitHub API for public release metadata/download requests",
-        "Read local environment variables including UI_PRO_MAX_GITHUB_TOKEN and GITHUB_TOKEN"
+        "Read local environment variables including UI_PRO_MAX_GITHUB_TOKEN and GITHUB_TOKEN",
+        "Generate logo and icon assets through external image APIs using provider API keys from environment variables or local .env files.",
+        "Run shadcn CLI operations that add or overwrite components and dependencies.",
+        "Use optional Playwright, Chrome DevTools and shadcn MCP servers to inspect pages/browser state and project components; sample stack grants broad local read access."
       ],
       "permission_classes": [
         "filesystem-read",
         "filesystem-write",
         "process-execution",
         "network-egress",
-        "credential-access"
+        "credential-access",
+        "shell-execution",
+        "external-data-transfer"
       ],
       "data_flows": [
         {
@@ -3208,6 +3219,34 @@
           "recipient": "Project or user home directory",
           "purpose": "Install or remove platform-specific assistant instructions and bundled assets",
           "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "User-provided logo/icon prompts, brand descriptors, generation parameters and provider API key",
+          "recipient": "Google Gemini, AtlasCloud, MuAPI or MartLLM image-generation APIs",
+          "purpose": "Generate logo images or SVG icon concepts; results are downloaded and saved locally",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Component names, project configuration and add/overwrite arguments",
+          "recipient": "npm registry and shadcn CLI package through npx",
+          "purpose": "Install shadcn/ui components and project dependencies",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Project MCP requests, page URLs and browser navigation/inspection commands",
+          "recipient": "Playwright MCP, Chrome DevTools MCP and shadcn MCP servers configured in optional stack",
+          "purpose": "Browser inspection, screenshots, DOM analysis and component lookup/addition; servers use unpinned @latest packages",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Public Google Fonts catalog metadata and font-file URLs",
+          "recipient": "Maintainer's local catalog refresh script",
+          "purpose": "Refresh bundled font/license metadata; live mode requires GOOGLE_FONTS_API_KEY and explicit approval before catalog changes",
+          "optional": true
         }
       ]
     },
@@ -3236,10 +3275,33 @@
       "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/src/ui-ux-pro-max/scripts/design_system.py",
       "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/src/ui-ux-pro-max/scripts/core.py",
       "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/SECURITY.md",
-      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.github/workflows/tests.yml"
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.github/workflows/tests.yml",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/SKILL.md",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/ui-styling/SKILL.md",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/scripts/logo/generate.py",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/scripts/icon/generate.py",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/ui-styling/scripts/shadcn_add.py",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/.mcp.json",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/.claude/settings.json",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/scripts/setup.sh",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/docs/SETUP.md",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/package.json",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/.gitignore",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/scripts/refresh-google-fonts.py",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/types/index.ts",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/README.md",
+      "https://api.github.com/repos/nextlevelbuilder/ui-ux-pro-max-skill/commits/8e8e3f93225267bf1e3fc11809c111a8e289f943/check-runs"
     ],
     "capabilities": [
-      "ui-design"
+      "ui-design",
+      "frontend-engineering",
+      "web-performance",
+      "mobile-development",
+      "workflow-automation",
+      "testing",
+      "browser-automation",
+      "skill-portability",
+      "agent-platform"
     ],
     "claim_reviews": [
       {
@@ -3260,7 +3322,7 @@
         "reviewed_revision": "8e8e3f93225267bf1e3fc11809c111a8e289f943"
       },
       {
-        "claim": "The skill provides searchable UI styles, color palettes, typography pairings, UX/accessibility guidance, chart recommendations and stack-specific guidance, with a bundled CLI that installs the orchestrator and sibling sub-skills.",
+        "claim": "The skill provides searchable UI styles, palettes, typography pairings, UX/accessibility guidance, charts and stack-specific guidance, with seven canonical skills and a bundled multi-host CLI. The core database lists 80 searchable styles (51 active), 194 palettes, 74 font pairings, 141 UX guidelines and 25 chart types; stack metadata differs between 22 and 23. The CLI enum has 25 named host IDs plus universal/all, while skill.json advertises 20 platforms and the CLI README documents 12.",
         "evidence_class": "capability",
         "assessment": "confirmed",
         "sources": [
@@ -3269,17 +3331,21 @@
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude-plugin/plugin.json",
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/AGENTS.md",
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/src/ui-ux-pro-max/scripts/core.py",
-          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/package.json"
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/package.json",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/types/index.ts",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/README.md",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/SKILL.md",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/ui-styling/SKILL.md"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
         "scope": "Inspected capability descriptions, stack config and platform adapter list; no quality benchmark was reproduced.",
         "verification_method": "source-inspection",
-        "notes": "README/skill/plugin metadata report 80 styles, 194 palettes, 74 font pairings, 141 UX guidelines and 25 chart types. The actual STACK_CONFIG contains 23 stacks while README/release/skill.json say 22; plugin manifest and AGENTS.md say 23. `skill.json` lists 20 platforms while CLI AI_TYPES supports 26 concrete platforms. These inventory discrepancies are recorded rather than silently reconciled.",
+        "notes": "README/skill/plugin metadata report 80 styles, 194 palettes, 74 font pairings, 141 UX guidelines and 25 chart types. The actual STACK_CONFIG contains 23 stacks while README/release/skill.json describe 22; plugin manifest and AGENTS.md say 23. The tree has seven canonical .claude skills and six CLI mirrors. CLI AI_TYPES has 27 enum values (25 named hosts plus universal/all), while skill.json lists 20 platforms and cli/README documents 12 host commands. These inventory discrepancies are recorded rather than silently reconciled.",
         "reviewed_revision": "8e8e3f93225267bf1e3fc11809c111a8e289f943"
       },
       {
-        "claim": "The project documents a Claude Code marketplace plugin and CLI-generated adapters for Codex, Cursor, Windsurf, Copilot, Kiro, Gemini CLI, OpenCode and other listed coding agents.",
+        "claim": "The project documents a Claude Code marketplace plugin and CLI-generated adapters for Codex, Cursor, Windsurf, Copilot, Kiro, Gemini CLI, OpenCode and other listed coding agents. The CLI defines 25 named host IDs plus universal/all, but the README documents only 12 and skill.json lists 20.",
         "evidence_class": "compatibility",
         "assessment": "confirmed",
         "sources": [
@@ -3287,13 +3353,16 @@
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/skill.json",
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude-plugin/plugin.json",
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/package.json",
-          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/AGENTS.md"
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/AGENTS.md",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/types/index.ts",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/README.md",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.agents/plugins/marketplace.json"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
         "scope": "Inspected plugin metadata, CLI platform type list and installation docs; no host was configured.",
         "verification_method": "source-inspection",
-        "notes": "The plugin manifest targets Claude Code; the CLI AI_TYPES union and platform templates provide separate install adapters. `skill.json` advertises 20 platforms while the CLI supports 26 concrete platform types; no runtime client tests were performed.",
+        "notes": "The plugin manifest targets Claude Code; the CLI AI_TYPES union and platform templates provide separate install adapters. The enum has 25 named hosts plus universal/all, while skill.json lists 20 and the CLI README documents 12. No runtime client tests were performed.",
         "reviewed_revision": "8e8e3f93225267bf1e3fc11809c111a8e289f943"
       },
       {
@@ -3315,7 +3384,7 @@
         "reviewed_revision": "8e8e3f93225267bf1e3fc11809c111a8e289f943"
       },
       {
-        "claim": "The default installer writes bundled assistant files locally; optional GitHub token handling, force-overwrite/uninstall behavior, and a dormant shell-interpolating legacy ZIP helper are the main reviewed security-sensitive surfaces.",
+        "claim": "The default installer writes bundled assistant files locally; optional GitHub token handling, force-overwrite/uninstall behavior, companion image-generation APIs, shadcn component installation and the optional website stack are the main reviewed security-sensitive surfaces.",
         "evidence_class": "security",
         "assessment": "confirmed",
         "sources": [
@@ -3329,13 +3398,27 @@
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/commands/uninstall.ts",
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/src/ui-ux-pro-max/scripts/search.py",
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/src/ui-ux-pro-max/scripts/design_system.py",
-          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/SECURITY.md"
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/SECURITY.md",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/SKILL.md",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/ui-styling/SKILL.md",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/scripts/logo/generate.py",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/design/scripts/icon/generate.py",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/ui-styling/scripts/shadcn_add.py",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/.mcp.json",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/.claude/settings.json",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/scripts/setup.sh",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/docs/SETUP.md",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/package.json",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/stack/.gitignore",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/scripts/refresh-google-fonts.py",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/src/types/index.ts",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/README.md"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
         "scope": "Scoped static installer/update/uninstall and local file-write review; no install, GitHub API call or filesystem mutation.",
         "verification_method": "source-inspection",
-        "notes": "`--token` can expose a PAT in shell history/process args; env var is recommended. `GITHUB_TOKEN` fallback can inherit broad CI permissions. `--force` overwrites generated files. The legacy ZIP helper uses shell interpolation but `--legacy` is not exposed by the current CLI entrypoint. Search persistence uses safe slugs and atomic writes; update uses an explicit npm argument array. No malicious behavior or active path traversal was established.",
+        "notes": "The CLI accepts optional GitHub PATs; passing them as command-line args risks shell-history/process exposure, and GITHUB_TOKEN may be broadly privileged. `--force` overwrites generated skill files; uninstall removes recognized generated directories after confirmation. The legacy ZIP helper interpolates paths into shell/PowerShell strings but its `legacy` option is not exposed by the current public CLI. Core search is local CSV-only and discourages private project data in queries/persistence. Companion logo/icon generators send prompts to Gemini/AtlasCloud/MuAPI/MartLLM using local API keys; shadcn helper uses npx and can modify project dependencies. Optional stack launches three unpinned @latest MCP servers, auto-enables project MCPs and grants Read(//home/**); its package-lock is gitignored. Google Fonts refresh is maintainer-only and requires --live plus --approve-changes. No malicious behavior was established.",
         "reviewed_revision": "8e8e3f93225267bf1e3fc11809c111a8e289f943"
       },
       {
@@ -3356,7 +3439,7 @@
         "reviewed_revision": "8e8e3f93225267bf1e3fc11809c111a8e289f943"
       },
       {
-        "claim": "The latest GitHub skill/plugin release is v2.15.0 published 2026-08-13, the pinned main commit is dated 2026-12-19, and the separately versioned npm CLI package reports 2.5.0.",
+        "claim": "The latest GitHub skill/plugin release is v2.15.0 published 2026-08-13, the pinned main commit is dated 2026-12-19, and the separately versioned npm CLI package reports 2.5.0. Exact-HEAD validation/smoke checks passed, but semantic-release failed due to an invalid NPM_TOKEN and a missing GitHub issue label.",
         "evidence_class": "maintenance",
         "assessment": "confirmed",
         "sources": [
@@ -3366,13 +3449,15 @@
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/cli/package.json",
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.github/workflows/tests.yml",
           "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/releases/tag/v2.15.0",
-          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/commit/8e8e3f93225267bf1e3fc11809c111a8e289f943"
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/commit/8e8e3f93225267bf1e3fc11809c111a8e289f943",
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/8e8e3f93225267bf1e3fc11809c111a8e289f943/.github/workflows/release.yml",
+          "https://api.github.com/repos/nextlevelbuilder/ui-ux-pro-max-skill/commits/8e8e3f93225267bf1e3fc11809c111a8e289f943/check-runs"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
         "scope": "Time-bounded release and CI metadata review; no upstream CI run or benchmark was reproduced.",
         "verification_method": "source-inspection",
-        "notes": "The release API, commit metadata and package manifests establish distinct release tracks. Upstream CI runs CSV/semantic validation, Python tests, relevance evaluation, smoke tests, asset synchronization, typecheck and build.",
+        "notes": "The release API, commit metadata and package manifests establish distinct release tracks. Smoke, asset-sync, pytest and Linux/Windows tarball checks passed. Semantic release failed with npm E401 for NPM_TOKEN; the failure handler then received GitHub 422 because the semantic-release label was absent.",
         "reviewed_revision": "8e8e3f93225267bf1e3fc11809c111a8e289f943"
       }
     ]
