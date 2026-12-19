@@ -29,7 +29,8 @@
     "github_metadata_guide",
     "claim_review_ledger",
     "claim_review_report_schema",
-    "claim_review_tool"
+    "claim_review_tool",
+    "catalog_review_checklist"
   ],
   "properties": {
     "format": {
@@ -330,6 +331,10 @@
       "minLength": 1
     },
     "claim_review_tool": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalog_review_checklist": {
       "type": "string",
       "minLength": 1
     }
