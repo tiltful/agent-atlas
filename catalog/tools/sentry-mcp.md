@@ -48,7 +48,7 @@ The published MCP Registry manifest reports version `0.40.0`. The legacy npm pac
 - The generated tool definitions require scopes including `alerts:write`, `saved_query:read/write` and `event:read`, which go beyond the narrower scope list shown in the README. Use each tool's actual `requiredScopes` and grant only what is needed.
 - Remote `Sentry-Bearer` mode forwards the upstream token through Sentry API calls without storing, validating, exchanging or refreshing it in the worker; the client/provider remains responsible for token lifetime.
 - Local stdio uses stored CLI credentials or `SENTRY_AUTH_TOKEN`, with host-scoping and account-routing protections. The docs also allow plain HTTP for isolated self-hosted deployments; never use that across an untrusted network.
-- MCP telemetry is enabled by default unless opted out. The stdio implementation attaches stored user ID/email and enables Vercel AI SDK input/output recording; telemetry is sent to Sentry's telemetry project. Credential redaction removes selected token patterns, but does not scrub arbitrary issue content or email fields.
+- In the stdio implementation, MCP telemetry is enabled by default unless opted out. The stdio implementation attaches stored user ID/email and enables Vercel AI SDK input/output recording; telemetry is sent to Sentry's telemetry project. Credential redaction removes selected token patterns, but does not scrub arbitrary issue content or email fields.
 - Opt out with `SENTRY_CLI_NO_TELEMETRY=1`, `DO_NOT_TRACK=1`, or the CLI telemetry preference.
 - AI-powered natural-language search tools can send search inputs to the configured OpenAI, Azure OpenAI, Anthropic or OpenRouter provider.
 
