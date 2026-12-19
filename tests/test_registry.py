@@ -71,8 +71,8 @@ class RegistryTests(unittest.TestCase):
         invalid = dict(entry)
         invalid["claim_evidence"] = [dict(entry["claim_evidence"][0], reviewed_revision="main", scope="")]
         errors = list(validator.iter_errors(invalid))
-        self.assertTrue(any("reviewed_revision" in error.message for error in errors))
-        self.assertTrue(any("scope" in error.message for error in errors))
+        self.assertTrue(any("reviewed_revision" in error.absolute_path for error in errors))
+        self.assertTrue(any("scope" in error.absolute_path for error in errors))
 
     def test_catalog_evidence_urls_are_unique_per_entry(self):
         entries = load_json("registry/entries.json")
