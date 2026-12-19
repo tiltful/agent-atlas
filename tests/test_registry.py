@@ -24,6 +24,12 @@ class RegistryTests(unittest.TestCase):
         errors = [error for entry in entries for error in validator.iter_errors(entry)]
         self.assertEqual(errors, [])
 
+    def test_catalog_evidence_urls_are_unique_per_entry(self):
+        entries = load_json("registry/entries.json")
+        for entry in entries:
+            evidence = entry.get("evidence", [])
+            self.assertEqual(len(evidence), len(set(evidence)), entry["id"])
+
     def test_not_applicable_security_review_requires_a_nonempty_rationale(self):
         schema = load_json("registry/schema.json")
         entries = load_json("registry/entries.json")
@@ -91,7 +97,8 @@ class RegistryTests(unittest.TestCase):
             *manifest["catalog"].values(), *manifest["capabilities"].values(), *manifest["platforms"].values(),
             *manifest["agents"].values(),
             *manifest["policy"].values(), manifest["adapters"], manifest["examples"],
-            manifest["discovery_sources"],
+            manifest["discovery_sources"], manifest["source_checks"], manifest["source_check_guide"],
+            manifest["resolver_schemas"]["source_check_report"],
             manifest["context_discovery"], *manifest["host_entrypoints"].values(),
             manifest["records"]["platform_capability_dimensions"],
         ]

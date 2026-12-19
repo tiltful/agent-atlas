@@ -1869,7 +1869,6 @@
       "notes": "Not independently checked; re-verify before installation."
     },
     "evidence": [
-      "https://github.com/vercel-labs/agent-skills",
       "https://github.com/vercel-labs/agent-skills"
     ],
     "capabilities": [
@@ -1924,7 +1923,6 @@
       "notes": "Not independently checked; re-verify before installation."
     },
     "evidence": [
-      "https://github.com/redis/agent-skills",
       "https://github.com/redis/agent-skills"
     ],
     "capabilities": [
@@ -2615,7 +2613,6 @@
       "notes": "Not independently checked; re-verify before installation."
     },
     "evidence": [
-      "https://github.com/firecrawl/firecrawl-mcp-server",
       "https://github.com/firecrawl/firecrawl-mcp-server"
     ],
     "capabilities": [
@@ -2673,7 +2670,6 @@
       "notes": "Not independently checked; re-verify before installation."
     },
     "evidence": [
-      "https://github.com/exa-labs/exa-mcp-server",
       "https://github.com/exa-labs/exa-mcp-server"
     ],
     "capabilities": [
@@ -2730,7 +2726,6 @@
       "notes": "Not independently checked; re-verify before installation."
     },
     "evidence": [
-      "https://github.com/tavily-ai/tavily-mcp",
       "https://github.com/tavily-ai/tavily-mcp"
     ],
     "capabilities": [
