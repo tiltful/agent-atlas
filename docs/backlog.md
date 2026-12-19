@@ -26,7 +26,7 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 
 ### P0 — Make catalog evidence trustworthy
 
-**Status:** In progress. The first implementation slice adds explicit semantic review outcomes, requires matching confirmed reviews for verified claims, and produces a review queue. Full review coverage across all catalog dimensions and records remains open.
+**Status:** In progress. Semantic review outcomes, a verified-claim confirmation gate, and a per-entry/per-evidence-class coverage report are implemented. The current report exposes how little of the 52-entry catalog has explicit claim-level review; systematic review of security, license, maintenance, compatibility, installation, identity, and capability remains open.
 
 **Problem:** The repository has strong evidence schemas and collection tooling, but only a small fraction of records are verified. Reachability, fingerprints, GitHub metadata, and revision-pinned references do not establish that a source actually supports a particular claim.
 

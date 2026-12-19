@@ -60,7 +60,7 @@ Freshness is claim-specific. A project page may remain accurate while a release,
 - A stale record must be downgraded or excluded from install eligibility until rechecked.
 - Network reachability checks alone do not prove that the linked content still supports the claim.
 
-The CI validator checks review-record structure and prevents a verified claim from lacking a matching semantic confirmation. Generate a review queue with `python scripts/review_claims.py --output claim-review-report.json`. This command does not fetch sources or infer outcomes; it reports explicit review records and marks missing reviews as `unreviewed`. Reviewers must inspect the claim and source content before recording an outcome. A changed fingerprint should create a review task, not an automatic contradiction or downgrade.
+The CI validator checks review-record structure and prevents a verified claim from lacking a matching semantic confirmation. Generate a review and coverage report with `python scripts/review_claims.py --output claim-review-report.json`. It reports claim outcomes and coverage by evidence class and catalog entry. Coverage counts only explicit claim-review records; an entry without a review is shown as having no recorded review, not as reviewed, not applicable, or free of risk. The command does not fetch sources or infer outcomes; it marks evidence claims without matching reviews as `unreviewed`. Reviewers must inspect the claim and source content before recording an outcome. A changed fingerprint should create a review task, not an automatic contradiction or downgrade.
 
 ## Security review boundary
 
