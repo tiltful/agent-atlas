@@ -3605,11 +3605,11 @@
       "coding-agents",
       "developer-tools"
     ],
-    "summary": "GitHub's coding-agent ecosystem spanning CLI, IDE integrations, desktop app, cloud agent, MCP, skills, hooks, plugins, and a programmatic SDK.",
-    "upstream": "https://docs.github.com/en/copilot/",
-    "license": "Proprietary",
+    "summary": "GitHub's coding-agent ecosystem, including Copilot CLI, cloud agent, IDE agent mode, and Copilot App, with project instructions, skills, custom agents/subagents, hooks, MCP, plugins, and SDK integration. Capabilities and configuration differ by surface, plan, and organization policy.",
+    "upstream": "https://github.com/github/copilot-cli",
+    "license": "Proprietary (GitHub Copilot CLI License; custom terms)",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "github-copilot",
       "copilot-cli",
@@ -3620,30 +3620,335 @@
       "sdk",
       "worktrees"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "copilot-cli": {
+        "level": "native",
+        "surfaces": [
+          "terminal CLI",
+          "PowerShell",
+          "WSL"
+        ],
+        "versions": [
+          "v1.0.129"
+        ],
+        "notes": "Interactive and programmatic CLI; supports instructions, skills, custom agents/subagents, hooks, local/remote MCP, plugins, local sandboxing, and cloud sessions. Feature and policy availability can vary by plan and organization.",
+        "evidence": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/copilot-surfaces/copilot-cli.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/agent-skills.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/custom-agents.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/hooks.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/mcp.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes.md",
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/README.md",
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/LICENSE.md"
+        ]
+      },
+      "copilot-cloud-agent": {
+        "level": "native",
+        "surfaces": [
+          "GitHub.com cloud agent",
+          "GitHub Actions agent sessions"
+        ],
+        "notes": "Cloud agent uses GitHub-hosted sandbox or GitHub Actions environments depending on the selected execution environment. MCP and hook support is a subset and must not be assumed identical to CLI.",
+        "evidence": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/custom-agents.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/hooks.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/mcp.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes.md"
+        ]
+      },
+      "copilot-ide": {
+        "level": "native",
+        "surfaces": [
+          "VS Code",
+          "Visual Studio",
+          "JetBrains",
+          "Xcode",
+          "Eclipse"
+        ],
+        "notes": "IDE agent/customization support varies by IDE and version; custom-agent properties and hook events are not uniform across surfaces.",
+        "evidence": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/agent-skills.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/custom-agents.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/hooks.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/mcp.md"
+        ]
+      },
+      "copilot-app": {
+        "level": "native",
+        "surfaces": [
+          "GitHub Copilot App"
+        ],
+        "notes": "Desktop app supports local and cloud sessions; local sandbox settings are separate from CLI settings. Plugin and repository hook behavior is surface-specific.",
+        "evidence": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/hooks.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/customize-copilot/overview.md"
+        ]
+      }
+    },
     "install": {
-      "method": "official-product-and-cli-installation",
-      "instructions": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli"
+      "method": "official-cli-installation",
+      "instructions": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli",
+      "prerequisites": [
+        "An active Copilot subscription, eligible Microsoft Entra sign-in, or a separately configured model provider",
+        "Node.js 22 or later for the npm installation route",
+        "Windows: PowerShell; macOS: macOS 14 or later recommended; Linux: OpenSSL runtime libraries",
+        "Organization/enterprise Copilot CLI policy must permit use when access is organization-managed"
+      ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review CLI permission modes, local sandbox settings, hooks, MCP servers, plugin sources, and SDK trust boundaries. Enterprise policies may override user settings."
+      "review_status": "concerns-found",
+      "notes": "Copilot CLI has several distinct controls, not one universal sandbox. Local sandboxing is OFF by default; without it, shell commands run with the user's account access. Tool approvals, path permissions and URL permissions are separate; current-directory/subdirectory and temp access are granted by default, while URL access requires approval by default. `--allow-all`/`--yolo` disables tool approval, path verification and URL verification together. Local sandbox behavior is OS-specific: on Linux, bubblewrap cannot independently control local network access for spawned shell/MCP/LSP processes; on Windows, proxy controls rely on programs honoring proxy settings. Unsupported hosts may run without sandbox unless managed fail-closed policy is enabled. Cloud sandboxes are GitHub-hosted isolated Linux environments with firewall allowlists and resumable snapshots. Hooks execute shell commands, including pre-tool hooks that can approve/deny execution. MCP calls in cloud-agent delegated workflows are autonomous and do not request approval before calling tools. The public CLI repository is largely distribution/documentation rather than the full runtime source, so this is a documentation- and release-artifact review, not an implementation audit.",
+      "permissions": [
+        "Reads and writes project files and executes shell commands; without local sandboxing, shell commands have the same OS-user access as the person running Copilot.",
+        "By default, path access covers the current working directory, its subdirectories, and the system temp directory; path detection for shell commands is heuristic and can miss complex constructs or custom environment variables.",
+        "URL permissions require approval by default for web_fetch and selected network-capable shell commands; URL extraction is heuristic and can miss URLs embedded in files, environment variables, or obfuscated shell expressions.",
+        "The --allow-all/--yolo mode removes tool approval, path verification, and URL verification; --allow-all-tools separately permits all tools without approval.",
+        "Local sandboxing can restrict filesystem, network, and system capabilities, but is off by default and has platform-specific enforcement limitations.",
+        "Runs configured hooks as shell commands at lifecycle/tool events; preToolUse hooks can approve or deny tool execution.",
+        "Connects to local and remote MCP servers; cloud-agent delegated workflows can call configured MCP tools autonomously without asking for approval.",
+        "Sends prompts, selected code context, and tool outputs to GitHub Copilot inference services; GitHub authentication and configured provider credentials are used for service access.",
+        "Cloud sandbox sessions clone repositories into GitHub-hosted isolated Linux environments, execute commands there, and retain resumable snapshots while sessions are stopped."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer",
+        "background-execution"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Prompts, selected repository files/context, tool results, and session information used for inference.",
+          "recipient": "GitHub Copilot services and the configured model/inference provider.",
+          "purpose": "Generate agent responses, plans, and code/tool decisions.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Project files, shell commands, tool arguments, and command output.",
+          "recipient": "Copilot CLI process and local execution environment; sandbox restrictions apply only when enabled and supported.",
+          "purpose": "Inspect and modify the working tree and run developer tools.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool arguments, selected resources, configured headers and authorized credentials.",
+          "recipient": "Configured local or remote MCP servers and their upstream services.",
+          "purpose": "Retrieve external context or perform integration actions.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Hook event payloads, tool requests, and lifecycle context.",
+          "recipient": "User-configured hook commands/scripts.",
+          "purpose": "Validate, log, approve/deny, or automate agent lifecycle actions.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Repository checkout, task files, shell commands, test output and session state.",
+          "recipient": "GitHub-hosted cloud sandbox or configured GitHub Actions runner.",
+          "purpose": "Execute cloud agent work away from the user's local machine.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "GitHub Copilot CLI v1.0.129",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned GitHub Copilot CLI release repository at 49a60cb4d6059c23a7b1d78e3a436dda4abc21b3: README.md, LICENSE.md, and container/README.md. Pinned official GitHub Docs repository at 92b5c4d58ad626ce9babb7aef4e37f687f76f1ca: Copilot CLI overview, installation, CLI configuration, skills, custom agents, hooks, MCP, local sandboxing, cloud sandboxing, and CLI customization overview. No live CLI install, permission, sandbox, MCP, plugin, hook, or cloud session test; runtime implementation is not present in the inspected public CLI repository."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
+      "latest_release": "v1.0.129",
+      "last_meaningful_update": "2026-12-18",
       "archived": false,
-      "notes": "Feature coverage is surface- and plan-dependent; minimum versions not pinned."
+      "notes": "GitHub Copilot CLI v1.0.129 was published 2026-12-18; repository main advanced the same day. npm @github/copilot latest is 1.0.129 and includes npm integrity/signature metadata. Runtime binary distribution is governed by GitHub's custom Copilot CLI License, not an OSI open-source license."
     },
     "evidence": [
       "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview",
       "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
       "https://docs.github.com/en/copilot/concepts/customizations/hooks",
       "https://docs.github.com/en/copilot/concepts/copilot-surfaces/github-copilot-app",
-      "https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup"
+      "https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup",
+      "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/README.md",
+      "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/LICENSE.md",
+      "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/container/README.md",
+      "https://github.com/github/copilot-cli/releases/tag/v1.0.129",
+      "https://registry.npmjs.org/@github%2fcopilot/latest",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/copilot-surfaces/copilot-cli.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/agent-skills.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/custom-agents.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/hooks.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/mcp.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes.md",
+      "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/customize-copilot/overview.md"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "GitHub Copilot CLI is distributed from github/copilot-cli as a proprietary executable under GitHub's custom GitHub Copilot CLI License; the repository does not grant ordinary open-source modification rights.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/README.md",
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/LICENSE.md",
+          "https://github.com/github/copilot-cli/releases/tag/v1.0.129",
+          "https://registry.npmjs.org/@github%2fcopilot/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Canonical CLI distribution repository, exact release and package identity.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned repository contains CLI release documentation and a custom license. License permits use and limited unmodified redistribution as part of a larger service; it expressly withholds modification/derivative-work rights.",
+        "reviewed_revision": "49a60cb4d6059c23a7b1d78e3a436dda4abc21b3"
+      },
+      {
+        "claim": "Copilot CLI supports project instructions, skills, custom agents/subagents, shell-command hooks, local and remote MCP servers, plugins, and both interactive and programmatic use.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/copilot-surfaces/copilot-cli.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/agent-skills.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/custom-agents.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/hooks.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/mcp.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/customize-copilot/overview.md",
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned official feature documentation and release README; no live capability execution test.",
+        "verification_method": "documentation-inspection",
+        "notes": "The docs specify CLI customization surfaces and distinct configuration locations; hooks are executable commands, skills bundle instructions/resources/scripts, and agents can delegate in separate contexts.",
+        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+      },
+      {
+        "claim": "GitHub Copilot provides distinct CLI, cloud-agent, IDE, and desktop-app surfaces; skills, hooks, custom-agent properties, MCP and sandbox behavior differ by surface and version.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/copilot-surfaces/copilot-cli.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/agent-skills.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/custom-agents.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/hooks.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/mcp.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned official feature and surface documentation; no cross-surface runtime compatibility test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Official docs explicitly list surface-specific support and warn not to assume the same events, configuration or properties across surfaces.",
+        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+      },
+      {
+        "claim": "The official Copilot CLI install supports npm @github/copilot (Node.js 22+), WinGet, Homebrew, a shell installer, and direct release binaries; Windows uses PowerShell and macOS requires 14+ for supported startup.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli.md",
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/README.md",
+          "https://registry.npmjs.org/@github%2fcopilot/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned official install guide and release README; no installation executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The install guide lists each platform route and prerequisites; npm package latest is 1.0.129. Organization policy can disable CLI access.",
+        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+      },
+      {
+        "claim": "Copilot CLI local sandboxing is disabled by default; without it shell commands run with the user's OS access, while --allow-all/--yolo disables tool approval, path verification and URL verification.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/copilot-surfaces/copilot-cli.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned official CLI and local sandbox documentation; no local sandbox runtime test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs explicitly state local sandboxing is off by default and commands have user access; --allow-all combines all three broad permission bypasses. Local sandbox is OS-specific and may require fail-closed managed settings.",
+        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+      },
+      {
+        "claim": "Copilot CLI hooks execute shell commands, and configured MCP tools in delegated Copilot cloud-agent workflows can run autonomously without per-call approval.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/hooks.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/mcp.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/customize-copilot/overview.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned official hooks and MCP docs; no live hook/MCP execution test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs define shell-command hook events including preToolUse approval/denial; delegated cloud-agent workflows call configured MCP tools without asking first.",
+        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+      },
+      {
+        "claim": "The pinned GitHub Copilot CLI license is a custom proprietary license that prohibits modifying or creating derivative works and permits only limited unmodified redistribution as part of a larger application or service.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/LICENSE.md",
+          "https://registry.npmjs.org/@github%2fcopilot/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Exact release license and published npm package license metadata.",
+        "verification_method": "source-inspection",
+        "notes": "LICENSE.md states that all rights not expressly granted are reserved; npm metadata refers to the same license file.",
+        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+      },
+      {
+        "claim": "The latest GitHub Copilot CLI release at review time is v1.0.129, published 2026-12-18; npm @github/copilot latest is also 1.0.129.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/copilot-cli/releases/tag/v1.0.129",
+          "https://registry.npmjs.org/@github%2fcopilot/latest",
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Release and npm metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest release and npm latest package agree on 1.0.129; repository is not archived.",
+        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+      },
+      {
+        "claim": "The README statement that 'nothing happens without your explicit approval' is not a valid general security guarantee: current official docs document automatic tool-approval modes, path/URL bypasses, and cloud MCP calls without per-call approval.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/copilot-cli/blob/49a60cb4d6059c23a7b1d78e3a436dda4abc21b3/README.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli.md",
+          "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/customizations/mcp.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Compare the pinned release README marketing statement with the current pinned official permission and MCP documentation.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README's broad statement is contradicted by documented --allow-all/--yolo modes and autonomous MCP calls in delegated cloud workflows.",
+        "reviewed_revision": "contradicted"
+      }
     ]
   },
   {
