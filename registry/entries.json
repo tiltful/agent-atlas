@@ -3628,9 +3628,7 @@
           "PowerShell",
           "WSL"
         ],
-        "versions": [
-          "v1.0.129"
-        ],
+        "versions": "v1.0.129",
         "notes": "Interactive and programmatic CLI; supports instructions, skills, custom agents/subagents, hooks, local/remote MCP, plugins, local sandboxing, and cloud sessions. Feature and policy availability can vary by plan and organization.",
         "evidence": [
           "https://github.com/github/docs/blob/92b5c4d58ad626ce9babb7aef4e37f687f76f1ca/content/copilot/concepts/copilot-surfaces/copilot-cli.md",
@@ -3915,7 +3913,7 @@
         "scope": "Exact release license and published npm package license metadata.",
         "verification_method": "source-inspection",
         "notes": "LICENSE.md states that all rights not expressly granted are reserved; npm metadata refers to the same license file.",
-        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+        "reviewed_revision": "49a60cb4d6059c23a7b1d78e3a436dda4abc21b3"
       },
       {
         "claim": "The latest GitHub Copilot CLI release at review time is v1.0.129, published 2026-12-18; npm @github/copilot latest is also 1.0.129.",
@@ -3931,7 +3929,7 @@
         "scope": "Release and npm metadata snapshot checked 2026-12-19.",
         "verification_method": "metadata-inspection",
         "notes": "GitHub latest release and npm latest package agree on 1.0.129; repository is not archived.",
-        "reviewed_revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+        "reviewed_revision": "49a60cb4d6059c23a7b1d78e3a436dda4abc21b3"
       },
       {
         "claim": "The README statement that 'nothing happens without your explicit approval' is not a valid general security guarantee: current official docs document automatic tool-approval modes, path/URL bypasses, and cloud MCP calls without per-call approval.",
