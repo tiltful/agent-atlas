@@ -10,7 +10,7 @@ Use [`task-brief.schema.json`](../schemas/task-brief.schema.json) and [the examp
 
 It contains:
 - The desired outcome.
-- Required capability IDs, each with a reason, priority, and optional acceptance criteria.
+- Required capability IDs, each with a reason, priority, optional acceptance criteria, and optional host-neutral preferred integration form.
 - Constraints such as offline operation, allowed licenses, disallowed permission classes, privacy level, project scope, and budget.
 - Deliverables and non-goals.
 
