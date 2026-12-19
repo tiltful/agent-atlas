@@ -4,7 +4,17 @@ This directory contains specialized worked examples that demonstrate how an agen
 
 These examples are intentionally outside the core discovery path. They do not define Atlas's primary audience, prescribe a fixed bundle, or imply that the referenced components are verified. The consuming agent must re-evaluate the user's task, project, host, permissions, and current upstream evidence.
 
-## Examples
+## Core preparation fixtures
+
+These JSON files are schema examples for the primary task-to-agent handoff, not optional workflow bundles:
+
+- [Host-neutral task brief](task-brief.example.json)
+- [Observed project/host inventory](environment-inventory.example.json)
+- [Illustrative preparation plan](preparation-plan.example.json)
+
+Replace every host/project fact with current observations before using the planner. The examples contain no credentials or private project data.
+
+## Specialized examples
 
 - [Product opportunity research workflow](workflows/product-opportunity-research.md) — a focused workflow for customer/competitor research and product validation.
 - [Founder / Product / Growth profile](profiles/founder-product-growth.yaml) — an experimental profile referencing current catalog IDs.
