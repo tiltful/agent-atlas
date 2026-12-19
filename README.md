@@ -44,6 +44,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
 | [Project-aware resolver](docs/resolver.md) | Inventory, capability gap reports, explainable candidate ranking, metadata lockfiles |
 | [Evidence and verification](docs/evidence-and-verification.md) | Claim-scoped evidence, freshness, invalidation, and verification boundaries |
+| [Upstream source checks](docs/source-checks.md) | Scheduled HTTP reachability, bounded content fingerprints, and baseline comparison |
 | [Resolver schemas](schemas/) | Machine-readable inventory, resolution, metadata lock, and freshness contracts |
 | [Release and maintenance policy](docs/release-process.md) | Versioning, release gates, evidence freshness, and deprecation |
 
@@ -77,6 +78,7 @@ The optional Python tools can search records, retrieve platform data, rank resea
     python scripts/atlas.py teams --task "Research and implement a secure Postgres API"
     python scripts/atlas.py adapters --platform claude-code --json
     python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
+    python scripts/check_sources.py --output source-check-report.json
 
 Validate registry and documentation structure with:
 
@@ -92,6 +94,7 @@ Validate registry and documentation structure with:
 - [docs/roadmap.md](docs/roadmap.md) — known gaps and planned work.
 - [docs/resolver.md](docs/resolver.md) — project-aware discovery and metadata lockfiles.
 - [docs/evidence-and-verification.md](docs/evidence-and-verification.md) — evidence and freshness policy.
+- [docs/source-checks.md](docs/source-checks.md) — operational source-check workflow and limitations.
 
 ## Licensing
 
