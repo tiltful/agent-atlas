@@ -8,7 +8,8 @@
     "format_version",
     "generated_on",
     "totals",
-    "claims"
+    "claims",
+    "coverage"
   ],
   "properties": {
     "format_version": {
@@ -150,6 +151,169 @@
               "string",
               "null"
             ]
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_count",
+        "by_evidence_class",
+        "by_entry"
+      ],
+      "properties": {
+        "entry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_evidence_class": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidence_class",
+              "reviewed_claims",
+              "confirmed",
+              "contradicted",
+              "changed_but_unassessed",
+              "inaccessible",
+              "unknown",
+              "unreviewed_evidence_claims",
+              "entries_with_reviews",
+              "entries_without_reviews"
+            ],
+            "properties": {
+              "evidence_class": {
+                "enum": [
+                  "identity",
+                  "capability",
+                  "compatibility",
+                  "installation",
+                  "security",
+                  "maintenance",
+                  "license"
+                ]
+              },
+              "reviewed_claims": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "confirmed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "contradicted": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "changed_but_unassessed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "inaccessible": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unknown": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unreviewed_evidence_claims": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "entries_with_reviews": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "entries_without_reviews": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "by_entry": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entry_id",
+              "entry_status",
+              "dimensions"
+            ],
+            "properties": {
+              "entry_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entry_status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dimensions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "evidence_class",
+                    "reviewed_claims",
+                    "confirmed",
+                    "contradicted",
+                    "changed_but_unassessed",
+                    "inaccessible",
+                    "unknown",
+                    "unreviewed_evidence_claims"
+                  ],
+                  "properties": {
+                    "evidence_class": {
+                      "enum": [
+                        "identity",
+                        "capability",
+                        "compatibility",
+                        "installation",
+                        "security",
+                        "maintenance",
+                        "license"
+                      ]
+                    },
+                    "reviewed_claims": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "confirmed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "contradicted": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "changed_but_unassessed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "inaccessible": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unknown": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unreviewed_evidence_claims": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
