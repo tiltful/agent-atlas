@@ -95,7 +95,7 @@ No malicious behavior was established in the inspected source. This is a scoped 
 
 ## Published benchmark
 
-Ponytail's maintainer reports a Claude Code CLI benchmark using Opus 5.5, 39 tasks and five runs per task/arm (585 sessions). The published comparison reports -53% source lines, -45% output tokens, -26% cost and -41% time versus no skill, plus a higher rate of tests on logic judged to need one.
+Ponytail's maintainer reports a Claude Code CLI benchmark using Opus 5.5, 39 tasks and five runs per task/arm (585 sessions). The published comparison reports -53% source lines, -45% output tokens, -26% cost and -41% time versus no skill, plus 98% of logic judged to need a test receiving one, versus 68% without the skill.
 
 Important limits from the same writeup:
 
