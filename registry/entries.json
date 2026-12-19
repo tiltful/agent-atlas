@@ -2071,8 +2071,7 @@
         "notes": "GitHub latest-release API and npm latest metadata agree on 2.1.353; repository metadata reports archived=false.",
         "reviewed_revision": "fbe9d926ef1009f0e584ff97c4c9126771349f2c"
       }
-    ],
-    "reviewed_version": "Claude Code 2.1.353 (release commit fbe9d926ef1009f0e584ff97c4c9126771349f2c)"
+    ]
   },
   {
     "id": "codex",
@@ -2370,8 +2369,7 @@
         "notes": "GitHub latest release and npm latest metadata agree on 0.179.0; repository metadata reports archived=false.",
         "reviewed_revision": "def35dcf1e9d26e96d542cbe87d9db15d088cb6b"
       }
-    ],
-    "reviewed_version": "Codex CLI 0.179.0 (release commit def35dcf1e9d26e96d542cbe87d9db15d088cb6b)"
+    ]
   },
   {
     "id": "cursor",
