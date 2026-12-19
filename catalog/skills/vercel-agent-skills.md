@@ -1,54 +1,64 @@
 # Vercel Agent Skills
 
-> Vercel-maintained skills for React and Next.js performance, web design guideline reviews, writing, deployment, and Vercel project optimization.
-
 - **ID:** `vercel-agent-skills`
-- **Type:** skill
-- **Category:** frontend / software-engineering / web-development
+- **Type:** Skill collection
 - **Capabilities:** `frontend-engineering`, `web-performance`, `ui-design`
-- **Status:** researching
+- **Status:** Researching
 - **Upstream:** https://github.com/vercel-labs/agent-skills
-- **License:** NOASSERTION (not independently confirmed)
-- **Last checked:** 2026-12-18
+- **Reviewed revision:** [`18e8440f8e9e`](https://github.com/vercel-labs/agent-skills/commit/18e8440f8e9eebe072fe1617bf19af957e942a97)
+- **License:** NOASSERTION
 
-## What it does
+## What it provides
 
-Vercel-maintained skills for React and Next.js performance, web design guideline reviews, writing, deployment, and Vercel project optimization.
+Vercel's official collection of skills for React/Next.js performance, React Native, composition patterns, web-design and writing reviews, deployment, and Vercel cost/performance optimization. The pinned repository contains nine skill directories; the README lists eight and omits `vercel-cli-with-tokens`.
 
-## When to use it
-
-Use for React/Next.js implementation and performance reviews, accessibility/UI guideline checks, Vercel deployment workflows, or optimization of deployed Vercel projects.
-
-## When not to use it
-
-Do not apply framework-specific rules to unrelated stacks or assume a skill replaces current framework documentation and tests.
+The collection includes both static guidance and operational workflows. Treat each skill as a separate capability: installing the whole collection is not equivalent to granting every skill's permissions.
 
 ## Compatibility
 
-The upstream repository documents the following compatibility information:
+The upstream README says the skills follow the Agent Skills format and documents installation through `npx skills add vercel-labs/agent-skills`. The repository's AGENTS.md also documents manual copying into Claude Code's user skill directory.
 
-The repository says its skills follow the Agent Skills format. Verify the current install instructions and the target client's skill discovery support.
+These are documented paths, not live compatibility tests. Host-specific behavior beyond those routes remains unknown.
 
-Agent Skills format compatibility does not guarantee that every client discovers every skill or supports every optional frontmatter field. Check the target platform's current documentation.
+## Installation
 
-## Requirements and installation
+Use the [pinned upstream README](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/README.md) for the documented npx skills installation route. The upstream also publishes a [commit-specific discovery release](https://github.com/vercel-labs/agent-skills/releases/tag/agent-skills-18e8440f8e9eebe072fe1617bf19af957e942a97) containing an index and per-skill artifacts.
 
-See the [official upstream instructions](https://github.com/vercel-labs/agent-skills). Select individual skills where supported instead of installing an entire collection by default.
+Prefer installing only the skill needed for the task. Avoid the token-management skill until its credential-discovery instructions are corrected, and inspect deployment permissions before running commands.
 
-## Security and privacy
+## Security review
 
-Review any bundled scripts and external commands. Deployment or project-optimization skills may interact with production infrastructure, billing, or deployment credentials; require explicit approval for such actions.
+**Concerns found — scoped review.**
 
-Atlas has not performed an independent code/security review. Review the exact selected skill, its referenced files, scripts, and requested permissions before installation.
+Static review at revision `18e8440f8e9eebe072fe1617bf19af957e942a97` covered the root README and AGENTS.md, all nine skill frontmatter blocks, the complete deployment and token-management skill instructions, the Vercel Optimize workflow, and selected core collection/scan/deep-dive scripts.
 
-## Maintenance
+Findings:
 
-- Latest release: not checked.
-- Last meaningful update: not checked.
-- Archived: unknown.
-- Maintenance state: re-check upstream before installation.
+- `vercel-cli-with-tokens` instructs agents to run `printenv VERCEL_TOKEN` and `grep` commands against `.env` files. Those commands print credential values to stdout, where transcripts or logs may capture them.
+- `deploy-to-vercel` and `vercel-cli-with-tokens` include project linking, deployment, git push, environment-variable changes, domain creation, and other account-level operations. These actions need explicit per-action approval.
+- The no-auth deployment fallback invokes mutable `npx vercel@latest` and uploads project content for a temporary deployment.
+- `vercel-optimize` uses authenticated Vercel CLI operations to collect project/account metrics and recursively reads project files for code scanning. It can also pass investigation briefs to sub-agents when the host supports them.
+
+This is not a full audit of all 479 repository paths, every reference file or helper script, the npm dependency supply chain, or live Vercel services. Do not treat the collection as a blanket safe-to-run package. In particular, never print or paste Vercel tokens into agent output.
+
+## License
+
+The README declares MIT, but the pinned repository tree has no root LICENSE file and GitHub's repository metadata reports no detected license. Only four of the nine skill frontmatters explicitly declare MIT; the remaining five do not. The collection-level license therefore remains `NOASSERTION` until the scope is clarified.
+
+## Maintenance and provenance
+
+- Default-branch HEAD inspected: `18e8440f8e9eebe072fe1617bf19af957e942a97` (2026-12-11).
+- Immutable discovery release: `agent-skills-18e8440f8e9eebe072fe1617bf19af957e942a97`, published 2026-12-11.
+- Repository archived: no.
 
 ## Evidence
 
-- [Canonical repository](https://github.com/vercel-labs/agent-skills)
-- [Installation/documentation](https://github.com/vercel-labs/agent-skills)
+- [Pinned README](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/README.md)
+- [Pinned AGENTS.md](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/AGENTS.md)
+- [Pinned token-management skill](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/vercel-cli-with-tokens/SKILL.md)
+- [Pinned deployment skill](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/deploy-to-vercel/SKILL.md)
+- [Pinned optimization skill](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/vercel-optimize/SKILL.md)
+- [Pinned repository tree](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97)
+- [Immutable discovery release](https://github.com/vercel-labs/agent-skills/releases/tag/agent-skills-18e8440f8e9eebe072fe1617bf19af957e942a97)
+
+Last checked: 2026-12-19.
