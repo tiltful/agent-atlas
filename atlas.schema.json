@@ -26,7 +26,10 @@
     "source_checks",
     "source_check_guide",
     "github_metadata_audit",
-    "github_metadata_guide"
+    "github_metadata_guide",
+    "claim_review_ledger",
+    "claim_review_report_schema",
+    "claim_review_tool"
   ],
   "properties": {
     "format": {
@@ -315,6 +318,18 @@
       "minLength": 1
     },
     "github_metadata_guide": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_review_ledger": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_review_report_schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_review_tool": {
       "type": "string",
       "minLength": 1
     }

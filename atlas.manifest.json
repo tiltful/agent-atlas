@@ -87,5 +87,8 @@
   "source_checks": "scripts/check_sources.py",
   "source_check_guide": "docs/source-checks.md",
   "github_metadata_audit": "scripts/check_github_metadata.py",
-  "github_metadata_guide": "docs/github-metadata-audit.md"
+  "github_metadata_guide": "docs/github-metadata-audit.md",
+  "claim_review_ledger": "registry/entries.json",
+  "claim_review_report_schema": "schemas/claim-review-report.schema.json",
+  "claim_review_tool": "scripts/review_claims.py"
 }

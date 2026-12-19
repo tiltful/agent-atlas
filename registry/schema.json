@@ -482,6 +482,105 @@
           }
         }
       }
+    },
+    "claim_reviews": {
+      "type": "array",
+      "description": "Explicit semantic outcomes for narrowly worded catalog claims; never inferred from reachability or fingerprints.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim",
+          "assessment",
+          "sources",
+          "reviewed_on",
+          "reviewer",
+          "scope",
+          "verification_method",
+          "notes",
+          "reviewed_revision"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assessment": {
+            "enum": [
+              "confirmed",
+              "contradicted",
+              "changed-but-unassessed",
+              "inaccessible",
+              "unknown"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "reviewed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verification_method": {
+            "enum": [
+              "documentation-inspection",
+              "source-inspection",
+              "metadata-inspection",
+              "reproduced-test"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewed_revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{40,64}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "assessment": {
+                  "enum": [
+                    "confirmed",
+                    "contradicted"
+                  ]
+                }
+              },
+              "required": [
+                "assessment"
+              ]
+            },
+            "then": {
+              "properties": {
+                "reviewed_revision": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{40,64}$"
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "allOf": [

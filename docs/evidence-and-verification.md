@@ -20,7 +20,7 @@ A single URL may support one claim but not another. A README can support project
 
 ## Verification record
 
-The registry now stores machine-readable `claim_evidence` records for entries marked `verified`. Each record binds one narrowly worded claim to an evidence class, one or more primary-source URLs, the review date, an immutable 40–64 character source revision, the inspected scope, and the verification method. The schema requires at least one such record for every `verified` entry. This gate does not imply that every adjacent compatibility, security, or runtime claim is verified; those must remain explicitly scoped and may still be unknown.
+The registry stores machine-readable `claim_evidence` records for verified claims and separate `claim_reviews` records for semantic outcomes. A review records whether the cited source confirms, contradicts, has changed without reassessment, is inaccessible, or remains unknown. Confirmed and contradicted outcomes require an immutable source revision; every verified claim must have a matching `confirmed` review at the same revision. Review notes identify the inspected statement and its limits. A source URL or fingerprint alone is never a semantic verdict.
 
 For each claim promoted to verified, maintainers should be able to answer:
 
@@ -60,7 +60,7 @@ Freshness is claim-specific. A project page may remain accurate while a release,
 - A stale record must be downgraded or excluded from install eligibility until rechecked.
 - Network reachability checks alone do not prove that the linked content still supports the claim.
 
-The CI validator may report metadata age, but an age check is not a substitute for reading the current source. Any future automated checker must distinguish HTTP availability from semantic evidence verification.
+The CI validator checks review-record structure and prevents a verified claim from lacking a matching semantic confirmation. Generate a review queue with `python scripts/review_claims.py --output claim-review-report.json`. This command does not fetch sources or infer outcomes; it reports explicit review records and marks missing reviews as `unreviewed`. Reviewers must inspect the claim and source content before recording an outcome. A changed fingerprint should create a review task, not an automatic contradiction or downgrade.
 
 ## Security review boundary
 
