@@ -630,7 +630,8 @@
       "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/benchmarks/results/2026-10-07-agentic.md",
       "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/benchmarks/agentic/README.md",
       "https://api.github.com/repos/DietrichGebert/ponytail",
-      "https://api.github.com/repos/DietrichGebert/ponytail/releases?per_page=5"
+      "https://api.github.com/repos/DietrichGebert/ponytail/releases?per_page=5",
+      "https://api.github.com/repos/DietrichGebert/ponytail/git/trees/c01848810e995f356b91dfcf5d1d24fa8c5dda67?recursive=1"
     ],
     "claim_reviews": [
       {
@@ -667,7 +668,8 @@
           "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-debt.toml",
           "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-gain.toml",
           "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-help.toml",
-          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-task-to-pr.toml"
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-task-to-pr.toml",
+          "https://api.github.com/repos/DietrichGebert/ponytail/git/trees/c01848810e995f356b91dfcf5d1d24fa8c5dda67?recursive=1"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
