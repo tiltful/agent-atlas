@@ -24,7 +24,9 @@
     "host_entrypoints",
     "agents",
     "source_checks",
-    "source_check_guide"
+    "source_check_guide",
+    "github_metadata_audit",
+    "github_metadata_guide"
   ],
   "properties": {
     "format": {
@@ -226,7 +228,8 @@
         "resolution",
         "metadata_lock",
         "freshness_report",
-        "source_check_report"
+        "source_check_report",
+        "github_metadata_report"
       ],
       "properties": {
         "inventory": {
@@ -246,6 +249,10 @@
           "minLength": 1
         },
         "source_check_report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "github_metadata_report": {
           "type": "string",
           "minLength": 1
         }
@@ -300,6 +307,14 @@
       "minLength": 1
     },
     "source_check_guide": {
+      "type": "string",
+      "minLength": 1
+    },
+    "github_metadata_audit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "github_metadata_guide": {
       "type": "string",
       "minLength": 1
     }
