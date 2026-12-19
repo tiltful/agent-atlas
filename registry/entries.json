@@ -9628,7 +9628,6 @@
       "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/skillDefinitions.json",
       "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/docs/operations/stdio-auth.md",
       "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp.ts",
-      "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/mcp/server.ts",
       "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/telemetry.ts",
       "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/cli/src/lib/telemetry/credential-redaction.ts",
       "https://github.com/getsentry/toolkit/blob/9ca76bebe6393c6b350db32eeec9d635cfed8eca/packages/mcp-core/src/telem/sentry.ts",
