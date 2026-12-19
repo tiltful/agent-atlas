@@ -6932,8 +6932,7 @@
         "sources": [
           "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/SECURITY.md",
           "https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/CHANGELOG.md",
-          "https://cline.bot/announcement",
-          "https://cline.bot/replit"
+          "https://cline.bot/announcement"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source and official-documentation review",
