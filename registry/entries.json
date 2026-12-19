@@ -2184,62 +2184,421 @@
       "growth",
       "acquisition"
     ],
-    "summary": "Marketing skills for customer research, competitor profiling, positioning, marketing ideas, SEO, conversion optimization, acquisition, retention, and growth engineering.",
+    "summary": "A marketing skills collection with 53 Agent Skills, a broad library of direct marketing-platform CLIs, remote MCP integrations, tool registry and partner integration guides for acquisition, conversion, SEO, analytics, email, social and growth engineering.",
     "upstream": "https://github.com/coreyhaines31/marketingskills",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "competitor-profiling",
       "customer-research",
       "marketing-ideas",
       "reverse-engineering",
-      "growth"
+      "growth",
+      "marketing-automation",
+      "ads",
+      "seo",
+      "analytics"
+    ],
+    "capabilities": [
+      "growth-marketing",
+      "competitive-intelligence",
+      "customer-research",
+      "web-research",
+      "data-extraction",
+      "decision-support",
+      "workflow-automation",
+      "writing-editing",
+      "data-science",
+      "database-engineering",
+      "agent-platform",
+      "skill-portability",
+      "testing",
+      "github-automation",
+      "mcp-discovery",
+      "observability"
     ],
     "compatibility": {
       "claude-code": {
         "level": "native",
-        "notes": "Explicitly listed by upstream."
+        "surfaces": [
+          "Claude plugin marketplace",
+          "Agent Skills",
+          "Commands"
+        ],
+        "notes": "Dedicated Claude plugin and marketplace metadata; skills and slash commands are documented for Claude Code."
       },
       "codex": {
         "level": "native",
-        "notes": "Explicitly listed by upstream."
+        "surfaces": [
+          "Codex plugin manifest",
+          "Agent Skills",
+          "MCP connections"
+        ],
+        "notes": "Dedicated Codex plugin metadata is present. The repository's 71 direct Node CLIs and documented remote MCP connections are separate integration surfaces."
       },
       "cursor": {
-        "level": "native",
-        "notes": "Explicitly listed by upstream."
+        "level": "adapter",
+        "surfaces": [
+          "Agent Skills",
+          "Remote MCP connections"
+        ],
+        "notes": "README lists Cursor as a supported Agent Skills host; no dedicated Cursor plugin manifest is present in the pinned tree. Remote MCP integrations are connected separately."
       },
       "windsurf": {
-        "level": "native",
-        "notes": "Explicitly listed by upstream."
+        "level": "adapter",
+        "surfaces": [
+          "Agent Skills format"
+        ],
+        "notes": "README lists Windsurf and any Agent Skills-compatible host; no Windsurf-specific plugin manifest or live runtime test was inspected."
       },
       "agent-skills-clients": {
         "level": "adapter",
-        "notes": "Depends on Agent Skills implementation."
+        "surfaces": [
+          "SKILL.md"
+        ],
+        "notes": "The skill files use the Agent Skills format. Other hosts need to support that format and may not expose plugin commands, CLIs or MCP tools automatically."
+      },
+      "remote-mcp-clients": {
+        "level": "adapter",
+        "surfaces": [
+          "127 MCP-enabled registry entries",
+          "Hosted partner MCP servers"
+        ],
+        "notes": "Many listed integrations require a separate client-managed remote MCP connection and OAuth/API-key authorization. Availability and permissions vary by provider; the skill pack does not connect them automatically."
       }
     },
     "install": {
-      "method": "upstream-cli-or-plugin",
-      "instructions": "https://github.com/coreyhaines31/marketingskills"
+      "method": "plugin-marketplace-agent-skills-and-separate-tool-connections",
+      "instructions": "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/README.md",
+      "prerequisites": [
+        "Install the repository plugin/skills through the host's supported marketplace or Agent Skills workflow.",
+        "Direct CLI tools require Node.js 18+ and have no npm dependency installation; set only the selected provider's environment variables.",
+        "Follow tools/SETUP.md: connect one tool at a time, request only required scopes, use a read-only first request, and wait for the user after OAuth, token creation, account selection or permission approval.",
+        "Store API keys in the user's secret manager or a private, ignored and untracked .env.marketing file; never ask the user to paste tokens into chat or print the completed file.",
+        "Remote MCP services such as AdPlug, AISA, Ploy, Converly, Omnia, Livestorm, Manifold and AXL require separate user-authorized connections.",
+        "Composio is an optional separate integration; it uses an OAuth Connect Link and exposes 500+ tools through its package/setup flow."
+      ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Optional integrations can access analytics, ads, CRM, social, and customer data; review each integration and scope credentials."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of the 53-skill collection, tool registry/setup rules, all eight partner guides, representative direct CLIs, Composio documentation, conversion-tracking scripts, and partner-neutrality evaluations. The repository is a substantial tool-execution ecosystem, not just prompt text: the pinned tree contains 71 standalone Node CLI scripts, 127 MCP-enabled registry entries and 153 integration guides. The 71-file tree count differs from AGENTS.md's 67 and tools/clis/README.md's 70 indexed rows; goanyapi.js is present but omitted from that table. Representative CLIs can update ad campaigns/budgets, send emails, send push notifications, publish social posts, and create/delete provider resources. They use environment credentials and support --dry-run, but the scripts do not provide a universal human-approval gate; --dry-run is a preview, not authorization. The README says credentials are masked, but request bodies/output may still contain customer or campaign data. tools/SETUP.md provides strong safeguards: one tool at a time, minimal scopes, no credentials in chat, private local storage, read-only first checks, and explicit user approval before campaigns, sends, payments or budget changes. Several integrations add their own preview/approval gates (AdPlug, AXL, AISA). Converly transfers lead identifiers (name, email, phone, click IDs, IP and user agent; contact fields are platform-formatted/hashed) to ad/analytics destinations, with GPC and consent checks described by the vendor; its guide says data is hosted in the US, contact details are deleted after 7 days and conversion records after 30 days. AISA's current batch_use path has no max-price argument; quotes estimate cost but do not hard-cap final metered charges. Ploy's MCP permissions include production publishing, and its CLI defaults to production unless --target staging is supplied; Ploy says visitor identification needs no consent banner, but the guide correctly leaves jurisdiction-specific legality to the user. Omnia MCP supports writes to Projects/prompts and destructive deletion of brands/prompts that can permanently remove history. Livestorm can create events, register/remove attendees and create webhooks. Manifold is mostly read-only except Search Console/Bing sitemap and URL submission. AXL can operate websites, CRM, email, payments, webinars and automations; invoke_operation writes, with consequential actions requiring approval. Composio exposes 500+ OAuth-backed tools, including Gmail send, Slack send, CRM mutations and spreadsheet writes. Eight paid Verified Partners and maintainer-owned house tools are disclosed; policy says sponsorship does not buy recommendations, but tool-awareness evals cover only three scenarios and one model, so they do not prove neutrality across every skill/partner. No malicious payload was established. This review is not a full audit of all 53 skills, 71 CLIs, 127 MCP entries, 153 guides, partner services or external server implementations.",
+      "permissions": [
+        "Read marketing, analytics, CRM, ad-account, website, prospect, customer and campaign data through direct provider APIs, local CLIs, remote MCP servers or Composio.",
+        "Use API tokens, OAuth sessions and service credentials from environment variables or the user's secret manager.",
+        "Create/update/pause ad campaigns, bids, budgets, audiences, products and conversion events through selected platform APIs.",
+        "Send emails and broadcasts, manage contacts/audiences/domains/webhooks, send push notifications and publish/schedule social posts through selected CLIs or connected SaaS tools.",
+        "Read and write CRM contacts, leads, deals, spreadsheets, Slack messages, Notion pages and other connected SaaS data through Composio.",
+        "Create and publish websites/pages, update databases, configure routes and run scheduled/webhook-triggered workflows through Ploy.",
+        "Create events, manage webinar sessions and registrants, remove registrants, read attendee data and create webhooks through Livestorm.",
+        "Send lead name, email, phone, IP address, user agent and ad click identifiers to conversion/analytics destinations through Converly or direct platform integrations.",
+        "Run paid third-party research/data queries through AISA and other metered providers; credits and final charges depend on provider contracts and usage."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Provider API requests authenticated with API keys/OAuth access tokens from environment variables or local secret configuration; requests can include campaign changes, emails, push messages, posts, CRM updates and resource create/delete operations",
+          "recipient": "Connected marketing, advertising, analytics, email, CRM, social, payment and webinar providers",
+          "purpose": "Read account data and perform user-authorized marketing operations through direct CLIs and APIs",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Lead name, email, phone, ad click IDs (gclid/gbraid/wbraid/fbclid/ttclid/li_fat_id/rdt_cid/oppref), IP address and user agent; contact fields are formatted/hashed for destination platforms",
+          "recipient": "Google Ads, Meta and other configured advertising/analytics destinations through Converly",
+          "purpose": "Server-side conversion attribution and enhanced conversion matching; vendor docs say GPC stops collection and connected consent platforms are checked",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "OAuth-authorized tool calls and user-selected business records/messages/files",
+          "recipient": "Composio-connected SaaS accounts (500+ tool catalog), including Gmail, Slack, CRM, Google Sheets, Notion and Airtable",
+          "purpose": "Cross-tool reads and writes such as sending email, updating contacts, writing sheets and messaging",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Queries for SEO, search, social, company, people, AI-visibility and market data; paid request arguments and account/session credentials",
+          "recipient": "AISA, Manifold, Omnia and other remote MCP/data providers",
+          "purpose": "Retrieve external research and account analytics; some calls consume credits or metered balances",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Ad account reports, campaign mutation previews and approved execute calls",
+          "recipient": "AdPlug hosted MCP and connected Google, Meta, LinkedIn, Microsoft, Reddit and Merchant Center accounts",
+          "purpose": "Cross-platform reporting and user-approved ad-account changes",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Site content, page/database rows, visitor/company identification, routing rules and publish requests",
+          "recipient": "Ploy hosted MCP/CLI and the user's connected website/workspace",
+          "purpose": "Build/edit websites, manage data and publish staging or production sites",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Campaign reports, customer/lead records, conversion logs, event registrations, attendance data, SEO/social datasets and analytics results",
+          "recipient": "The user's local agent host and its current task context",
+          "purpose": "Analysis, reporting, research, campaign planning and follow-up recommendations",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at the pinned coreyhaines31/marketingskills main commit. Covered README, AGENTS.md, CLAUDE.md, LICENSE, plugin manifests, tools/SETUP.md, tools/REGISTRY.md, tools/PARTNERS.md, partners.json, CLI documentation, Composio docs, all eight Verified Partner integration guides, representative CLIs (Google Ads, Meta Ads, Resend, OneSignal, Buffer), representative skills (ads, emails, prospecting, social, conversion-tracking, product-marketing), conversion-tracking recipe builder, CLI contract tests, tool-awareness evals and CI. The remaining skills/CLIs/MCP entries, partner backend implementations, OAuth scopes in live accounts, and actual API operations were not audited or executed."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
+      "latest_release": "v2.14.64",
+      "last_meaningful_update": "2026-12-17",
       "archived": false,
-      "notes": "Upstream repository active; README lists 149 releases at inspection."
+      "notes": "The inspected default-branch HEAD is 90606af73c0848bc7d86e011a2e305c83961e0b3 dated 2026-12-17. GitHub lists v2.14.64 as the latest published release and archived=false. The exact HEAD's skill validation, regression checks, sync and release jobs completed successfully. The pinned tree contains 53 SKILL.md files, 71 CLI JavaScript files, 153 integration guide Markdown files, 127 MCP-enabled registry entries, 170 CLI test files, 53 skill eval files and eight Verified Partners."
     },
     "evidence": [
-      "https://github.com/coreyhaines31/marketingskills",
-      "https://github.com/coreyhaines31/marketingskills/blob/main/LICENSE"
+      "https://github.com/coreyhaines31/marketingskills/commit/90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "https://api.github.com/repos/coreyhaines31/marketingskills/git/trees/90606af73c0848bc7d86e011a2e305c83961e0b3?recursive=1",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/README.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/AGENTS.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/CLAUDE.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/LICENSE",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.claude-plugin/marketplace.json",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.claude-plugin/plugin.json",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.codex-plugin/plugin.json",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.agents/plugins/marketplace.json",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/SETUP.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/REGISTRY.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/PARTNERS.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/partners.json",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/README.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/composio/README.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/composio/marketing-tools.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/adplug.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/converly.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/ploy.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/aisa.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/omnia.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/livestorm.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/manifold-mcp.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/axl.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/google-ads.js",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/meta-ads.js",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/resend.js",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/onesignal.js",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/buffer.js",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/goanyapi.js",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/ads/SKILL.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/emails/SKILL.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/prospecting/SKILL.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/social/SKILL.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/conversion-tracking/SKILL.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/product-marketing/SKILL.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/conversion-tracking/scripts/build_recipe.py",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/README.md",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/adplug.json",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/magister.json",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tests/clis/resend-batch-shape.test.cjs",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.github/workflows/regression-tests.yml",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.github/workflows/validate-skill.yml",
+      "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/scripts/package_skills.py",
+      "https://api.github.com/repos/coreyhaines31/marketingskills",
+      "https://api.github.com/repos/coreyhaines31/marketingskills/releases?per_page=5",
+      "https://api.github.com/repos/coreyhaines31/marketingskills/commits/90606af73c0848bc7d86e011a2e305c83961e0b3/check-runs"
     ],
-    "capabilities": [
-      "customer-research",
-      "competitive-intelligence",
-      "growth-marketing"
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is coreyhaines31/marketingskills, a MIT-licensed marketing skills and tool-integration collection maintained by Corey Haines.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/coreyhaines31/marketingskills/commit/90606af73c0848bc7d86e011a2e305c83961e0b3",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/LICENSE",
+          "https://api.github.com/repos/coreyhaines31/marketingskills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner, stated purpose and root license at the pinned main HEAD.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README and AGENTS.md identify the repository and maintainer; GitHub metadata identifies the canonical repository and owner.",
+        "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
+      },
+      {
+        "claim": "The pinned repository contains 53 skills, 71 standalone CLI JavaScript files, 127 MCP-enabled entries in the tool registry, 153 integration guides, 170 CLI test files, 53 skill eval files and eight Verified Partners. The CLI counts are inconsistent across upstream docs: AGENTS.md says 67, the CLI README indexes 70, and the tree contains 71; goanyapi.js is omitted from the README index.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/AGENTS.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/CLAUDE.md",
+          "https://api.github.com/repos/coreyhaines31/marketingskills/git/trees/90606af73c0848bc7d86e011a2e305c83961e0b3?recursive=1",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/REGISTRY.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/partners.json",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tests/clis/resend-batch-shape.test.cjs"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Pinned tree and inventory documentation counts; file counts include helper/maintenance files where noted and do not imply every integration was runtime-tested.",
+        "verification_method": "source-inspection",
+        "notes": "The recursive tree contains 53 SKILL.md files, 71 JS files under tools/clis, 153 integration guide Markdown files and 170 CLI test files. The registry lists 127 MCP-enabled entries; partners.json has eight records; the README indexes 70 CLIs and omits goanyapi.js while AGENTS.md says 67.",
+        "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
+      },
+      {
+        "claim": "The collection provides direct REST CLIs and optional remote MCP/Composio integrations for ads, email, CRM, analytics, SEO, social, conversion tracking, website publishing, webinars, payments and business data. Representative CLIs can send email/push notifications, publish posts and mutate campaign/account resources.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/REGISTRY.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/composio/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/composio/marketing-tools.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/google-ads.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/meta-ads.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/resend.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/onesignal.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/buffer.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/adplug.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/converly.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/ploy.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/aisa.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/omnia.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/livestorm.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/manifold-mcp.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/axl.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of the tool registry, CLI docs, representative executable CLIs and eight partner integration guides; not a full audit of every tool contract.",
+        "verification_method": "source-inspection",
+        "notes": "The CLIs and integration guides document concrete read/write operations. Composio lists OAuth-backed Gmail send, Slack send, CRM writes and Sheets writes. Partner guides specify provider-specific permissions and approval controls.",
+        "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
+      },
+      {
+        "claim": "The upstream documents native plugin/skill support for Claude Code and Codex, Agent Skills compatibility for Cursor and Windsurf, and separate remote MCP connections for many integrations. Cursor has no dedicated plugin manifest in the pinned tree. A skills-compatible host does not automatically receive the repository's CLIs, MCP connections or every provider capability.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/AGENTS.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/CLAUDE.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.claude-plugin/plugin.json",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.codex-plugin/plugin.json",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.agents/plugins/marketplace.json",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/REGISTRY.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/SETUP.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of host manifests and README/registry compatibility statements; no live installation or host runtime tests were performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "Claude/Codex/Cursor plugin manifests exist. README lists Windsurf and Agent Skills-compatible clients. MCP endpoints are separately configured and authenticated by the user; no universal cross-host parity is claimed.",
+        "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
+      },
+      {
+        "claim": "Installation requires the plugin/Agent Skills workflow plus separate provider connections. Direct CLIs require Node 18+ and environment-variable credentials; tools/SETUP.md mandates one-tool-at-a-time setup, minimal scopes, private local secret storage, a read-only first check and explicit user approval for writes.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/SETUP.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/composio/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/REGISTRY.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of installation instructions and setup/security workflow; no credentials were generated or stored.",
+        "verification_method": "documentation-inspection",
+        "notes": "The CLI README states Node 18+, no npm dependencies and environment-variable auth. tools/SETUP.md prohibits credentials in chat, checks .env.marketing is ignored/untracked, recommends read-only first calls and waits for user approval at each provider authorization step.",
+        "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
+      },
+      {
+        "claim": "The repository exposes broad account and data permissions through direct CLIs, 127 MCP-enabled registry entries and Composio; sensitive examples include email/push/social/ad writes, customer/lead PII forwarding via Converly, paid data queries via AISA, production publishing via Ploy, and CRM/email/payment/webinar operations via AXL. Safety relies on setup guidance and provider-specific gates rather than one universal approval mechanism.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/SETUP.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/PARTNERS.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/google-ads.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/meta-ads.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/resend.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/onesignal.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/clis/buffer.js",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/converly.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/aisa.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/adplug.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/ploy.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/omnia.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/livestorm.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/manifold-mcp.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/integrations/axl.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/composio/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/composio/marketing-tools.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/ads/SKILL.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/social/SKILL.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/conversion-tracking/SKILL.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/skills/product-marketing/SKILL.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/README.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/adplug.json",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/evals/tool-awareness/magister.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static security/permission/data-flow review of the setup workflow, selected CLIs/skills, all eight partner guides, Composio docs and partner-governance/eval material. Not a full audit of all integrations or provider backends.",
+        "verification_method": "source-inspection",
+        "notes": "The CLI scripts use env vars and support --dry-run but direct write operations are available; dry-run is a preview, not a user-confirmation gate. tools/SETUP.md supplies human approval and least-scope guidance. Converly documents transfer of name/email/phone/click IDs/IP/user agent with GPC/consent checks. AISA documents no max-price argument on batch_use. Ploy documents production publish permissions and production default. Omnia documents destructive brand/prompt deletion. AXL documents broad write operations with approval. Partner sponsorship is disclosed and governed; tool-awareness evals cover only three scenarios with one model and small samples.",
+        "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
+      },
+      {
+        "claim": "The root LICENSE and plugin/marketplace distribution metadata declare MIT; the eight Verified Partner integrations are separately disclosed paid relationships, and the maintainer's house tools are marked as such in the registry.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/LICENSE",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.claude-plugin/plugin.json",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.codex-plugin/plugin.json",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/tools/PARTNERS.md",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/partners.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and distribution metadata; partner sponsorship is disclosed but does not alter the repository's MIT license.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE declares MIT. tools/PARTNERS.md defines paid Skill Partner and Category Partner tiers, requires a disclosure header and states sponsorship buys presence rather than recommendations. House tools must disclose maintainer ownership.",
+        "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
+      },
+      {
+        "claim": "The inspected main HEAD is 90606af73c0848bc7d86e011a2e305c83961e0b3 dated 2026-12-17; GitHub lists v2.14.64 as the latest release, the repository is not archived, and the exact HEAD's skill validation, regression, sync and release checks succeeded.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/coreyhaines31/marketingskills/commit/90606af73c0848bc7d86e011a2e305c83961e0b3",
+          "https://api.github.com/repos/coreyhaines31/marketingskills",
+          "https://api.github.com/repos/coreyhaines31/marketingskills/releases?per_page=5",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.github/workflows/regression-tests.yml",
+          "https://github.com/coreyhaines31/marketingskills/blob/90606af73c0848bc7d86e011a2e305c83961e0b3/.github/workflows/validate-skill.yml",
+          "https://api.github.com/repos/coreyhaines31/marketingskills/commits/90606af73c0848bc7d86e011a2e305c83961e0b3/check-runs"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub repository, commit, release and Actions metadata observed on 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "The pinned commit date is 2026-12-17; latest release v2.14.64; archived=false; check-runs for the exact SHA show validation, regression, sync and release success.",
+        "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
+      }
     ]
   },
   {
