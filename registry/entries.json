@@ -2751,29 +2751,357 @@
       "agent-platforms",
       "terminal-coding-agents"
     ],
-    "summary": "Google's open-source terminal agent with extensions, skills, and MCP integration surfaces.",
-    "upstream": "https://geminicli.com/docs/",
+    "summary": "Google's open-source terminal agent with project instructions, on-demand Agent Skills, subagents, extensions, hooks, MCP, a layered tool policy engine, and optional OS/container sandboxing. Project trust, sandboxing, approvals, and extension/MCP execution are separate controls.",
+    "upstream": "https://github.com/google-gemini/gemini-cli",
     "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "gemini-cli",
       "skills",
       "extensions",
       "mcp"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "gemini-cli": {
+        "level": "native",
+        "surfaces": [
+          "terminal CLI",
+          "Bash",
+          "Zsh",
+          "PowerShell"
+        ],
+        "versions": "0.74.1",
+        "notes": "Primary host surface. Supports GEMINI.md project instructions, Agent Skills, local/remote subagents, extensions, hooks, MCP, policy rules and optional local sandboxing.",
+        "evidence": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/README.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/package.json",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/sandbox.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/skills.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/core/subagents.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/extensions/index.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/hooks/index.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/tools/mcp-server.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/reference/policy-engine.md"
+        ]
+      },
+      "gemini-cli-ide": {
+        "level": "native",
+        "surfaces": [
+          "VS Code IDE companion"
+        ],
+        "versions": "0.74.1",
+        "notes": "Official IDE integration can supply workspace trust context and work with the CLI; IDE-specific behavior and extension surfaces must be checked separately.",
+        "evidence": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/README.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/trustedFolders.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/config/config.ts"
+        ]
+      }
+    },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review extension manifests, executable commands, MCP endpoints, and environment access."
+      "review_status": "concerns-found",
+      "notes": "Gemini CLI has distinct, opt-in security layers. The release source schema and tests show sandboxing defaults to disabled; when enabled, the chosen backend/profile determines filesystem and network restrictions. Folder Trust is also disabled by default in the release settings model, so its restricted safe mode is not a protection unless enabled. Hooks execute arbitrary code with the user's privileges; project hooks are blocked in untrusted folders and changed hook fingerprints are treated as new/untrusted, but this depends on Folder Trust being active. MCP stdio servers are child processes; sensitive inherited environment variables are redacted by default, but explicitly configured variables and extension-supplied variables are trusted and passed through. If includeTools is omitted, all tools exposed by a server are enabled by default. Tool policy supports allow/deny/ask decisions, with most write tools requiring approval in default mode; noninteractive ask_user becomes deny. The release README's Enterprise Code Assist only banner conflicts with current installation docs describing broader personal/enterprise account paths, so exact account entitlement remains unknown and must be checked at runtime/account policy.",
+      "permissions": [
+        "Reads and writes project files and executes shell commands; default policy mode generally asks before write tools, while autoEdit/yolo modes and explicit allow rules can be more permissive.",
+        "Local sandboxing is disabled by default in the release settings schema. When enabled, platform-specific backends include macOS Seatbelt, Linux bubblewrap, Windows native sandboxing, and Docker/Podman/gVisor/LXC container modes.",
+        "Folder Trust is disabled by default in the release settings model. When enabled, untrusted workspaces ignore project settings and .env files, block MCP connections and custom commands, restrict extension management, and disable tool auto-acceptance.",
+        "Runs configured hooks as executable programs with the user's privileges; project hooks are blocked in untrusted folders, and changed hook fingerprints trigger renewed trust warnings.",
+        "Starts local MCP stdio servers as child processes and connects to remote MCP servers using supported SSE/HTTP transports and OAuth. If includeTools is not specified, all tools from that server are enabled.",
+        "Redacts sensitive inherited environment variables from MCP process environments by default; explicitly configured environment variables, including extension-supplied values, are trusted and passed to the server.",
+        "Loads extensions that may bundle MCP servers, hooks, custom commands, themes, subagents, and skills; extension installation from a Git repository introduces third-party executable/configuration content.",
+        "Loads Agent Skills on demand after user approval and then grants the agent access to the skill's directory and bundled resources.",
+        "Supports administrator, user, and default policy tiers; workspace policy files are documented as currently disabled in this release."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer",
+        "background-execution"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Prompts, selected project context, tool results, and session metadata used for model inference.",
+          "recipient": "Configured Google Gemini/Code Assist model service or another configured model provider.",
+          "purpose": "Generate agent responses, plans, and code/tool decisions.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Project files, shell commands, command output, and selected skill resources.",
+          "recipient": "Gemini CLI process and optional local sandbox runtime.",
+          "purpose": "Inspect and modify the working tree and run developer tools.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "MCP tool arguments, configured environment variables, and selected resources.",
+          "recipient": "Local MCP child processes and installed extension code.",
+          "purpose": "Provide additional tools, data sources, hooks, commands, and agent capabilities.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool arguments, selected resources, configured headers, and OAuth credentials.",
+          "recipient": "Configured remote MCP servers and their upstream APIs.",
+          "purpose": "Retrieve external context or perform integration actions.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Hook event payloads, lifecycle state, tool arguments, and command output.",
+          "recipient": "Configured hook scripts/programs running with the user's privileges.",
+          "purpose": "Validate, block, rewrite, log, or automate agent actions.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "Gemini CLI v0.74.1",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned release-source review at b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0: README.md, LICENSE, package.json, docs/cli/sandbox.md, docs/cli/trusted-folders.md, docs/hooks/index.md, docs/tools/mcp-server.md, docs/extensions/index.md, docs/cli/skills.md, docs/core/subagents.md, docs/reference/policy-engine.md, packages/cli/src/config/sandboxConfig.ts, packages/cli/src/config/sandboxConfig.test.ts, packages/cli/src/config/trustedFolders.ts, packages/core/src/config/config.ts, packages/core/src/services/sandboxManagerFactory.ts, packages/core/src/services/sandboxManager.ts, packages/core/src/services/environmentSanitization.ts, packages/core/src/tools/mcp-client-manager.ts, packages/core/src/hooks/hookRunner.ts, and packages/core/src/policy/policy-engine.ts. No live install, account-entitlement, hook, MCP, or sandbox runtime test."
     },
     "evidence": [
       "https://geminicli.com/docs/",
       "https://geminicli.com/docs/extensions/",
-      "https://github.com/google-gemini/gemini-cli"
+      "https://github.com/google-gemini/gemini-cli",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/README.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/LICENSE",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/package.json",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/sandbox.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/trusted-folders.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/hooks/index.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/tools/mcp-server.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/extensions/index.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/skills.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/core/subagents.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/reference/policy-engine.md",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/sandboxConfig.ts",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/sandboxConfig.test.ts",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/trustedFolders.ts",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/config/config.ts",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/services/environmentSanitization.ts",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/tools/mcp-client-manager.ts",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/hooks/hookRunner.ts",
+      "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/policy/policy-engine.ts",
+      "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1",
+      "https://registry.npmjs.org/@google%2fgemini-cli/latest"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "install": {
+      "method": "official-npm-homebrew-macports-installation",
+      "instructions": "https://geminicli.com/docs/get-started/installation/",
+      "prerequisites": [
+        "Node.js 20.0.0 or later",
+        "Supported macOS, Windows, or Linux environment and compatible shell",
+        "Internet access and an eligible Google/Gemini Code Assist account or supported model-provider configuration",
+        "Docker/Podman or another supported sandbox runtime only when using container-based sandboxing"
+      ]
+    },
+    "claim_reviews": [
+      {
+        "claim": "Gemini CLI v0.74.1 is the Apache-2.0-licensed open-source terminal agent published from google-gemini/gemini-cli; the exact npm package is @google/gemini-cli 0.74.1 and requires Node.js >=20.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/README.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/LICENSE",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/package.json",
+          "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1",
+          "https://registry.npmjs.org/@google%2fgemini-cli/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Canonical upstream identity and exact release/package metadata.",
+        "verification_method": "source-inspection",
+        "notes": "Pinned LICENSE is Apache-2.0; package.json and npm latest agree on package name, version and Node engine.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "Gemini CLI supports GEMINI.md instructions, on-demand Agent Skills, specialized subagents, extensions, hooks, local/remote MCP servers, and a layered tool policy engine.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/README.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/skills.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/core/subagents.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/extensions/index.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/hooks/index.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/tools/mcp-server.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/reference/policy-engine.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release source and feature documentation; no live feature execution test.",
+        "verification_method": "source-inspection",
+        "notes": "Release source contains each feature and documents project/user skill locations, extension bundles, subagent delegation, hook events, MCP transports and policy tiers.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "Gemini CLI is a terminal-first host with a documented VS Code IDE companion; workspace trust may be supplied by the IDE, and CLI settings remain the primary integration contract.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/README.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/trustedFolders.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/config/config.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release README and trust integration source; no IDE runtime compatibility test.",
+        "verification_method": "source-inspection",
+        "notes": "The CLI is the primary product surface; source checks IDE trust context before local trust-file fallback. No claim is made that every IDE feature matches terminal behavior.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "Gemini CLI v0.74.1 installs through npm @google/gemini-cli, Homebrew, MacPorts or Anaconda and requires Node.js >=20; optional container sandboxing requires a compatible runtime.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/README.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/package.json",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/sandbox.md",
+          "https://geminicli.com/docs/get-started/installation/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release README/package and official installation documentation; no installation executed.",
+        "verification_method": "source-inspection",
+        "notes": "Pinned package.json sets Node >=20 and the release README lists npm/Homebrew/MacPorts/Anaconda; Docker/Podman are needed only for container sandbox modes.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "Gemini CLI sandboxing is disabled by default in the v0.74.1 settings schema; when enabled, it uses an explicit platform backend and configurable filesystem/network profile.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/config/config.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/sandboxConfig.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/sandboxConfig.test.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/sandbox.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release settings schema, resolver, tests and sandbox documentation; no OS sandbox runtime test.",
+        "verification_method": "source-inspection",
+        "notes": "The settings schema defaults sandbox.enabled to false; tests assert no sandbox config when sandbox is not configured. Enabled profiles/backends vary by OS and may allow network by default.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "Gemini CLI Folder Trust is disabled by default in the release settings model; when enabled, untrusted workspaces suppress project settings, .env loading, MCP connections, custom commands and automatic tool acceptance.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/config/config.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/cli/src/config/trustedFolders.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/trusted-folders.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release settings and trust implementation plus trust-mode documentation; no live trust-dialog test.",
+        "verification_method": "source-inspection",
+        "notes": "The config constructor defaults folderTrust to false. Docs describe restricted safe mode after the feature is enabled and a workspace is marked untrusted.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "Gemini CLI hooks execute arbitrary code with the user's privileges; project hooks are blocked in untrusted folders and changed hook fingerprints require renewed trust.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/hooks/hookRunner.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/hooks/index.md",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/cli/trusted-folders.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned hook runtime and trust documentation; no live hook execution test.",
+        "verification_method": "source-inspection",
+        "notes": "HookRunner checks project-hook source against folder trust before execution. Docs explicitly warn hooks run arbitrary code with user privileges and describe fingerprint-based trust warnings.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "Gemini CLI redacts sensitive inherited environment variables from MCP child processes by default, but explicitly configured variables are trusted; all server tools are enabled by default unless includeTools restricts them.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/services/environmentSanitization.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/tools/mcp-client-manager.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/tools/mcp-server.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned environment sanitizer, MCP manager and configuration documentation; no live malicious-server test.",
+        "verification_method": "source-inspection",
+        "notes": "Docs list redaction patterns and explicit-variable exceptions; MCP docs state includeTools is allowlist behavior and all tools are enabled when it is omitted.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "The Gemini CLI policy engine supports allow, deny, and ask_user decisions; default interactive mode asks for most write tools, while noninteractive ask_user decisions become deny and admin policies can override user/default rules.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/packages/core/src/policy/policy-engine.ts",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/docs/reference/policy-engine.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned policy engine implementation and release policy documentation; no live policy execution test.",
+        "verification_method": "source-inspection",
+        "notes": "PolicyEngine defaults to ASK_USER in interactive mode and DENY in noninteractive mode. Docs describe approval modes and policy precedence.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "The Gemini CLI repository and published @google/gemini-cli 0.74.1 package declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/LICENSE",
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/package.json",
+          "https://registry.npmjs.org/@google%2fgemini-cli/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned repository license and exact package metadata.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned LICENSE file contains the Apache License 2.0 text; package.json and npm metadata report Apache-2.0.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "The latest stable Gemini CLI release at review time is v0.74.1, published 2026-12-17; the npm package and pinned package.json agree on version 0.74.1.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/package.json",
+          "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1",
+          "https://registry.npmjs.org/@google%2fgemini-cli/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "GitHub release and npm metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest stable release and npm latest package report 0.74.1; repository is not archived.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      },
+      {
+        "claim": "The entitlement scope for Gemini CLI v0.74.1 is unresolved: the pinned release README says Enterprise Code Assist only, while the current official installation guide describes broader personal and enterprise account paths.",
+        "evidence_class": "compatibility",
+        "assessment": "unknown",
+        "sources": [
+          "https://github.com/google-gemini/gemini-cli/blob/b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0/README.md",
+          "https://geminicli.com/docs/get-started/installation/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Compare pinned release README entitlement banner with current official installation guide; account-level eligibility not tested.",
+        "verification_method": "documentation-inspection",
+        "notes": "The two official surfaces do not align clearly enough to make a universal plan-availability claim; verify account and organization policy before recommending installation.",
+        "reviewed_revision": "b562fd5bb55fe49ecd85f68a8d96c9e14d81f2a0"
+      }
     ]
   },
   {
