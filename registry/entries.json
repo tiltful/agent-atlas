@@ -7447,11 +7447,11 @@
       "software-engineering",
       "smart-contracts"
     ],
-    "summary": "Trail of Bits security-focused skills and plugins for code auditing, smart-contract security, testing, vulnerability analysis, and secure development workflows.",
+    "summary": "Trail of Bits' 48-plugin security and engineering marketplace, containing 98 skills and 118 executable helper scripts across code auditing, smart contracts, testing, verification, malware analysis, and development workflows.",
     "upstream": "https://github.com/trailofbits/skills",
-    "license": "NOASSERTION",
+    "license": "CC-BY-SA-4.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "trail-of-bits",
       "security",
@@ -7461,36 +7461,322 @@
       "plugins"
     ],
     "compatibility": {
-      "official-upstream-installation": {
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude Code plugin marketplace"
+        ],
+        "notes": "The upstream README documents `/plugin marketplace add trailofbits/skills`; no live installation was performed.",
+        "evidence": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/.claude-plugin/marketplace.json"
+        ]
+      },
+      "codex": {
+        "level": "native",
+        "surfaces": [
+          "Claude plugin marketplace compatibility"
+        ],
+        "notes": "AGENTS.md states that Codex loads the Claude marketplace and plugin manifests directly; duplicate Codex sidecars are explicitly prohibited by upstream.",
+        "evidence": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/AGENTS.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/.claude-plugin/marketplace.json"
+        ]
+      },
+      "chatgpt-workspace": {
+        "level": "adapter",
+        "surfaces": [
+          "Workspace marketplace import"
+        ],
+        "notes": "The README documents workspace marketplace import. Skills that include agents/openai.yaml also require non-empty interface.display_name and interface.short_description; individual import success was not tested.",
+        "evidence": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/AGENTS.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/.claude-plugin/marketplace.json"
+        ]
+      },
+      "calcifier-runtime": {
+        "level": "adapter",
+        "surfaces": [
+          "Calcifier recipe execution"
+        ],
+        "notes": "Three plugins include Calcifier recipes; execution requires a configured worker role and explicit trust for reviewed recipe bytes. This is a separate optional runtime, not a marketplace-wide host integration.",
+        "evidence": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/cvss-scoring/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/cvss-scoring/skills/cvss-scoring/.calcifier/recipe.py",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/github-triage/README.md"
+        ]
+      },
+      "serena-mcp": {
+        "level": "mcp",
+        "surfaces": [
+          "Local stdio MCP server"
+        ],
+        "notes": "The zeroize-audit plugin includes a local Serena MCP config launched through uvx from an unpinned Git repository. This MCP integration is limited to that plugin and is optional according to its mcp_mode setting.",
+        "evidence": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/zeroize-audit/.mcp.json",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/zeroize-audit/skills/zeroize-audit/SKILL.md"
+        ]
+      },
+      "other-agent-hosts": {
         "level": "unknown",
-        "notes": "The upstream documents Claude Code marketplace installation, Codex marketplace installation, and ChatGPT workspace marketplace import. Check exact plugin/skill requirements and supported surfaces."
+        "notes": "The upstream documents Claude Code, Codex and ChatGPT workspace imports; no general cross-client compatibility matrix is claimed.",
+        "evidence": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/AGENTS.md"
+        ]
       }
     },
     "install": {
-      "method": "official-upstream-installation",
-      "instructions": "https://github.com/trailofbits/skills#installation",
+      "method": "claude-code-or-codex-marketplace",
+      "instructions": "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
       "prerequisites": [
-        "Compatible AI agent surface and any upstream-required CLI/plugin runtime"
+        "Install only the specific plugin needed; the marketplace contains 48 distinct plugins with different tool and dependency requirements.",
+        "Check the selected plugin README and skill frontmatter before granting shell, filesystem, GitHub, or MCP access.",
+        "For Calcifier recipes, review the exact Python source and its readable paths before using --trust.",
+        "For zeroize-audit, review the unpinned Serena Git source and compile_commands.json/build commands; disable MCP if it is not needed.",
+        "Use GitHub-triage only on repositories where the authenticated gh account has the intended permissions; all writes should remain explicitly approved.",
+        "Use security-analysis plugins only against authorized codebases and artifacts."
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Security-analysis plugins may execute scanners, parse untrusted artifacts, or interact with repositories and CI configuration. Review each plugin's commands, dependencies, permissions, and scope. Use only against authorized targets."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review covered the marketplace root and selected plugins representing credentialed GitHub access, destructive GitHub writes, local code execution, external dependency retrieval, and optional MCP. The marketplace contains 48 plugins, 98 skill files, and 118 helper scripts, so this is not a collection-wide audit. The zeroize-audit plugin's .mcp.json launches Serena with `uvx --from git+https://github.com/oraios/serena` without a commit/tag pin; its skill runs compiler/build commands and generates/executes proof-of-concept programs against the target project, although it states that target source is not modified and analysis artifacts go to /tmp. The gh-cli plugin hooks redirect GitHub fetches to the authenticated gh CLI and can access private repository data. The github-triage plugin can merge PRs, close issues, and post comments, but requires explicit invocation and approval of the complete write set, then rechecks mergeability/CI before each merge. The patching-bugs workflow runs target build/tests, modifies code and creates local commits, but explicitly never pushes or opens a PR. Calcifier recipes execute Python through configured worker roles; the inspected CVSS recipe restricts readable paths and requires review plus explicit --trust. The agentic-actions-auditor plugin is listed in the public marketplace manifest, while its README says installation requires an internal marketplace, creating an availability/distribution mismatch. No malicious payload was established; these are privileged execution, supply-chain, credential, and catalog-accuracy concerns. No plugin, script, hook, recipe, MCP server, scanner, or target project was executed.",
+      "permissions": [
+        "Plugins can run shell commands, compilers, static analyzers, fuzzers, and project build/test commands against the current local repository.",
+        "The zeroize-audit plugin starts a local Serena MCP process from an unpinned Git URL using uvx and gives it project context through the current working directory and compile_commands.json.",
+        "The gh-cli plugin hooks intercept GitHub URL fetches and route them through the user's authenticated gh CLI, which may access private repositories.",
+        "The github-triage plugin can merge pull requests, close issues, and post comments/cross-links after the user approves the complete write set.",
+        "The patching-bugs workflow can modify target source and tests and create local commits; its instructions prohibit pushing or opening PRs.",
+        "Calcifier recipes run Python code using configured worker roles; trust is recorded for exact recipe bytes after explicit review.",
+        "YARA and other analysis tools may install declared Python dependencies through uv and require external command-line analyzers such as YARA-X.",
+        "The testing-handbook generator and several audit workflows write reports, findings, or generated skills into local work directories."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Authenticated GitHub CLI requests using the user's gh credential",
+          "recipient": "api.github.com and GitHub repositories",
+          "purpose": "Read repository files, issues, pull requests, CI status and metadata; perform approved merges, issue closes, and comments",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Private or public repository content, workflow files, issue/PR bodies, diffs, CI status and review metadata",
+          "recipient": "Agent host and local analysis workflows",
+          "purpose": "Security review, triage and codebase analysis",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Approved GitHub merge, issue-close, and comment/cross-link requests",
+          "recipient": "GitHub",
+          "purpose": "Apply the write set explicitly approved by the user",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Git clone and dependency resolution requests for Serena and declared analysis dependencies",
+          "recipient": "github.com and configured package registries",
+          "purpose": "Install the optional local MCP server and tool dependencies",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Source files, compile_commands.json, build artifacts, PoCs, analyzer outputs and generated findings",
+          "recipient": "Local tools, compiler processes, language servers and temporary work directories",
+          "purpose": "Perform static/dynamic security analysis and produce reviewable reports",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Calcifier recipe inputs and selected readable files",
+          "recipient": "Configured worker role/provider",
+          "purpose": "Generate CVSS or GitHub triage analysis through an optional recipe runtime; provider-specific data handling depends on the user's configuration",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at the exact trailofbits/skills commit. Inspected root README.md, AGENTS.md, LICENSE, Claude marketplace manifest, marketplace/plugin inventory, and selected plugins: agentic-actions-auditor, cvss-scoring, testing-handbook-skills, yara-authoring, github-triage, gh-cli, patching-bugs, and zeroize-audit, including the zeroize-audit MCP config and selected scripts. Excludes the other 40 plugins, most of the 98 skills and 118 scripts, full dependency audits, live Claude/Codex/ChatGPT import, Calcifier provider execution, gh authentication/writes, and running scanners against target code."
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "last_meaningful_update": "2026-12-10",
+      "archived": false,
+      "notes": "The inspected default-branch HEAD is c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5 (2026-12-10). GitHub returned no published releases. Repository metadata reports archived=false and a repository-level push on 2026-12-17; the inspected main HEAD commit date remains 2026-12-10. The marketplace manifest lists 48 plugins; the pinned tree contains 98 SKILL.md files and 118 helper scripts."
     },
     "evidence": [
-      "https://github.com/trailofbits/skills",
-      "https://github.com/trailofbits/skills#installation"
+      "https://github.com/trailofbits/skills/commit/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/AGENTS.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/LICENSE",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/.claude-plugin/marketplace.json",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/agentic-actions-auditor/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/agentic-actions-auditor/.claude-plugin/plugin.json",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/cvss-scoring/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/cvss-scoring/skills/cvss-scoring/.calcifier/recipe.py",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/scripts/validate-skills.py",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/yara-authoring/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/yara-authoring/skills/yara-rule-authoring/scripts/review.sh",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/github-triage/skills/github-triage/SKILL.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/github-triage/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/gh-cli/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/gh-cli/hooks/intercept-github-fetch.sh",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/patching-bugs/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/patching-bugs/skills/patching-bugs/SKILL.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/zeroize-audit/README.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/zeroize-audit/skills/zeroize-audit/SKILL.md",
+      "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/zeroize-audit/.mcp.json",
+      "https://api.github.com/repos/trailofbits/skills",
+      "https://api.github.com/repos/trailofbits/skills/releases?per_page=5"
     ],
     "capabilities": [
       "security-review",
       "secure-coding",
       "testing"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is Trail of Bits' trailofbits/skills repository, described by GitHub and its README as the Trail of Bits Skills Marketplace for security research, vulnerability detection, testing and development.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://github.com/trailofbits/skills/commit/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+          "https://api.github.com/repos/trailofbits/skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner and stated purpose at the pinned default-branch HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README and GitHub repository metadata identify Trail of Bits and the marketplace purpose.",
+        "reviewed_revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      {
+        "claim": "The marketplace contains 48 plugins, 98 skill files and 118 helper scripts across smart-contract security, code auditing, static analysis, testing, verification, malware analysis, reverse engineering and development workflows.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/.claude-plugin/marketplace.json",
+          "https://github.com/trailofbits/skills/commit/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of marketplace manifest and pinned repository tree; does not assert every plugin's quality or correctness.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned Claude marketplace manifest contains 48 plugin entries; the pinned tree contains 98 SKILL.md files and 118 executable helper scripts in scripts directories. README groups the plugins by domain.",
+        "reviewed_revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      {
+        "claim": "The upstream documents native Claude Code marketplace installation, Codex compatibility through Claude marketplace metadata, and ChatGPT workspace marketplace import; some imported skills require agents/openai.yaml interface metadata. No live imports were tested.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/AGENTS.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/.claude-plugin/marketplace.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented installation routes and compatibility notes only; no client runtime tests or per-plugin import validation are claimed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README documents Claude, Codex and ChatGPT workspace paths. AGENTS.md states Codex reads Claude marketplace metadata and defines the additional OpenAI skill interface requirements for ChatGPT imports.",
+        "reviewed_revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      {
+        "claim": "The README documents `/plugin marketplace add trailofbits/skills`, Codex marketplace installation, and ChatGPT workspace marketplace import using the Claude marketplace manifest.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/AGENTS.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/.claude-plugin/marketplace.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of installation instructions and manifests; no marketplace or plugin was installed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README gives the Claude and Codex commands and workspace import route; the manifest lists 48 local plugin sources.",
+        "reviewed_revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      {
+        "claim": "The marketplace includes plugins that execute local analysis/build tools, use authenticated GitHub credentials, perform gated GitHub writes, and start an optional Serena MCP server from an unpinned Git URL; one plugin's public/internal installation documentation is inconsistent.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/AGENTS.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/agentic-actions-auditor/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/agentic-actions-auditor/.claude-plugin/plugin.json",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/cvss-scoring/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/cvss-scoring/skills/cvss-scoring/.calcifier/recipe.py",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/testing-handbook-skills/scripts/validate-skills.py",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/yara-authoring/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/yara-authoring/skills/yara-rule-authoring/scripts/review.sh",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/github-triage/skills/github-triage/SKILL.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/github-triage/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/gh-cli/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/gh-cli/hooks/intercept-github-fetch.sh",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/patching-bugs/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/patching-bugs/skills/patching-bugs/SKILL.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/zeroize-audit/README.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/zeroize-audit/skills/zeroize-audit/SKILL.md",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/plugins/zeroize-audit/.mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of eight representative plugins and selected scripts/configs; not a full security audit of the 48-plugin marketplace.",
+        "verification_method": "source-inspection",
+        "notes": "zeroize-audit launches Serena via uvx from an unpinned Git URL and runs compiler/build/PoC workflows; gh-cli uses the authenticated gh CLI; github-triage can merge/close/comment only after explicit approval and rechecks CI/mergeability; patching-bugs creates local commits but forbids push; Calcifier recipes require review and --trust; agentic-actions-auditor is in the public manifest but its README says internal marketplace installation. No malicious payload was established and no code was executed.",
+        "reviewed_revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      {
+        "claim": "The inspected default-branch HEAD is c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5 dated 2026-12-10; the repository is not archived and GitHub reports no published releases.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/trailofbits/skills/commit/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+          "https://api.github.com/repos/trailofbits/skills",
+          "https://api.github.com/repos/trailofbits/skills/releases?per_page=5"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub commit, repository and release metadata observed on 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "The pinned main commit is dated 2026-12-10; repository metadata reports archived=false; the releases endpoint returned an empty list. Repository-level pushed_at is not treated as the main-branch commit date.",
+        "reviewed_revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      {
+        "claim": "The repository root LICENSE and README declare Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA-4.0).",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/LICENSE",
+          "https://github.com/trailofbits/skills/blob/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5/README.md",
+          "https://api.github.com/repos/trailofbits/skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root repository license and GitHub metadata; no separate legal opinion on third-party references or plugin-specific materials.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned root LICENSE and README state CC-BY-SA-4.0; GitHub repository metadata reports the same SPDX license.",
+        "reviewed_revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      }
     ]
   },
   {
