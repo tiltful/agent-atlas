@@ -8451,9 +8451,9 @@
     ],
     "summary": "Hugging Face Agent Skills for Hub CLI operations, dataset/model workflows, training, evaluation, and related AI/ML development tasks.",
     "upstream": "https://github.com/huggingface/skills",
-    "license": "NOASSERTION",
+    "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "huggingface",
       "machine-learning",
@@ -8464,35 +8464,254 @@
       "agent-skills"
     ],
     "compatibility": {
-      "official-upstream-installation": {
-        "level": "unknown",
-        "notes": "The upstream documents Claude Code, Codex, Gemini CLI, and Cursor installation paths, including plugin, Agent Skills, and extension mechanisms. Verify client-specific configuration."
+      "Claude Code": {
+        "level": "documented",
+        "notes": "Root README documents adding the huggingface/skills marketplace and installing hf-cli. The public marketplace exposes only hf-cli; additional skills are installed with hf skills add."
+      },
+      "Codex": {
+        "level": "documented",
+        "notes": "README documents copying or symlinking selected skills into .agents/skills locations. This is a documented Agent Skills path, not a dedicated Codex plugin installation."
+      },
+      "Gemini CLI": {
+        "level": "documented",
+        "notes": "Repository includes gemini-extension.json and documents local or GitHub extension installation with --consent; it also exposes the generated AGENTS.md fallback."
+      },
+      "Cursor": {
+        "level": "documented",
+        "notes": "Cursor plugin manifests and marketplace expose hf-cli; .mcp.json configures the Hugging Face MCP endpoint. Additional workflow skills are installed with hf skills add."
+      },
+      "MCP clients": {
+        "level": "conditional",
+        "notes": "A separate curated mcp-skills/ distribution is served by hf-mcp-server using SEP-2640 skill resources. Availability is filtered by legacy/PTC profile, account capabilities and enabled tools; this is not equivalent to the local skills/ collection."
       }
     },
     "install": {
       "method": "official-upstream-installation",
       "instructions": "https://github.com/huggingface/skills#installation",
       "prerequisites": [
-        "Compatible AI agent surface and any upstream-required CLI/plugin runtime"
-      ]
+        "For hf-cli: terminal and installed hf CLI; upstream recommends installing hf CLI using its official installer",
+        "For Claude Code marketplace route: Claude Code plugin support",
+        "For Gemini CLI route: Gemini CLI extension support and explicit --consent",
+        "For Codex: access to a standard .agents/skills directory",
+        "For MCP route: Hugging Face MCP endpoint and an MCP client supporting the published skills resources"
+      ],
+      "notes": "The client marketplaces intentionally expose only hf-cli. Additional local skills are installed on demand with `hf skills add <skill-name>`. MCP-served skills are a distinct curated subset with profile/capability/tool filters."
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Some workflows can upload/download artifacts, create jobs, or modify Hub resources. Review token scopes, repository visibility, data uploaded, generated scripts, and plugin/MCP manifests before enabling write-capable actions."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review at the pinned upstream commit. The collection is not just passive prompt text: hf-cli documents authenticated Hub read/write, repository/bucket management, Jobs, Inference Endpoints and billing-related commands; selected skills invoke shell/Python helpers, AWS APIs, SageMaker IAM and deployment APIs, CloudWatch and S3. The hf-cli skill recommends a remote shell installer (`curl -LsSf https://hf.co/cli/install.sh | bash -s`); cloud helpers execute through the user's existing AWS credential chain; the SageMaker IAM preflight can create roles, and production deployment helpers create endpoints, autoscaling policies and alarms while teardown helpers delete resources. The MCP server is a separate remote service with authenticated account capabilities and a legacy/PTC tool surface; its full server implementation was not audited. This is a permission/data-flow review, not a finding of malicious behavior. No scripts, installers, MCP calls, cloud operations or training jobs were executed.",
+      "reviewed_version": "a36995947892afcd42e27f168c9d9962f54ff273",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static inspection of the pinned root README, root license, Claude/Cursor/Gemini/MCP manifests, hf-cli, Spaces, SageMaker IAM/deployment, vision-training and TRL skill instructions, selected helper scripts and build/publish workflows. Not a complete audit of all 17 skills, all helper scripts, hf-mcp-server implementation, third-party packages, or live host/cloud behavior.",
+      "permissions": [
+        "Read local files and environment through terminal/helper scripts",
+        "Execute shell commands and Python helper scripts",
+        "Read local Hugging Face CLI authentication and use configured Hub credentials",
+        "Read AWS caller identity and use the active AWS credential chain",
+        "Read and write Hugging Face Hub repositories, datasets, models, Spaces and buckets when authorized",
+        "Create, inspect, cancel and delete cloud Jobs and SageMaker resources when authorized",
+        "Create or modify AWS IAM roles and policies when explicitly invoked",
+        "Transfer selected local data, datasets, checkpoints, model artifacts and logs to Hugging Face Hub, AWS S3, SageMaker and CloudWatch"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer",
+        "database-access"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Hub API requests, repository metadata, files, datasets, models, job definitions and uploaded artifacts",
+          "recipient": "Hugging Face Hub and configured Hugging Face services",
+          "purpose": "Hub CLI and skill workflows for search, download, upload, repository management, Spaces, Jobs and inference",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Model/dataset files, repository contents, job logs, hardware metadata and generated artifacts",
+          "recipient": "Local workspace or configured runtime",
+          "purpose": "Download, inspect, train and evaluate Hub resources",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "AWS API requests using the caller's active AWS credential chain, including IAM, SageMaker, S3 and CloudWatch operations",
+          "recipient": "The AWS account and region selected by the user's active AWS profile/credentials",
+          "purpose": "SageMaker role preflight, model deployment, training, endpoint monitoring and teardown",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool requests and authenticated account context",
+          "recipient": "https://huggingface.co/mcp and the Hugging Face MCP service",
+          "purpose": "Remote Hub discovery and operations through enabled MCP tools",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Local files, environment variables, CLI configuration and credential-provider state",
+          "recipient": "Local shell and helper processes",
+          "purpose": "Run CLI and scripts using the user's existing local environment and authentication",
+          "optional": true
+        }
+      ]
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "last_meaningful_update": "2026-12-17",
+      "archived": false,
+      "notes": "Pinned main HEAD a36995947892afcd42e27f168c9d9962f54ff273 is dated 2026-12-17. GitHub reports archived=false and no published releases. The repository has automated generation, distribution and bucket-sync workflows; maintenance/activity is a time-bound snapshot."
     },
     "evidence": [
-      "https://github.com/huggingface/skills",
-      "https://github.com/huggingface/skills#installation"
+      "https://github.com/huggingface/skills/commit/a36995947892afcd42e27f168c9d9962f54ff273",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/README.md",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/LICENSE",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cli/SKILL.md",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/huggingface-spaces/SKILL.md",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cloud-sagemaker-iam-preflight/SKILL.md",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cloud-sagemaker-production-defaults/SKILL.md",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/huggingface-vision-trainer/SKILL.md",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/trl-training/SKILL.md",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/mcp-skills/README.md",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/mcp-skills/manifest.yaml",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.claude-plugin/marketplace.json",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.cursor-plugin/marketplace.json",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.mcp.json",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/gemini-extension.json",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/scripts/build_skill_distribution.py",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/scripts/build_mcp_distribution.py",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/scripts/publish.sh",
+      "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.github/workflows/sync-skills-to-bucket.yml",
+      "https://api.github.com/repos/huggingface/skills",
+      "https://api.github.com/repos/huggingface/skills/releases?per_page=5"
     ],
     "capabilities": [
       "ai-ml-development",
       "data-science"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is huggingface/skills, a Hugging Face-maintained collection of Agent Skills for Hub CLI operations and specialized AI/ML workflows.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/README.md",
+          "https://api.github.com/repos/huggingface/skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at a36995947892afcd42e27f168c9d9962f54ff273. README and repository metadata identify the canonical upstream and describe its purpose.",
+        "verification_method": "source-inspection",
+        "notes": "README and repository metadata identify the canonical upstream and describe its purpose.",
+        "reviewed_revision": "a36995947892afcd42e27f168c9d9962f54ff273"
+      },
+      {
+        "claim": "The pinned tree contains 17 top-level skills and a separate MCP-served skill set; the repository also includes generators, build validators, manifests and cloud helper scripts.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/README.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/mcp-skills/README.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/mcp-skills/manifest.yaml"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at a36995947892afcd42e27f168c9d9962f54ff273. The root README lists 17 local skills. The separate mcp-skills manifest publishes a curated set of remote resources; do not conflate these collections.",
+        "verification_method": "source-inspection",
+        "notes": "The root README lists 17 local skills. The separate mcp-skills manifest publishes a curated set of remote resources; do not conflate these collections.",
+        "reviewed_revision": "a36995947892afcd42e27f168c9d9962f54ff273"
+      },
+      {
+        "claim": "The upstream documents Claude Code marketplace, Codex .agents/skills, Gemini CLI extension and Cursor plugin paths; client marketplaces expose only hf-cli while other skills are installed on demand. A separate MCP route serves profile-filtered skills.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/README.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.claude-plugin/marketplace.json",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.cursor-plugin/marketplace.json",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/gemini-extension.json",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/mcp-skills/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at a36995947892afcd42e27f168c9d9962f54ff273. README, manifests and MCP README were inspected at the pinned revision; no live client installations or runtime compatibility tests were performed.",
+        "verification_method": "source-inspection",
+        "notes": "README, manifests and MCP README were inspected at the pinned revision; no live client installations or runtime compatibility tests were performed.",
+        "reviewed_revision": "a36995947892afcd42e27f168c9d9962f54ff273"
+      },
+      {
+        "claim": "The documented routes include Claude marketplace registration, hf skills add, Codex copy/symlink into .agents/skills, Gemini extension install with --consent, Cursor plugin installation and a remote Hugging Face MCP endpoint.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/README.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at a36995947892afcd42e27f168c9d9962f54ff273. Static inspection of README, manifests and configuration only; no install commands or remote services were executed.",
+        "verification_method": "source-inspection",
+        "notes": "Static inspection of README, manifests and configuration only; no install commands or remote services were executed.",
+        "reviewed_revision": "a36995947892afcd42e27f168c9d9962f54ff273"
+      },
+      {
+        "claim": "The CLI and selected skills can use local credentials and perform Hub writes, shell/Python execution, AWS IAM/SageMaker/S3/CloudWatch operations, and remote MCP actions; the SageMaker deployment and teardown workflows include resource creation and deletion.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cli/SKILL.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cloud-sagemaker-iam-preflight/SKILL.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cloud-sagemaker-production-defaults/SKILL.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/huggingface-vision-trainer/SKILL.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/mcp-skills/README.md",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/scripts/build_skill_distribution.py",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.github/workflows/sync-skills-to-bucket.yml"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at a36995947892afcd42e27f168c9d9962f54ff273. Scoped static inspection of hf-cli and selected Spaces/SageMaker/training skills plus manifests and distribution workflows. No malicious behavior was established; the full skill collection, external MCP server and all helper scripts were not audited.",
+        "verification_method": "source-inspection",
+        "notes": "Scoped static inspection of hf-cli and selected Spaces/SageMaker/training skills plus manifests and distribution workflows. No malicious behavior was established; the full skill collection, external MCP server and all helper scripts were not audited.",
+        "reviewed_revision": "a36995947892afcd42e27f168c9d9962f54ff273"
+      },
+      {
+        "claim": "The repository root and plugin metadata declare Apache-2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/LICENSE",
+          "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at a36995947892afcd42e27f168c9d9962f54ff273. Pinned LICENSE and .claude-plugin/plugin.json both declare Apache-2.0; this does not independently establish licenses of dependencies or referenced external services.",
+        "verification_method": "source-inspection",
+        "notes": "Pinned LICENSE and .claude-plugin/plugin.json both declare Apache-2.0; this does not independently establish licenses of dependencies or referenced external services.",
+        "reviewed_revision": "a36995947892afcd42e27f168c9d9962f54ff273"
+      },
+      {
+        "claim": "The inspected main HEAD is a36995947892afcd42e27f168c9d9962f54ff273 dated 2026-12-17; GitHub reports the repository is not archived and has no published releases.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/huggingface/skills/commit/a36995947892afcd42e27f168c9d9962f54ff273",
+          "https://api.github.com/repos/huggingface/skills",
+          "https://api.github.com/repos/huggingface/skills/releases?per_page=5"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at a36995947892afcd42e27f168c9d9962f54ff273. GitHub commit, repository and releases metadata checked on 2026-12-19; activity status is time-bound.",
+        "verification_method": "source-inspection",
+        "notes": "GitHub commit, repository and releases metadata checked on 2026-12-19; activity status is time-bound.",
+        "reviewed_revision": "a36995947892afcd42e27f168c9d9962f54ff273"
+      }
     ]
   },
   {
