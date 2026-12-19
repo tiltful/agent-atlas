@@ -47,6 +47,7 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Upstream source checks](docs/source-checks.md) | Scheduled HTTP reachability, bounded content fingerprints, and baseline comparison |
 | [GitHub metadata audit](docs/github-metadata-audit.md) | Repository-level license, release, archive, and activity metadata triage |
 | [Claim review report](scripts/review_claims.py) | Build a claim-level semantic review queue and coverage report |
+| [Catalog review checklist](docs/catalog-review-checklist.md) | Repeatable review procedure for every evidence dimension |
 | [Resolver schemas](schemas/) | Machine-readable inventory, resolution, metadata lock, and freshness contracts |
 | [Product backlog](docs/backlog.md) | Prioritized gaps, execution order, and measurable acceptance criteria |
 | [Release and maintenance policy](docs/release-process.md) | Versioning, release gates, evidence freshness, and deprecation |
