@@ -3685,7 +3685,7 @@
       "serverless",
       "devops"
     ],
-    "summary": "Cloudflare-maintained Agent Skills and plugin for Cloudflare development workflows, with optional remote Cloudflare API MCP integration.",
+    "summary": "Cloudflare-maintained Agent Skills and plugin for Workers, Durable Objects, Agents SDK, and wider Cloudflare development workflows, with optional remote API MCP integration.",
     "upstream": "https://github.com/cloudflare/skills",
     "license": "Apache-2.0",
     "status": "researching",
