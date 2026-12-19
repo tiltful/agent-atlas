@@ -22,7 +22,7 @@ The pinned tree contains:
 - **127 MCP-enabled entries** in the tool registry.
 - **153 integration guides**.
 - **8 Verified Partners**.
-- **170 mocked CLI contract tests**.
+- **170 CLI test files, many of which exercise request contracts with mocked fetch**.
 
 There is an upstream inventory mismatch worth keeping visible: `AGENTS.md` says 67 CLI tools, `tools/clis/README.md` indexes 70, and the pinned tree contains 71 JavaScript files. The README index omits `goanyapi.js`. For this revision, the tree count is the actual file count; it does not prove that every CLI is equally maintained or tested.
 
@@ -32,7 +32,7 @@ The collection covers paid ads, SEO, analytics, customer research, email, social
 
 - **Claude Code:** native plugin and marketplace metadata; skills and commands.
 - **Codex:** native plugin metadata and Agent Skills; remote MCP tools are connected separately.
-- **Cursor:** native plugin metadata and Agent Skills; remote MCP connections are separate.
+- **Cursor:** upstream lists Cursor as an Agent Skills host; no dedicated Cursor plugin manifest is present in the pinned tree. Remote MCP connections are separate.
 - **Windsurf:** upstream lists support through the Agent Skills format; no dedicated Windsurf plugin manifest was inspected.
 - **Other Agent Skills hosts:** skill-format compatibility depends on each host's implementation.
 - **Remote MCP clients:** the registry documents many hosted and local MCP options; each requires its own setup and authorization.
@@ -104,7 +104,7 @@ No malicious payload was established. This review is scoped to representative sk
 - Latest release: `v2.14.64`.
 - Repository archived: no.
 - Exact HEAD CI: skill validation, regression checks, sync and release jobs all succeeded.
-- The repository contains 170 mocked CLI contract tests and 53 skill eval files; these do not constitute live API tests or full host-compatibility tests.
+- The repository contains 170 CLI test files, many of which exercise request contracts with mocked fetch and 53 skill eval files; these do not constitute live API tests or full host-compatibility tests.
 
 ## Evidence
 
