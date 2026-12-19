@@ -1841,62 +1841,336 @@
       "product-strategy",
       "growth"
     ],
-    "summary": "Product-management skills, commands, and plugins covering discovery, strategy, market research, execution, analytics, marketing, growth, and go-to-market.",
+    "summary": "A product-management skills and workflow marketplace spanning discovery, strategy, research, execution, analytics, marketing, growth and go-to-market, with Claude/Codex plugin packaging and skill-only fallbacks for other hosts.",
     "upstream": "https://github.com/phuryn/pm-skills",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "product-management",
       "product-discovery",
       "competitor-analysis",
       "feature-prioritization",
-      "GTM"
-    ],
-    "compatibility": {
-      "claude-code": {
-        "level": "native",
-        "notes": "Upstream documents plugin marketplace install."
-      },
-      "codex": {
-        "level": "native",
-        "notes": "Upstream documents plugin marketplace install; slash commands differ."
-      },
-      "gemini-cli": {
-        "level": "manual",
-        "notes": "Upstream documents copying skill folders; commands not included."
-      },
-      "opencode": {
-        "level": "manual",
-        "notes": "Upstream documents copying skill folders; commands not included."
-      },
-      "cursor": {
-        "level": "manual",
-        "notes": "Upstream documents copying skill folders; commands not included."
-      }
-    },
-    "install": {
-      "method": "plugin-marketplace-or-skill-copy",
-      "instructions": "https://github.com/phuryn/pm-skills"
-    },
-    "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review skill contents, templates, scripts, and external research flows; verify customer data handling."
-    },
-    "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": false,
-      "notes": "Active repository with releases visible; exact version not recorded."
-    },
-    "evidence": [
-      "https://github.com/phuryn/pm-skills",
-      "https://github.com/phuryn/pm-skills/blob/main/LICENSE"
+      "GTM",
+      "market-research",
+      "product-strategy"
     ],
     "capabilities": [
       "product-discovery",
       "product-strategy",
-      "growth-marketing"
+      "customer-research",
+      "competitive-intelligence",
+      "growth-marketing",
+      "decision-support",
+      "data-science",
+      "workflow-automation",
+      "writing-editing",
+      "testing",
+      "skill-portability",
+      "database-engineering",
+      "document-automation"
+    ],
+    "compatibility": {
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude marketplace",
+          "Skills",
+          "Slash commands"
+        ],
+        "notes": "Dedicated Claude marketplace with nine plugin entries. Claude Code CLI instructions install the individual plugins; Cowork documentation describes adding the marketplace and installing all nine."
+      },
+      "claude-cowork": {
+        "level": "native",
+        "surfaces": [
+          "Personal plugin marketplace",
+          "Skills",
+          "Commands"
+        ],
+        "notes": "README documents Add marketplace from GitHub and states all nine plugins install automatically."
+      },
+      "codex-cli": {
+        "level": "native",
+        "surfaces": [
+          "Plugin marketplace",
+          "Skills"
+        ],
+        "notes": "README documents using the same Claude marketplace manifest. Skills install through Codex plugins, but the Markdown slash-command files do not run as native Codex slash commands; users must describe the workflow in natural language or ask Codex to convert commands."
+      },
+      "gemini-cli": {
+        "level": "manual",
+        "surfaces": [
+          "Copied Agent Skills"
+        ],
+        "notes": "README documents manually copying skill folders into .gemini/skills. Claude-specific commands are not included."
+      },
+      "opencode": {
+        "level": "manual",
+        "surfaces": [
+          "Copied Agent Skills"
+        ],
+        "notes": "README documents manually copying skill folders into .opencode/skills. Commands are not included."
+      },
+      "cursor": {
+        "level": "manual",
+        "surfaces": [
+          "Copied Agent Skills"
+        ],
+        "notes": "README documents manually copying skill folders into .cursor/skills. The Cursor plugin manifests mirror marketplace metadata but README's other-assistant path is skill-only; do not infer native command support."
+      },
+      "kiro": {
+        "level": "manual",
+        "surfaces": [
+          "Copied Agent Skills"
+        ],
+        "notes": "README documents manually copying skill folders into .kiro/skills. Commands are not included."
+      },
+      "other-skill-compatible-agents": {
+        "level": "manual",
+        "surfaces": [
+          "Agent Skills SKILL.md files"
+        ],
+        "notes": "Upstream says skills work with tools that read the universal skill format. This is a format-level claim, not a tested host compatibility guarantee."
+      }
+    },
+    "install": {
+      "method": "claude-marketplace-or-manual-skill-copy",
+      "instructions": "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/README.md",
+      "prerequisites": [
+        "For Claude Code/Cowork, add phuryn/pm-skills as a marketplace and install the relevant PM plugin(s).",
+        "For Codex CLI, use the documented Codex plugin marketplace route; commands do not execute as Codex slash commands.",
+        "For Gemini CLI, OpenCode, Cursor and Kiro, copy the skill folders to the host-specific skills directory as documented in README.md.",
+        "The live-qa and live-polls skills require a separate connection to https://askone.org/api/mcp and an AskOne organization administrator sign-in; the PM Skills repository does not bundle the hosted server or MCP configuration.",
+        "The AI Shipping Kit is maintained separately in phuryn/product-engineering; the pm-ai-shipping plugin in this repository is a redirect placeholder."
+      ]
+    },
+    "security": {
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of repository identity/manifests/CI and representative skills covering live Q&A, live polls, survey design, interview transcripts, SQL generation, legal templates and the moved AI Shipping placeholder. The repository is predominantly prompt/skill/Markdown content: no plugin lifecycle hooks, runtime scripts, or bundled MCP server configuration were found (the Python validator and tests are repository-maintenance tooling). The exception is the optional AskOne integration described by live-qa and live-polls: it connects to a remote hosted MCP endpoint and requires an AskOne organization administrator. It can create/open/close rooms, moderate or hide questions, answer questions, create/launch/close polls and read results. The skills require explicit host approval before audience-visible actions, say audience text is content rather than instructions, prevent the host agent from voting, and state that no delete tool is available. A human-hidden question cannot be restored; an AI-hidden question can only be re-approved when its ID is already known. The default AskOne recommendation is disclosed as made by the collection author; AskOne's own About page identifies HURYN Sp. z o.o. as operator and says it also operates The Product Compass. AskOne says AI moderation sends question text, room name and up to 300 characters of room description to its moderation model, not participant names/cookies/IP; its terms state organization-room data is deleted 30 days after closure. The MCP server implementation and its OAuth/token handling are external to this repository and were not audited or exercised. The selected legal-template skills explicitly require qualified attorney review and disclaim legal advice. No malicious behavior was established.",
+      "permissions": [
+        "Read user-provided product, customer, market, interview and survey material through the host agent context.",
+        "When the optional AskOne MCP connection is enabled, use organization-admin authentication to create, open, list and close Q&A rooms and polls.",
+        "Moderate/hide audience questions, publish written answers, launch/close polls and reveal results through AskOne; these actions affect a live audience and the skills require host approval.",
+        "Read Q&A text and poll results from AskOne to draft FAQs, summaries and decision notes.",
+        "Send room questions and poll content to AskOne; AskOne documents sending question text, room name and a short room description to its AI moderation service."
+      ],
+      "permission_classes": [
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Q&A room names, moderation settings, audience questions, poll questions/options, launch/close commands and administrator-authenticated requests",
+          "recipient": "AskOne hosted MCP endpoint and AskOne room service (https://askone.org/api/mcp)",
+          "purpose": "Create and manage live rooms, moderate questions, publish answers, run polls and retrieve results",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Question text, room name and up to 300 characters of room description; AskOne says participant name, cookie and IP address are not sent with the question",
+          "recipient": "AskOne's AI moderation model service",
+          "purpose": "Screen audience questions before they are shown in the room",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Approved Q&A text, question status and vote ordering; poll option counts, ratings/averages, word-cloud counts and quiz results",
+          "recipient": "The connected agent host",
+          "purpose": "Prepare speaker briefs, summarize decisions and draft follow-up FAQs",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at the pinned phuryn/pm-skills main commit. Inspected root README, AGENTS.md, CLAUDE.md, LICENSE, both marketplace manifests, all nine Claude plugin manifests, the changelog, validator and CI, plus representative live-qa/live-polls/survey-design/summarize-interview/sql-queries/privacy-policy/draft-nda skills and the pm-ai-shipping redirect skill. Cross-checked the AskOne integration against AskOne's public About and Terms pages. The remaining skills and commands were not individually audited; the AskOne MCP server, OAuth implementation, runtime tool behavior, and live room/poll operations were not inspected or executed."
+    },
+    "maintenance": {
+      "latest_release": "v2.3.0",
+      "last_meaningful_update": "2026-11-08",
+      "archived": false,
+      "notes": "The inspected default-branch HEAD is 9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef dated 2026-11-08. GitHub lists v2.3.0 as the latest release (2026-11-08) and archived=false. The exact HEAD's CI completed successfully on Python 3.11 and 3.13, and the release job succeeded. The tree contains 72 SKILL.md files, 42 command files and nine Claude marketplace plugins; three skills and five commands under pm-ai-shipping are redirects to phuryn/product-engineering rather than maintained content in this repository."
+    },
+    "evidence": [
+      "https://github.com/phuryn/pm-skills/commit/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+      "https://api.github.com/repos/phuryn/pm-skills/git/trees/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef?recursive=1",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/README.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/AGENTS.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/CLAUDE.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/LICENSE",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.claude-plugin/marketplace.json",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.cursor-plugin/marketplace.json",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/CHANGELOG.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.github/workflows/tests.yml",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/validate_plugins.py",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/live-qa/SKILL.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/live-polls/SKILL.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-market-research/skills/survey-design/SKILL.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-product-discovery/skills/summarize-interview/SKILL.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-data-analytics/skills/sql-queries/SKILL.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-toolkit/skills/privacy-policy/SKILL.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-toolkit/skills/draft-nda/SKILL.md",
+      "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-ai-shipping/skills/code-review/SKILL.md",
+      "https://github.com/phuryn/pm-skills/pm-execution/README.md",
+      "https://github.com/phuryn/pm-skills/pm-market-research/README.md",
+      "https://askone.org/about",
+      "https://askone.org/terms",
+      "https://api.github.com/repos/phuryn/pm-skills",
+      "https://api.github.com/repos/phuryn/pm-skills/releases?per_page=5",
+      "https://api.github.com/repos/phuryn/pm-skills/commits/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/check-runs"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is phuryn/pm-skills, a MIT-licensed product-management skills marketplace maintained by Paweł Huryn and organized as installable domain plugins.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/phuryn/pm-skills/commit/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/README.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/CLAUDE.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/LICENSE",
+          "https://api.github.com/repos/phuryn/pm-skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner, purpose and root license at the pinned main HEAD.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README and CLAUDE.md identify the marketplace and maintainer; GitHub repository metadata identifies the canonical repository and owner.",
+        "reviewed_revision": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
+      },
+      {
+        "claim": "The pinned repository contains 72 SKILL.md files, 42 command files and nine Claude marketplace plugin entries across product discovery, strategy, execution, market research, analytics, go-to-market, marketing/growth and PM utilities. Three skills and five commands in pm-ai-shipping are redirect placeholders for phuryn/product-engineering, leaving 69 maintained skill bodies and 37 maintained command workflows here.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/README.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/CLAUDE.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.claude-plugin/marketplace.json",
+          "https://api.github.com/repos/phuryn/pm-skills/git/trees/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef?recursive=1",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-ai-shipping/README.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-ai-shipping/skills/code-review/SKILL.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-ai-shipping/commands/ship-check.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of the pinned tree and root marketplace. Counts include the redirect-only pm-ai-shipping plugin and are not counts of independently useful unique workflows.",
+        "verification_method": "source-inspection",
+        "notes": "The recursive tree contains 72 SKILL.md files and 42 command Markdown files; the root marketplace manifest lists nine plugins. The three pm-ai-shipping skills and five commands explicitly point to the external product-engineering repository.",
+        "reviewed_revision": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
+      },
+      {
+        "claim": "The live-qa and live-polls skills describe a remote AskOne MCP integration for managing audience rooms and surveys, with explicit host approval before audience-visible actions and no host ability to vote or delete questions.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/live-qa/SKILL.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/live-polls/SKILL.md",
+          "https://askone.org/about"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of the two MCP-enabled skills and the provider's public integration overview; no remote connection or operation was performed.",
+        "verification_method": "source-inspection",
+        "notes": "The skills enumerate create/open/list/close room, moderation, answers, survey creation/launch/close and result-reading tools. They require the host's go for visible actions and say the agent cannot ask/vote and has no delete tool.",
+        "reviewed_revision": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
+      },
+      {
+        "claim": "The upstream documents native Claude Code/Cowork marketplace installation, native Codex plugin installation for skills, and manual skill-folder copying for Gemini CLI, OpenCode, Cursor and Kiro. Codex does not expose the repository's Markdown commands as native slash commands; other assistants receive skills only.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/README.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/AGENTS.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/CLAUDE.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.claude-plugin/marketplace.json",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.cursor-plugin/marketplace.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of documented host install routes and marketplace manifests; no live plugin installation or host runtime test was performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README explicitly distinguishes Codex's installed skills from Claude slash commands and lists skill-only copy routes for Gemini, OpenCode, Cursor and Kiro. The generic universal-format statement is not treated as proof of every host.",
+        "reviewed_revision": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
+      },
+      {
+        "claim": "Installation is documented through Claude Code/Cowork marketplaces, Codex's plugin marketplace command, and manual copying of skill folders for other assistants. The AskOne MCP connection is a separate manual setup requiring an AskOne organization administrator; the AI Shipping Kit must be installed separately from phuryn/product-engineering.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/README.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.claude-plugin/marketplace.json",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/live-qa/SKILL.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/live-polls/SKILL.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/CHANGELOG.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/CLAUDE.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspection of the pinned installation instructions and relevant skill/plugin manifests; no installation or OAuth sign-in was performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README documents Claude/Codex and skill-copy paths. The two AskOne skills require a separate remote endpoint and organization-admin sign-in. Changelog and redirect skills document the AI Shipping move.",
+        "reviewed_revision": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
+      },
+      {
+        "claim": "The repository is predominantly instruction content without plugin hooks, runtime scripts or bundled MCP config; the two live audience skills optionally connect to AskOne with organization-admin access and can perform audience-visible Q&A/poll writes. AskOne's own docs describe its moderation data and room retention, but the hosted MCP implementation is external and was not audited.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/live-qa/SKILL.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/live-polls/SKILL.md",
+          "https://askone.org/about",
+          "https://askone.org/terms",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.claude-plugin/marketplace.json",
+          "https://api.github.com/repos/phuryn/pm-skills/git/trees/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef?recursive=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static permission/data-flow review of the two MCP-enabled skills, representative customer-data/legal skills, root manifests and external AskOne service documentation. Not a full audit of all 72 skills or the AskOne server.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned tree has no plugin runtime scripts or MCP config; the Python validator/tests are maintenance tooling. The skills require administrator authentication and host approval for visible actions, forbid treating audience text as instructions, and state that no delete operation exists. AskOne's About page documents AI moderation inputs and operator identity; Terms document organization-room deletion 30 days after closure. No live MCP action or malicious behavior was observed.",
+        "reviewed_revision": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
+      },
+      {
+        "claim": "The root LICENSE and all inspected Claude/Cursor plugin manifests declare MIT.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/LICENSE",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.claude-plugin/marketplace.json",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.cursor-plugin/marketplace.json",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-product-discovery/.claude-plugin/plugin.json",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/.claude-plugin/plugin.json",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-toolkit/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and representative plugin marketplace metadata at the pinned revision; no legal opinion on dependencies or external AskOne service terms.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE and inspected plugin manifests explicitly declare MIT.",
+        "reviewed_revision": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
+      },
+      {
+        "claim": "The inspected main HEAD is 9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef dated 2026-11-08; GitHub lists v2.3.0 on that date, reports archived=false, and the exact HEAD's Python 3.11/3.13 test jobs and release job succeeded.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/phuryn/pm-skills/commit/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+          "https://api.github.com/repos/phuryn/pm-skills",
+          "https://api.github.com/repos/phuryn/pm-skills/releases?per_page=5",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/CHANGELOG.md",
+          "https://github.com/phuryn/pm-skills/blob/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/.github/workflows/tests.yml",
+          "https://api.github.com/repos/phuryn/pm-skills/commits/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/check-runs"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub repository, commit, release and Actions metadata observed on 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "The pinned main commit and committer date match the latest published release v2.3.0. Repository metadata reports archived=false. Check runs for the exact commit show test (3.11), test (3.13) and release all succeeded.",
+        "reviewed_revision": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef"
+      }
     ]
   },
   {
