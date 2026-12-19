@@ -1,0 +1,65 @@
+name: GitHub catalog metadata audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * 3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-github-metadata-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit GitHub repository metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install report validation dependency
+        run: python -m pip install -r requirements-dev.txt
+      - name: Audit upstream repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/check_github_metadata.py --output github-metadata-report.json --timeout 12 --workers 4
+      - name: Validate report schema and summarize
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+          report = json.loads(Path("github-metadata-report.json").read_text(encoding="utf-8"))
+          schema = json.loads(Path("schemas/github-metadata-report.schema.json").read_text(encoding="utf-8"))
+          Draft202012Validator(schema, format_checker=FormatChecker()).validate(report)
+          summary = report["summary"]
+          lines = [
+              "## GitHub catalog metadata audit",
+              "",
+              f"- Repositories checked: {summary['checked']}/{summary['total_repositories']}",
+              f"- Not found: {summary['not_found']}",
+              f"- Rate limited: {summary['rate_limited']}",
+              f"- Unavailable: {summary['unavailable']}",
+              f"- Metadata review candidates: {summary['metadata_differences']}",
+              "",
+              "This is repository-level triage. It does not automatically change catalog metadata or resolve subdirectory-specific licensing.",
+          ]
+          Path("github-metadata-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines))
+          PY
+      - name: Upload GitHub metadata report
+        uses: actions/upload-artifact@v6
+        with:
+          name: atlas-github-metadata-audit
+          path: |
+            github-metadata-report.json
+            github-metadata-summary.md
+          if-no-files-found: error
+          retention-days: 30
