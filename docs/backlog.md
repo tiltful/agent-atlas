@@ -53,11 +53,11 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 
 **Work:**
 - Define a concise, host-neutral task brief and project/host inventory contract based on observed facts. **Implemented:** `schemas/task-brief.schema.json` and `schemas/environment-inventory.schema.json`.
-- Make the discovery workflow explicitly compare task requirements with native host capabilities, existing project configuration, installed integrations, and local scripts before searching for additions.
-- Define a machine-readable preparation plan that explains each required capability, its source, target integration form, host compatibility, project scope, and confidence.
-- Ensure the plan can represent "use native feature", "reuse existing setup", "add project instructions", "add an on-demand skill", "configure an integration", "use a local script", "manual fallback", and "no change".
-- Provide a concise agent-facing path so a capable agent can complete the workflow by reading one entry point and following targeted links, without having to read the entire repository.
-- Keep host-specific facts separate from task requirements so the same task can be prepared for different agents.
+- Make the discovery workflow explicitly compare task requirements with native host capabilities, existing project configuration, installed integrations, and local scripts before searching for additions. **Implemented:** the planner separates these coverage sources and suppresses duplicate candidate recommendations.
+- Define a machine-readable preparation plan that explains each required capability, its source, target integration form, host compatibility, project scope, and confidence. **Implemented:** `preparation-plan.schema.json` validates the generated output.
+- Ensure the plan can represent "use native feature", "reuse existing setup", "add project instructions", "add an on-demand skill", "configure an integration", "use a local script", "manual fallback", and "no change". **Implemented:** explicit action and target-form enums; additions remain approval-gated.
+- Provide a concise agent-facing path so a capable agent can complete the workflow by reading one entry point and following targeted links, without having to read the entire repository. **Implemented:** `ATLAS.md` points to the contracts, planner, and focused guide.
+- Keep host-specific facts separate from task requirements so the same task can be prepared for different agents. **Implemented:** strict separate schemas and a regression test that reuses the same task brief against Codex and Claude Code inventories.
 
 **Acceptance criteria:**
 - A fresh agent can follow the entry point to produce a correct task/project/host assessment without maintainer assistance.
