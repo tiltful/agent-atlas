@@ -35,7 +35,7 @@ The skill/plugin release is `2.15.0`; the npm CLI has its own version `2.5.0`. T
 
 **Concerns found — scoped static review.**
 
-- The optional GitHub PAT can be passed as `--token`, exposing it to shell history or process-argument inspection. Prefer `UI_PRO_MAX_GITHUB_TOKEN` in the environment. The CLI also falls back to `GITHUB_TOKEN`; upstream warns that CI may inject a broadly privileged token.
+- The CLI accepts an optional GitHub PAT as `--token` for versions/update (and init, where the default bundled-template path does not use it). Passing a token on the command line exposes it to shell history or process-argument inspection. Prefer `UI_PRO_MAX_GITHUB_TOKEN` in the environment. The CLI also falls back to `GITHUB_TOKEN`; upstream warns that CI may inject a broadly privileged token.
 - `uipro init --force` overwrites generated skill files. Use the supported `--dry-run` preview first when installing into an existing project.
 - `uipro uninstall` removes the generated platform directories/files it recognizes. Review the target and platform before running it.
 - The legacy ZIP extraction helper interpolates paths into shell/PowerShell command strings. Its `legacy` option is not exposed by the current public CLI entrypoint, so this path is not reachable through documented commands; it should be hardened before being re-exposed.
