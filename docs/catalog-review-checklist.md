@@ -97,7 +97,7 @@ Each `claim_reviews` record must use one of these outcomes:
 | `inaccessible` | The relevant source cannot currently be inspected | It does not mean the source or project is malicious |
 | `unknown` | Evidence is absent, ambiguous, or insufficient | It does not mean unsupported or not applicable |
 
-- [ ] Use immutable revisions for confirmed and contradicted outcomes.
+- [ ] Use immutable upstream revisions for confirmed and contradicted outcomes whenever the source publishes them. For hosted documentation without an immutable revision, record a SHA-1 fingerprint of the exact retrieved content in `reviewed_revision`, set `reviewed_revision_kind` to `content-sha1`, and state that it is a retrieval snapshot rather than an upstream revision.
 - [ ] Keep source reachability, fingerprint changes, and semantic claim validity as separate facts.
 - [ ] Retry transient failures before recording persistent inaccessibility.
 - [ ] If a verified claim is contradicted or no longer confirmed at its pinned revision, remove the verified status until re-reviewed.

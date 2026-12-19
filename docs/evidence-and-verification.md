@@ -20,7 +20,7 @@ A single URL may support one claim but not another. A README can support project
 
 ## Verification record
 
-The registry stores machine-readable `claim_evidence` records for verified claims and separate `claim_reviews` records for semantic outcomes. A review records whether the cited source confirms, contradicts, has changed without reassessment, is inaccessible, or remains unknown. Confirmed and contradicted outcomes require an immutable source revision; every verified claim must have a matching `confirmed` review at the same revision. Review notes identify the inspected statement and its limits. A source URL or fingerprint alone is never a semantic verdict.
+The registry stores machine-readable `claim_evidence` records for verified claims and separate `claim_reviews` records for semantic outcomes. A review records whether the cited source confirms, contradicts, has changed without reassessment, is inaccessible, or remains unknown. Confirmed and contradicted outcomes require an immutable upstream revision whenever one is published; every verified claim must have a matching `confirmed` review at the same revision. For hosted documentation without an upstream revision, a SHA-1 fingerprint of the exact retrieved content may be used with `reviewed_revision_kind: content-sha1`. This is a reproducible retrieval-snapshot identifier, not an upstream release or commit. Review notes must state this limitation and identify the inspected statement. A source URL or fingerprint alone is never a semantic verdict.
 
 For each claim promoted to verified, maintainers should be able to answer:
 
@@ -33,7 +33,7 @@ For each claim promoted to verified, maintainers should be able to answer:
 - Who reviewed it and on what date?
 - What event invalidates the evidence (new release, changed installer, changed permissions, host update, or source movement)?
 
-When an upstream format is intentionally unversioned, pin the inspected source commit and clearly state that the upstream does not publish a semantic version. Never invent a version. If a source has no immutable revision (for example, a hosted documentation site), preserve the URL but do not claim a revision-pinned source review; keep the entry in `researching` until a reproducible snapshot or source revision is available.
+When an upstream format is intentionally unversioned, pin the inspected source commit and clearly state that the upstream does not publish a semantic version. Never invent a version. If a hosted documentation source has no immutable revision, preserve its URL and record a SHA-1 fingerprint of the exact retrieved content with `reviewed_revision_kind: content-sha1`. This allows later retrievals to detect an identical snapshot without pretending the upstream published a revision; reassess the claim whenever the retrieved content changes. A snapshot fingerprint does not replace source inspection or a reproducible test.
 
 ## Confidence is claim-specific
 
