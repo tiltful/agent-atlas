@@ -1927,7 +1927,7 @@
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source and official-documentation review",
         "scope": "Claude Code release identity and package metadata at the pinned release repository.",
-        "verification_method": "source-and-package-inspection",
+        "verification_method": "source-inspection",
         "notes": "Pinned README identifies Claude Code and describes terminal, IDE and GitHub use; LICENSE.md states Anthropic copyright/all rights reserved and refers to Commercial Terms of Service.",
         "reviewed_revision": "fbe9d926ef1009f0e584ff97c4c9126771349f2c"
       },
@@ -2239,7 +2239,7 @@
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source and official-documentation review",
         "scope": "Codex CLI release identity and product surfaces documented in the pinned release repository.",
-        "verification_method": "source-and-package-inspection",
+        "verification_method": "source-inspection",
         "notes": "Pinned release README identifies Codex CLI, IDE, desktop and web surfaces; LICENSE and npm package declare Apache-2.0 for the CLI source/package only.",
         "reviewed_revision": "def35dcf1e9d26e96d542cbe87d9db15d088cb6b"
       },
