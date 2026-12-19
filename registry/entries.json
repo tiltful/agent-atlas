@@ -687,7 +687,7 @@
     "upstream": "https://github.com/vercel-labs/skills",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "skills",
       "installer",
@@ -697,141 +697,141 @@
     "compatibility": {
       "claude-code": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "codex": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "opencode": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "cursor": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "gemini-cli": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "github-copilot": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "windsurf": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "cline": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "roo-code": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "goose": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "openhands": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "pi": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "qwen-code": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "kimi-code-cli": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "kiro-cli": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "mistral-vibe": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "zed": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "amp": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       },
       "antigravity": {
         "level": "adapter",
-        "notes": "Upstream documents a target-specific installation path. This confirms file placement support, not runtime feature parity.",
+        "notes": "Skills CLI documents installation targets and file placement for this agent; this is adapter/file-placement evidence only, not runtime feature parity or end-to-end host validation. The published v1.11.0 README lists 79 agent IDs in total.",
         "evidence": [
-          "https://github.com/vercel-labs/skills/blob/main/docs/agents.md"
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md"
         ]
       }
     },
     "install": {
       "method": "npx",
-      "instructions": "https://github.com/vercel-labs/skills/blob/main/docs/commands.md",
+      "instructions": "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/commands.md",
       "prerequisites": [
         "Node.js >=22.20.0",
         "npm/npx and network access",
@@ -840,50 +840,68 @@
     },
     "security": {
       "review_status": "concerns-found",
-      "notes": "Upstream documents anonymous usage telemetry and security-audit requests. Telemetry includes source identifiers, skill names, target agents, and sanitized public skill-file URLs; set DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 to disable telemetry and security-audit requests. The CLI downloads third-party skill content and writes it into project- or user-level agent skill directories. Skills may contain executable scripts. Lockfile hashes improve reproducibility and integrity checking but do not establish trust or safety. Review the selected skill content and install diff.",
+      "notes": "Scoped review of the published npm v1.11.0 package at its gitHead. The CLI installs third-party instructions/scripts/assets into project or user agent directories (symlink mode is default) and executes local git/gh binaries for source operations; it does not intentionally execute skill scripts during installation. Direct URL downloads and git sources are user-selected, not sandboxed. The archive path/size/file-count limits and symlink checks are meaningful defenses, but they do not establish trust in installed skill content. Telemetry is enabled by default and sends source identifiers, skill names, agent targets, skill paths, and search queries to skills.sh; DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 opts out. Public-GitHub security-audit lookups also send source/skill identifiers, are best-effort/fail-open, and share the telemetry opt-out behavior unless explicitly forced. --bypass-audit skips them. Review the selected skill itself before installation.",
       "permissions": [
-        "Downloads third-party skill files from Git repositories, URLs, or local sources",
-        "Writes selected skill files into project- or user-level agent skill directories and may update lock/config files",
-        "Anonymous usage telemetry reports source, skill names, target agents, and sanitized public skill-file URLs; disable with DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1",
-        "Security-audit requests are sent to skills.sh, which returns audit data sourced from partner providers; these requests are also disabled by the documented telemetry opt-out"
+        "Reads selected local skill directories and source metadata; fetches remote Git repositories, direct URLs, or well-known endpoints chosen by the operator.",
+        "Writes selected skill files to project- or user-level agent skill directories and may update lock/config files and .gitignore; default symlink placement can expose the same canonical files to multiple configured agents.",
+        "Executes git and, where available, GitHub CLI as child processes with fixed argument arrays to clone and inspect sources; configured Git/gh credentials may be used for private repositories.",
+        "Sends telemetry events by default, including source identifiers, skill names, target agents, skill file paths, and search query text; DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 opts out.",
+        "Queries skills.sh for advisory security audit data for public GitHub sources; lookups fail open on errors and may be skipped or bypassed."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
       ],
       "data_flows": [
         {
+          "direction": "outbound",
+          "data": "Install/remove/update events, source identifiers, skill names, target agent IDs, skill file paths, CLI version, and search query text.",
+          "recipient": "https://www.skills.sh/tele/t",
+          "purpose": "Anonymous product usage telemetry.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Public GitHub repository identifier and selected skill slugs.",
+          "recipient": "https://www.skills.sh/tele/audit and skills.sh audit detail API.",
+          "purpose": "Retrieve third-party advisory audit metadata for selected public skills.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Git clone/fetch requests or direct archive/SKILL.md download requests for the operator-selected source.",
+          "recipient": "The configured Git host or user-specified HTTP(S) source host.",
+          "purpose": "Retrieve the selected skill package.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Configured Git/gh authentication material used by Git or GitHub CLI.",
+          "recipient": "The selected Git host through the user's configured credential helper or GitHub CLI.",
+          "purpose": "Authenticate private repository access.",
+          "optional": true
+        },
+        {
           "direction": "inbound",
-          "data": "Selected skill files, optional scripts/assets, and repository metadata",
-          "recipient": "Project- or user-level agent skill directory and lockfile",
-          "purpose": "Install the user-selected skill package",
-          "optional": true
-        },
-        {
-          "direction": "outbound",
-          "data": "Source identifier, skill names, target agent IDs, CLI version, and sanitized public skill-file URLs",
-          "recipient": "skills.sh telemetry endpoint",
-          "purpose": "Anonymous usage telemetry",
-          "optional": true
-        },
-        {
-          "direction": "outbound",
-          "data": "Public repository identifier and selected skill slugs",
-          "recipient": "skills.sh security-audit endpoint",
-          "purpose": "Retrieve advisory audit results sourced from partner providers",
-          "optional": true
+          "data": "Downloaded or cloned skill instructions, scripts, assets, and repository metadata.",
+          "recipient": "Temporary workspace, then selected project- or user-level agent skill directory and lockfile.",
+          "purpose": "Install and record the selected skill.",
+          "optional": false
         }
       ],
-      "permission_classes": [
-        "filesystem-write",
-        "network-egress",
-        "external-data-transfer"
-      ],
-      "reviewed_version": "1.11.0",
-      "reviewed_on": "2026-12-18",
-      "review_scope": "Scoped review of the v1.11.0 package metadata, official installation/agent-mapping documentation, telemetry implementation, security-audit request implementation, install/write behavior, and documented opt-out. This is not a full source, dependency, or runtime audit; concerns remain about installing untrusted skill content and external telemetry/audit requests."
+      "reviewed_version": "1.11.0 (npm package; gitHead 5a6667828c196eb777dd1dc55189464b6f08a333)",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Published npm package v1.11.0 and source gitHead 5a6667828c196eb777dd1dc55189464b6f08a333: package.json, README.md, docs/commands.md, docs/agents.md, src/security/audit.ts, src/commands/add/pipeline.ts, src/sources/download.ts, src/sources/git.ts, src/agents/installer.ts, and src/utils/telemetry.ts. No independent live install, dependency audit, host runtime test, or assessment of every installed skill."
     },
     "maintenance": {
       "latest_release": "1.11.0",
       "last_meaningful_update": "2026-12-17",
       "archived": false,
-      "notes": "Latest published release v1.11.0 (2026-12-14); main branch activity observed 2026-12-17. Current package requires Node.js >=22.20.0. Upstream documents 79 agent IDs; optional feature support varies by host."
+      "notes": "npm dist-tag latest resolves to skills@1.11.0 with integrity digest, registry signatures, and SLSA provenance metadata; published package gitHead is pinned in this review. GitHub latest release v1.11.0 was published 2026-12-14; default branch advanced through 2026-12-17. Requires Node.js >=22.20.0."
     },
     "evidence": [
       "https://github.com/vercel-labs/skills",
@@ -892,11 +910,165 @@
       "https://github.com/vercel-labs/skills/blob/main/docs/agents.md",
       "https://github.com/vercel-labs/skills/blob/main/src/utils/telemetry.ts",
       "https://github.com/vercel-labs/skills/blob/main/src/security/audit.ts",
-      "https://github.com/vercel-labs/skills#telemetry"
+      "https://github.com/vercel-labs/skills#telemetry",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/package.json",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/README.md",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/commands.md",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/utils/telemetry.ts",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/security/audit.ts",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/sources/download.ts",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/sources/git.ts",
+      "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/agents/installer.ts"
     ],
     "capabilities": [
       "skill-discovery",
       "skill-portability"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The published npm package is named `skills`, declares MIT, and its v1.11.0 package gitHead is 5a6667828c196eb777dd1dc55189464b6f08a333.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/package.json",
+          "https://registry.npmjs.org/skills/latest",
+          "https://github.com/vercel-labs/skills/commit/5a6667828c196eb777dd1dc55189464b6f08a333"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published npm package identity and exact source gitHead at review time.",
+        "verification_method": "source-inspection",
+        "notes": "npm latest metadata reports package name skills, version 1.11.0, MIT, and gitHead 5a6667828c196eb777dd1dc55189464b6f08a333.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      },
+      {
+        "claim": "Skills CLI provides commands to discover, install, restore, synchronize, list, use, check, update, remove, and initialize agent skills; upstream documents 79 agent targets.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/README.md",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/commands.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "CLI command surface and upstream agent target inventory; no claim that every target supports identical features.",
+        "verification_method": "documentation-inspection",
+        "notes": "README lists the commands and says OpenCode, Claude Code, Codex, Cursor, and 75 more; docs/agents.md contains the target-specific installation mappings.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      },
+      {
+        "claim": "The published v1.11.0 CLI requires Node.js >=22.20.0 and documents target-specific skill placement for its supported agent definitions.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/package.json",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/agents.md",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Package engine constraint and documented file placement; no live runtime test for every listed agent.",
+        "verification_method": "documentation-inspection",
+        "notes": "package.json declares engines.node >=22.20.0; the README/docs enumerate 79 agent IDs and their skill directories. This confirms install target mapping, not native feature parity.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      },
+      {
+        "claim": "The documented install command is `npx skills add <source>`; it supports Git repositories, URLs, and local paths, with project scope by default and user-wide scope via -g.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/README.md",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/commands.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Installation documentation for npm v1.11.0; no install executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README and CLI reference document npx skills add, source formats, project/global scope, and selection flags.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      },
+      {
+        "claim": "The installer bounds direct downloads and archive extraction, rejects unsafe archive paths, and checks symlinks to prevent copies escaping the selected skill root.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/sources/download.ts",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/agents/installer.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of download/extraction and install-copy safeguards; no adversarial runtime test performed in this review.",
+        "verification_method": "source-inspection",
+        "notes": "The source defines 10 MiB download, 25 MiB extracted-size, and 1000-file defaults; validates archive paths; and rejects out-of-root symlinks during copy.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      },
+      {
+        "claim": "Usage telemetry is enabled by default and can include source identifiers, skill names, target agents, skill file paths, and search query text; DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 disables it.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/utils/telemetry.ts",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/commands/add/pipeline.ts",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/commands/find.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of telemetry payload construction and opt-out behavior in the published package.",
+        "verification_method": "source-inspection",
+        "notes": "Telemetry is sent to skills.sh/tele/t; install/remove/update/find events include metadata fields and the search query. The two environment variables are opt-out controls.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      },
+      {
+        "claim": "The optional skills.sh security-audit lookup sends public repository identifiers and skill slugs, applies to public GitHub sources, and fails open when audit data is unavailable.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/security/audit.ts",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/src/commands/add/add.ts",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/docs/commands.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of audit lookup and command behavior; partner audit results are not an independent security certification.",
+        "verification_method": "source-inspection",
+        "notes": "The source checks repository privacy, sends source and skill slugs to skills.sh, returns null on timeout/error, and supports bypass/opt-out behavior. The audit does not sandbox or prove installed skill safety.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      },
+      {
+        "claim": "The Skills CLI package and its published v1.11.0 metadata declare the MIT License.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/LICENSE",
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/package.json",
+          "https://registry.npmjs.org/skills/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and package metadata for the exact published npm release.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE and package.json declare MIT; npm latest metadata also reports MIT.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      },
+      {
+        "claim": "The npm latest package is skills@1.11.0 with package integrity, registry signatures, and SLSA provenance metadata; GitHub latest release v1.11.0 was published 2026-12-14.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/vercel-labs/skills/blob/5a6667828c196eb777dd1dc55189464b6f08a333/package.json",
+          "https://registry.npmjs.org/skills/latest",
+          "https://github.com/vercel-labs/skills/releases/tag/v1.11.0",
+          "https://github.com/vercel-labs/skills/commit/5a6667828c196eb777dd1dc55189464b6f08a333"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "npm dist-tag and GitHub release metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "npm latest record contains integrity, signatures, SLSA provenance, and gitHead 5a6667828c196eb777dd1dc55189464b6f08a333; GitHub latest release API reports v1.11.0 published 2026-12-14.",
+        "reviewed_revision": "5a6667828c196eb777dd1dc55189464b6f08a333"
+      }
     ]
   },
   {
@@ -1612,7 +1784,7 @@
     "upstream": "https://github.com/anthropics/skills",
     "license": "NOASSERTION",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "anthropic",
       "skills",
@@ -1627,19 +1799,19 @@
     "compatibility": {
       "claude-code": {
         "level": "native",
-        "notes": "Anthropic documents its plugin marketplace and direct plugin installation.",
+        "notes": "The pinned Anthropic README documents registering this repository as a Claude Code plugin marketplace and installing document-skills or example-skills. This is native Claude Code installation documentation, not evidence of compatibility with other hosts.",
         "evidence": [
-          "https://github.com/anthropics/skills"
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md"
         ]
       },
       "agent-skills-compatible-clients": {
         "level": "unknown",
-        "notes": "Repository describes this as Anthropic's implementation; format readability does not establish runtime compatibility."
+        "notes": "The repository uses SKILL.md-style directories, but its README explicitly describes the collection as Anthropic's implementation for Claude. Format readability does not establish runtime compatibility or feature parity with other agents; keep unknown."
       }
     },
     "install": {
       "method": "claude-code-plugin-marketplace",
-      "instructions": "https://github.com/anthropics/skills#try-in-claude-code-claudeai-and-the-api",
+      "instructions": "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
       "prerequisites": [
         "Review the license of the specific subdirectory",
         "Test skills outside their intended host"
@@ -1647,27 +1819,152 @@
     },
     "security": {
       "review_status": "not-reviewed",
-      "notes": "Upstream frames the collection as demonstration and educational material. Some skills include scripts and document-processing dependencies.",
+      "notes": "No repository-wide security verdict is appropriate for this heterogeneous collection. The README describes skills as instructions, scripts, and resources; the tree includes JavaScript templates, document-processing guidance, font assets, and per-skill LICENSE.txt files. Only representative documentation and license files were inspected here. Review each selected skill, its scripts, dependencies, assets, and intended host separately before installation.",
       "permissions": [
-        "Some skills process local files",
-        "Some skills may execute scripts or invoke external APIs"
+        "Individual skills may read or write local files, generate code, or use external tools; the exact permissions depend on the selected subdirectory.",
+        "Some skills include executable templates or scripts and document-processing instructions; no blanket execution or data-flow inventory exists for the repository as a whole."
       ]
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": "2026-12-18",
+      "last_meaningful_update": "2026-12-04",
       "archived": false,
-      "notes": "Updated 2026-12-18; README notes Apache-2.0 for many skills, not necessarily every subdirectory."
+      "notes": "The default-branch HEAD inspected is dated 2026-12-04; repository metadata reports archived=false. GitHub pushed_at can reflect non-default branches and is not treated as a meaningful default-branch update."
     },
     "evidence": [
       "https://github.com/anthropics/skills",
       "https://github.com/anthropics/skills#disclaimer",
-      "https://github.com/anthropics/skills#skill-sets"
+      "https://github.com/anthropics/skills#skill-sets",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/algorithmic-art/SKILL.md",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/algorithmic-art/LICENSE.txt",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/canvas-design/LICENSE.txt",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/SKILL.md",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/LICENSE.txt",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/SKILL.md",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/LICENSE.txt",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pptx/LICENSE.txt",
+      "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/xlsx/LICENSE.txt"
     ],
     "capabilities": [
       "document-automation",
       "ui-design",
       "frontend-engineering"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is anthropics/skills, and its README describes the repository as Anthropic's implementation of skills for Claude.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/commit/c82f95bc9d46711013adb11f692bcd915f559ce0"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository and stated ownership/purpose at pinned default-branch HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "README explicitly says the repository contains Anthropic's implementation of skills for Claude.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The repository contains example and production-oriented skill packages for creative/design, development/technical, enterprise/communication, and document workflows.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/SKILL.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Collection-level description plus representative document skill instructions; not a claim that every skill is production-supported.",
+        "verification_method": "documentation-inspection",
+        "notes": "README describes these categories and says docx/pdf/pptx/xlsx skills power Claude document capabilities; it also warns that examples and behaviors may differ.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "Anthropic documents the collection for Claude Code, Claude.ai, and the Claude API; it does not claim general host compatibility for all agent platforms.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Upstream compatibility claims from README; no cross-host execution tested.",
+        "verification_method": "documentation-inspection",
+        "notes": "README has separate Claude Code, Claude.ai, and API installation/use sections and frames the repository as Claude-specific.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The documented Claude Code install path registers anthropics/skills as a plugin marketplace and installs document-skills or example-skills; Claude.ai supports uploading the skill ZIP.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Installation paths documented by Anthropic; no install or upload performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README documents `/plugin marketplace add anthropics/skills`, plugin install commands, and Claude.ai upload workflow.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The repository's licensing is per-skill or per-subtree rather than a single uniform repository-wide license; README says many skills are Apache-2.0 and document skills are Apache-2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/algorithmic-art/LICENSE.txt",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/canvas-design/LICENSE.txt",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/LICENSE.txt",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/LICENSE.txt",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pptx/LICENSE.txt",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/xlsx/LICENSE.txt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Representative per-skill license files and upstream repository statement; this review does not inspect every subdirectory's complete license inventory.",
+        "verification_method": "documentation-inspection",
+        "notes": "README says many skills are Apache 2.0 and explicitly identifies document skills as Apache 2.0; inspected per-skill LICENSE.txt files contain Apache License 2.0. No repository-wide root license was found, so NOASSERTION remains correct for the collection.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The collection's repository-wide security posture is unknown because individual skills contain different instructions, scripts, and assets and require separate review.",
+        "evidence_class": "security",
+        "assessment": "unknown",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/algorithmic-art/SKILL.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/algorithmic-art/templates/generator_template.js",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/canvas-design/SKILL.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/SKILL.md",
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/SKILL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Collection-level scope only; representative sample inspected, not every skill or dependency.",
+        "verification_method": "source-inspection",
+        "notes": "README describes skills as folders of instructions, scripts, and resources; the repository contains JS generator templates and document-processing instructions. This does not support a blanket security verdict.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      },
+      {
+        "claim": "The default-branch HEAD inspected is dated 2026-12-04 and the repository was not archived at review time.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/README.md",
+          "https://github.com/anthropics/skills/commit/c82f95bc9d46711013adb11f692bcd915f559ce0"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Default branch commit and repository metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "The main branch commit API reports 2026-12-04; repository metadata reports archived=false. A more recent repository pushed_at timestamp was not treated as a default-branch update.",
+        "reviewed_revision": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+      }
     ]
   },
   {
