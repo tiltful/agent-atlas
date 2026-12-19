@@ -393,43 +393,403 @@
       "software-engineering",
       "coding-workflow"
     ],
-    "summary": "Collection of coding-agent skills promoting minimal, deliberate implementation and pragmatic engineering workflows.",
+    "summary": "A coding-agent workflow that promotes minimal, deliberate implementation and pragmatic engineering through seven skills, commands, lifecycle hooks, host adapters, and an optional local usage dashboard.",
     "upstream": "https://github.com/DietrichGebert/ponytail",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "coding",
       "minimalism",
       "workflow",
-      "code-quality"
+      "code-quality",
+      "code-review",
+      "agent-hooks",
+      "task-to-pr"
+    ],
+    "capabilities": [
+      "code-quality",
+      "security-review",
+      "testing",
+      "workflow-automation",
+      "github-automation",
+      "skill-portability",
+      "observability",
+      "agent-platform"
     ],
     "compatibility": {
-      "skills-compatible-agents": {
-        "level": "unknown",
-        "notes": "Inspect each skill and installation instructions; no universal compatibility claim."
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Plugin marketplace",
+          "Skills",
+          "Commands",
+          "Lifecycle hooks",
+          "Usage band"
+        ],
+        "notes": "Dedicated Claude marketplace/plugin manifest. SessionStart, SubagentStart and UserPromptSubmit hooks inject and track modes. The optional usage band/board is Claude Code-specific and requires Claude Code 2.1.290 or later."
+      },
+      "codex-cli": {
+        "level": "native",
+        "surfaces": [
+          "Plugin marketplace",
+          "Skills",
+          "Lifecycle hooks"
+        ],
+        "notes": "Dedicated Codex plugin manifest and skills; shared Claude/Codex hook map. INSTALL.md asks users to inspect and trust its two lifecycle hooks in `/hooks`. The Claude Code usage band is not part of this adapter."
+      },
+      "opencode": {
+        "level": "adapter",
+        "surfaces": [
+          "npm plugin",
+          "Commands",
+          "Per-turn instruction injection"
+        ],
+        "notes": "The package ships an OpenCode plugin and commands; the plugin injects the active ruleset each turn and supports persistent mode switches."
+      },
+      "pi": {
+        "level": "adapter",
+        "surfaces": [
+          "Pi extension",
+          "Skills",
+          "Commands"
+        ],
+        "notes": "A package extension injects the ruleset each turn and registers Ponytail commands; skills are distributed alongside it."
+      },
+      "cursor": {
+        "level": "adapter",
+        "surfaces": [
+          "Global or project hooks",
+          "Workspace rule"
+        ],
+        "notes": "Optional hooks are installed by a script that merges entries into hooks.json; an always-on .cursor rule is the instruction-only alternative. Upstream documents that subagents do not receive the ruleset and cloud agents do not run sessionStart."
+      },
+      "gemini-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "Gemini extension",
+          "AGENTS.md",
+          "Commands",
+          "Skills"
+        ],
+        "notes": "The extension manifest loads AGENTS.md and reuses commands/skills. Claude/Codex lifecycle hooks are deliberately not installed; mode levels do not persist."
+      },
+      "github-copilot-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "Plugin marketplace",
+          "Hooks"
+        ],
+        "notes": "Dedicated plugin packaging and Copilot-specific hooks are documented. Do not infer parity with Claude Code subagent injection or its usage band."
+      },
+      "qoder": {
+        "level": "adapter",
+        "surfaces": [
+          "Plugin manifest",
+          "Hooks",
+          "AGENTS.md",
+          "Skills"
+        ],
+        "notes": "Dedicated Qoder plugin/hook files are present; the hook injects rules on prompt submission and into Task subagents."
+      },
+      "antigravity-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "Plugin install",
+          "Skills",
+          "Commands",
+          "AGENTS.md"
+        ],
+        "notes": "Upstream documents an install command that exposes skills and converts commands to skills. No lifecycle hooks or persistent mode state."
+      },
+      "kimi-code": {
+        "level": "adapter",
+        "surfaces": [
+          "Plugin manifest",
+          "AGENTS.md",
+          "Skills"
+        ],
+        "notes": "Native Kimi plugin packaging is documented; AGENTS.md is injected as system context and skills become commands. No lifecycle hooks or persistent mode state."
+      },
+      "instruction-file-hosts": {
+        "level": "manual",
+        "surfaces": [
+          "AGENTS.md",
+          "Host-specific rules files",
+          "Agent Skills"
+        ],
+        "notes": "Many additional hosts receive only project instructions or copied skills. The 36-row portability matrix includes full plugins, adapters, instruction-only fallbacks and a generic-agent row; these do not provide equivalent functionality."
       }
     },
     "install": {
-      "method": "upstream-instructions",
-      "instructions": "https://github.com/DietrichGebert/ponytail"
+      "method": "upstream-plugin-or-instruction-file-installation",
+      "instructions": "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/INSTALL.md",
+      "prerequisites": [
+        "For skills-only installation, use Node.js/npm and an Agent Skills-compatible installer (`npx skills add DietrichGebert/ponytail`).",
+        "For Claude Code, Codex and Cursor lifecycle hooks, Node.js must be on the non-interactive PATH visible to the host.",
+        "For Codex, review and trust the lifecycle hooks in `/hooks` after installation.",
+        "For Cursor, the documented install script modifies the user's or project's hooks.json while preserving unrelated hooks.",
+        "The task-to-PR skill requires git, a GitHub repository and an authenticated gh CLI; it is disabled for automatic model invocation and waits for explicit user approval of its plan."
+      ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Review skill instructions and any scripts before installation."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of the main skill, review/audit/task-to-PR skills, hook runtime/configuration, Claude Code band, webhook construction, transcript importer, Cursor hook installer and uninstaller. The optional Claude Code usage band defaults to a local per-project ledger and reads session transcript JSONL to derive task/session metrics; `/ponytail band import` scans past Claude Code transcripts and side-agent logs. The default webhook URL is empty; if configured, the band sends a metrics row over HTTPS (HTTP only for localhost), optionally with a Bearer token. Task names are omitted by default and require `sendNames=true`; the payload is a metrics row, not the transcript. The task-to-PR skill is explicitly disabled for automatic invocation, requires the user to call it by name and approve the plan before branch push/PR creation, then uses the authenticated gh CLI to push, open a PR, post/reply to reviews and resolve threads. It explicitly never merges. Local hooks execute Node scripts and write mode/config/statusline/ledger files; the Cursor installer modifies hooks.json but preserves unrelated entries. The uninstaller removes Ponytail-owned state and its dedicated config file. No malicious behavior was established. No plugin, hook, script, webhook, GitHub write, or transcript import was executed by Atlas.",
+      "permissions": [
+        "Read local project instructions, source files, git metadata, and (for the Claude Code usage band) Claude Code session transcript JSONL and side-agent logs.",
+        "Write local mode flags, Ponytail config, per-project usage CSVs, board metadata/HTML, and (when installed) host hook configuration and statusline helper copies.",
+        "Execute local Node.js scripts and selected host utilities such as git, grep, cp, PowerShell, and browser-open commands.",
+        "Send usage-metric rows to a user-configured webhook; an optional Bearer token is sent in the Authorization header.",
+        "Use the authenticated GitHub CLI to push branches, open pull requests, post/reply to review comments and resolve review threads after explicit user invocation and approval."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-write",
+        "external-data-transfer",
+        "background-execution",
+        "account-read"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "Claude Code transcript JSONL, side-agent logs, session usage and project metadata",
+          "recipient": "Ponytail's local band importer and metrics collector",
+          "purpose": "Derive task titles, cost/token/time/test metrics and usage-board relationships; transcript contents are not the webhook payload",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Per-project usage rows, board-thread metadata and generated board HTML",
+          "recipient": "Local Ponytail data directory (default ~/.config/ponytail/band)",
+          "purpose": "Display and resume local usage history and task metrics",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "A metrics row containing session key, project, cost, turns, time, tokens, reuse, tests, level and model; task name is blank unless sendNames is enabled",
+          "recipient": "The user-configured HTTPS webhook endpoint (HTTP permitted only for localhost)",
+          "purpose": "Publish the optional usage board row; an optional Bearer token is sent as Authorization",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Git branch pushes, pull request creation, review comments, thread replies and resolution requests",
+          "recipient": "GitHub through the user's authenticated gh CLI",
+          "purpose": "Complete the explicitly requested task-to-PR workflow; merge is not performed",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Mode flags, host hook registrations, statusline script copies and Ponytail config",
+          "recipient": "User-level or project-level host configuration directories",
+          "purpose": "Activate, switch and remove the selected host adapter",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static inspection at the pinned DietrichGebert/ponytail main commit. Covered README, AGENTS.md, INSTALL.md, root LICENSE/package metadata, portability matrix, Claude/Codex/Gemini manifests, lifecycle hook maps and runtime/config scripts, the seven skills and seven command definitions, the Claude Code band/webhook and transcript importer, Cursor hook install/uninstall scripts, CI, and the published agentic benchmark. No live plugin installation, hook execution, webhook, gh write, transcript import, benchmark rerun, or host compatibility test was performed."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": "2026-12-11",
-      "archived": null,
-      "notes": "Repository activity visible in December 2026; verify current state."
+      "latest_release": "v5.4.0",
+      "last_meaningful_update": "2026-12-14",
+      "archived": false,
+      "notes": "The inspected default-branch HEAD is c01848810e995f356b91dfcf5d1d24fa8c5dda67 (2026-12-14). GitHub lists v5.4.0 as the latest published release (2026-12-12), matching package.json version 5.4.0. The repository is not archived. The upstream CI run for this exact HEAD completed successfully for both the Node test suite and Windows hooks. The portability document contains 36 host rows; 10 rows explicitly record a host/version verification by the upstream maintainer, and Cursor has a separate client-specific test record."
     },
     "evidence": [
-      "https://github.com/DietrichGebert/ponytail",
-      "https://github.com/DietrichGebert/ponytail/tree/main/skills"
+      "https://github.com/DietrichGebert/ponytail/commit/c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/README.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/AGENTS.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/INSTALL.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/LICENSE",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/package.json",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/docs/agent-portability.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/docs/cursor-hooks.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail/SKILL.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-review/SKILL.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-audit/SKILL.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-task-to-pr/SKILL.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.claude-plugin/plugin.json",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.codex-plugin/plugin.json",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/gemini-extension.json",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/claude-codex-hooks.json",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-runtime.js",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-activate.js",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-subagent.js",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-mode-tracker.js",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-config.js",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-band-import.js",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/band/register.tsx",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/band/metrics.ts",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/scripts/cursor-hooks.js",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/scripts/uninstall.js",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.github/workflows/test.yml",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/benchmarks/results/2026-10-07-agentic.md",
+      "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/benchmarks/agentic/README.md",
+      "https://api.github.com/repos/DietrichGebert/ponytail",
+      "https://api.github.com/repos/DietrichGebert/ponytail/releases?per_page=5",
+      "https://api.github.com/repos/DietrichGebert/ponytail/git/trees/c01848810e995f356b91dfcf5d1d24fa8c5dda67?recursive=1"
     ],
-    "capabilities": [
-      "code-quality"
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is DietrichGebert/ponytail, a MIT-licensed coding-agent workflow that promotes minimal, deliberate implementation rather than a general-purpose agent marketplace.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/DietrichGebert/ponytail/commit/c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/README.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/LICENSE",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, stated purpose and root/package license at the pinned main HEAD.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README and package metadata identify Ponytail and its coding-workflow purpose; GitHub repository metadata identifies the owner and canonical repository.",
+        "reviewed_revision": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      },
+      {
+        "claim": "Ponytail provides seven skills and seven named commands for minimal coding, review, whole-repository audit, debt reporting, benchmark display, help and a user-invoked task-to-PR workflow; Claude Code additionally has a usage band and local board.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/README.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail/SKILL.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-review/SKILL.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-audit/SKILL.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-task-to-pr/SKILL.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/band/register.tsx",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail.toml",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-review.toml",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-audit.toml",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-debt.toml",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-gain.toml",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-help.toml",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/commands/ponytail-task-to-pr.toml",
+          "https://api.github.com/repos/DietrichGebert/ponytail/git/trees/c01848810e995f356b91dfcf5d1d24fa8c5dda67?recursive=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of the seven skills/commands and their documented behaviors; does not assert that every host supports every feature.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned tree contains seven SKILL.md files and seven command definitions. README and skill descriptions document their purpose; the band is explicitly Claude Code-only.",
+        "reviewed_revision": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      },
+      {
+        "claim": "Ponytail's own agentic benchmark reports 39 tasks, five runs per task and arm, 585 Claude Code sessions with Opus 5.5, with reported changes of -53% source lines, -45% output tokens, -26% cost and -41% time versus no skill; these are maintainer-produced results, not an Atlas reproduction or cross-host result.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/benchmarks/results/2026-10-07-agentic.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/benchmarks/agentic/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "The published benchmark is limited to Claude Code CLI 2.1.288, Opus 5.5, 39 tasks and five runs per arm. The writeup says the six security tasks passed 30/30 in all arms and the privacy task passed 2/5 in every arm; size-only tasks use a separate LLM completeness judge.",
+        "verification_method": "documentation-inspection",
+        "notes": "The benchmark writeup documents the model, task count, run count, statistics, headline metrics and limitations. Atlas did not rerun it; do not generalize the numbers to other models or hosts.",
+        "reviewed_revision": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      },
+      {
+        "claim": "The portability guide documents 36 host rows spanning full plugins, adapters, instruction-only fallbacks and generic agents. Ten rows explicitly include upstream 'Verified with' notes; Cursor has a separate client-specific test record with documented subagent/cloud limitations. These rows do not imply feature parity or independent Atlas testing.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/docs/agent-portability.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/INSTALL.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/docs/cursor-hooks.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of upstream compatibility matrix and host-specific limitations; no live installation or compatibility test by Atlas.",
+        "verification_method": "documentation-inspection",
+        "notes": "The 36-row matrix mixes plugin-capable hosts and instruction-only fallbacks. Upstream records explicit version tests for ten rows and a separate Cursor 3.20.17 Windows test. Cursor subagents do not receive the ruleset; cloud agents do not run sessionStart. Gemini, Antigravity and other no-hook adapters do not persist modes.",
+        "reviewed_revision": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      },
+      {
+        "claim": "Installation is documented through host plugin marketplaces, npm/Agent Skills CLI, host-specific adapters and a manual AGENTS.md/SKILL.md fallback. Node.js is required for Claude/Codex/Cursor lifecycle hooks; the task-to-PR workflow additionally requires git and an authenticated gh CLI.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/INSTALL.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/README.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/package.json",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.claude-plugin/plugin.json",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.codex-plugin/plugin.json",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/gemini-extension.json",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-task-to-pr/SKILL.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/scripts/cursor-hooks.js"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspection of documented installation routes, manifests and prerequisites; no package was installed.",
+        "verification_method": "documentation-inspection",
+        "notes": "INSTALL.md documents separate routes for Claude Code, Codex, Copilot CLI, Pi, Kimi, OpenCode, Gemini CLI, Qoder, Antigravity CLI and other hosts. The package exports the OpenCode/Pi adapters. The task-to-PR skill requires gh authentication and explicit user approval.",
+        "reviewed_revision": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      },
+      {
+        "claim": "The Claude Code usage band reads local session transcript JSONL and side-agent logs to derive usage metrics and stores local CSV/board data; an optional HTTPS webhook sends a metrics row (not the transcript), with task names disabled by default and an optional Bearer token. The task-to-PR skill can push branches and perform GitHub PR/review writes through gh, but is user-invoked, waits for plan approval and explicitly never merges.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.claude-plugin/plugin.json",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/band/register.tsx",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/band/metrics.ts",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-band-import.js",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-task-to-pr/SKILL.md",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/scripts/uninstall.js",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/scripts/cursor-hooks.js",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-subagent.js",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/hooks/ponytail-config.js"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static permission/data-flow review of the local usage band, optional webhook, transcript importer, task-to-PR workflow and host hook install/uninstall paths. Not a full audit of all 36 adapters or third-party host runtimes.",
+        "verification_method": "source-inspection",
+        "notes": "The Claude plugin config defaults the ledger on, webhook URL empty and sendNames false; the webhook builder enforces HTTPS except localhost and sends the metrics row. The importer scans Claude transcripts locally. The task-to-PR skill disables model invocation, requires user go before pushing/opening the PR, and prohibits merging. Cursor install merges its own hooks; uninstaller removes Ponytail-owned state. No code or external action was executed.",
+        "reviewed_revision": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      },
+      {
+        "claim": "The root LICENSE, npm package metadata and Claude/Codex plugin manifests declare MIT.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/LICENSE",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/package.json",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.claude-plugin/plugin.json",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.codex-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and distribution metadata at the pinned revision; no legal opinion on dependencies or third-party host services.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE, package.json and plugin manifests declare MIT.",
+        "reviewed_revision": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      },
+      {
+        "claim": "The inspected main HEAD is c01848810e995f356b91dfcf5d1d24fa8c5dda67 dated 2026-12-14; GitHub lists v5.4.0 (2026-12-12), reports archived=false, and the exact HEAD's Node and Windows CI jobs completed successfully.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/DietrichGebert/ponytail/commit/c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+          "https://api.github.com/repos/DietrichGebert/ponytail",
+          "https://api.github.com/repos/DietrichGebert/ponytail/releases?per_page=5",
+          "https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/.github/workflows/test.yml",
+          "https://api.github.com/repos/DietrichGebert/ponytail/commits/c01848810e995f356b91dfcf5d1d24fa8c5dda67/check-runs"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub repository, commit, release and Actions metadata observed on 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "The default-branch HEAD and its committer date are pinned; the release endpoint lists v5.4.0; repository metadata reports archived=false; the check-runs endpoint for the exact HEAD reports test and windows-hooks success.",
+        "reviewed_revision": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      }
     ]
   },
   {
