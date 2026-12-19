@@ -5,7 +5,7 @@
 - **ID:** `ui-ux-pro-max`
 - **Type:** skill
 - **Category:** ui-design / design-systems / ux
-- **Capabilities:** `ui-design`
+- **Capabilities:** `ui-design`, `frontend-engineering`, `web-performance`, `mobile-development`, `workflow-automation`, `testing`, `browser-automation`, `skill-portability`, `agent-platform`
 - **Status:** researching
 - **Upstream:** https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - **Reviewed revision:** [`8e8e3f932252`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/commit/8e8e3f93225267bf1e3fc11809c111a8e289f943)
