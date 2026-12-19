@@ -10552,7 +10552,7 @@
     "upstream": "https://github.com/aws/agent-toolkit-for-aws",
     "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "aws",
       "amazon-web-services",
@@ -10564,64 +10564,252 @@
       "devops"
     ],
     "compatibility": {
-      "claude-code": {
+      "Claude Code": {
         "level": "adapter",
-        "notes": "Official plugins are documented in the Claude Code marketplace; confirm organization policy and selected plugin.",
-        "evidence": [
-          "https://github.com/aws/agent-toolkit-for-aws",
-          "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/plugins.html"
-        ]
+        "notes": "README documents official marketplace installs for aws-core, aws-agents and aws-data-analytics, plus repository marketplace paths for DevSecOps and other plugins. Documentation evidence only."
       },
-      "codex": {
+      "Codex": {
         "level": "adapter",
-        "notes": "Official Codex plugin marketplace setup is documented.",
-        "evidence": [
-          "https://github.com/aws/agent-toolkit-for-aws",
-          "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/plugins.html"
-        ]
+        "notes": "README documents `codex plugin marketplace add aws/agent-toolkit-for-aws` and browsing/installing aws-core from `/plugins`; no runtime test was performed."
       },
-      "kiro": {
+      "Cursor": {
         "level": "adapter",
-        "notes": "Kiro connects directly to the AWS MCP server and has an AWS Core power.",
-        "evidence": [
-          "https://github.com/aws/agent-toolkit-for-aws"
-        ]
+        "notes": "README documents importing the repository as a team marketplace; manifests are present. No runtime test was performed."
       },
-      "other-mcp-clients": {
+      "Devin": {
+        "level": "adapter",
+        "notes": "README documents CLI and web-app plugin installation routes; no runtime test was performed."
+      },
+      "Kiro": {
+        "level": "adapter",
+        "notes": "README documents aws-core as a Kiro power and notes that its secret-safety hook requires Kiro CLI 3.9.0 or later."
+      },
+      "Other MCP clients": {
         "level": "mcp",
-        "notes": "Other agents can configure the AWS MCP server directly and install skills separately; exact support is client-specific.",
-        "evidence": [
-          "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/plugins.html"
-        ]
+        "notes": "Other agents can configure the AWS MCP server directly and install skills separately. Exact host support and UI behavior are client-specific."
       }
     },
     "install": {
-      "method": "official-plugin-or-aws-cli-setup",
-      "instructions": "https://github.com/aws/agent-toolkit-for-aws",
+      "method": "official-plugin-marketplace-or-direct-mcp",
+      "instructions": "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/README.md",
       "prerequisites": [
-        "AWS account and appropriately scoped IAM identity",
-        "Supported coding-agent plugin surface or MCP client",
-        "AWS CLI where using aws configure agent-toolkit"
+        "An AWS account and a dedicated least-privilege IAM identity for authenticated AWS API operations",
+        "A supported plugin host or MCP client",
+        "uv for the documented AWS MCP proxy setup; AWS CLI for `aws configure agent-toolkit`"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "This toolkit can expose AWS APIs and infrastructure operations through MCP tools. Use a dedicated least-privilege IAM role, inspect the enabled tools and approval controls, and monitor actions through CloudTrail/CloudWatch. Never use administrator credentials by default."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of the toolkit README, aws-core plugin manifests/MCP configuration, AWS rules and secret-safety hook, the Secrets Manager skill, and the DevSecOps plugin's README and remote MCP configuration. The AWS MCP server exposes authenticated `call_aws` access across 300+ AWS services and sandboxed Python `run_script`; effective authority is bounded by the IAM identity and server-side controls, not by skill text. The aws-core proxy config pins its proxy source to a Git commit but passes `--skip-auth`, which the proxy README defines as skipping SigV4 signing when credentials are unavailable; documentation/skill discovery is public, while AWS API operations require credentials. The Secrets Manager skill itself calls its secret-protection pattern best-effort, not a security boundary. Its PreToolUse hook blocks selected CLI, SDK and MCP call shapes, but this is defense-in-depth and is not evidence that all secret-access paths or all hosts are covered. The DevSecOps plugin uses a remote MCP endpoint with a Bearer token and offers incident investigation, account/space administration, access-token operations, code risk analysis, release testing and penetration-testing workflows. Its README explicitly says never to auto-execute commands or code returned by Ops Agent responses and to require user approval. Setup may create or modify remote agent resources (AgentSpace, role, bucket) and config. No malicious behavior was established; no AWS account operation, install or live tool call was performed. This is not a formal security audit.",
+      "reviewed_version": "aws-core 1.4.0; aws-agents-for-devsecops 2.1.0",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned repository commit 2811a318fb6df2d47f7c39f0126e1937d3ed64ec. Inspected root README and LICENSE; aws-core Claude/Codex/Cursor manifests, remote MCP proxy config, project rules, secret-safety hook definition and implementation, Secrets Manager skill; and DevSecOps plugin manifest, README and remote MCP config. Other plugin internals, the AWS MCP server implementation, proxy implementation at its pinned dependency commit, IAM policies in a real account, external agent service retention and runtime behavior remain outside scope.",
+      "permissions": [
+        "Use locally configured AWS credentials or IAM role credentials to sign requests to the managed AWS MCP endpoint",
+        "Call AWS service APIs across 300+ services, subject to the IAM identity and AWS-side authorization policies",
+        "Execute sandboxed Python scripts through the AWS MCP Server",
+        "Read AWS account resources, logs, deployment records, databases and service configuration available to the IAM identity",
+        "Create, update or delete AWS resources when the IAM identity permits those operations",
+        "Send incident, code-review, release-readiness and security-testing context to the remote AWS Ops Agent or Security Agent services through the DevSecOps MCP endpoint",
+        "Use a Bearer access token for the DevSecOps remote MCP server",
+        "Run local uvx/mcp-proxy and hook scripts as part of plugin setup and operation",
+        "Resolve AWS Secrets Manager values into local child-process arguments or environment through asm-exec when the relevant IAM permissions are granted"
+      ],
+      "permission_classes": [
+        "account-read",
+        "account-write",
+        "credential-access",
+        "network-egress",
+        "process-execution",
+        "external-data-transfer",
+        "filesystem-read"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "AWS SigV4-signed MCP requests and AWS account operation parameters",
+          "recipient": "https://aws-mcp.us-east-1.api.aws/mcp",
+          "purpose": "Invoke authenticated AWS service APIs and sandboxed script operations",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "AWS resource metadata, logs, service responses and documentation",
+          "recipient": "Agent host",
+          "purpose": "Provide account evidence and AWS service guidance to the agent",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Incident context, code-change details, release-test requests and security-scan inputs",
+          "recipient": "Remote AWS Ops Agent and AWS Security Agent MCP services",
+          "purpose": "Run DevSecOps investigations, release testing, code risk analysis and security workflows",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "AWS credentials and Secrets Manager values resolved by asm-exec",
+          "recipient": "Local proxy, wrapper and child process",
+          "purpose": "Sign AWS requests and inject secret values into the target process without intentionally placing plaintext in the agent context",
+          "optional": true
+        }
+      ]
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
+      "last_meaningful_update": "2026-12-19",
       "archived": false,
-      "notes": "Current successor to the AWS Labs MCP servers, skills, and plugins. Verify the current GA release and plugin versions before installation."
+      "notes": "The inspected main commit adds the aws-systems-manager skill. Sampled plugin versions are aws-core 1.4.0 and aws-agents-for-devsecops 2.1.0. No single toolkit-wide release number was established. Archived state is carried from the existing registry metadata and was not independently rechecked."
     },
     "evidence": [
-      "https://github.com/aws/agent-toolkit-for-aws",
-      "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/plugins.html",
-      "https://github.com/awslabs/mcp"
+      "https://github.com/aws/agent-toolkit-for-aws/commit/2811a318fb6df2d47f7c39f0126e1937d3ed64ec",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/README.md",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/LICENSE",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/rules/aws-agent-rules.md",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.mcp.json",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.claude-plugin/plugin.json",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.codex-plugin/plugin.json",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.cursor-plugin/plugin.json",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/com.anthropic.claude-code/hooks/hooks.json",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/com.anthropic.claude-code/hooks/secret-safety.py",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/skills/aws-secrets-manager/SKILL.md",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/skills/aws-investigation/SKILL.md",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-agents-for-devsecops/README.md",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-agents-for-devsecops/.mcp.json",
+      "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-agents-for-devsecops/.claude-plugin/plugin.json",
+      "https://github.com/aws/mcp-proxy-for-aws/blob/3f655f0f5421b35fd3c2f0959996170d10286587/README.md"
     ],
     "capabilities": [
       "cloud-infrastructure",
       "workflow-automation"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is the AWS-maintained `aws/agent-toolkit-for-aws` repository, described as the successor to AWS Labs MCP servers, skills and plugins.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/README.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of repository identity and root license at the pinned revision.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README identifies the publisher, canonical repository and successor relationship.",
+        "reviewed_revision": "2811a318fb6df2d47f7c39f0126e1937d3ed64ec"
+      },
+      {
+        "claim": "The toolkit combines six plugins, a discoverable skills collection, project-level AWS rules and a managed AWS MCP Server with documentation search, skill retrieval, authenticated AWS API calls and sandboxed script execution.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/README.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/rules/aws-agent-rules.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the feature inventory, core plugin documentation and representative AWS rules; no AWS API call was executed.",
+        "verification_method": "source-inspection",
+        "notes": "The README lists six plugins and the distinct AWS MCP tool roles. The AWS MCP server implementation is external to this repository and was not independently audited.",
+        "reviewed_revision": "2811a318fb6df2d47f7c39f0126e1937d3ed64ec"
+      },
+      {
+        "claim": "The repository documents plugin paths for Claude Code, Codex, Cursor and Devin, a Kiro aws-core power, and direct MCP plus separate skill installation for other clients.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/README.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.claude-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.codex-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.cursor-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected official installation instructions and host manifests; no plugin was installed in any host.",
+        "verification_method": "source-inspection",
+        "notes": "Host-specific setup is documented in the pinned README and manifests; this does not establish runtime compatibility or feature parity for every host.",
+        "reviewed_revision": "2811a318fb6df2d47f7c39f0126e1937d3ed64ec"
+      },
+      {
+        "claim": "The documented setup includes `aws configure agent-toolkit`, official plugin marketplaces, and direct MCP proxy configuration; aws-core pins its proxy source to a Git commit and documents uv as a prerequisite.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/README.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.mcp.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.claude-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.codex-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.cursor-plugin/plugin.json",
+          "https://github.com/aws/mcp-proxy-for-aws/blob/3f655f0f5421b35fd3c2f0959996170d10286587/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the pinned installation docs, plugin manifests and proxy README; no install or credential configuration was performed.",
+        "verification_method": "source-inspection",
+        "notes": "The core plugin's `.mcp.json` pins `mcp-proxy-for-aws` to a full commit and invokes it through uvx. The README documents separate skills installation and host-specific marketplace flows.",
+        "reviewed_revision": "2811a318fb6df2d47f7c39f0126e1937d3ed64ec"
+      },
+      {
+        "claim": "The aws-core plugin exposes a broad authenticated AWS MCP surface and sandboxed script execution; its secret-protection hook is a best-effort guard, while the DevSecOps plugin uses a Bearer-authenticated remote MCP endpoint and explicitly requires approval before acting on returned commands or code.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/README.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.mcp.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/com.anthropic.claude-code/hooks/hooks.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/com.anthropic.claude-code/hooks/secret-safety.py",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/skills/aws-secrets-manager/SKILL.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-agents-for-devsecops/README.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-agents-for-devsecops/.mcp.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/rules/aws-agent-rules.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static permission/data-flow review of aws-core and DevSecOps surfaces; no live AWS account access, plugin install, secret retrieval or remote MCP call.",
+        "verification_method": "source-inspection",
+        "notes": "The review found account-level API authority bounded by IAM, local AWS credential use, remote agent-service data transfer, local proxy/hook execution, and secret resolution through asm-exec. The hook matches selected Bash/AWS MCP/run_script call shapes and the skill explicitly disclaims being a security boundary. DevSecOps setup and operations include access-token, AgentSpace, investigation, testing, security-scan and penetration-test workflows. The source review did not inspect every plugin or verify external service retention.",
+        "reviewed_revision": "2811a318fb6df2d47f7c39f0126e1937d3ed64ec"
+      },
+      {
+        "claim": "The repository root LICENSE and sampled aws-core and DevSecOps plugin manifests declare Apache-2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/LICENSE",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.claude-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.codex-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.cursor-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-agents-for-devsecops/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the root license and sampled plugin metadata; no legal review of third-party assets or dependencies.",
+        "verification_method": "source-inspection",
+        "notes": "The root license is Apache License 2.0; sampled plugin manifests declare Apache-2.0. Other plugin-specific bundled assets and third-party dependency licenses were not audited.",
+        "reviewed_revision": "2811a318fb6df2d47f7c39f0126e1937d3ed64ec"
+      },
+      {
+        "claim": "The pinned repository commit adds the aws-systems-manager skill; sampled plugin manifests report aws-core 1.4.0 and aws-agents-for-devsecops 2.1.0.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/README.md",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.claude-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.codex-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-core/.cursor-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/blob/2811a318fb6df2d47f7c39f0126e1937d3ed64ec/plugins/aws-agents-for-devsecops/.claude-plugin/plugin.json",
+          "https://github.com/aws/agent-toolkit-for-aws/commit/2811a318fb6df2d47f7c39f0126e1937d3ed64ec"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Time-bounded source review at the pinned main commit; release inventory is plugin-specific and external services were not tested.",
+        "verification_method": "source-inspection",
+        "notes": "The latest inspected commit message identifies the new Systems Manager skill. The repository has no single toolkit-wide version in the inspected root README; versions are per-plugin. The archived flag was not rechecked during this review.",
+        "reviewed_revision": "2811a318fb6df2d47f7c39f0126e1937d3ed64ec"
+      }
     ]
   },
   {
