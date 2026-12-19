@@ -24,7 +24,7 @@ The repository's own numbers do not agree:
 - `tests/README.md`: 123 skills / 1,114 scenarios.
 - Recursive tree: 216 `SKILL.md` files, including nested child skills.
 
-The exact count of unique, supported, test-covered skills is therefore unresolved. Atlas records the discrepancy rather than selecting one number as authoritative.
+The exact count of unique, supported, test-covered skills is therefore unresolved. The root README also links to `AGENTS.md`, while the actual file is `Agents.md`; the case mismatch breaks that link on case-sensitive paths. Atlas records these discrepancies rather than selecting one number as authoritative.
 
 ## Compatibility and installation
 
