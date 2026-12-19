@@ -64,7 +64,7 @@ Confidence is evidence strength, not a probability:
 - **Medium:** observed project instructions/configuration or a candidate eligible for human review.
 - **Low:** untested existing resources, research leads, or unknown compatibility.
 
-The planner conservatively blocks catalog candidates that violate an offline constraint, allowed-license list, disallowed permission classes, or mandatory outbound-data restrictions under restricted/sensitive privacy constraints. Existing scripts/integrations must provide permission, data-flow, and (when constrained) license metadata to be counted as verified under those constraints; missing metadata is surfaced as unverified. Budget is preserved in the plan for human assessment; Atlas does not infer or guarantee operational costs.
+The planner conservatively blocks catalog candidates that violate an offline constraint, allowed-license list, disallowed permission classes, or mandatory outbound-data restrictions under restricted/sensitive privacy constraints. Missing or unreviewed permission/data-flow metadata is also blocked when the task constraint depends on it. Existing scripts/integrations must provide permission, data-flow, and (when constrained) license metadata to be counted as verified under those constraints; missing metadata is surfaced as unverified. Budget is preserved in the plan for human assessment; Atlas does not infer or guarantee operational costs.
 
 ## Safety and limitations
 
