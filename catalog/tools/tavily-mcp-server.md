@@ -5,7 +5,7 @@
 - **ID:** `tavily-mcp-server`
 - **Type:** integration
 - **Category:** research / web-search / mcp
-- **Capabilities:** `web-research`, `data-extraction`, `website-crawling`
+- **Capabilities:** `web-research`, `data-extraction`
 - **Status:** researching
 - **Upstream:** https://github.com/tavily-ai/tavily-mcp
 - **Reviewed revision:** [`a65282ee41f1`](https://github.com/tavily-ai/tavily-mcp/commit/a65282ee41f1101f8a2b1a3d7548e151326c7106)
