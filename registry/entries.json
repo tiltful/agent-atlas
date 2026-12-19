@@ -6074,11 +6074,11 @@
       "security",
       "observability"
     ],
-    "summary": "Sentry-maintained Agent Skills for engineering workflows such as code review, commits, pull requests, settings audits, and Sentry-specific development practices.",
+    "summary": "Sentry employee-oriented Agent Skills collection with 32 skills, two Claude subagents, ten helper scripts, a Claude Code marketplace and a generic skills.sh install route. Includes security review, PR automation, Sentry issue triage and internal engineering workflows.",
     "upstream": "https://github.com/getsentry/skills",
-    "license": "NOASSERTION",
+    "license": "Apache-2.0 (repository root; security-review skill is separately CC BY-SA 4.0)",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "sentry",
       "code-review",
@@ -6087,35 +6087,355 @@
       "agent-skills"
     ],
     "compatibility": {
-      "agent-skills-format": {
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude Code plugin marketplace",
+          "32 repo-root skills",
+          "Two root subagents",
+          "Project settings"
+        ],
+        "notes": "The root plugin manifest loads repo-root skills/ and agents/. Sparse marketplace checkouts must include both directories alongside .claude-plugin. Claude settings are included in the repository.",
+        "evidence": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude-plugin/marketplace.json",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude-plugin/plugin.json",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude/settings.json"
+        ]
+      },
+      "skills-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "npx skills add getsentry/skills"
+        ],
+        "notes": "The README documents skills.sh support for Claude Code, Cursor, Cline, GitHub Copilot and other compatible agents. This installs skills, not necessarily the two root subagents or Claude-specific project settings.",
+        "evidence": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md"
+        ]
+      },
+      "cursor": {
+        "level": "adapter",
+        "surfaces": [
+          "skills.sh-installed SKILL.md files"
+        ],
+        "notes": "Supported through the generic skills.sh ecosystem; no Cursor-native marketplace or complete subagent/setting parity is documented.",
+        "evidence": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md"
+        ]
+      },
+      "cline": {
+        "level": "adapter",
+        "surfaces": [
+          "skills.sh-installed SKILL.md files"
+        ],
+        "notes": "Supported through the generic skills.sh ecosystem; no Cline-specific plugin manifest or runtime tests were found.",
+        "evidence": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md"
+        ]
+      },
+      "github-copilot": {
+        "level": "adapter",
+        "surfaces": [
+          "skills.sh-installed SKILL.md files"
+        ],
+        "notes": "Supported through the generic skills.sh ecosystem. The repository does not document a native Copilot marketplace for its Claude subagents or project settings.",
+        "evidence": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md"
+        ]
+      },
+      "codex": {
+        "level": "adapter",
+        "surfaces": [
+          "Per-skill agents/openai.yaml metadata"
+        ],
+        "notes": "Only two skills contain agents/openai.yaml, and iterate-pr SPEC mentions Claude Code and Codex invocation. No complete Codex marketplace or all-skills parity is documented.",
+        "evidence": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/iterate-pr/SPEC.md",
+          "https://api.github.com/repos/getsentry/skills/git/trees/c6bfe453920f579a497019f3b03e8adbf182c32d?recursive=1"
+        ]
+      },
+      "other-agent-hosts": {
         "level": "unknown",
-        "notes": "The repository follows Agent Skills and documents skills CLI installation, plus a Claude Code plugin marketplace. Confirm exact skill and client compatibility."
+        "notes": "Do not infer that the generic Agent Skills format supplies Claude subagents, project settings, MCP connectors or all workflow integrations on every host.",
+        "evidence": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md"
+        ]
       }
     },
     "install": {
-      "method": "upstream-skills-installation",
-      "instructions": "https://github.com/getsentry/skills#installation",
+      "method": "claude-plugin-or-skills-cli",
+      "instructions": "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
       "prerequisites": [
-        "An agent client that supports the selected skill installation/discovery mechanism"
+        "For Claude Code, add the marketplace with `claude plugin marketplace add getsentry/skills` and install `sentry-skills@sentry-skills`.",
+        "For sparse marketplace checkouts, include `.claude-plugin`, `skills` and `agents`; the root plugin manifest loads the latter two directories.",
+        "For compatible hosts, use `npx skills add getsentry/skills` and select only the required skills.",
+        "Treat this as an employee-oriented Sentry engineering collection. For customer Sentry setup or production debugging, the README points to the separate sentry-for-ai project.",
+        "Skills requiring Sentry MCP, GitHub CLI, Notion or Linear need those services authenticated separately; this repository does not ship an MCP config or connector implementation.",
+        "Review `.claude/settings.json` before applying it to a project: its `gh api:*`, `git branch:*`, `git remote:*` and `git tag:*` allow rules are broader than the read-only policy described by `claude-settings-audit`."
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Some skills may be organization-specific or assume internal workflows. Inspect the selected skill contents and scripts before use; do not expose customer telemetry or internal data without authorization."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of the 32 skills, two agents, root Claude settings, Warden config, selected scripts and high-impact workflows. The checked-in `.claude/settings.json` enables all project MCP servers and allows `Bash(gh api:*)`, `Bash(git branch:*)`, `Bash(git remote:*)` and `Bash(git tag:*)`; these can perform writes, despite `claude-settings-audit` describing its baseline as read-only and forbidding commands that modify state. No `.mcp.json` or hook configuration is currently present, so enableAllProjectMcpServers has no in-repo server to activate today but would auto-enable project servers if one is added. `iterate-pr` is model-invocable and can commit, push and post replies to PR review threads using the user's authenticated gh CLI; it does not merge. `browse-local-sentry` can attach to the user's signed-in Chrome and access production sentry.io with staff/superuser privileges, but explicitly prohibits create/edit/delete without approval and restricts interaction with existing tabs. `triage-frontend-issues` can archive Sentry issues, but only in sentry/javascript, only as ignored/untilEscalating, and only after explicit approval. `sred-work-summary` reads GitHub, Notion and Linear work history and writes a private Notion document; `pr-screenshots` uploads images to GitHub after checking for credentials. The code-simplifier subagent says it proactively edits recently changed code. The review-loop skill can be expensive and uses a chat transcript/private writing context. Warden is configured to run skill-scanner on PR open/synchronize and locally, but there is no repository GitHub Actions workflow or comprehensive runtime evaluation suite. The scanner is heuristic, and most skills lack SPEC/SOURCES/EVAL provenance. The security-review skill has a separate CC-BY-SA-4.0 license. No malicious payload was established; this is a scoped review, not a formal audit.",
+      "permissions": [
+        "Claude project settings allow Bash commands matching `gh api:*`, `git branch:*`, `git remote:*` and `git tag:*`; these patterns are not read-only and can modify GitHub/repository state. The same file sets `enableAllProjectMcpServers=true`.",
+        "The model-invocable iterate-pr skill uses authenticated gh CLI calls to read PRs/checks, commit and push code changes, and reply to review threads. It explicitly says not to wait for human approval gates while iterating, but does not merge PRs.",
+        "The triage-frontend-issues skill can call Sentry MCP `update_issue` to archive issues, but restricts operations to the sentry/javascript project, status=ignored and ignoreMode=untilEscalating, with explicit approval of the exact displayed plan.",
+        "The browse-local-sentry skill attaches to the user's signed-in Chrome; dev-ui acts on production sentry.io with the user's staff/superuser session. It forbids create/edit/delete without approval, forbids reading or interacting with existing tabs, and requires approval before changing MCP configuration.",
+        "The sred-work-summary skill reads a user's GitHub PRs, Notion docs and Linear tickets over a defined time window, groups them into projects and creates a private Notion document.",
+        "The pr-screenshots skill captures real-product UI screenshots and uploads them to a GitHub PR using `gh --attach`; it instructs the agent to inspect images and blur credentials, cookies, signed URLs and customer identifiers before upload.",
+        "The code-simplifier subagent is described as autonomously refining recently changed code without requiring explicit requests; it has no restrictive tool allowlist in its agent frontmatter.",
+        "The senpai agent has Read/Grep/Glob/Bash/WebFetch/WebSearch tools and can inspect Sentry internal repositories and documentation; its instructions say not to share credentials or sensitive production details.",
+        "The review-loop skill can copy the current chat transcript to a scratchpad and use user-specific CLAUDE.md/memory and writing examples; it estimates repeated Opus reviewer rounds can cost tens of dollars or hundreds overnight.",
+        "The skill-scanner and security-review skills use Bash/Task alongside read tools; skill-scanner runs its bundled Python scanner through `uv run` and is a static heuristic, not a sandbox or proof of safety.",
+        "The checked-in settings enable all project MCP servers, but this repository currently contains no `.mcp.json` or hook configuration. Some skills still require separately configured Sentry MCP, Notion or Linear connectors."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer",
+        "browser-control"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Authenticated GitHub PR metadata, checks, review feedback, branch commits/pushes and review-thread replies",
+          "recipient": "GitHub through the user's gh CLI credentials",
+          "purpose": "PR iteration and review-request workflows; iterate-pr can write commits/pushes and reply to threads but does not merge",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Sentry issue metadata and approved archive status updates",
+          "recipient": "Sentry MCP at mcp.sentry.dev",
+          "purpose": "Triage the sentry/javascript issue queue using status=ignored and untilEscalating after explicit user approval",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "User's GitHub PR history, Notion documents and Linear tickets",
+          "recipient": "GitHub, Notion and Linear connectors; results are written to a private Notion page",
+          "purpose": "Create an annual SRED work summary grouped by projects",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Real-product UI screenshots after credential/customer-data review",
+          "recipient": "GitHub pull request attachments",
+          "purpose": "Provide before/after UI QA evidence in the PR description",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "User's signed-in Chrome session and production Sentry page state",
+          "recipient": "Browser automation attached to the user's Chrome",
+          "purpose": "QA the local dev UI while authenticated as the user; existing tabs are explicitly off-limits and production writes require approval",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Current chat transcript and selected user-specific writing/context examples",
+          "recipient": "Local scratchpad and the model/reviewer context used by review-loop",
+          "purpose": "Adversarial review of a conversation or writing artifact; can contain private conversation or writing content",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "c6bfe453920f579a497019f3b03e8adbf182c32d",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at getsentry/skills main HEAD c6bfe453920f579a497019f3b03e8adbf182c32d. Inspected README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, root LICENSE, Claude marketplace/plugin manifests, .claude/settings.json, warden.toml, tree inventory, two root agents, and selected skills: skill-scanner, security-review, gha-security-review, claude-settings-audit, skill-writer, commit, create-branch, iterate-pr, triage-frontend-issues, browse-local-sentry, pr-screenshots, sred-work-summary, prompt-optimizer and review-loop. Inspected selected helper scripts for skill scanning, structural validation, security-model self-tests and PR-thread replies, plus nested license files. Tree contains 32 skills, two agents, ten Python helper scripts, 12 SPEC.md files, six SOURCES.md files, two EVAL.md files, one Claude marketplace plugin, no GitHub Actions workflows, no MCP config and no hook config. Excludes full review of every skill/reference, actual Sentry/GitHub/Notion/Linear API calls, live browser sessions, running the scripts, and formal runtime tests."
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "last_meaningful_update": "2026-12-11",
+      "archived": false,
+      "notes": "The inspected main HEAD is c6bfe453920f579a497019f3b03e8adbf182c32d (2026-12-11). GitHub metadata reports pushed_at 2026-12-17T17:53:05Z, archived=false, and no published releases in the releases endpoint checked on 2026-12-19."
     },
     "evidence": [
-      "https://github.com/getsentry/skills",
-      "https://github.com/getsentry/skills#installation"
+      "https://github.com/getsentry/skills/commit/c6bfe453920f579a497019f3b03e8adbf182c32d",
+      "https://api.github.com/repos/getsentry/skills/git/trees/c6bfe453920f579a497019f3b03e8adbf182c32d?recursive=1",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/CLAUDE.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/CONTRIBUTING.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/LICENSE",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude-plugin/marketplace.json",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude-plugin/plugin.json",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude/settings.json",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/warden.toml",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/skill-scanner/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/skill-scanner/scripts/scan_skill.py",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/security-review/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/security-review/LICENSE",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/gha-security-review/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/claude-settings-audit/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/iterate-pr/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/iterate-pr/SPEC.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/iterate-pr/scripts/reply_to_thread.py",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/triage-frontend-issues/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/triage-frontend-issues/SPEC.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/browse-local-sentry/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/sred-work-summary/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/pr-screenshots/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/review-loop/SKILL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/review-loop/SPEC.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/agents/code-simplifier.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/agents/senpai.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/skill-writer/scripts/quick_validate.py",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/security-model/scripts/selftest_resolve_security_model.py",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/skill-writer/EVAL.md",
+      "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/django-perf-review/LICENSE",
+      "https://api.github.com/repos/getsentry/skills",
+      "https://api.github.com/repos/getsentry/skills/releases?per_page=5"
     ],
     "capabilities": [
       "observability",
       "code-quality"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is getsentry/skills, a Sentry-maintained collection of Agent Skills for Sentry employees and internal engineering workflows, distinct from the separate sentry-for-ai project for customer setup and production debugging.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md",
+          "https://github.com/getsentry/skills/commit/c6bfe453920f579a497019f3b03e8adbf182c32d"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner and intended audience at the pinned main HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README describes the collection as skills used by the Sentry team and directs customer-facing setup/debugging use cases to sentry-for-ai.",
+        "reviewed_revision": "c6bfe453920f579a497019f3b03e8adbf182c32d"
+      },
+      {
+        "claim": "The pinned repository contains 32 skills, two root subagents and ten Python helper scripts. Twelve skills have SPEC.md, six have SOURCES.md and two have EVAL.md; Warden is configured to run skill-scanner on PR open/synchronize and locally.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md",
+          "https://api.github.com/repos/getsentry/skills/git/trees/c6bfe453920f579a497019f3b03e8adbf182c32d?recursive=1",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/warden.toml",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/skill-scanner/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/skill-writer/scripts/quick_validate.py",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/skill-writer/EVAL.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of the pinned tree and authoring/testing metadata; counts are a dated snapshot and do not imply every skill has equivalent validation.",
+        "verification_method": "source-inspection",
+        "notes": "README lists 32 skills and two agents; the recursive tree contains 32 SKILL.md files, two agent files and ten Python scripts. The tree contains 12 SPEC.md, six SOURCES.md and two EVAL.md files. Warden config sets failOn=high/reportOn=medium and runs skill-scanner for PR opened/synchronize and local triggers.",
+        "reviewed_revision": "c6bfe453920f579a497019f3b03e8adbf182c32d"
+      },
+      {
+        "claim": "The collection is natively packaged as one Claude Code marketplace plugin. The README documents skills.sh installation for Claude Code, Cursor, Cline and GitHub Copilot; Codex metadata exists for only two skills and full Codex plugin/subagent parity is not documented.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude-plugin/marketplace.json",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude-plugin/plugin.json",
+          "https://api.github.com/repos/getsentry/skills/git/trees/c6bfe453920f579a497019f3b03e8adbf182c32d?recursive=1",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/iterate-pr/SPEC.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documentation and manifest inspection only; no live host installation or runtime tests.",
+        "verification_method": "source-inspection",
+        "notes": "The root Claude marketplace and plugin manifests load root skills/ and agents/. README names the generic skills.sh-compatible clients. Only two skills contain agents/openai.yaml; no complete Codex marketplace route is documented.",
+        "reviewed_revision": "c6bfe453920f579a497019f3b03e8adbf182c32d"
+      },
+      {
+        "claim": "Claude Code installation uses `claude plugin marketplace add getsentry/skills` and `claude plugin install sentry-skills@sentry-skills`; generic compatible hosts use `npx skills add getsentry/skills`. Sparse marketplace checkouts must include `.claude-plugin`, `skills` and `agents`.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/AGENTS.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude-plugin/marketplace.json",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of install instructions and plugin manifests; no installer was executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README gives exact Claude CLI commands, skills.sh route and sparse-checkout caveat; root plugin manifest loads repo-root skills and agents.",
+        "reviewed_revision": "c6bfe453920f579a497019f3b03e8adbf182c32d"
+      },
+      {
+        "claim": "The checked-in Claude settings contain write-capable wildcard allow rules (`gh api:*`, `git branch:*`, `git remote:*`, `git tag:*`) despite the settings-audit skill's read-only policy, and set `enableAllProjectMcpServers=true`. Other skills can push GitHub changes, archive Sentry issues, access production Sentry through the user's browser, write Notion summaries and upload screenshots; these workflows have varying confirmation gates.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/.claude/settings.json",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/claude-settings-audit/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/iterate-pr/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/iterate-pr/SPEC.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/iterate-pr/scripts/reply_to_thread.py",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/triage-frontend-issues/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/triage-frontend-issues/SPEC.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/browse-local-sentry/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/sred-work-summary/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/pr-screenshots/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/agents/code-simplifier.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/review-loop/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/skill-scanner/SKILL.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/warden.toml",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/CONTRIBUTING.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of project settings, selected high-impact skills/agents and helper scripts; no authenticated API, browser, Notion or Sentry action was executed.",
+        "verification_method": "source-inspection",
+        "notes": "The settings allowlist includes broad GitHub/Git mutation patterns and auto-enables project MCP servers. `claude-settings-audit` says only read-only commands should be allowed. `iterate-pr` commits/pushes and posts review-thread replies; `triage-frontend-issues` has an explicit per-plan approval gate and constrained archive mode; `browse-local-sentry` prohibits production writes without approval; SRED and screenshot skills transfer user/work artifacts to Notion/GitHub. The code-simplifier agent describes autonomous edits. No malicious payload was established.",
+        "reviewed_revision": "c6bfe453920f579a497019f3b03e8adbf182c32d"
+      },
+      {
+        "claim": "The repository root is Apache-2.0 licensed, while the `security-review` skill includes a separate CC-BY-SA-4.0 license file; `django-perf-review` also carries a local Apache-2.0 license notice.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/LICENSE",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/security-review/LICENSE",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/django-perf-review/LICENSE",
+          "https://github.com/getsentry/skills/blob/c6bfe453920f579a497019f3b03e8adbf182c32d/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root and skill-level license inspection; no legal opinion on dependencies or compatibility of combined derivative distributions.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE is Apache-2.0. The security-review subdirectory points to CC-BY-SA-4.0; django-perf-review states Apache-2.0.",
+        "reviewed_revision": "c6bfe453920f579a497019f3b03e8adbf182c32d"
+      },
+      {
+        "claim": "The inspected main HEAD is c6bfe453920f579a497019f3b03e8adbf182c32d dated 2026-12-11; GitHub reports the repository is not archived and has no published releases. The repository was pushed on 2026-12-17.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/getsentry/skills/commit/c6bfe453920f579a497019f3b03e8adbf182c32d",
+          "https://api.github.com/repos/getsentry/skills",
+          "https://api.github.com/repos/getsentry/skills/releases?per_page=5"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub commit, repository and releases metadata checked on 2026-12-19; maintenance state is time-bound.",
+        "verification_method": "metadata-inspection",
+        "notes": "The main commit is dated 2026-12-11; repo metadata reports archived=false and pushed_at 2026-12-17; releases endpoint returned an empty list.",
+        "reviewed_revision": "c6bfe453920f579a497019f3b03e8adbf182c32d"
+      }
     ]
   },
   {
