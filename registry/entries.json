@@ -5288,11 +5288,11 @@
       "software-engineering",
       "frontend"
     ],
-    "summary": "Official Expo team skills for building, deploying, upgrading, and debugging Expo and React Native applications, including SDK, EAS, Router, native UI, and platform-specific workflows.",
+    "summary": "Official Expo Agent Skills: 23 framework and EAS service skills plus two separate experimental skills, distributed through multiple agent plugin marketplaces and the skills CLI, with a remote OAuth-authenticated Expo MCP server.",
     "upstream": "https://github.com/expo/skills",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "expo",
       "react-native",
@@ -5303,35 +5303,449 @@
       "agent-skills"
     ],
     "compatibility": {
-      "agent-skills-format": {
-        "level": "unknown",
-        "notes": "The upstream documents Claude Code and Codex plugin installation and a skills CLI route for Cursor, OpenCode, GitHub Copilot, Windsurf, Gemini, Cline, AMP, Antigravity, Kiro CLI, and others. Confirm exact client/version."
+      "codex": {
+        "level": "native",
+        "surfaces": [
+          "OpenAI-curated Codex plugin marketplace",
+          "Agent Plugins manifest",
+          "Remote MCP"
+        ],
+        "notes": "The upstream README documents codex plugin add; AGENTS.md documents the root Agent Plugins manifest and mcp.json. No runtime install was performed.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/AGENTS.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp.json"
+        ]
+      },
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude Code official plugin marketplace",
+          "Remote MCP"
+        ],
+        "notes": "The README documents claude plugin install; the Claude manifest and .mcp.json are present. No runtime install was performed.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/AGENTS.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.claude-plugin/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.mcp.json"
+        ]
+      },
+      "cursor": {
+        "level": "adapter",
+        "surfaces": [
+          "Claude plugin manifest",
+          "Skills CLI",
+          "Remote MCP"
+        ],
+        "notes": "AGENTS.md documents Cursor reading the Claude manifest and .mcp.json; the repository ships no dedicated Cursor plugin manifest. The README also documents skills CLI installation.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/AGENTS.md"
+        ]
+      },
+      "antigravity": {
+        "level": "native",
+        "surfaces": [
+          "Antigravity plugin CLI",
+          "mcp_config.json"
+        ],
+        "notes": "The README documents agy plugin install; the repository contains .antigravity-plugin/plugin.json and mcp_config.json.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/AGENTS.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.antigravity-plugin/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp_config.json"
+        ]
+      },
+      "grok-build": {
+        "level": "native",
+        "surfaces": [
+          "Agent Plugins manifest",
+          "Claude MCP config"
+        ],
+        "notes": "AGENTS.md documents Grok Build preferring the root plugin.json and loading MCP from .mcp.json.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/AGENTS.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.mcp.json"
+        ]
+      },
+      "agent-skills-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "The README documents skills CLI installation for Cursor, OpenCode, GitHub Copilot, Windsurf, Gemini, Cline, AMP, Factory Droid, Antigravity, Kiro CLI and other agents. Host behavior was not runtime-tested.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "github-copilot": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "Named by the upstream README among clients using the skills CLI route; no dedicated Copilot plugin manifest is shipped.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "windsurf": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "Named by the upstream README among clients using the skills CLI route; no dedicated Windsurf plugin manifest is shipped.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "gemini": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "Named by the upstream README among clients using the skills CLI route; no dedicated Gemini plugin manifest is shipped.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "cline": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "Named by the upstream README among clients using the skills CLI route; no dedicated Cline plugin manifest is shipped.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "opencode": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "Named by the upstream README among clients using the skills CLI route; no dedicated OpenCode plugin manifest is shipped.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "amp": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "Named by the upstream README among clients using the skills CLI route; no dedicated AMP plugin manifest is shipped.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "factory-droid": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "Named by the upstream README among clients using the skills CLI route; no dedicated Factory Droid plugin manifest is shipped.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "kiro-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "skills CLI"
+        ],
+        "notes": "Named by the upstream README among clients using the skills CLI route; no dedicated Kiro CLI plugin manifest is shipped.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md"
+        ]
+      },
+      "expo-mcp-server": {
+        "level": "mcp",
+        "surfaces": [
+          "Remote Streamable HTTP MCP",
+          "OAuth"
+        ],
+        "notes": "The main expo plugin bundles https://mcp.expo.dev/mcp. Official docs describe OAuth authentication and remote project/account operations; local simulator capabilities require the optional expo-mcp package and a running local dev server.",
+        "evidence": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.mcp.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp_config.json",
+          "https://docs.expo.dev/eas/ai/mcp/"
+        ]
       }
     },
     "install": {
-      "method": "upstream-skills-installation",
-      "instructions": "https://docs.expo.dev/skills/",
+      "method": "official-plugin-marketplaces-and-skills-cli",
+      "instructions": "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
       "prerequisites": [
-        "An agent client that supports the selected skill installation/discovery mechanism"
+        "Choose the stable expo plugin or the separate expo-experiments plugin; experimental skills may be rewritten, renamed, or removed.",
+        "Installing the expo plugin also registers the remote OAuth-authenticated Expo MCP server; review its account/project permissions before authenticating.",
+        "EAS builds, hosting, updates, stores, and simulators may incur plan usage or third-party fees; check current limits and use explicit user-approved budgets.",
+        "Keep EXPO_TOKEN and .env.eas-simulator out of chat, logs, commits, and build archives; inspect .easignore as well as .gitignore.",
+        "Require explicit target and approval before production OTA publishing, store submission, public simulator sharing, or opening a local Metro tunnel."
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Skills provide guidance; plugins and CLI installation may change agent configuration. The Expo MCP integration can add external tool access. Review the selected skill/plugin and requested permissions before enabling."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review covered the root README/AGENTS/LICENSE, the main and experimental plugin manifests, all three MCP configuration variants, and the EAS App Stores, Hosting, Observe, Simulator, Workflows, and Update instructions plus selected scripts and the simulator tunnel reference. The expo plugin registers a remote OAuth-authenticated MCP server. Current Expo docs describe tools that can trigger/cancel builds and workflows, submit builds to app stores, inspect production Observe/Sentry/crash data, create billable sandboxes, run arbitrary shell commands in those sandboxes, and upload/download artifacts. The EAS Simulator skill documents a local Metro tunnel whose URL is publicly reachable while active; account-signed tunnel creation does not make the URL itself access-controlled. It also documents a --public-link mode that lets anyone view the simulator and, on iOS, control the app and logs. The session dotenv stores a daemon URL/token and may not be gitignored automatically. EAS Build uploads project archives; .easignore takes precedence over .gitignore, so secrets may enter an archive unless excluded. The skills include meaningful safeguards: explicit approval for production OTA updates, private capture/redaction of store logs, credential exclusion, tunnel approval, public-link restrictions, and session cleanup. The concerns are about the privilege and data-exposure surface of the integrated toolchain, not evidence of a malicious payload. No MCP login, EAS operation, build, deployment, or simulator session was executed.",
+      "permissions": [
+        "The expo plugin registers the remote OAuth server at mcp.expo.dev; access is associated with the authenticated Expo account and selected projects.",
+        "Remote MCP tools can read Expo docs, project/build/workflow state, logs, TestFlight crash data, Sentry issues, EAS Observe metrics and traces; trigger/cancel builds and workflows; submit builds; and create/manage remote sandboxes.",
+        "Remote sandbox tools can execute shell commands, read files, and upload/download artifacts; sandbox creation is billable and artifact uploads can be large.",
+        "EAS CLI workflows can build, submit, publish OTA updates, deploy web/API routes, manage environment secrets, and create remote simulator sessions.",
+        "EXPO_TOKEN authenticates headless EAS CLI operations. .env.eas-simulator stores a session ID, daemon URL and token and must be kept out of version control.",
+        "EAS Build archives can include local files; a custom .easignore takes precedence over .gitignore.",
+        "Local simulator mode can expose the local Metro server through a public tunnel. A --public-link preview can be viewed by anyone and allows iOS simulator control.",
+        "The eas-workflows fetch helper performs network requests for a supplied URL and writes a local cache; pass only trusted schema/documentation URLs.",
+        "Feedback reporting through @expo/agent-cli can include project and environment details; the generated instructions require user consent before sending."
+      ],
+      "permission_classes": [
+        "network-egress",
+        "external-data-transfer",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "background-execution"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "OAuth authorization, Expo account/project identifiers, build/workflow commands, simulator requests, and EAS API operations",
+          "recipient": "mcp.expo.dev and Expo/EAS APIs",
+          "purpose": "Authenticate and access documentation, project services, build pipelines, simulators and account-scoped tooling",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Project/build/workflow status, logs, TestFlight feedback/crashes, Sentry issue details, EAS Observe metrics/traces, simulator screenshots, device logs and network captures",
+          "recipient": "Agent host and local project workflow",
+          "purpose": "Develop, debug, verify, deploy and monitor Expo applications",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Project source archives, build inputs, app binaries, store metadata, OTA bundles, and configured environment secrets",
+          "recipient": "Expo EAS, Apple App Store Connect, and Google Play services",
+          "purpose": "Build, deploy, publish updates, and submit applications at the user's request",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Local Metro manifest, JavaScript bundle, assets and live updates",
+          "recipient": "Remote EAS simulator through a publicly reachable tunnel URL",
+          "purpose": "Enable Fast Refresh and live app iteration on a remote simulator while the tunnel is active",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Simulator session ID, daemon URL and daemon token",
+          "recipient": "Project-local .env.eas-simulator file",
+          "purpose": "Allow eas-cli get/stop/exec commands to reuse the current remote session",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Remote sandbox files and archives selected for artifact upload",
+          "recipient": "Expo sandbox artifact storage",
+          "purpose": "Return test reports and other task outputs to the agent/user",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Optional feedback report with project and environment details",
+          "recipient": "Expo feedback service via @expo/agent-cli",
+          "purpose": "Report a skill or Expo tool problem after the user agrees",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at the exact expo/skills commit. Inspected root README.md, AGENTS.md, LICENSE, main and experimental plugin manifests/READMEs, all three main-plugin MCP configuration variants, EAS App Stores/Hosting/Observe/Simulator/Workflows/Update skill instructions, simulator tunnel exposure reference, selected EAS helper scripts, and current official Expo MCP documentation. Excludes full review of all 312 repository paths and 25 skill bodies/references, external MCP server and expo-mcp implementations/dependencies, live OAuth/client permissions, real EAS account operations, build archive contents, and actual tunnel/simulator sessions."
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "last_meaningful_update": "2026-12-17",
+      "archived": false,
+      "notes": "The inspected default-branch HEAD is 759923e0f388dbdab41d014a47fbf87a74bf6621 (2026-12-17). GitHub returned no published releases. The main expo plugin manifests declare version 1.17.11 and the separate expo-experiments plugin declares 0.4.2; these are plugin manifest versions, not GitHub releases. Repository metadata reports archived=false."
     },
     "evidence": [
-      "https://github.com/expo/skills",
-      "https://docs.expo.dev/skills/"
+      "https://github.com/expo/skills/commit/759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/AGENTS.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/LICENSE",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp.json",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.mcp.json",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp_config.json",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo-experiments/README.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo-experiments/plugin.json",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-app-stores/SKILL.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-hosting/SKILL.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-observe/SKILL.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-simulator/SKILL.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-simulator/references/run-your-app.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-update/SKILL.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-workflows/SKILL.md",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-app-stores/scripts/status-summary.cjs",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-workflows/scripts/fetch.js",
+      "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/scripts/feedback-block.ts",
+      "https://api.github.com/repos/expo/skills",
+      "https://api.github.com/repos/expo/skills/releases?per_page=5",
+      "https://docs.expo.dev/skills/",
+      "https://docs.expo.dev/eas/ai/mcp/",
+      "https://expo.dev/pricing",
+      "https://docs.expo.dev/build-reference/easignore/"
     ],
     "capabilities": [
       "mobile-development",
       "frontend-engineering"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is Expo's expo/skills repository, described by its README and GitHub metadata as official AI agent skills from the Expo team.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+          "https://github.com/expo/skills/commit/759923e0f388dbdab41d014a47fbf87a74bf6621",
+          "https://api.github.com/repos/expo/skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner and stated purpose at the pinned default-branch HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README identifies the collection as official Expo skills; GitHub repository metadata identifies the Expo owner and description.",
+        "reviewed_revision": "759923e0f388dbdab41d014a47fbf87a74bf6621"
+      },
+      {
+        "claim": "The repository contains 23 main-plugin skills across Expo/React Native framework work and paid EAS services, plus two separately packaged experimental skills; the main plugin also bundles a remote MCP server.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo-experiments/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of skill manifests and plugin capabilities at the pinned tree; does not assert every skill's quality or current API accuracy.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned tree contains 23 main SKILL.md files and two experimental SKILL.md files. README and plugin manifests separate open-source framework, paid EAS services, and experimental workflows; MCP configuration points to mcp.expo.dev.",
+        "reviewed_revision": "759923e0f388dbdab41d014a47fbf87a74bf6621"
+      },
+      {
+        "claim": "The upstream documents native plugin routes for Claude Code, Codex, and Antigravity, a manifest-based route for Grok Build, a Cursor adapter using the Claude manifest, and skills CLI installation for Cursor, OpenCode, GitHub Copilot, Windsurf, Gemini, Cline, AMP, Factory Droid, and Kiro CLI.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/AGENTS.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.claude-plugin/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.antigravity-plugin/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp_config.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented host-specific manifests and installation routes only; no live installation or runtime compatibility tests were performed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README lists plugin and CLI routes. AGENTS.md describes the exact manifest/MCP discovery behavior for Codex, Claude Code, Cursor, Antigravity and Grok Build. Other clients are named for the skills CLI route.",
+        "reviewed_revision": "759923e0f388dbdab41d014a47fbf87a74bf6621"
+      },
+      {
+        "claim": "The README documents official Claude Code and Codex plugin marketplace installation, Antigravity CLI installation, and skills CLI installation for other clients; the expo plugin installs a remote MCP configuration, while expo-experiments is separate.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/AGENTS.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.mcp.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp_config.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo-experiments/README.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo-experiments/plugin.json",
+          "https://docs.expo.dev/skills/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of installation instructions and manifests; no plugin, skill or MCP connection was installed.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README gives client-specific commands. The main plugin contains multiple host manifests and MCP configs; experimental skills ship in a separate plugin with their own version.",
+        "reviewed_revision": "759923e0f388dbdab41d014a47fbf87a74bf6621"
+      },
+      {
+        "claim": "The integrated Expo plugin exposes privileged remote MCP/EAS workflows and optional simulator/sandbox operations; local Metro tunnels and public preview links can expose app code, UI, logs or control, while simulator tokens and build archives require careful handling.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/.mcp.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/mcp_config.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-app-stores/SKILL.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-hosting/SKILL.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-observe/SKILL.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-simulator/SKILL.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-simulator/references/run-your-app.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-update/SKILL.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-workflows/SKILL.md",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-app-stores/scripts/status-summary.cjs",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/eas-workflows/scripts/fetch.js",
+          "https://docs.expo.dev/eas/ai/mcp/",
+          "https://docs.expo.dev/build-reference/easignore/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of selected manifests, high-impact EAS skills/scripts and current Expo MCP documentation; not a full audit of all skills or external service implementations.",
+        "verification_method": "source-inspection",
+        "notes": "The MCP docs list build/workflow trigger/cancel, store submission, production observability, sandbox shell execution and artifact upload/download tools. The simulator skill documents a token-bearing .env.eas-simulator, public-link access/control and paid sessions; the tunnel reference says the Metro URL is publicly reachable and URL randomness is not access control. App Stores warns that .easignore overrides .gitignore and build JSON can contain signed URLs; it provides private capture/redaction safeguards. EAS Update requires explicit production approval. No live operations were executed.",
+        "reviewed_revision": "759923e0f388dbdab41d014a47fbf87a74bf6621"
+      },
+      {
+        "claim": "The inspected default-branch HEAD is 759923e0f388dbdab41d014a47fbf87a74bf6621 dated 2026-12-17; the repository is not archived and GitHub reports no published releases. The main plugin version is 1.17.11 and the experimental plugin version is 0.4.2.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/expo/skills/commit/759923e0f388dbdab41d014a47fbf87a74bf6621",
+          "https://api.github.com/repos/expo/skills",
+          "https://api.github.com/repos/expo/skills/releases?per_page=5",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo-experiments/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub commit, repository, release-list and plugin-manifest metadata observed on 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "The pinned HEAD is dated 2026-12-17; repository metadata reports archived=false; the releases endpoint returned an empty list; plugin manifests separately declare 1.17.11 and 0.4.2.",
+        "reviewed_revision": "759923e0f388dbdab41d014a47fbf87a74bf6621"
+      },
+      {
+        "claim": "The repository root LICENSE and both plugin manifests declare MIT.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/LICENSE",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo-experiments/plugin.json",
+          "https://github.com/expo/skills/blob/759923e0f388dbdab41d014a47fbf87a74bf6621/plugins/expo/skills/expo-animation/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root and plugin license declarations only; no separate legal opinion on third-party references, bundled media or external services.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned root LICENSE contains MIT terms and the main/experimental plugin manifests declare MIT. Individual skill assets may carry additional notices.",
+        "reviewed_revision": "759923e0f388dbdab41d014a47fbf87a74bf6621"
+      }
     ]
   },
   {

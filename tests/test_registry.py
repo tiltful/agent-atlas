@@ -102,9 +102,9 @@ class RegistryTests(unittest.TestCase):
         report = build_report(entries, generated_on="2026-12-19")
         self.assertEqual(report["coverage"]["entry_count"], len(entries))
         by_class = {item["evidence_class"]: item for item in report["coverage"]["by_evidence_class"]}
-        self.assertEqual(by_class["capability"]["reviewed_claims"], 27)
-        self.assertEqual(by_class["security"]["reviewed_claims"], 61)
-        self.assertEqual(by_class["security"]["entries_without_reviews"], len(entries) - 23)
+        self.assertEqual(by_class["capability"]["reviewed_claims"], 28)
+        self.assertEqual(by_class["security"]["reviewed_claims"], 62)
+        self.assertEqual(by_class["security"]["entries_without_reviews"], len(entries) - 24)
         self.assertEqual(len(report["coverage"]["by_entry"]), len(entries))
         self.assertEqual(len(report["coverage"]["by_entry"][0]["dimensions"]), 7)
 
