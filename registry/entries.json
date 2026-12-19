@@ -2364,7 +2364,7 @@
       "latest_release": "v2.14.64",
       "last_meaningful_update": "2026-12-17",
       "archived": false,
-      "notes": "The inspected default-branch HEAD is 90606af73c0848bc7d86e011a2e305c83961e0b3 dated 2026-12-17. GitHub lists v2.14.64 as the latest published release and archived=false. The exact HEAD's skill validation, regression checks, sync and release jobs completed successfully. The pinned tree contains 53 SKILL.md files, 71 CLI JavaScript files, 153 integration guide Markdown files, 127 MCP-enabled registry entries, 170 CLI contract tests, 53 skill eval files and eight Verified Partners."
+      "notes": "The inspected default-branch HEAD is 90606af73c0848bc7d86e011a2e305c83961e0b3 dated 2026-12-17. GitHub lists v2.14.64 as the latest published release and archived=false. The exact HEAD's skill validation, regression checks, sync and release jobs completed successfully. The pinned tree contains 53 SKILL.md files, 71 CLI JavaScript files, 153 integration guide Markdown files, 127 MCP-enabled registry entries, 170 CLI test files, 53 skill eval files and eight Verified Partners."
     },
     "evidence": [
       "https://github.com/coreyhaines31/marketingskills/commit/90606af73c0848bc7d86e011a2e305c83961e0b3",
@@ -2435,7 +2435,7 @@
         "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
       },
       {
-        "claim": "The pinned repository contains 53 skills, 71 standalone CLI JavaScript files, 127 MCP-enabled entries in the tool registry, 153 integration guides, 170 CLI contract tests, 53 skill eval files and eight Verified Partners. The CLI counts are inconsistent across upstream docs: AGENTS.md says 67, the CLI README indexes 70, and the tree contains 71; goanyapi.js is omitted from the README index.",
+        "claim": "The pinned repository contains 53 skills, 71 standalone CLI JavaScript files, 127 MCP-enabled entries in the tool registry, 153 integration guides, 170 CLI test files, 53 skill eval files and eight Verified Partners. The CLI counts are inconsistent across upstream docs: AGENTS.md says 67, the CLI README indexes 70, and the tree contains 71; goanyapi.js is omitted from the README index.",
         "evidence_class": "capability",
         "assessment": "confirmed",
         "sources": [
@@ -2486,7 +2486,7 @@
         "reviewed_revision": "90606af73c0848bc7d86e011a2e305c83961e0b3"
       },
       {
-        "claim": "The upstream documents native plugin/skill support for Claude Code, Codex and Cursor, Agent Skills compatibility for Windsurf and other compatible hosts, and separate remote MCP connections for many integrations. A skills-compatible host does not automatically receive the repository's CLIs, MCP connections or every provider capability.",
+        "claim": "The upstream documents native plugin/skill support for Claude Code and Codex, Agent Skills compatibility for Cursor and Windsurf, and separate remote MCP connections for many integrations. Cursor has no dedicated plugin manifest in the pinned tree. A skills-compatible host does not automatically receive the repository's CLIs, MCP connections or every provider capability.",
         "evidence_class": "compatibility",
         "assessment": "confirmed",
         "sources": [
