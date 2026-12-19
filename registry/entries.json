@@ -10821,8 +10821,7 @@
     ],
     "capabilities": [
       "web-research",
-      "data-extraction",
-      "website-crawling"
+      "data-extraction"
     ],
     "claim_reviews": [
       {
