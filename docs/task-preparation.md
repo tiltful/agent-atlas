@@ -27,7 +27,7 @@ It records:
 - Existing integrations, optional Atlas catalog IDs, versions, scope, mapped capabilities, and verification state.
 - The active host product, exact version/surface/OS when known, native capabilities, and tools observed in the active session.
 
-Every inventory item must be marked observed and include a source reference. The inventory is an operator/agent report, not a filesystem scanner. Never infer that a host feature is enabled from a product name or assume a script works because it exists. Do not include credentials, tokens, private file contents, or secret values.
+Every capability, tool, instruction/configuration file, local script, and integration assertion must be marked observed and include a source reference. The inventory is an operator/agent report, not a filesystem scanner. Never infer that a host feature is enabled from a product name or assume a script works because it exists. Do not include credentials, tokens, private file contents, or secret values.
 
 ## Generate a preparation plan
 
@@ -44,7 +44,7 @@ The generated document follows [`preparation-plan.schema.json`](../schemas/prepa
 - The same host-neutral task requirements plus the observed project and host.
 - Coverage split across host-native tools, project instructions/configuration, local scripts, existing integrations, and installed Atlas entries.
 - Unverified existing resources separately from true capability gaps.
-- One decision per required capability, including its source, action, target integration form, project scope, confidence, compatibility, candidate evidence, and cautions.
+- One decision per required capability, including its source and source status (usable, unverified, or blocked), action, target integration form, project scope, confidence, compatibility, candidate evidence, and cautions.
 - A bounded candidate-set plan when the catalog contains viable candidates.
 - Explicit safety fields: no automatic installation and approval required.
 
