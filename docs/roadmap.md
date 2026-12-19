@@ -2,6 +2,8 @@
 
 The product goal is a portable repository that any AI agent can read and use as a decision reference. Atlas should not require a specific model, vendor, CLI, or runtime. The executing agent inspects the user's actual environment and carries out approved integration work using its own available tools.
 
+The prioritized execution order and acceptance criteria for all remaining gaps live in the [product backlog](backlog.md). The backlog is agent-neutral: Codex is one test target among many, not the product's center.
+
 ## Portable agent handoff
 
 - [x] Add a root-level agent entry point (`ATLAS.md`) with assess → verify → propose → approve → install → verify workflow.
