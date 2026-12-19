@@ -6421,9 +6421,9 @@
     ],
     "summary": "Redis-maintained Agent Skills covering core data structures, connections, search/vector retrieval, semantic caching, clustering, security, observability, and Redis Iris integrations.",
     "upstream": "https://github.com/redis/agent-skills",
-    "license": "NOASSERTION",
+    "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "redis",
       "database",
@@ -6433,35 +6433,260 @@
       "agent-skills"
     ],
     "compatibility": {
-      "agent-skills-format": {
-        "level": "unknown",
-        "notes": "The repository follows the Agent Skills format. Confirm the target agent's discovery path and inspect individual skill requirements."
+      "Agent Skills CLI": {
+        "level": "manual",
+        "notes": "README documents `npx skills add redis/agent-skills`; this installs skills only and does not include the bundled Redis Docs MCP server."
+      },
+      "Claude Code": {
+        "level": "adapter",
+        "notes": "README documents installation as a Claude Code plugin; the plugin bundles skills and the redis.io documentation MCP server."
+      },
+      "Codex": {
+        "level": "adapter",
+        "notes": "A dedicated `.codex-plugin/plugin.json` and distributable plugin directory are documented. The package includes real copies of the skills and the shared MCP config."
+      },
+      "ChatGPT": {
+        "level": "adapter",
+        "notes": "README identifies the same distributable plugin package for ChatGPT and Codex and documents packaging it for the OpenAI plugin submission portal; this is documentation evidence, not proof of marketplace availability."
+      },
+      "Cursor": {
+        "level": "adapter",
+        "notes": "Cursor plugin manifests are present and README documents `/add-plugin redis`; the plugin bundles skills and the Redis Docs MCP server."
+      },
+      "Redis Docs MCP": {
+        "level": "mcp",
+        "notes": "The plugin manifests point to the public hosted `https://redis.io/mcp` endpoint, with read-only search, fetch and ask tools. The Agent Skills CLI route does not install this MCP server."
       }
     },
     "install": {
-      "method": "upstream-skills-installation",
-      "instructions": "https://github.com/redis/agent-skills",
+      "method": "upstream-plugin-or-agent-skills-installation",
+      "instructions": "https://github.com/redis/agent-skills#installation",
       "prerequisites": [
-        "An agent client that supports the selected skill installation/discovery mechanism"
+        "For Agent Skills CLI: Node.js/npm and an Agent Skills-compatible client",
+        "For Claude Code/Codex/ChatGPT/Cursor plugin paths: the respective host's plugin installation or submission mechanism",
+        "For Redis Docs MCP: an MCP-capable host; no Redis instance or credentials are required for the public read-only documentation endpoint"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Redis security skills cover ACLs and network hardening, but the collection also includes product setup and memory integration workflows. Review each skill and any commands or credentials it requests."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review at the pinned upstream commit. The basic Redis development skills are mostly instructional, but the Iris product skills provision hosted services, configure MCP gateways, handle credentials and persist agent/user context. Agent Memory explicitly states that exclusion rules are guidance rather than a guarantee, that session content still reaches the model provider, and that direct remember() writes bypass exclusions; default retention is 30 days for short-term and 365 days for long-term memory. The documented CLI workflow writes service configuration and environment files and warns against printing generated keys into transcripts. Context Gateway can route requests and credentials to upstream MCP servers and cache/compress tool results in Redis. The bundled redis.io MCP server is described as public, read-only and unauthenticated, but sends the agent's query text to redis.io. No malicious behavior was established. This is a scoped data-flow/permission review, not a full security audit of the Iris services, all skills, dependencies or remote MCP implementation; no provisioning, plugin install or MCP call was executed.",
+      "reviewed_version": "74708dab4b3f81a9845803c3f642a4f7d443af69",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static inspection of the pinned README, package metadata, Claude/Codex/Cursor plugin manifests, shared MCP config, redis-security, redis-core, redis-docs-mcp, add-agent-memory, add-context-gateway, add-intent-router and add-lens skill instructions, plus CI and skill validation tooling. Other skill implementations/references, Iris service implementation, dependencies and live host/service behavior remain outside scope.",
+      "permissions": [
+        "Read and modify local project files and service configuration",
+        "Execute terminal commands and the redis-iris CLI when following provisioning workflows",
+        "Access Redis credentials, service tokens and upstream MCP credentials supplied through environment variables",
+        "Read and write Redis data and hosted Agent Memory/Context Gateway/Playbooks services according to configured credentials",
+        "Send documentation search queries to the hosted Redis Docs MCP endpoint",
+        "Forward MCP tool requests and results to configured upstream MCP servers",
+        "Persist agent conversation-derived memories and tool-result caches in configured Redis services"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer",
+        "database-access"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Documentation search queries and related request context",
+          "recipient": "https://redis.io/mcp",
+          "purpose": "Search, fetch and ask against the Redis documentation corpus",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Redis documentation sections, snippets and cited answers",
+          "recipient": "Agent host",
+          "purpose": "Provide current Redis documentation to the agent",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Conversation/session content, memory extraction requests and explicitly remembered facts",
+          "recipient": "Configured Redis Agent Memory service and its model-backed extraction pipeline",
+          "purpose": "Extract, store and recall cross-session user/agent memory",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool calls, authorization headers and upstream credentials",
+          "recipient": "Configured Context Gateway and upstream MCP services",
+          "purpose": "Centralize MCP server access and route tool requests",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Service configuration, CLI output and environment variables containing endpoint/token settings",
+          "recipient": "Local project workspace and CLI process",
+          "purpose": "Configure and provision Iris services without printing generated keys into the agent transcript",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Selected tool results and cache entries",
+          "recipient": "Configured Redis database used by Context Gateway",
+          "purpose": "Cache eligible upstream tool results and store large-result handles",
+          "optional": true
+        }
+      ]
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "last_meaningful_update": "2026-11-05",
+      "archived": false,
+      "notes": "Pinned main HEAD 74708dab4b3f81a9845803c3f642a4f7d443af69 is dated 2026-11-05. GitHub reports archived=false and no published releases. The repo has CI for plugin manifests, synchronized skill copies, structure validation and evaluation baselines; activity is a time-bound snapshot."
     },
     "evidence": [
-      "https://github.com/redis/agent-skills"
+      "https://github.com/redis/agent-skills/commit/74708dab4b3f81a9845803c3f642a4f7d443af69",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/README.md",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/LICENSE",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/package.json",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.claude-plugin/plugin.json",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.codex-plugin/plugin.json",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.cursor-plugin/plugin.json",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.mcp.json",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/redis-security/SKILL.md",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/redis-core/SKILL.md",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/redis-docs-mcp/SKILL.md",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/add-agent-memory/SKILL.md",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/add-context-gateway/SKILL.md",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/add-intent-router/SKILL.md",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/add-lens/SKILL.md",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/.github/workflows/ci.yml",
+      "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/scripts/validate-skill-structure.mjs",
+      "https://api.github.com/repos/redis/agent-skills",
+      "https://api.github.com/repos/redis/agent-skills/releases?per_page=5"
     ],
     "capabilities": [
       "database-engineering",
       "backend-development",
       "observability"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is redis/agent-skills, a Redis-maintained collection of Agent Skills for Redis development and related Redis Iris products.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/README.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/LICENSE",
+          "https://api.github.com/repos/redis/agent-skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at 74708dab4b3f81a9845803c3f642a4f7d443af69. Documentation, manifest or metadata inspection only; no live host installation or runtime compatibility test.",
+        "verification_method": "source-inspection",
+        "notes": "The cited pinned source directly supports this claim; uninspected surfaces and runtime behavior remain unknown.",
+        "reviewed_revision": "74708dab4b3f81a9845803c3f642a4f7d443af69"
+      },
+      {
+        "claim": "The pinned repository lists 14 top-level skills: core Redis modeling, connections, search, semantic caching, clustering, security, observability, docs MCP, and six Redis Iris agent integrations.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/README.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at 74708dab4b3f81a9845803c3f642a4f7d443af69. Documentation, manifest or metadata inspection only; no live host installation or runtime compatibility test.",
+        "verification_method": "source-inspection",
+        "notes": "The cited pinned source directly supports this claim; uninspected surfaces and runtime behavior remain unknown.",
+        "reviewed_revision": "74708dab4b3f81a9845803c3f642a4f7d443af69"
+      },
+      {
+        "claim": "The repository documents Agent Skills CLI installation, Claude Code, Codex/ChatGPT and Cursor plugin packages, and a separate hosted Redis Docs MCP server; the CLI-only route does not bundle MCP.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/README.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.claude-plugin/plugin.json",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.codex-plugin/plugin.json",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.cursor-plugin/plugin.json",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at 74708dab4b3f81a9845803c3f642a4f7d443af69. Documentation, manifest or metadata inspection only; no live host installation or runtime compatibility test.",
+        "verification_method": "source-inspection",
+        "notes": "The cited pinned source directly supports this claim; uninspected surfaces and runtime behavior remain unknown.",
+        "reviewed_revision": "74708dab4b3f81a9845803c3f642a4f7d443af69"
+      },
+      {
+        "claim": "The documented installation route is `npx skills add redis/agent-skills` or host-specific plugin installation; the Redis Docs MCP endpoint is included only in plugin packaging.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/README.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at 74708dab4b3f81a9845803c3f642a4f7d443af69. Documentation, manifest or metadata inspection only; no live host installation or runtime compatibility test.",
+        "verification_method": "source-inspection",
+        "notes": "The cited pinned source directly supports this claim; uninspected surfaces and runtime behavior remain unknown.",
+        "reviewed_revision": "74708dab4b3f81a9845803c3f642a4f7d443af69"
+      },
+      {
+        "claim": "The docs MCP sends queries to redis.io; Iris Agent Memory sends session-derived content through an extraction pipeline and stores memories, with exclusions explicitly not guaranteed and direct remember() writes bypassing exclusions; Context Gateway forwards credentials/tool requests to upstream MCP servers and can cache results.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/README.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/redis-docs-mcp/SKILL.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/add-agent-memory/SKILL.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/skills/add-context-gateway/SKILL.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at 74708dab4b3f81a9845803c3f642a4f7d443af69. Scoped data-flow/permission inspection of selected Iris and documentation-MCP surfaces; no live service or plugin execution.",
+        "verification_method": "source-inspection",
+        "notes": "The reviewed instructions explicitly describe the data handling and permissions summarized in the catalog. No malicious behavior was established; full service implementation and remaining skills were not audited.",
+        "reviewed_revision": "74708dab4b3f81a9845803c3f642a4f7d443af69"
+      },
+      {
+        "claim": "The repository root and the Claude, Codex and Cursor plugin manifests declare MIT.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/LICENSE",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.claude-plugin/plugin.json",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.codex-plugin/plugin.json",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/plugins/redis-development/.cursor-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at 74708dab4b3f81a9845803c3f642a4f7d443af69. Documentation, manifest or metadata inspection only; no live host installation or runtime compatibility test.",
+        "verification_method": "source-inspection",
+        "notes": "The cited pinned source directly supports this claim; uninspected surfaces and runtime behavior remain unknown.",
+        "reviewed_revision": "74708dab4b3f81a9845803c3f642a4f7d443af69"
+      },
+      {
+        "claim": "The inspected main HEAD is 74708dab4b3f81a9845803c3f642a4f7d443af69 dated 2026-11-05; GitHub reports the repository is not archived and has no published releases.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/README.md",
+          "https://github.com/redis/agent-skills/blob/74708dab4b3f81a9845803c3f642a4f7d443af69/LICENSE",
+          "https://api.github.com/repos/redis/agent-skills"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static source review at 74708dab4b3f81a9845803c3f642a4f7d443af69. Documentation, manifest or metadata inspection only; no live host installation or runtime compatibility test.",
+        "verification_method": "source-inspection",
+        "notes": "The cited pinned source directly supports this claim; uninspected surfaces and runtime behavior remain unknown.",
+        "reviewed_revision": "74708dab4b3f81a9845803c3f642a4f7d443af69"
+      }
     ]
   },
   {
