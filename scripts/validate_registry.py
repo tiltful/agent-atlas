@@ -240,6 +240,8 @@ def claim_review_errors(entry: object) -> list[str]:
                 continue
             if review.get("assessment") != "confirmed":
                 errors.append(f"verified claim_evidence[{index}] must have assessment=confirmed")
+            if review.get("evidence_class") != evidence.get("evidence_class"):
+                errors.append(f"verified claim_evidence[{index}] and claim_reviews evidence_class do not match")
             if review.get("reviewed_revision") != evidence.get("reviewed_revision"):
                 errors.append(f"verified claim_evidence[{index}] and claim_reviews revision do not match")
             evidence_sources = evidence.get("sources", [])
