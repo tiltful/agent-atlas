@@ -110,7 +110,7 @@ def compare_catalog_metadata(entry: dict[str, Any], observed: dict[str, Any]) ->
             differences.append({"entry_id": entry_id, "field": "license", "kind": "candidate-available", "catalog_value": str(catalog["license"]), "upstream_value": str(upstream_license)})
         elif catalog["license"] != upstream_license:
             differences.append({"entry_id": entry_id, "field": "license", "kind": "mismatch", "catalog_value": str(catalog["license"]), "upstream_value": str(upstream_license)})
-    elif upstream_license in {"Other"}:
+    elif upstream_license in {"Other", "NOASSERTION"}:
         differences.append({"entry_id": entry_id, "field": "license", "kind": "ambiguous-upstream-license", "catalog_value": str(catalog["license"]), "upstream_value": str(upstream_license)})
 
     upstream_archived = observed.get("archived")
@@ -200,10 +200,13 @@ def build_report(registry_path: Path, timeout: float, workers: int, token: str |
         observed = result.get("observed")
         if not isinstance(observed, dict):
             continue
+        repository_differences: list[dict[str, str]] = []
         for entry_id in result["entry_ids"]:
             entry = by_id.get(entry_id)
             if entry:
-                differences.extend(compare_catalog_metadata(entry, observed))
+                repository_differences.extend(compare_catalog_metadata(entry, observed))
+        result["differences"] = repository_differences
+        differences.extend(repository_differences)
     counts = {
         "total_repositories": len(results),
         "checked": sum(item["outcome"] == "checked" for item in results),
