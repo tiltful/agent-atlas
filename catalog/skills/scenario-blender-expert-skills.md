@@ -4,46 +4,55 @@
 - **Type:** skill collection
 - **Capabilities:** `3d-content-creation`, `game-asset-pipeline`
 - **Status:** researching
-- **Upstream:** https://github.com/scenario-labs/skills/tree/main/skills/dcc/blender
-- **License:** MIT (repository license; inspect any bundled third-party material)
+- **Upstream:** https://github.com/scenario-labs/skills/tree/skills-v0.64.0/skills/dcc/blender
+- **License:** MIT
 - **Parent repository release:** `skills-v0.64.0` (2026-12-14)
-- **Last checked:** 2026-12-18
+- **Reviewed commit:** `ba5474f9524b504f77834029e88bc6eac863325d`
+- **Last checked:** 2026-12-19
 
 ## What it covers
 
-A family of 15 Agent Skills for Blender 5.2, including a lead expert/router skill and specialists for:
+A family of 15 Agent Skills for Blender 5.2: a lead expert/router plus specialists for sculpting, retopology, UV baking, texturing/shading, hair, rigging, animation, previs/storyboarding, Geometry Nodes, lighting/rendering, Grease Pencil, hard-surface modeling, blockout, and engine-ready export.
 
-- Sculpting, retopology, UV baking, texturing and shading.
-- Hair, rigging, animation, Geometry Nodes, Grease Pencil and hard-surface modeling.
-- Lighting, rendering, previs/storyboarding, blockout and export.
-- Scene audit, review, topology checks, asset validation, and game-ready export to FBX, GLB, USD and STL.
-
-The family README reports headless test suites on Blender 5.2.1 for its main skills. It also documents limitations: some brush-driven work requires a live Blender window, and certain hair/Grease Pencil operations cannot be scripted.
+The family README reports 12 headless test suites passing on Blender 5.2.1. It separately describes live validation for blockout and export. The README's blind-graded scenario results and test figures are upstream maintainer claims, not Atlas reproductions.
 
 ## Installation and requirements
 
-Use the family README for the current selected-skill command. The specialist folders must be installed side by side because they share scripts from the lead skill.
+Install only the skills relevant to the task. The family README supplies the complete named-skill command; sibling folders must be installed side by side because specialists import shared scripts from the lead skill.
 
-- Blender 5.2 LTS (family reports tests on 5.2.1).
-- For headless tasks, use the documented Blender background execution path.
-- Live sculpting/painting operations may require a running Blender window and an MCP bridge.
+- Blender 5.2 LTS (upstream reports tests on 5.2.1).
+- Headless Blender for batch checks and automation.
+- A live Blender window for real sculpt/paint brushes and other GUI-only operations.
+- An MCP bridge may be required for live GUI workflows; the Scenario Blender Plugin uses its own local MCP server and is not the same integration as Blender Lab MCP.
 
-Install only the skills relevant to the task, not the whole Scenario repository. Pin a reviewed release or commit for repeatable use.
+For reproducible installation, pin both Skills CLI 1.7.4 and the reviewed commit:
 
-## Compatibility
+```bash
+npx skills@1.7.4 add scenario-labs/skills#ba5474f9524b504f77834029e88bc6eac863325d --skill scenario-blender-expert scenario-blender-animation scenario-blender-blockout scenario-blender-export scenario-blender-geometry-nodes scenario-blender-grease-pencil scenario-blender-hair scenario-blender-hard-surface scenario-blender-lighting-rendering scenario-blender-previs-storyboard scenario-blender-retopology scenario-blender-rigging scenario-blender-sculpting scenario-blender-texturing-shading scenario-blender-uv-baking
+```
 
-The upstream uses the Agent Skills format and documents Claude Code/Codex use, plus installation through the Skills CLI. Verify the exact host's skill discovery and local script execution before relying on it; file-format compatibility does not guarantee equivalent runtime behavior.
+## Compatibility and limitations
+
+- The family targets Blender 5.2 LTS and reports tests on 5.2.1.
+- Some operations need a live GUI session; headless mode is not feature parity.
+- The upstream README says hair-curve and Grease Pencil draw strokes cannot be scripted, and procedural retopology still needs human review on the finest face loops.
+- Keep the lead skill and sibling specialists together because their scripts are shared.
 
 ## Security and data handling
 
-**Atlas security review: not performed.**
+**Atlas review: concerns found; representative source inspection only.**
 
-The family includes Python scripts that execute through Blender and can alter scenes, render files, and exports. Review selected scripts and dependencies, use a copy of the source project, and approve destructive operations. The underlying Blender MCP integration carries the separate high-impact arbitrary-code warning documented in [Blender Lab MCP Server](../tools/blender-lab-mcp-server.md).
+These are Agent Skills plus local Python scripts, not a sandbox or permission broker. Selected scripts run in Blender, modify scene data, render and write files, and can launch a background Blender process for export round-trip checks. The inspected `bx_export.py` subprocess call uses an argv list rather than `shell=True`, but this does not constrain the Python code executed inside Blender.
+
+Review selected scripts and dependencies, use a copy of the project, and approve writes/builds/exports. The full 15-skill family was not audited.
 
 ## Evidence
 
-- [Blender family README](https://github.com/scenario-labs/skills/blob/main/skills/dcc/blender/README.md)
-- [Canonical skills repository](https://github.com/scenario-labs/skills)
-- [MIT license](https://github.com/scenario-labs/skills/blob/main/LICENSE)
-- [Latest observed release](https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0)
+- [Pinned Blender family README](https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/README.md)
+- [Pinned lead skill](https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/SKILL.md)
+- [Scene audit module](https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/scripts/bx_audit.py)
+- [Review module](https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-expert/scripts/bx_review.py)
+- [Export module](https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/skills/dcc/blender/scenario-blender-export/scripts/bx_export.py)
+- [MIT license](https://raw.githubusercontent.com/scenario-labs/skills/ba5474f9524b504f77834029e88bc6eac863325d/LICENSE)
+- [Reviewed release](https://github.com/scenario-labs/skills/releases/tag/skills-v0.64.0)
 - [Agent Skills specification](https://agentskills.io/specification)
