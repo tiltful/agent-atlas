@@ -136,6 +136,13 @@
           "description": "Project migration and rollback runner",
           "confidence": "high",
           "verification": "executed-successfully"
+        },
+        {
+          "kind": "existing-integration",
+          "reference": "compose.yaml",
+          "description": "Existing project integration: Local PostgreSQL test service (project scope)",
+          "confidence": "high",
+          "verification": "smoke-tested"
         }
       ],
       "candidates": [],
