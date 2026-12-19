@@ -42,19 +42,20 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Game development and 3D](catalog/skills/README.md#game-development-and-3d) | Skills for Blender and game engines, plus editor integrations in [tools](catalog/tools/README.md#game-development-and-3d-tooling) |
 | [Adapters](adapters/README.md) | Platform-specific installation and configuration differences |
 | [Optional examples](examples/README.md) | Specialized workflows and experimental profiles, outside the universal core |
+| [Task preparation](docs/task-preparation.md) | Host-neutral task briefs, observed project/host inventories, machine-readable preparation plans |
 | [Project-aware resolver](docs/resolver.md) | Inventory, capability gap reports, explainable candidate ranking, metadata lockfiles |
 | [Evidence and verification](docs/evidence-and-verification.md) | Claim-scoped evidence, freshness, invalidation, and verification boundaries |
 | [Upstream source checks](docs/source-checks.md) | Scheduled HTTP reachability, bounded content fingerprints, and baseline comparison |
 | [GitHub metadata audit](docs/github-metadata-audit.md) | Repository-level license, release, archive, and activity metadata triage |
 | [Claim review report](scripts/review_claims.py) | Build a claim-level semantic review queue and coverage report |
 | [Catalog review checklist](docs/catalog-review-checklist.md) | Repeatable review procedure for every evidence dimension |
-| [Resolver schemas](schemas/) | Machine-readable inventory, resolution, metadata lock, and freshness contracts |
+| [Resolver and preparation schemas](schemas/) | Machine-readable task brief, environment inventory, preparation plan, resolution, metadata lock, and freshness contracts |
 | [Product backlog](docs/backlog.md) | Prioritized gaps, execution order, and measurable acceptance criteria |
 | [Release and maintenance policy](docs/release-process.md) | Versioning, release gates, evidence freshness, and deprecation |
 
 ## Project status
 
-The repository contains 52 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Ten host platforms have separate capability records. Atlas also defines 25 portable specialist role contracts, 9 task-oriented team patterns, and 9 evidence-backed host adapters, with CLI commands for matching tasks to teams and inspecting host-specific agent formats. The optional resolver can compare a supplied project inventory with native and installed capabilities, normalize capability aliases, require surface/version-scoped compatibility and explicit security metadata for human-review eligibility, rank dependency-aware candidates with explainable factors, and snapshot explicit selections in a metadata-only lockfile bound to the catalog and platform/capability inputs. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
+The repository contains 52 catalog records and 39 task-oriented capability labels with English and Russian aliases. Two records are currently marked **verified**; the rest are research leads, not ready-to-install recommendations. Ten host platforms have separate capability records. Atlas also defines 25 portable specialist role contracts, 9 task-oriented team patterns, and 9 evidence-backed host adapters, with CLI commands for matching tasks to teams and inspecting host-specific agent formats. The optional preparation planner combines a host-neutral task brief with an observed project/host inventory, separates native, project-config, local-script, and installed-integration coverage, and produces an approval-gated plan. The resolver can compare a supplied project inventory with native and installed capabilities, normalize capability aliases, require surface/version-scoped compatibility and explicit security metadata for human-review eligibility, rank dependency-aware candidates with explainable factors, and snapshot explicit selections in a metadata-only lockfile bound to the catalog and platform/capability inputs. Cross-agent acceptance scenarios are documented but have not yet been executed across live hosts, so the repository is not yet release-ready. See [catalog policy](docs/catalog-policy.md) and the [release readiness gate](docs/roadmap.md#release-readiness-gate).
 
 ## Agent teams and subagents
 
@@ -81,6 +82,7 @@ The optional Python tools can search records, retrieve platform data, rank resea
     python scripts/atlas.py show supabase-agent-skills
     python scripts/atlas.py teams --task "Research and implement a secure Postgres API"
     python scripts/atlas.py adapters --platform claude-code --json
+    python scripts/prepare.py --task-brief examples/task-brief.example.json --environment examples/environment-inventory.example.json --output atlas-preparation-plan.json
     python scripts/resolve.py resolve --inventory examples/project-inventory.example.json --output atlas-resolution.json
     python scripts/check_sources.py --output source-check-report.json
     python scripts/check_github_metadata.py --output github-metadata-report.json
@@ -98,6 +100,7 @@ Validate registry and documentation structure with:
 - [atlas.manifest.json](atlas.manifest.json) — machine-readable repository map.
 - [docs/backlog.md](docs/backlog.md) — prioritized execution backlog and acceptance criteria.
 - [docs/roadmap.md](docs/roadmap.md) — product areas and release gates.
+- [docs/task-preparation.md](docs/task-preparation.md) — task brief and observed environment contracts.
 - [docs/resolver.md](docs/resolver.md) — project-aware discovery and metadata lockfiles.
 - [docs/evidence-and-verification.md](docs/evidence-and-verification.md) — evidence and freshness policy.
 - [docs/source-checks.md](docs/source-checks.md) — operational source-check workflow and limitations.
