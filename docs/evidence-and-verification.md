@@ -20,6 +20,8 @@ A single URL may support one claim but not another. A README can support project
 
 ## Verification record
 
+The registry now stores machine-readable `claim_evidence` records for entries marked `verified`. Each record binds one narrowly worded claim to an evidence class, one or more primary-source URLs, the review date, an immutable 40–64 character source revision, the inspected scope, and the verification method. The schema requires at least one such record for every `verified` entry. This gate does not imply that every adjacent compatibility, security, or runtime claim is verified; those must remain explicitly scoped and may still be unknown.
+
 For each claim promoted to verified, maintainers should be able to answer:
 
 - What exact claim is being made?
@@ -31,7 +33,7 @@ For each claim promoted to verified, maintainers should be able to answer:
 - Who reviewed it and on what date?
 - What event invalidates the evidence (new release, changed installer, changed permissions, host update, or source movement)?
 
-When an upstream format is intentionally unversioned, pin the inspected source commit and clearly state that the upstream does not publish a semantic version. Never invent a version.
+When an upstream format is intentionally unversioned, pin the inspected source commit and clearly state that the upstream does not publish a semantic version. Never invent a version. If a source has no immutable revision (for example, a hosted documentation site), preserve the URL but do not claim a revision-pinned source review; keep the entry in `researching` until a reproducible snapshot or source revision is available.
 
 ## Confidence is claim-specific
 
