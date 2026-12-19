@@ -5078,12 +5078,11 @@
         "credential-access",
         "account-read",
         "account-write",
-        "database-read",
-        "database-write",
         "filesystem-read",
         "filesystem-write",
         "shell-execution",
-        "process-execution"
+        "process-execution",
+        "database-access"
       ],
       "data_flows": [
         {
