@@ -47,7 +47,8 @@ Capability labels help retrieve candidates; they do not prove compatibility, qua
 | [Upstream source checks](docs/source-checks.md) | Scheduled HTTP reachability, bounded content fingerprints, and baseline comparison |
 | [GitHub metadata audit](docs/github-metadata-audit.md) | Repository-level license, release, archive, and activity metadata triage |
 | [Resolver schemas](schemas/) | Machine-readable inventory, resolution, metadata lock, and freshness contracts |
-| [Product backlog](docs/backlog.md) | Prioritized gaps, execution order, and measurable acceptance criteria |\n| [Release and maintenance policy](docs/release-process.md) | Versioning, release gates, evidence freshness, and deprecation |
+| [Product backlog](docs/backlog.md) | Prioritized gaps, execution order, and measurable acceptance criteria |
+| [Release and maintenance policy](docs/release-process.md) | Versioning, release gates, evidence freshness, and deprecation |
 
 ## Project status
 
@@ -93,7 +94,8 @@ Validate registry and documentation structure with:
 - [ATLAS.md](ATLAS.md) — portable agent entry point.
 - [AGENTS.md](AGENTS.md) — instructions for maintainers and agents modifying this repository.
 - [atlas.manifest.json](atlas.manifest.json) — machine-readable repository map.
-- [docs/backlog.md](docs/backlog.md) — prioritized execution backlog and acceptance criteria.\n- [docs/roadmap.md](docs/roadmap.md) — product areas and release gates.
+- [docs/backlog.md](docs/backlog.md) — prioritized execution backlog and acceptance criteria.
+- [docs/roadmap.md](docs/roadmap.md) — product areas and release gates.
 - [docs/resolver.md](docs/resolver.md) — project-aware discovery and metadata lockfiles.
 - [docs/evidence-and-verification.md](docs/evidence-and-verification.md) — evidence and freshness policy.
 - [docs/source-checks.md](docs/source-checks.md) — operational source-check workflow and limitations.
