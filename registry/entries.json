@@ -11069,11 +11069,11 @@
       "web-search",
       "mcp"
     ],
-    "summary": "Tavily-maintained MCP server exposing web search, extraction, site mapping, and crawling tools to MCP clients.",
+    "summary": "Tavily-maintained MCP server providing web search, URL extraction, website mapping and crawling, multi-source research and feedback tools.",
     "upstream": "https://github.com/tavily-ai/tavily-mcp",
     "license": "NOASSERTION",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "tavily",
       "web-search",
@@ -11083,38 +11083,213 @@
       "mcp"
     ],
     "compatibility": {
-      "mcp-compatible-clients": {
+      "Claude Code": {
+        "level": "adapter",
+        "notes": "README documents remote HTTP setup using API-key or OAuth authentication, including Claude Code CLI commands. No runtime test was performed."
+      },
+      "Cursor": {
+        "level": "adapter",
+        "notes": "README documents a Cursor install link and remote/local configuration examples; no runtime test was performed."
+      },
+      "MCP clients": {
         "level": "mcp",
-        "notes": "The upstream documents a remote MCP endpoint and client-specific setup, including Claude Code and Cursor. Confirm whether the active host supports the documented authentication flow.",
-        "evidence": [
-          "https://github.com/tavily-ai/tavily-mcp"
-        ]
+        "notes": "The project implements a local stdio MCP server and documents a hosted remote MCP endpoint. Other client compatibility depends on OAuth/HTTP or local stdio support."
       }
     },
     "install": {
-      "method": "official-remote-or-local-mcp-setup",
-      "instructions": "https://github.com/tavily-ai/tavily-mcp",
+      "method": "remote-http-or-local-npx",
+      "instructions": "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/README.md",
       "prerequisites": [
-        "MCP-capable client",
-        "Provider account/API access if required"
+        "MCP-capable client supporting the hosted remote transport or local stdio",
+        "Node.js v20 or higher for local npx execution",
+        "Tavily API key or supported OAuth authentication for full tool access"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Requires Tavily API access. The upstream documents API-key-in-URL and authorization-header/OAuth options; avoid URL-based secrets when a safer supported method exists. Review query data, remote endpoint identity, billing, and permissions."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review of the local stdio server, tool definitions, auth configuration and error handling. The README documents an API-key-in-URL query parameter for remote MCP and repeats it in Claude/Cursor setup examples; query-string credentials can be exposed through client config, URL history and intermediary logs. OAuth or an Authorization header is documented as an alternative and should be preferred. Local mode reads TAVILY_API_KEY and optional TAVILY_HUMAN_ID from environment/.env and sends requests to Tavily APIs; the optional human ID is forwarded as X-Human-Id for analytics, with server-side hashing claimed by the README but not independently verified. Search, extract, map, crawl and research send queries/URLs to Tavily; feedback sends request/session identifiers and result ratings. The `safe-error.ts` helper deliberately masks Tavily and Bearer keys before writing error summaries to stderr, which is a positive control. The package metadata declares MIT, but no root LICENSE, LICENSE.md or LICENSE.txt was found at the reviewed revision; license text and third-party dependency licensing remain unverified. No malicious behavior was established and no install/API call was performed. This is a scoped static review, not a formal security audit.",
+      "reviewed_version": "0.2.23",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned commit a65282ee41f1101f8a2b1a3d7548e151326c7106: README, package.json, local MCP server implementation and safe-error helper. Inspected local stdio environment loading, API endpoints, tool registration, keyless behavior, optional human-id forwarding, error redaction and documented remote OAuth/API-key setup. The hosted remote MCP server implementation, Tavily backend, data retention, package dependency advisories and client runtime behavior are outside scope.",
+      "permissions": [
+        "Launch the local Node.js MCP server via npx and read TAVILY_API_KEY, TAVILY_HUMAN_ID and DEFAULT_PARAMETERS from environment or dotenv configuration",
+        "Send search queries, URLs, crawl/map instructions and research prompts to Tavily APIs",
+        "Send the configured API key as an Authorization Bearer credential to Tavily API endpoints",
+        "Forward an optional end-user identifier in the X-Human-Id header for Tavily analytics",
+        "Submit feedback containing request/session identifiers and per-result ratings to Tavily",
+        "Read and return web page content, search results and multi-source research results to the agent"
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "process-execution",
+        "credential-access",
+        "network-egress",
+        "external-data-transfer",
+        "account-read"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Search queries, target URLs, crawl/map instructions and research prompts",
+          "recipient": "Tavily API services and the websites they retrieve",
+          "purpose": "Search, extract, map, crawl and research web content",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Tavily API key and optional X-Human-Id identifier",
+          "recipient": "Tavily API services",
+          "purpose": "Authenticate requests and optionally associate requests with an end user for analytics",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Request/session identifiers, result URLs and relevance ratings",
+          "recipient": "Tavily feedback API",
+          "purpose": "Submit search quality feedback",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "TAVILY_API_KEY, TAVILY_HUMAN_ID and DEFAULT_PARAMETERS",
+          "recipient": "Local Node.js MCP process",
+          "purpose": "Configure authentication, optional user attribution and default tool behavior",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Search snippets, extracted page content, mapped URLs, crawl results and research output",
+          "recipient": "Agent host",
+          "purpose": "Provide web research material and structured findings",
+          "optional": true
+        }
+      ]
     },
     "maintenance": {
-      "latest_release": null,
+      "latest_release": "0.2.23",
       "last_meaningful_update": null,
       "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "notes": "The pinned package.json reports version 0.2.23. The inspected package includes build and test scripts; a current release date, GitHub archive state and live endpoint status were not independently verified."
     },
     "evidence": [
-      "https://github.com/tavily-ai/tavily-mcp"
+      "https://github.com/tavily-ai/tavily-mcp/commit/a65282ee41f1101f8a2b1a3d7548e151326c7106",
+      "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/README.md",
+      "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/package.json",
+      "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/src/index.ts",
+      "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/src/safe-error.ts"
     ],
     "capabilities": [
       "web-research",
       "data-extraction"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is the Tavily-maintained `tavily-ai/tavily-mcp` repository, whose npm package and MCP server identity are `tavily-mcp` and `io.github.tavily-ai/tavily-mcp`.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/README.md",
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of repository README and npm metadata.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README and package metadata identify Tavily, package name and MCP registry identity.",
+        "reviewed_revision": "a65282ee41f1101f8a2b1a3d7548e151326c7106"
+      },
+      {
+        "claim": "The local MCP server registers web search, URL extraction, website crawling, website mapping, multi-step research and feedback tools; keyless mode is documented as limiting local use to search and extract.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/README.md",
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/src/index.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected the local server's tool registrations and keyless behavior; no live tool call was made.",
+        "verification_method": "source-inspection",
+        "notes": "Tool definitions and keyless-mode notice support the listed surface. Remote endpoint tool availability was not tested.",
+        "reviewed_revision": "a65282ee41f1101f8a2b1a3d7548e151326c7106"
+      },
+      {
+        "claim": "The README documents a hosted remote MCP endpoint with OAuth/API-key authentication and client setup for Claude Code and Cursor, alongside a local stdio/npm mode.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/README.md",
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/package.json",
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/src/index.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected remote/local setup documentation and local transport implementation.",
+        "verification_method": "source-inspection",
+        "notes": "The host setup routes are documentation claims. The local package implements stdio; no live host compatibility test was performed.",
+        "reviewed_revision": "a65282ee41f1101f8a2b1a3d7548e151326c7106"
+      },
+      {
+        "claim": "The documented local install is `npx -y tavily-mcp@latest`, with Node.js v20 or higher; the hosted endpoint accepts OAuth or an API key in a URL query parameter or Authorization header.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/README.md",
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/package.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected installation instructions and package metadata; no install was run.",
+        "verification_method": "source-inspection",
+        "notes": "README provides remote and local setup; package metadata declares the `tavily-mcp` executable and dependencies. For reproducible deployments, pin the inspected 0.2.23 version rather than `latest`.",
+        "reviewed_revision": "a65282ee41f1101f8a2b1a3d7548e151326c7106"
+      },
+      {
+        "claim": "The remote setup documents API keys in URL query strings; local mode sends the API key as a Bearer header, optionally forwards TAVILY_HUMAN_ID, and uses an error helper that masks API keys before logging.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/README.md",
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/src/index.ts",
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/src/safe-error.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static inspection of README authentication examples, local request headers, tool definitions and error-redaction helper.",
+        "verification_method": "source-inspection",
+        "notes": "Query-string credentials create exposure risk in client configs, histories and intermediary logs. The README claims human IDs are hashed server-side, but that storage behavior was not verified. Search/crawl/research inputs are sent to Tavily. The error redaction helper is a positive control; no live request or security audit was performed.",
+        "reviewed_revision": "a65282ee41f1101f8a2b1a3d7548e151326c7106"
+      },
+      {
+        "claim": "The npm package metadata declares the MIT license, but no root LICENSE, LICENSE.md or LICENSE.txt file was found at the pinned revision.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/package.json",
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspected package metadata and checked standard root license filenames; no legal review of dependencies.",
+        "verification_method": "source-inspection",
+        "notes": "The `license` field is `MIT`; the repository's root license file was not found through the checked standard filenames. This confirms the metadata declaration, not the presence of a standalone license text or licensing of all dependencies.",
+        "reviewed_revision": "a65282ee41f1101f8a2b1a3d7548e151326c7106"
+      },
+      {
+        "claim": "The pinned npm package metadata reports version 0.2.23 and provides build and test scripts.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/tavily-ai/tavily-mcp/blob/a65282ee41f1101f8a2b1a3d7548e151326c7106/package.json",
+          "https://github.com/tavily-ai/tavily-mcp/commit/a65282ee41f1101f8a2b1a3d7548e151326c7106"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Time-bounded package metadata inspection; no install or live endpoint test.",
+        "verification_method": "source-inspection",
+        "notes": "The version is source-backed. A current release date, active release cadence, archived state and live endpoint status were not established.",
+        "reviewed_revision": "a65282ee41f1101f8a2b1a3d7548e151326c7106"
+      }
     ]
   },
   {
