@@ -3577,11 +3577,11 @@
       "security",
       "multi-agent"
     ],
-    "summary": "Large multi-harness collection of plugins, agents, skills, and commands with generated adapters, capability mapping, validation, and evaluation workflows.",
+    "summary": "A 94-entry multi-harness marketplace (92 local plugins and two external entries) with 199 agents, 186 skills, 103 commands, source-to-harness adapters, structural validation, real-CLI smoke tests, and experimental skill evaluation.",
     "upstream": "https://github.com/wshobson/agents",
-    "license": "MIT",
+    "license": "MIT (repository root; individual plugins may use other licenses)",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "multi-harness",
       "plugins",
@@ -3596,73 +3596,250 @@
     "compatibility": {
       "claude-code": {
         "level": "native",
-        "notes": "Upstream provides a Claude Code plugin marketplace.",
+        "surfaces": [
+          "Claude Code plugin marketplace",
+          "Native Markdown agents, skills, commands, hooks and plugin manifests"
+        ],
+        "notes": "The shared source format is Claude Code plugin Markdown. The marketplace registry and plugin manifests are native. Agent Teams and hook behavior remain Claude-specific features.",
         "evidence": [
-          "https://github.com/wshobson/agents"
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/AGENTS.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/README.md"
         ]
       },
       "codex": {
         "level": "adapter",
-        "notes": "Codex marketplace and generated artifact routes; component parity varies.",
+        "surfaces": [
+          "Native Codex marketplace for source skills",
+          "Generated TOML agents and command-derived skills"
+        ],
+        "notes": "The native marketplace exposes source skills; generated agents and commands use a separate adapter route. Source tool allowlists collapse to a coarse sandbox_mode heuristic, and Codex skill bodies have an 8 KB limit.",
         "evidence": [
-          "https://github.com/wshobson/agents/blob/main/docs/harnesses.md"
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/codex.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md"
         ]
       },
       "cursor": {
         "level": "native",
-        "notes": "Upstream documents Cursor plugin installation.",
+        "surfaces": [
+          "Cursor plugin marketplace",
+          "Source Markdown agents and skills",
+          "Curated project rules"
+        ],
+        "notes": "The committed Cursor marketplace points to source plugins and Cursor reads Claude-compatible agent/skill files. The repository documents no Cursor CLI round-trip; the verification recipe is manual.",
         "evidence": [
-          "https://github.com/wshobson/agents"
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/cursor.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md"
         ]
       },
       "opencode": {
         "level": "adapter",
-        "notes": "Generated artifacts and dedicated install target; permissions and component types are translated.",
+        "surfaces": [
+          "Generated agents, skills, commands and plugin config"
+        ],
+        "notes": "The adapter translates tool names, model IDs and permissions. Source allowlists that contain only unmappable MCP tools omit the permission block, leaving OpenCode defaults in effect; inspect the target host's effective permissions.",
         "evidence": [
-          "https://github.com/wshobson/agents/blob/main/docs/harnesses.md"
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/opencode.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md"
+        ]
+      },
+      "antigravity-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "Generated self-contained Antigravity plugins",
+          "Agents, skills and TOML commands"
+        ],
+        "notes": "The adapter rewrites tool names and model tiers; command bodies are inlined because the CLI validator does not resolve the documented file-injection syntax. CI runs real-CLI smoke tests.",
+        "evidence": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/antigravity.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/.github/workflows/validate.yml"
         ]
       },
       "github-copilot": {
         "level": "adapter",
-        "notes": "Generated agent profiles and skills; commands are mapped to skills.",
+        "surfaces": [
+          "Generated agent profiles, skills and command-derived skills"
+        ],
+        "notes": "The adapter translates tool names and model aliases. Commands become user-invocable skills; validation is structural rather than a full Copilot runtime round-trip.",
         "evidence": [
-          "https://github.com/wshobson/agents/blob/main/docs/harnesses.md"
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/copilot.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md"
         ]
       },
       "pi": {
         "level": "adapter",
-        "notes": "Generated skills and prompt templates; subagent use requires an extension.",
+        "surfaces": [
+          "Generated skills, prompt templates and subagents"
+        ],
+        "notes": "Subagent support requires Pi's reference subagent extension or a compatible extension. The adapter maps an explicitly empty source tool list to a read-only tool set to avoid Pi extension semantics that would otherwise inherit all tools; this is not equivalent to a zero-tool lock.",
         "evidence": [
-          "https://github.com/wshobson/agents/blob/main/docs/harnesses.md"
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/pi.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md"
+        ]
+      },
+      "agent-skills-installers": {
+        "level": "adapter",
+        "surfaces": [
+          "GitHub CLI gh skill",
+          "vercel-labs/skills npx installer"
+        ],
+        "notes": "The skills-only routes install source SKILL.md directories and do not include agents, commands or hooks. CI smoke tests exercise discovery/expansion, not full task outcomes.",
+        "evidence": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md"
+        ]
+      },
+      "other-agent-hosts": {
+        "level": "unknown",
+        "notes": "No general compatibility claim is made beyond the documented hosts and skills-only installers.",
+        "evidence": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md"
         ]
       }
     },
     "install": {
-      "method": "upstream-plugin-marketplace-or-generated-adapters",
-      "instructions": "https://github.com/wshobson/agents#multi-harness-support",
+      "method": "native-marketplace-or-generated-harness-adapter",
+      "instructions": "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
       "prerequisites": [
-        "Supported coding-agent harness",
-        "Review component and permission mapping"
+        "Choose the exact harness and installation route before installing; native marketplaces and generated adapters expose different component subsets.",
+        "Install only the required plugin or skill, not the whole marketplace.",
+        "Review that plugin's agents, commands, hooks, scripts, external services and license metadata.",
+        "Inspect generated permission behavior for the target harness; tool allowlists are not semantically equivalent across all adapters.",
+        "For protect-mcp and review-agent-governance, configure and test a restrictive Cedar policy before relying on enforcement; default missing-policy behavior is allow.",
+        "For Agent Teams, enable the Claude Code experimental Agent Teams feature; other harnesses do not provide equivalent native team orchestration.",
+        "Treat PluginEval LLM/Monte Carlo scores as experimental model assessments, not task-success evidence; model evaluation can incur API usage."
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Large third-party bundle. Inspect each plugin's agents, skills, commands, hooks, MCP configuration, generated permission mappings, scripts, and external services.",
+      "review_status": "concerns-found",
+      "notes": "Scoped static source review at the pinned revision covered the root architecture, seven-harness capability matrix, all six adapters, CI validation workflow, PluginEval methodology, Agent Teams, and both plugins that bundle lifecycle hooks. Material concerns: adapter permission translation is not equivalent across hosts (Codex reduces tool lists to read-only/workspace-write; OpenCode omits its permission block for MCP-only/unmappable source allowlists; Pi maps explicit tools: [] to a read-only set); protect-mcp and review-agent-governance both allow all calls when their policy file is absent and the policy env var is unset; review-agent-governance's approval flag bypasses Cedar until manually removed, its approval log is unsigned, and its own README documents best-effort shell-string matching and allowed bare git push; Agent Teams agents have broad shell/file/delegation tools and file ownership is instruction-level, not a sandbox; PluginEval's LLM judge and Monte Carlo layers are explicitly unvalidated against human labels and transmit skill text/prompts to the configured model; CI runs a downloaded Antigravity installer and trusts npm install scripts for OpenCode. No malicious payload was established. This is a scoped review, not a full audit of all 92 local plugins or external projects.",
       "permissions": [
-        "May add agent instructions and executable commands",
-        "Some plugins configure hooks or MCP servers"
-      ]
+        "Plugins can read project files and write/edit source, tests, reports, generated artifacts and local configuration.",
+        "Agent Teams team-lead and implementer agents are granted Bash, Write/Edit, Agent/Task and team messaging tools; feature commands can create a branch, delegate parallel edits and run builds/tests. File ownership boundaries and optional --plan-first approval are procedural instructions, not OS-level isolation.",
+        "protect-mcp and review-agent-governance install PreToolUse/PostToolUse command hooks that run local shell scripts and invoke the external npm package protect-mcp@0.32.5 via npx.",
+        "The two governance hooks evaluate tool names and inputs against Cedar policies and append local Ed25519 receipt records. If the policy file is absent and its environment variable is unset, the hook warns and allows all tool calls.",
+        "review-agent-governance bypasses Cedar entirely while its approval flag file exists; the flag remains active until manually removed. Its approval log is plain unsigned JSON, and signed receipts do not record whether the approval flag was present.",
+        "GitHub-facing workflows can read repository/PR metadata and, when explicitly enabled, post reviews/comments, merge or close pull requests, or modify CI configuration using the host's authenticated tools.",
+        "Adapters translate model aliases and tool permissions; some hosts have coarser controls and can receive broader or different effective permissions than the source agent's tools list implies.",
+        "PluginEval static analysis is local; its optional LLM judge and Monte Carlo layers send skill content and prompts through the Claude Agent SDK/CLI and may use a billable ANTHROPIC_API_KEY or Claude Code login.",
+        "CI has network access to fetch the Antigravity installer and npm packages; the Antigravity install script is downloaded from a mutable URL and executed, while OpenCode's pinned npm package install script is explicitly trusted."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer",
+        "background-execution"
+      ],
+      "data_flows": [
+        {
+          "direction": "local",
+          "data": "Tool name and tool input JSON for each Claude Code invocation",
+          "recipient": "Local Cedar evaluator through npx protect-mcp@0.32.5",
+          "purpose": "Evaluate pre-tool policy; the configured evaluator receives command/tool input as CLI arguments",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Tool name, decision and policy digest; Ed25519 signature and chain metadata",
+          "recipient": "Local receipts.jsonl files and configured signing key",
+          "purpose": "Record an after-the-fact receipt for calls that ran; receipt signing cannot undo a completed call",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Human approval reason and approval-window metadata",
+          "recipient": "Local review-receipts/approvals JSON files",
+          "purpose": "Record a manual approval event; these approval records are unsigned and not covered by the receipt verifier",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Pinned-version npm package request and transitive package downloads",
+          "recipient": "npm registry",
+          "purpose": "Fetch and execute protect-mcp for Cedar evaluation and receipt signing",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Skill text and generated evaluation prompts",
+          "recipient": "Anthropic API or configured Claude Code model session",
+          "purpose": "Optional LLM judge and Monte Carlo skill evaluation; may incur account usage",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Installer script and CLI package requests",
+          "recipient": "Antigravity CDN, npm registry and configured package registries",
+          "purpose": "Install real harness CLIs in CI before smoke testing generated artifacts",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Project source, tests, build artifacts and task context",
+          "recipient": "Agent Teams subagents and local shell/compiler/test processes",
+          "purpose": "Parallel implementation, code review, debugging and integration checks",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at trailofbits/agents HEAD ec7a90c03fcb6a453bf79e14de611b23d04c1c53. Inspected README.md, AGENTS.md, CLAUDE.md, ARCHITECTURE.md, root LICENSE, marketplace manifests, docs/harnesses.md, docs/round-trip-results.md, docs/plugin-eval.md, all six tools/adapters modules and capability mappings, CI validate workflow, Agent Teams README/lead/implementer/feature command, protect-mcp hook config/evaluate/sign scripts and setup skill, review-agent-governance README/hooks, and plugin license metadata. Inventory confirms 92 local plugin directories, 94 marketplace entries, 199 agents, 186 skills, 103 commands, and two plugins with hook configs. Excludes full semantic review of every plugin and skill, external Pensyve/Deja Vu source code, npm dependency audit, actual host installation on user machines, and end-to-end task-quality testing."
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": "2026-12-18",
+      "last_meaningful_update": "2026-12-14",
       "archived": false,
-      "notes": "Updated 2026-12-18; upstream describes CI validation and evaluation. Release/version not pinned."
+      "notes": "The inspected main HEAD is ec7a90c03fcb6a453bf79e14de611b23d04c1c53, committed 2026-12-14. GitHub reports archived=false and no published releases in the releases endpoint checked on 2026-12-19. Repository metadata reports pushed_at 2026-12-14T17:34:46Z."
     },
     "evidence": [
-      "https://github.com/wshobson/agents",
-      "https://github.com/wshobson/agents/blob/main/docs/harnesses.md",
-      "https://github.com/wshobson/agents/blob/main/ARCHITECTURE.md"
+      "https://github.com/wshobson/agents/commit/ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "https://api.github.com/repos/wshobson/agents/git/trees/ec7a90c03fcb6a453bf79e14de611b23d04c1c53?recursive=1",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/AGENTS.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/LICENSE",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/ARCHITECTURE.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/capabilities.py",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/codex.py",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/opencode.py",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/cursor.py",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/antigravity.py",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/copilot.py",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/pi.py",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/plugin-eval.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/README.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/agents/team-lead.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/agents/team-implementer.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/commands/team-feature.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/protect-mcp/README.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/protect-mcp/skills/protect-mcp-setup/SKILL.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/protect-mcp/hooks/evaluate.sh",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/protect-mcp/hooks/sign.sh",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/review-agent-governance/README.md",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/review-agent-governance/hooks/evaluate.sh",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/review-agent-governance/hooks/sign.sh",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/.github/workflows/validate.yml",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/.claude-plugin/marketplace.json",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/conductor/.claude-plugin/plugin.json",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/superself/.claude-plugin/plugin.json",
+      "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/.claude-plugin/plugin.json",
+      "https://api.github.com/repos/wshobson/agents",
+      "https://api.github.com/repos/wshobson/agents/releases?per_page=5"
     ],
     "capabilities": [
       "skill-discovery",
@@ -3670,6 +3847,146 @@
       "code-quality",
       "testing",
       "security-review"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is wshobson/agents, a public multi-harness collection of plugins, agents, skills and commands with shared Markdown sources and generated target-harness artifacts.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/AGENTS.md",
+          "https://github.com/wshobson/agents/commit/ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity, owner and stated purpose at the pinned default-branch HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README and AGENTS.md identify the repository and describe the shared-source/multi-harness project.",
+        "reviewed_revision": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      },
+      {
+        "claim": "The pinned repository contains 94 marketplace entries (92 local plugins and two external entries), with 199 local agents, 186 skills and 103 commands; its adapters generate artifacts for multiple coding-agent hosts.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/AGENTS.md",
+          "https://api.github.com/repos/wshobson/agents/git/trees/ec7a90c03fcb6a453bf79e14de611b23d04c1c53?recursive=1",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/ARCHITECTURE.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of marketplace manifest and pinned repository tree; counts are a dated snapshot and do not measure quality or runtime success.",
+        "verification_method": "source-inspection",
+        "notes": "The README and AGENTS.md publish the component counts; the pinned marketplace manifest contains 94 entries and the recursive tree contains 92 local plugin directories. The tree inventory confirms 199 agent Markdown files, 186 SKILL.md files and 103 command Markdown files.",
+        "reviewed_revision": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      },
+      {
+        "claim": "The project documents seven coding-tool harnesses and separate skills-only installers; component parity is not uniform, and some routes expose only skills or generated command/agent equivalents.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/AGENTS.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/capabilities.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/codex.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/opencode.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/cursor.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/antigravity.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/copilot.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/pi.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documentation and adapter source review; real-CLI smoke coverage is limited to selected harnesses and is not an end-to-end task-success evaluation.",
+        "verification_method": "source-inspection",
+        "notes": "The capability matrix documents Claude Code, Codex CLI, Cursor, OpenCode, Antigravity CLI, GitHub Copilot and Pi. Native Codex installs source skills while generated TOML agents/command skills are separate; Pi subagents require an extension. CI runs real CLI smoke tests for OpenCode, Antigravity and Pi; Cursor has no CLI round-trip, while Codex/Copilot evidence is structural.",
+        "reviewed_revision": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      },
+      {
+        "claim": "The documented installation routes are Claude Code/Codex/Cursor marketplaces, generated local installs for OpenCode/Antigravity/Copilot/Pi, and skills-only installs through gh skill or npx skills.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/round-trip-results.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inspection of install documentation and committed marketplace manifests; no user host was modified and no installation was executed during this review.",
+        "verification_method": "documentation-inspection",
+        "notes": "README and harness docs specify each route and prerequisites. Skills-only installers do not carry agents, commands or hooks.",
+        "reviewed_revision": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      },
+      {
+        "claim": "The source-to-harness adapters can widen or change effective tool permissions: Codex collapses source tools lists to read-only/workspace-write heuristics; OpenCode omits its permission block for MCP-only/unmappable allowlists; Pi maps an explicit empty source tools list to a read-only set. Governance hooks also default to allow when policy files are absent, and the approval flag in review-agent-governance bypasses Cedar until removed.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/harnesses.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/codex.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/opencode.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/pi.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/tools/adapters/capabilities.py",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/protect-mcp/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/protect-mcp/skills/protect-mcp-setup/SKILL.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/protect-mcp/hooks/evaluate.sh",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/protect-mcp/hooks/sign.sh",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/review-agent-governance/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/review-agent-governance/hooks/evaluate.sh",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/review-agent-governance/hooks/sign.sh",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/agents/team-lead.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/agents/team-implementer.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/agent-teams/commands/team-feature.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/docs/plugin-eval.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/.github/workflows/validate.yml"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of all six adapters, the two bundled hook plugins, Agent Teams, PluginEval documentation and CI. Not a complete audit of every marketplace component or external dependency.",
+        "verification_method": "source-inspection",
+        "notes": "Adapter code documents the coarse mappings and edge cases. Hook scripts explicitly allow calls when the policy file is absent and its env var is unset; review-agent-governance checks an approval flag before Cedar, keeps it open until manual removal, and documents unsigned approval logs, best-effort shell matching and allowed bare git push. Agent Teams has broad shell/file/delegation tools; PluginEval's LLM layers are unvalidated against human labels. CI downloads and executes an Antigravity installer from a mutable URL and trusts OpenCode's npm install script. No code was executed.",
+        "reviewed_revision": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      },
+      {
+        "claim": "The repository root is MIT licensed, but the marketplace declares plugin-level exceptions: conductor and superself are Apache-2.0, and the external pensyve entry is Apache-2.0; external plugins may carry their own terms.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/LICENSE",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/README.md",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/.claude-plugin/marketplace.json",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/conductor/.claude-plugin/plugin.json",
+          "https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/superself/.claude-plugin/plugin.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and per-plugin marketplace metadata; no legal opinion on dependencies or external content.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE grants MIT. The pinned marketplace metadata lists three non-MIT entries, including two local plugins and the external Pensyve plugin.",
+        "reviewed_revision": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      },
+      {
+        "claim": "The inspected main HEAD is ec7a90c03fcb6a453bf79e14de611b23d04c1c53 dated 2026-12-14; GitHub reports the repository is not archived and has no published releases.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/wshobson/agents/commit/ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+          "https://api.github.com/repos/wshobson/agents",
+          "https://api.github.com/repos/wshobson/agents/releases?per_page=5"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub commit, repository and releases metadata checked on 2026-12-19; maintenance status is time-bound.",
+        "verification_method": "metadata-inspection",
+        "notes": "The main commit is dated 2026-12-14; repository metadata reports archived=false; the releases endpoint returned an empty list.",
+        "reviewed_revision": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
     ]
   },
   {
