@@ -1,6 +1,7 @@
 """Tests for repository-level GitHub metadata audits."""
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -51,6 +52,39 @@ class GitHubMetadataTests(unittest.TestCase):
         entry = {"id": "example", "license": "NOASSERTION", "maintenance": {}}
         observed = {"license_spdx_id": None, "archived": None, "latest_release": None, "pushed_at": None}
         self.assertEqual(check_github_metadata.compare_catalog_metadata(entry, observed), [])
+
+
+    @patch("scripts.check_github_metadata.fetch_json")
+    def test_check_repository_records_repository_metadata_without_a_release(self, fetch):
+        fetch.side_effect = [
+            (200, {
+                "html_url": "https://github.com/example/project",
+                "default_branch": "main",
+                "license": {"spdx_id": "MIT", "name": "MIT License"},
+                "archived": False,
+                "pushed_at": "2026-12-18T00:00:00Z",
+                "updated_at": "2026-12-18T00:00:00Z",
+            }, None),
+            (404, None, "HTTP 404: Not Found"),
+        ]
+        result = check_github_metadata.check_repository(
+            {"repository": "example/project", "entry_ids": ["example"]},
+            token=None,
+            timeout=2,
+        )
+        self.assertEqual(result["outcome"], "checked")
+        self.assertEqual(result["observed"]["license_spdx_id"], "MIT")
+        self.assertIsNone(result["observed"]["latest_release"])
+
+    @patch("scripts.check_github_metadata.fetch_json", return_value=(403, None, "HTTP 403: rate limit"))
+    def test_check_repository_records_rate_limit_without_failing_report(self, _fetch):
+        result = check_github_metadata.check_repository(
+            {"repository": "example/project", "entry_ids": ["example"]},
+            token=None,
+            timeout=2,
+        )
+        self.assertEqual(result["outcome"], "rate_limited")
+        self.assertIsNone(result["observed"])
 
     def test_generated_report_matches_schema(self):
         report = {
