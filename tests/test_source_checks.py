@@ -18,6 +18,9 @@ class SourceCollectionTests(unittest.TestCase):
                 "upstream": "https://example.com/project",
                 "evidence": ["https://example.com/project", "https://example.com/docs"],
                 "install": {"instructions": "https://example.com/install"},
+                "claim_evidence": [
+                    {"claim": "Capability claim", "sources": ["https://example.com/claim"]}
+                ],
                 "compatibility": {"host-a": {"evidence": ["https://example.com/docs"]}},
             },
             {
@@ -30,7 +33,11 @@ class SourceCollectionTests(unittest.TestCase):
         ]
         result = check_sources.collect_sources(entries)
         by_url = {item["url"]: item for item in result}
-        self.assertEqual(len(result), 4)
+        self.assertEqual(len(result), 5)
+        self.assertEqual(
+            by_url["https://example.com/claim"]["references"],
+            [{"entry_id": "alpha", "field": "claim_evidence[0].sources"}],
+        )
         self.assertEqual(
             by_url["https://example.com/project"]["references"],
             [
