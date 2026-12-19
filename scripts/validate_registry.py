@@ -150,6 +150,46 @@ def relationship_errors(entries: list[object]) -> list[str]:
             errors.append(f"{entry_id}.relationships.{relation}: {target} has no relationship_evidence record")
     return errors
 
+
+def claim_evidence_errors(entry: object) -> list[str]:
+    """Validate revision pinning and date consistency for verified claims."""
+    if not isinstance(entry, dict) or entry.get("status") != "verified":
+        return []
+    errors: list[str] = []
+    records = entry.get("claim_evidence")
+    if not isinstance(records, list) or not records:
+        return ["verified entries require at least one claim_evidence record"]
+    checked_value = entry.get("last_checked")
+    try:
+        checked_date = date.fromisoformat(checked_value)
+    except (TypeError, ValueError):
+        checked_date = None
+    seen_claims: set[str] = set()
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            errors.append(f"claim_evidence[{index}] must be an object")
+            continue
+        claim = record.get("claim")
+        if isinstance(claim, str):
+            normalized = claim.strip().casefold()
+            if normalized in seen_claims:
+                errors.append(f"claim_evidence[{index}] duplicates a claim")
+            seen_claims.add(normalized)
+        revision = record.get("reviewed_revision")
+        sources = record.get("sources")
+        if isinstance(revision, str) and isinstance(sources, list):
+            if not any(isinstance(source, str) and revision in source for source in sources):
+                errors.append(f"claim_evidence[{index}] has no source URL pinned to reviewed_revision")
+        reviewed_on = record.get("reviewed_on")
+        try:
+            reviewed_date = date.fromisoformat(reviewed_on)
+            if checked_date is not None and reviewed_date > checked_date:
+                errors.append(f"claim_evidence[{index}].reviewed_on is later than last_checked")
+        except (TypeError, ValueError):
+            pass
+    return errors
+
+
 def load_json(path: Path) -> object:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -231,6 +271,8 @@ def validate_entry_registry() -> int:
             location = ".".join(str(part) for part in error.absolute_path)
             fail(f"{prefix}{'.' + location if location else ''}: {error.message}")
         entry_id = entry.get("id")
+        for evidence_error in claim_evidence_errors(entry):
+            fail(f"{prefix}: {evidence_error}")
         for capability_id in entry.get("capabilities", []) if isinstance(entry.get("capabilities"), list) else []:
             if capability_id not in known_capabilities:
                 fail(f"{prefix}: unknown task capability ID: {capability_id}")

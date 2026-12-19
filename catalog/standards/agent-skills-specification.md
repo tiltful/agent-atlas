@@ -9,7 +9,7 @@
 - **Status:** verified
 - **Upstream:** https://agentskills.io/specification
 - **License:** Apache-2.0 (upstream specification repository)
-- **Last checked:** 2026-12-18
+- **Last checked:** 2026-12-19
 
 ## What it defines
 
@@ -41,15 +41,25 @@ The specification is documentation and is not executable; no independent runtime
 ## Maintenance
 
 - Latest release: Unversioned specification
-- Last meaningful update: Not pinned
+- Last meaningful update: 2026-11-04 (inspected main commit `83021e2be457a9b6679148719c1f6074f0ad975e`)
 - Archived: No evidence of archival
 - Known issues: Implementations may differ in supported metadata, discovery behavior, and optional features
 
+## Claim-level evidence
+
+| Claim | Class | Pinned evidence |
+| --- | --- | --- |
+| A skill directory requires `SKILL.md`; scripts, references, and assets are optional. | Capability | [Specification](https://agentskills.io/specification), [inspected repository revision](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e) |
+| `name` and `description` are required frontmatter fields; `allowed-tools` is experimental. | Capability | [Specification](https://agentskills.io/specification) |
+| The canonical repository contains an Apache License 2.0 LICENSE file. | License | [Pinned LICENSE](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE) |
+
+Review scope: documentation and repository-license inspection only. No host-specific discovery, runtime behavior, or individual skill package was tested.
+
 ## Evidence
 
-- https://agentskills.io/specification
-- https://github.com/agentskills/agentskills
-- https://github.com/agentskills/agentskills/blob/main/LICENSE
+- [Specification](https://agentskills.io/specification)
+- [Repository at inspected revision](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e)
+- [LICENSE at inspected revision](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE)
 
 ## Related entries
 

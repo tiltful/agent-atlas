@@ -279,7 +279,7 @@
     "upstream": "https://github.com/agentskills/agentskills",
     "license": "Apache-2.0",
     "status": "verified",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "agent-skills",
       "specification",
@@ -297,9 +297,9 @@
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
+      "last_meaningful_update": "2026-11-04",
       "archived": false,
-      "notes": "Specification and documentation are maintained in the public Agent Skills project; format is unversioned at time of review."
+      "notes": "Latest inspected main commit: 83021e2be457a9b6679148719c1f6074f0ad975e (2026-11-04). The format specification is published as living documentation; no semantic release was identified."
     },
     "evidence": [
       "https://agentskills.io/specification",
@@ -308,6 +308,43 @@
     ],
     "capabilities": [
       "skill-portability"
+    ],
+    "claim_evidence": [
+      {
+        "claim": "A skill directory contains a required SKILL.md file; scripts/, references/, and assets/ are optional directories.",
+        "evidence_class": "capability",
+        "sources": [
+          "https://agentskills.io/specification",
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "Documentation-only inspection of the published Agent Skills format; no host-specific discovery or runtime compatibility test.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "SKILL.md requires name and description frontmatter; license, compatibility, metadata, and allowed-tools are optional, with allowed-tools marked experimental.",
+        "evidence_class": "capability",
+        "sources": [
+          "https://agentskills.io/specification",
+          "https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "Documentation-only inspection of the format field requirements; optional field behavior in individual clients was not tested.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The canonical Agent Skills repository includes an Apache License 2.0 LICENSE file.",
+        "evidence_class": "license",
+        "sources": [
+          "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "scope": "Root LICENSE file at the inspected repository commit; this does not assert licenses for third-party skill packages.",
+        "verification_method": "source-inspection"
+      }
     ]
   },
   {
@@ -1538,7 +1575,7 @@
     "upstream": "https://registry.modelcontextprotocol.io/",
     "license": "NOASSERTION",
     "status": "verified",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "mcp",
       "registry",
@@ -1592,10 +1629,10 @@
       ]
     },
     "maintenance": {
-      "latest_release": "v1.8.37",
-      "last_meaningful_update": "2026-12-18",
+      "latest_release": "v1.8.38",
+      "last_meaningful_update": "2026-12-19",
       "archived": false,
-      "notes": "Latest repository/publisher release observed: v1.8.37 (2026-12-18). The hosted MCP Registry is still documented as a preview; breaking changes or data resets may occur before general availability."
+      "notes": "Latest release v1.8.38 was published 2026-12-18. Main branch promotion commit 27ee0429826fa1e6d4940aaa20836bff29f7cce8 was authored 2026-12-19. Official docs still describe the hosted registry as preview; breaking changes or data resets may occur before general availability."
     },
     "evidence": [
       "https://registry.modelcontextprotocol.io/",
@@ -1609,6 +1646,53 @@
     ],
     "capabilities": [
       "mcp-discovery"
+    ],
+    "claim_evidence": [
+      {
+        "claim": "The MCP Registry is the official centralized metadata repository for publicly accessible MCP servers and is currently documented as a preview service.",
+        "evidence_class": "identity",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/modelcontextprotocol-io/about.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "scope": "Inspection of the official about page at the pinned repository revision; does not establish independent security or service-level guarantees.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The registry stores standardized server.json metadata that identifies servers, package or remote locations, execution instructions, and discovery metadata; package code is hosted by package registries rather than by the metadata registry.",
+        "evidence_class": "capability",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/modelcontextprotocol-io/about.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "scope": "Documentation-only inspection of the official registry architecture and metadata description; no package was installed or executed.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The official registry API documents server listing, incremental updated_since filtering, search, version filtering, and cursor-based pagination.",
+        "evidence_class": "capability",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/blob/27ee0429826fa1e6d4940aaa20836bff29f7cce8/docs/reference/api/official-registry-api.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "scope": "Inspection of the official API reference; this does not test API availability, rate limits, or behavior against a live deployment.",
+        "verification_method": "documentation-inspection"
+      },
+      {
+        "claim": "The latest published registry release at review time is v1.8.38, published 2026-12-18.",
+        "evidence_class": "maintenance",
+        "sources": [
+          "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.38",
+          "https://github.com/modelcontextprotocol/registry/commit/27ee0429826fa1e6d4940aaa20836bff29f7cce8"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewed_revision": "27ee0429826fa1e6d4940aaa20836bff29f7cce8",
+        "scope": "GitHub latest-release metadata and main-branch promotion commit checked on 2026-12-19.",
+        "verification_method": "metadata-inspection"
+      }
     ]
   },
   {
