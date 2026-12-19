@@ -78,9 +78,7 @@
       "backend-development"
     ],
     "covered_by_project_instructions": [],
-    "covered_by_project_configuration": [
-      "backend-development"
-    ],
+    "covered_by_project_configuration": [],
     "covered_by_local_scripts": [
       "database-engineering"
     ],
