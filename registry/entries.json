@@ -6969,11 +6969,11 @@
       "terminal-coding-agents",
       "desktop-coding-agents"
     ],
-    "summary": "Open-source, model-agnostic coding agent with skills, custom agents, MCP-based extensions, plugins, hooks, recipes, and persistent memory.",
-    "upstream": "https://goose-docs.ai/docs/",
-    "license": "NOASSERTION",
+    "summary": "AAIF-stewarded, open-source general-purpose on-machine agent with CLI, Desktop and ACP interfaces; MCP extensions; skills, plugins, executable hooks, subagents, recipes and memory. Autonomous mode is the default, so host-level permissions and prompt-injection defenses must be configured deliberately.",
+    "upstream": "https://github.com/aaif-goose/goose",
+    "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "goose",
       "coding-agent",
@@ -6986,23 +6986,74 @@
       "recipes",
       "memory"
     ],
-    "compatibility": {},
+    "compatibility": {
+      "goose-cli": {
+        "level": "native",
+        "surfaces": [
+          "terminal CLI",
+          "PowerShell",
+          "Git Bash",
+          "WSL"
+        ],
+        "versions": "v1.64.0",
+        "notes": "Primary terminal surface with permission modes, MCP extensions, skills, plugins, hooks, recipes, subagents and memory.",
+        "evidence": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/managing-tools/goose-permissions.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/getting-started/installation.md"
+        ]
+      },
+      "goose-desktop": {
+        "level": "native",
+        "surfaces": [
+          "macOS desktop app",
+          "Linux desktop app",
+          "Windows desktop app"
+        ],
+        "versions": "v1.64.0",
+        "notes": "Native desktop app shares core provider and extension configuration with the CLI; each session has its own permission mode.",
+        "evidence": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/getting-started/installation.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/managing-tools/goose-permissions.md"
+        ]
+      },
+      "goose-acp": {
+        "level": "native",
+        "surfaces": [
+          "Agent Client Protocol server"
+        ],
+        "versions": "v1.64.0",
+        "notes": "Goose can run as an ACP agent subprocess behind an external client; host owns the interface and workflow while Goose supplies model connections, tools and saved conversations.",
+        "evidence": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/acp/server/mod.rs"
+        ]
+      }
+    },
     "install": {
-      "method": "official-desktop-or-cli-installation",
+      "method": "official-cli-desktop-installation",
       "instructions": "https://goose-docs.ai/docs/getting-started/installation",
       "prerequisites": [
-        "goose CLI or Desktop",
-        "A configured model provider or supported local model"
+        "Supported macOS, Linux, or Windows environment",
+        "A configured model provider or supported local model",
+        "Use the official release installer or Homebrew; Windows CLI supports PowerShell, Git Bash/MSYS2 and WSL paths"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Completely Autonomous mode is the default and allows file modification/deletion and extension use without approval. Plugins can execute local hook commands, and MCP extensions expose external tools. Prefer Manual Approval or Smart Approval for untrusted projects and inspect plugin scripts before enabling.",
+      "review_status": "concerns-found",
+      "notes": "Goose's documented default is Completely Autonomous mode: it can modify/delete files and use extensions without approval. The built-in Developer extension is enabled by default and exposes shell/file tools. Manual and Smart Approval are opt-in; in those modes, the docs say read/write classification is a best-effort interpretation by the configured LLM provider, not a deterministic OS security boundary. Hooks are local shell commands (`sh -c`) from discovered plugins; for PreToolUse hooks, `on_failure` defaults to `allow`, so missing/failed/timed-out/malformed hooks fail open and the tool call continues unless explicitly set to `block`. Project plugins are discovered from the current project and can carry instructions and hooks. Plugins may be installed from Git repositories; auto-update is opt-in. Goose performs known-malware checks on external extensions, but this is not a security certification. SECURITY.md explicitly warns about prompt injection and commands embedded in untrusted content. No general OS sandbox guarantee was established for the default local Developer shell path; permission modes should not be confused with filesystem/network isolation.",
       "permissions": [
-        "Reads and writes project files through enabled extensions",
-        "Executes local developer commands and plugin hook scripts",
-        "Connects to configured MCP extensions and may use their credentials",
-        "Sends prompts and selected project context to the configured model provider"
+        "Default Completely Autonomous mode allows file modification/deletion and extension use without user approval.",
+        "The built-in Developer extension is enabled by default and exposes local shell and file tools.",
+        "Manual Approval and Smart Approval are opt-in; granular Always Allow, Ask Before, and Never Allow rules can be configured per tool.",
+        "In Manual/Smart modes, read/write risk classification is best-effort and interpreted by the configured LLM provider; do not treat it as a deterministic command policy.",
+        "Runs Developer shell commands as local processes on the host; the reviewed release does not establish a general-purpose OS sandbox for this default path.",
+        "Loads project plugins from <project>/.agents/plugins and user plugins from ~/.agents/plugins; plugins can bundle SKILL.md instructions and executable shell hooks.",
+        "Executes hooks as local shell commands via sh -c. For PreToolUse, on_failure defaults to allow; configure block explicitly when hook failure must fail closed.",
+        "Connects to local command-line MCP extensions and remote Streamable HTTP extensions; configured environment variables and credentials are available to extension processes.",
+        "Plugin auto-update is opt-in through goose plugin install --auto-update; updates replace the installed plugin contents from its original Git source.",
+        "The project SECURITY.md warns that prompt injection can cause Goose to follow commands embedded in untrusted content and recommends reviewing MCP extensions and limiting task scope."
       ],
       "permission_classes": [
         "filesystem-read",
@@ -7017,39 +7068,49 @@
       "data_flows": [
         {
           "direction": "outbound",
-          "data": "Prompts, project context, selected files, and tool outputs sent for inference",
-          "recipient": "Configured Goose model provider (remote or local)",
-          "purpose": "Model inference and agent planning",
-          "optional": false
-        },
-        {
-          "direction": "outbound",
-          "data": "MCP extension tool arguments and configured authentication material",
-          "recipient": "Configured local or remote MCP extension servers",
-          "purpose": "Access external tools, services, and data",
-          "optional": true
-        },
-        {
-          "direction": "inbound",
-          "data": "Model responses and MCP extension results",
-          "recipient": "Goose session and agent context",
-          "purpose": "Continue workflows and present results",
+          "data": "Prompts, selected project context, files and tool outputs used for inference.",
+          "recipient": "Configured Goose model provider, remote or local.",
+          "purpose": "Generate plans, code edits and tool decisions.",
           "optional": false
         },
         {
           "direction": "local",
-          "data": "Project files, shell commands, and plugin hook payloads",
-          "recipient": "Local Goose process, Developer extension, and plugin scripts",
-          "purpose": "Edit project files, run tools, and execute lifecycle hooks",
+          "data": "Project files, shell commands, command output and selected skill resources.",
+          "recipient": "Local Goose CLI/Desktop runtime and enabled Developer extension.",
+          "purpose": "Inspect/edit files and execute developer workflows.",
           "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "MCP tool arguments, configured environment variables, credentials and selected resources.",
+          "recipient": "Local command-line MCP extension processes and installed plugin hooks.",
+          "purpose": "Provide external tools, local automation and lifecycle actions.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP tool arguments, selected resources and configured authentication material.",
+          "recipient": "Configured remote Streamable HTTP MCP extensions and upstream services.",
+          "purpose": "Retrieve external context or perform integration actions.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Hook event payloads, session identifiers, tool names, file paths and shell commands.",
+          "recipient": "Configured plugin hook scripts running on the local machine.",
+          "purpose": "Run lifecycle automation, validation, logging and notifications.",
+          "optional": true
         }
-      ]
+      ],
+      "reviewed_version": "Goose v1.64.0",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Pinned release-source review at 360f14ee4502bc815f57a632632dd516c983e816: README.md, LICENSE, SECURITY.md, GOVERNANCE.md, Cargo.toml, crates/goose/src/config/permission.rs, crates/goose/src/agents/state_machine/tool_approval.rs, crates/goose/src/agents/state_machine/tool_confirmation.rs, crates/goose/src/agents/extension_config.rs, crates/goose/src/agents/extension_manager/mod.rs, crates/goose/src/agents/platform_extensions/developer/shell.rs, crates/goose/src/hooks/mod.rs, crates/goose/src/skills/mod.rs, crates/goose/src/agents/state_machine/ops_skills.rs, and release-pinned documentation for permission modes, tool permissions, plugins, hooks, skills, extensions and installation. Current canonical repo is aaif-goose/goose after transfer from block/goose to the Agentic AI Foundation. No live install, tool approval, MCP, hook failure or sandbox test."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
+      "latest_release": "v1.64.0",
+      "last_meaningful_update": "2026-12-18",
       "archived": false,
-      "notes": "Official documentation and product surfaces were checked on 2026-12-18; a current release tag and repository license were not independently established in this pass."
+      "notes": "Canonical upstream moved from block/goose to aaif-goose/goose under the Agentic AI Foundation (Linux Foundation); the old repository URL redirects. Latest stable release v1.64.0 was published 2026-12-17. Main branch advanced on 2026-12-18 and repository metadata reports active, not archived. Documentation moved from block.github.io/goose to goose-docs.ai."
     },
     "evidence": [
       "https://goose-docs.ai/docs/guides/context-engineering/",
@@ -7060,10 +7121,231 @@
       "https://goose-docs.ai/docs/guides/context-engineering/hooks",
       "https://goose-docs.ai/docs/getting-started/using-extensions",
       "https://goose-docs.ai/docs/mcp/memory-mcp",
-      "https://goose-docs.ai/docs/guides/managing-tools/goose-permissions"
+      "https://goose-docs.ai/docs/guides/managing-tools/goose-permissions",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/LICENSE",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/SECURITY.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/GOVERNANCE.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/Cargo.toml",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/config/permission.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/state_machine/tool_approval.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/state_machine/tool_confirmation.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/extension_config.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/extension_manager/mod.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/platform_extensions/developer/shell.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/hooks/mod.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/skills/mod.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/state_machine/ops_skills.rs",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/managing-tools/goose-permissions.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/managing-tools/tool-permissions.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/context-engineering/plugins.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/context-engineering/hooks.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/context-engineering/using-skills.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/getting-started/using-extensions.md",
+      "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/getting-started/installation.md",
+      "https://github.com/aaif-goose/goose/releases/tag/v1.64.0"
     ],
     "capabilities": [
       "agent-platform"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "Goose is an Apache-2.0 open-source general-purpose agent now stewarded in the canonical aaif-goose/goose repository under the Agentic AI Foundation; the latest release reviewed is v1.64.0.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/LICENSE",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/GOVERNANCE.md",
+          "https://github.com/aaif-goose/goose/releases/tag/v1.64.0"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Canonical upstream identity, current stewardship and v1.64.0 release.",
+        "verification_method": "source-inspection",
+        "notes": "The pinned README identifies Goose as a desktop app, CLI and ACP agent; LICENSE is Apache-2.0; README/GOVERNANCE place the project in AAIF. The old block/goose URL redirects to this canonical repository.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "Goose supports project/user skills, subagents, recipes, MCP extensions, plugins bundling skills and hooks, executable lifecycle hooks, persistent memory, CLI, Desktop and ACP interfaces.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/skills/mod.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/state_machine/ops_skills.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/subagent_execution_tool/mod.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/hooks/mod.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/extension_manager/mod.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/context-engineering/plugins.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/context-engineering/using-skills.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release source and feature documentation; no live capability execution test.",
+        "verification_method": "source-inspection",
+        "notes": "Source and docs identify CLI/Desktop/ACP, .agents/skills, subagents, recipes, MCP extensions and plugin-packaged skills/hooks.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "Goose v1.64.0 is a native CLI and Desktop agent on macOS, Linux and Windows and can run as an ACP server subprocess behind an external client.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/getting-started/installation.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/acp/server/mod.rs"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release README, installation docs and ACP server source; no OS installation or ACP host test.",
+        "verification_method": "source-inspection",
+        "notes": "Official install guide lists macOS/Linux/Windows Desktop and CLI routes; README documents ACP subprocess integration.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "The official Goose CLI installs via a release shell/PowerShell script or Homebrew; Desktop installs via native downloads, Homebrew cask, DEB/RPM/Flatpak/Snap or Windows installer/portable ZIP.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/getting-started/installation.md",
+          "https://github.com/aaif-goose/goose/releases/tag/v1.64.0"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release installation guide; no install executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs provide platform-specific CLI and Desktop routes, including Windows PowerShell and WSL. The CLI script downloads and runs a release installer.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "Goose Completely Autonomous mode is the default and allows file modifications, deletions and extension use without approval; the Developer extension is enabled by default.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/managing-tools/goose-permissions.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/getting-started/using-extensions.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/extension_config.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/platform_extensions/developer/shell.rs"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release permission/extension docs and Developer extension source; no live approval-mode test.",
+        "verification_method": "source-inspection",
+        "notes": "The docs explicitly state Autonomous Mode is applied by default and the Developer extension is enabled by default; Autonomous mode permits file changes/deletes and extension use without confirmation.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "Manual and Smart Approval modes use best-effort read/write classification interpreted by the configured LLM provider, so this is not a deterministic OS-enforced command boundary.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/managing-tools/goose-permissions.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/managing-tools/tool-permissions.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/state_machine/tool_approval.rs"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned release permission docs and approval implementation; no adversarial classification test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs explicitly say read/write approval classification is a best-effort attempt interpreted by the LLM provider. Manual/Smart are alternative modes, not the default.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "Goose hooks execute local shell commands via sh -c; for PreToolUse hooks, on_failure defaults to allow, so hook execution/timeout/payload/decision failures fail open unless explicitly configured to block.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/hooks/mod.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/context-engineering/hooks.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned hook runtime and hook configuration docs; no live failure-injection test.",
+        "verification_method": "source-inspection",
+        "notes": "The hook enum defaults OnFailure to Allow; docs define allow as continuing the tool call and block as denying it.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "Goose plugins can be installed from Git repositories and bundle instructions plus executable local hooks; project plugins are discovered in the working project, and optional auto-update replaces contents from the original Git source.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/context-engineering/plugins.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/hooks/mod.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/extension_manager/mod.rs"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned plugin and extension docs plus hook discovery implementation; no malicious plugin test.",
+        "verification_method": "documentation-inspection",
+        "notes": "Docs state project plugin discovery, local hook execution, Git install, optional auto-update and update replacement behavior; trusted sources must be reviewed before enabling.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "Goose's Developer extension exposes local shell/file operations, while external MCP extensions can be launched as local command processes or connected remotely over Streamable HTTP with configured environment variables and credentials.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/platform_extensions/developer/shell.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/crates/goose/src/agents/extension_config.rs",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/getting-started/using-extensions.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned local shell and extension configuration source plus MCP extension docs; no live process/network test.",
+        "verification_method": "source-inspection",
+        "notes": "Docs distinguish built-in, command-line and remote Streamable HTTP extensions and show configured environment variables; local shell executes commands through a host process.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "Goose SECURITY.md warns that prompt injection can cause commands embedded in untrusted content to be followed and recommends reviewing MCP extensions and limiting task scope.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/SECURITY.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/documentation/docs/guides/security/index.mdx"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned project security guidance and security docs; no prompt-injection red-team test.",
+        "verification_method": "documentation-inspection",
+        "notes": "SECURITY.md explicitly acknowledges prompt-injection risk from internet/untrusted content and recommends reviewed MCP extensions and isolated, smaller operations.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "The Goose repository and Cargo workspace declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/LICENSE",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/Cargo.toml"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "Pinned repository license and workspace metadata.",
+        "verification_method": "source-inspection",
+        "notes": "LICENSE is the Apache License 2.0 text and Cargo.toml declares license = Apache-2.0.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      },
+      {
+        "claim": "The latest stable release at review time is v1.64.0, published 2026-12-17; the canonical AAIF repository is active and not archived.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/README.md",
+          "https://github.com/aaif-goose/goose/blob/360f14ee4502bc815f57a632632dd516c983e816/GOVERNANCE.md",
+          "https://github.com/aaif-goose/goose/releases/tag/v1.64.0",
+          "https://api.github.com/repos/aaif-goose/goose"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source and official-documentation review",
+        "scope": "GitHub release and repository metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "Latest release API reports v1.64.0; canonical repository reports archived=false and main branch activity on 2026-12-18.",
+        "reviewed_revision": "360f14ee4502bc815f57a632632dd516c983e816"
+      }
     ]
   },
   {
