@@ -7,7 +7,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from scripts.validate_registry import relationship_errors
+from scripts.validate_registry import claim_evidence_errors, relationship_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,6 +24,27 @@ class RegistryTests(unittest.TestCase):
         errors = [error for entry in entries for error in validator.iter_errors(entry)]
         self.assertEqual(errors, [])
 
+
+
+    def test_claim_evidence_validator_requires_revision_pinned_sources(self):
+        entries = load_json("registry/entries.json")
+        verified = next(item for item in entries if item["status"] == "verified")
+        self.assertEqual(claim_evidence_errors(verified), [])
+
+        invalid = dict(verified)
+        invalid["claim_evidence"] = [dict(verified["claim_evidence"][0], sources=["https://example.com/unpinned"])]
+        errors = claim_evidence_errors(invalid)
+        self.assertTrue(any("no source URL pinned" in error for error in errors))
+
+    def test_claim_evidence_validator_rejects_duplicate_claims_and_future_reviews(self):
+        entries = load_json("registry/entries.json")
+        verified = next(item for item in entries if item["status"] == "verified")
+        first = verified["claim_evidence"][0]
+        duplicate = dict(first, reviewed_on="2026-12-20")
+        invalid = dict(verified, claim_evidence=[first, duplicate])
+        errors = claim_evidence_errors(invalid)
+        self.assertTrue(any("duplicates a claim" in error for error in errors))
+        self.assertTrue(any("later than last_checked" in error for error in errors))
 
     def test_verified_entries_require_claim_level_evidence(self):
         schema = load_json("registry/schema.json")
