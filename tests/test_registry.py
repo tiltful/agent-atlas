@@ -177,7 +177,8 @@ class RegistryTests(unittest.TestCase):
             *manifest["agents"].values(),
             *manifest["policy"].values(), manifest["adapters"], manifest["examples"],
             manifest["discovery_sources"], manifest["source_checks"], manifest["source_check_guide"],
-            manifest["resolver_schemas"]["source_check_report"],
+            manifest["github_metadata_audit"], manifest["github_metadata_guide"],
+            manifest["resolver_schemas"]["source_check_report"], manifest["resolver_schemas"]["github_metadata_report"],
             manifest["context_discovery"], *manifest["host_entrypoints"].values(),
             manifest["records"]["platform_capability_dimensions"],
         ]

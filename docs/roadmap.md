@@ -34,7 +34,8 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Require revision-pinned, claim-level provenance records for catalog entries marked verified; keep unreviewed compatibility/security claims explicitly scoped.
 - [x] Add a weekly date-based freshness report for catalog records and scoped security reviews.
 - [x] Add scheduled source reachability checks with bounded content fingerprints, redirect visibility, safe-public-destination enforcement, and optional baseline comparison.
-- [ ] Add provider-specific upstream metadata checks for releases/commits and claim-aware semantic diffs; byte fingerprints alone are not semantic verification.
+- [x] Add a GitHub-specific repository metadata audit for SPDX license signals, archived state, latest releases, and push activity; emit review candidates without mutating records.
+- [ ] Extend provider-specific checks beyond GitHub and add claim-aware semantic diffs; repository metadata and byte fingerprints alone are not semantic verification.
 - [ ] Expand platform records using official feature-level documentation and surface/version distinctions.
 - [x] Add source-backed game-development and 3D skill families plus focused editor integrations for Blender, Godot, Unity, and Unreal.
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.

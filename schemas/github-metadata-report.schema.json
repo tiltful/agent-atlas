@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/schemas/github-metadata-report.schema.json",
+  "title": "Agent Atlas GitHub Metadata Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "format_version", "generated_at", "policy", "summary", "repositories", "differences"],
+  "properties": {
+    "format": {"const": "agent-atlas-github-metadata-report"},
+    "format_version": {"const": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "limitations", "authenticated"],
+      "properties": {
+        "scope": {"type": "string", "minLength": 1},
+        "limitations": {"type": "string", "minLength": 1},
+        "authenticated": {"type": "boolean"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_repositories", "checked", "not_found", "rate_limited", "unavailable", "metadata_differences"],
+      "properties": {
+        "total_repositories": {"type": "integer", "minimum": 0},
+        "checked": {"type": "integer", "minimum": 0},
+        "not_found": {"type": "integer", "minimum": 0},
+        "rate_limited": {"type": "integer", "minimum": 0},
+        "unavailable": {"type": "integer", "minimum": 0},
+        "metadata_differences": {"type": "integer", "minimum": 0}
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository", "entry_ids", "checked_at", "outcome", "http_status", "error", "observed", "differences"],
+        "properties": {
+          "repository": {"type": "string", "pattern": "^[^/]+/[^/]+$"},
+          "entry_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+          "checked_at": {"type": "string", "format": "date-time"},
+          "outcome": {"enum": ["checked", "not_found", "rate_limited", "unavailable"]},
+          "http_status": {"type": ["integer", "null"], "minimum": 100, "maximum": 599},
+          "error": {"type": ["string", "null"]},
+          "observed": {
+            "type": ["object", "null"],
+            "properties": {
+              "html_url": {"type": ["string", "null"], "format": "uri"},
+              "default_branch": {"type": ["string", "null"]},
+              "license_spdx_id": {"type": ["string", "null"]},
+              "license_name": {"type": ["string", "null"]},
+              "archived": {"type": ["boolean", "null"]},
+              "pushed_at": {"type": ["string", "null"], "format": "date-time"},
+              "repository_updated_at": {"type": ["string", "null"], "format": "date-time"},
+              "latest_release": {"type": ["string", "null"]},
+              "latest_release_published_at": {"type": ["string", "null"], "format": "date-time"},
+              "release_lookup_error": {"type": "string"}
+            },
+            "additionalProperties": false
+          },
+          "differences": {"type": "array", "items": {"$ref": "#/$defs/difference"}}
+        }
+      }
+    },
+    "differences": {"type": "array", "items": {"$ref": "#/$defs/difference"}}
+  },
+  "$defs": {
+    "difference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry_id", "field", "kind", "catalog_value", "upstream_value"],
+      "properties": {
+        "entry_id": {"type": "string", "minLength": 1},
+        "field": {"enum": ["license", "archived", "latest_release", "last_meaningful_update"]},
+        "kind": {"enum": ["candidate-available", "mismatch", "ambiguous-upstream-license", "activity-signal-unrecorded", "newer-repository-activity"]},
+        "catalog_value": {"type": "string"},
+        "upstream_value": {"type": "string"}
+      }
+    }
+  }
+}
