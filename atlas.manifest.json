@@ -70,7 +70,8 @@
     "resolution": "schemas/resolution.schema.json",
     "metadata_lock": "schemas/metadata-lock.schema.json",
     "freshness_report": "schemas/freshness-report.schema.json",
-    "source_check_report": "schemas/source-check-report.schema.json"
+    "source_check_report": "schemas/source-check-report.schema.json",
+    "github_metadata_report": "schemas/github-metadata-report.schema.json"
   },
   "agents": {
     "roles": "agents/roles.json",
@@ -84,5 +85,7 @@
     "adapter_guide": "docs/agent-adapters.md"
   },
   "source_checks": "scripts/check_sources.py",
-  "source_check_guide": "docs/source-checks.md"
+  "source_check_guide": "docs/source-checks.md",
+  "github_metadata_audit": "scripts/check_github_metadata.py",
+  "github_metadata_guide": "docs/github-metadata-audit.md"
 }
