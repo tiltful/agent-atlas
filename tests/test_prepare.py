@@ -295,6 +295,44 @@ class PreparationPlanTests(unittest.TestCase):
         self.assertEqual(decision["candidates"][0]["target_integration_form"], "on-demand-skill")
         self.assertEqual(decision["confidence"], "low")
 
+    def test_task_can_prefer_project_instructions_for_a_gap(self):
+        task = json.loads(json.dumps(self.task))
+        task["task"]["required_capabilities"][0]["preferred_integration_form"] = "project-instructions"
+        plan = self.build(task=task, entries=[])
+        decision = plan["capability_decisions"][0]
+        self.assertEqual(decision["action"], "add-project-instructions")
+        self.assertEqual(decision["target_integration_form"], "project-instructions")
+
+    def test_verified_skill_candidate_can_be_proposed_as_on_demand_skill(self):
+        candidate = {
+            "id": "verified-backend-skill",
+            "name": "Verified Backend Skill",
+            "type": "skill",
+            "summary": "A verified backend helper",
+            "status": "verified",
+            "capabilities": ["backend-development"],
+            "last_checked": "2026-12-19",
+            "compatibility": {"codex": {"level": "adapter", "surfaces": ["CLI"]}},
+            "security": {
+                "review_status": "reviewed",
+                "reviewed_version": "v1.0.0",
+                "reviewed_on": "2026-12-19",
+                "review_scope": "Fixture-only test record",
+                "permission_classes": [],
+                "data_flows": [],
+            },
+            "license": "MIT",
+            "maintenance": {"latest_release": "v1.0.0", "last_meaningful_update": "2026-12-19", "archived": False},
+            "upstream": "https://example.test/verified-backend-skill",
+            "evidence": ["https://example.test/verified-backend-skill/docs"],
+        }
+        plan = self.build(entries=[candidate])
+        decision = plan["capability_decisions"][0]
+        self.assertEqual(decision["action"], "add-on-demand-skill")
+        self.assertEqual(decision["target_integration_form"], "on-demand-skill")
+        self.assertTrue(plan["safety"]["approval_required"])
+        self.assertFalse(plan["safety"]["automatic_installation"])
+
     def test_no_catalog_candidate_is_a_valid_manual_fallback(self):
         plan = self.build(entries=[])
         self.assertEqual(plan["decision"], "no-catalog-candidate")
