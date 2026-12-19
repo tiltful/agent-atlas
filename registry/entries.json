@@ -3690,9 +3690,9 @@
         "evidence_class": "maintenance",
         "assessment": "confirmed",
         "sources": [
-          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/package.json",
           "https://github.com/upstash/context7/releases/tag/%40upstash/context7-mcp%404.9.15",
-          "https://registry.npmjs.org/@upstash%2fcontext7-mcp/latest"
+          "https://registry.npmjs.org/@upstash%2fcontext7-mcp/latest",
+          "https://github.com/upstash/context7/blob/c06841ef69327d3007203e249266ce7597d96f79/packages/mcp/package.json"
         ],
         "reviewed_on": "2026-12-19",
         "reviewer": "AI-assisted source review",
@@ -4085,6 +4085,13 @@
           "data": "HTTP dashboard requests and WebSocket control messages when `playwright-cli show` is run with a public host.",
           "recipient": "Dashboard HTTP/WebSocket server and all active browser sessions.",
           "purpose": "Display screencasts and permit full remote mouse/keyboard control; no authentication is implemented.",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "A package-version lookup for @playwright/cli.",
+          "recipient": "The user's configured npm registry.",
+          "purpose": "Daily update notification; no user prompts or browser content are included.",
           "optional": true
         },
         {
