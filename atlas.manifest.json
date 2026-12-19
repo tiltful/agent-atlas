@@ -90,5 +90,6 @@
   "github_metadata_guide": "docs/github-metadata-audit.md",
   "claim_review_ledger": "registry/entries.json",
   "claim_review_report_schema": "schemas/claim-review-report.schema.json",
-  "claim_review_tool": "scripts/review_claims.py"
+  "claim_review_tool": "scripts/review_claims.py",
+  "catalog_review_checklist": "docs/catalog-review-checklist.md"
 }

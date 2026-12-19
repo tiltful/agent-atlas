@@ -5,6 +5,8 @@ The registry contains machine-readable records for distributable or installable 
 - [Catalog entries](entries.json) — upstream projects, capability mappings, compatibility, evidence, install metadata, and security notes.
 - [Capability vocabulary](capabilities.json) — controlled problem-oriented capability IDs used to connect user tasks to catalog records.
 - [Entry schema](schema.json) and [capability schema](capabilities.schema.json) — structural contracts.
+- [Catalog review checklist](../docs/catalog-review-checklist.md) — repeatable source, compatibility, installation, security, license, and maintenance review procedure.
+- [Claim review report](../scripts/review_claims.py) — semantic review outcomes and per-entry/per-dimension coverage.
 
 ## Discovery model
 
