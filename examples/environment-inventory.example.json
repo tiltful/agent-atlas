@@ -35,7 +35,22 @@
           "database-engineering"
         ],
         "verification": "executed-successfully",
-        "observed": true
+        "observed": true,
+        "license": "MIT",
+        "permission_classes": [
+          "filesystem-read",
+          "filesystem-write",
+          "process-execution"
+        ],
+        "data_flows": [
+          {
+            "direction": "local",
+            "data": "migration files and database schema",
+            "recipient": "local PostgreSQL test service",
+            "purpose": "apply and test project migrations",
+            "optional": false
+          }
+        ]
       }
     ],
     "integrations": [
@@ -47,7 +62,22 @@
           "database-engineering"
         ],
         "verification": "smoke-tested",
-        "observed": true
+        "observed": true,
+        "license": "MIT",
+        "permission_classes": [
+          "filesystem-read",
+          "filesystem-write",
+          "process-execution"
+        ],
+        "data_flows": [
+          {
+            "direction": "local",
+            "data": "test schema and migration requests",
+            "recipient": "local PostgreSQL service",
+            "purpose": "run integration tests",
+            "optional": false
+          }
+        ]
       }
     ]
   },
