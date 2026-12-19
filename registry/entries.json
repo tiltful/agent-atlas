@@ -12603,7 +12603,7 @@
     "upstream": "https://chatgpt.com",
     "license": "Proprietary",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "chatgpt",
       "work",
@@ -12616,19 +12616,34 @@
     ],
     "compatibility": {},
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Feature availability depends on plan, region, workspace policy, and role. Work can use a remote cloud browser with its own cookies/sessions; desktop Work may access local files and apps with permission. Connected apps and custom MCP servers can expose write/modify actions. Review tool schemas, workspace permissions, and each server's data handling before connecting or publishing.",
+      "review_status": "concerns-found",
+      "notes": "Documentation-only review of ChatGPT's current product surfaces. Work can run agentic cloud tasks; the cloud browser has a separate remote computer, persistent site cookies/sessions, website-access permissions and separate confirmation for consequential actions. Connected apps and custom MCP servers can expose write/modify tools; confirmations depend on app permissions and action context, while workspace admins can restrict tool and user access. Desktop Work may access local files and desktop apps only with user permission and subject to workspace restrictions. These are powerful documented capabilities and trust boundaries, not findings of a product vulnerability. Treat website/app/MCP content as untrusted. No account, app, MCP server, local project, or live task was exercised; no source-code audit or penetration test was performed.",
+      "reviewed_version": "ChatGPT product surfaces documented as of 2026-12-19 (no public semantic product version)",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Documentation-only review of OpenAI's ChatGPT product page, Work/agentic tools, cloud browser, Projects, custom MCP, Apps SDK, release notes, and Europe Terms of Use. Reviewed documented behavior and trust boundaries only; no account setup, connected-app authorization, custom MCP connection, live browser task, desktop permission grant, source-code audit, or penetration test.",
       "permissions": [
-        "Work sends task prompts, project context, and selected files to OpenAI services for model processing",
-        "Cloud browser accesses websites in a separate remote session with its own cookies and signed-in state",
-        "Desktop Work can access local files and desktop apps only with user permission",
-        "Connected apps and custom MCP servers may read or modify external systems according to granted permissions",
-        "Projects retain chats, files, and instructions according to project and account data controls"
+        "Sends prompts, project context, selected files, and task instructions to OpenAI services for model inference and Work execution",
+        "Cloud browser can access supported websites in a separate remote session; website sign-in state can persist until expiry or manual clearing",
+        "Cloud browser can perform supported website interactions, including actions with real-world consequences after the required confirmation flow",
+        "Connected apps and custom MCP servers may read or modify external systems according to exposed tools, provider authorization, and workspace controls",
+        "Desktop Work can access local files and desktop apps only with user permission and subject to workspace restrictions",
+        "Shared Projects expose chats, files, and instructions to collaborators according to project access levels"
+      ],
+      "permission_classes": [
+        "network-egress",
+        "account-read",
+        "account-write",
+        "browser-control",
+        "desktop-control",
+        "filesystem-read",
+        "filesystem-write",
+        "external-data-transfer",
+        "background-execution"
       ],
       "data_flows": [
         {
           "direction": "outbound",
-          "data": "Prompts, task context, project instructions, selected files, and user-provided data",
+          "data": "Prompts, project context, project instructions, selected files, and user-provided data",
           "recipient": "OpenAI ChatGPT services",
           "purpose": "Model inference, Work task execution, and project context",
           "optional": false
@@ -12641,23 +12656,26 @@
           "optional": true
         },
         {
+          "direction": "outbound",
+          "data": "Credentials entered through the cloud browser secure sign-in form",
+          "recipient": "Remote cloud browser session",
+          "purpose": "Authenticate to a website; OpenAI documentation states these credentials are not visible to the model",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "User-selected local files and desktop-app context",
+          "recipient": "ChatGPT desktop app / Work",
+          "purpose": "User-authorized local task execution",
+          "optional": true
+        },
+        {
           "direction": "inbound",
           "data": "Website content, connected-app results, MCP tool outputs, and downloaded files",
           "recipient": "ChatGPT conversation and agent context",
-          "purpose": "Provide context and task results; treat retrieved content as untrusted input",
+          "purpose": "Provide context and task results; retrieved content is untrusted input",
           "optional": true
         }
-      ],
-      "permission_classes": [
-        "network-egress",
-        "account-read",
-        "account-write",
-        "browser-control",
-        "desktop-control",
-        "filesystem-read",
-        "filesystem-write",
-        "external-data-transfer",
-        "background-execution"
       ]
     },
     "evidence": [
@@ -12686,7 +12704,225 @@
       "last_meaningful_update": "2026-12-18",
       "archived": false,
       "notes": "Chat and Work unified on 2026-12-14; Codex remains a separate desktop view. Skills are generally available to Enterprise and Edu users through Plugins; custom MCP publishing and Apps SDK access depend on workspace policy and preview status."
-    }
+    },
+    "claim_reviews": [
+      {
+        "claim": "The canonical hosted ChatGPT product is served at chatgpt.com and governed by OpenAI's applicable service terms.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://chatgpt.com/",
+          "https://openai.com/policies/terms-of-use/"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The official product page identifies ChatGPT, and OpenAI's terms state that the Services include ChatGPT and associated software, technology, and websites. The reviewed_revision is a SHA-1 content snapshot fingerprint, not an upstream release or commit.",
+        "reviewed_revision": "c6e8e9c0f5f5f5609ea14c853a3ab8098f089d84",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Chat and Work have been brought together in the main ChatGPT experience, while Codex remains a separate experience in the desktop app.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+          "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The current product guide states that the separate Chat and Work tabs are being removed and Codex remains separate in the desktop app. The rollout is not universal; see the separate compatibility claim. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "ca1840d2797341465e84b714cf110e90be6ea75d",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Projects group related chats, files, project instructions, and supported app sources so that ChatGPT can use project context in later work; shared projects use project-only memory.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/10169521-projects-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The Projects guide documents chats, files, instructions, supported app sources, future context, and project-only memory for shared projects. Access and file limits vary by plan and workspace. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "9f935860efde87be0e72aa8890bd8855f8860bac",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The Apps SDK is an open-source preview for building apps that run inside ChatGPT using MCP-backed logic and an interactive interface.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "OpenAI describes the Apps SDK as open source and in preview, built on MCP, and supporting both app logic and UI. The SDK is a separate developer toolkit, not the hosted ChatGPT service. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "0faf49a6fbc5d5181eecbd3750ae8d0ef0c1664d",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Skills began as a beta for ChatGPT Enterprise and Edu with administrator-managed creation, sharing, and installation; Plugins can package skills, apps, and app templates on supported ChatGPT surfaces.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The release notes document the March 2026 Skills beta and admin controls, followed by Plugins packaging skills, apps, and templates for web and desktop including Work and Codex. Exact access remains plan-, surface-, and workspace-dependent. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "63671e7763f532a1df6a3d73248cc565ba8ad18e",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Chat and Work availability is plan- and rollout-dependent: Pro and eligible self-serve Business workspaces are documented, Plus rollout is staged, and eligible Enterprise workspaces can opt into a beta; Codex remains a separate desktop experience.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+          "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The current availability section distinguishes Pro, eligible Business, staged Plus rollout, and Enterprise beta with role controls. A single ChatGPT brand does not imply identical availability across plans or surfaces. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "ca1840d2797341465e84b714cf110e90be6ea75d",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The cloud browser is available only on supported paid plans in eligible regions and subject to rollout/workspace permissions; Free and Go are excluded, with Pro and eligible self-serve Business explicitly documented.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The cloud browser availability section states that Free and Go do not include the feature and scopes access by paid plan, region, rollout, and workspace permissions. Website support is separately constrained by each site's controls. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "fb083b1e13e60f52cb2d13092debcfb8fc380650",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Custom MCP server connections and full MCP support are documented for ChatGPT Business and Enterprise/Edu on the web, with role-based creation, publishing, and access controls.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The current guide explicitly limits custom MCP connections/full MCP support to Business and Enterprise/Edu on ChatGPT web. Business creation/publishing is admin/owner-only; Enterprise/Edu can delegate selected creation/testing permissions through RBAC while publishing remains admin/owner-controlled. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "1660edc746645165363f21f10d7b915550731681",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Connecting a custom MCP app requires an endpoint and any required authentication; Business admins/owners create and publish it, while Enterprise/Edu admins can delegate creation/testing and retain publishing control.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The setup guide documents endpoint/authentication configuration, workspace permissions, testing, draft/publish steps, and role-specific controls. This review did not connect or execute a server. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "1660edc746645165363f21f10d7b915550731681",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The cloud browser runs on a separate remote computer with its own cookies and signed-in sessions; website access permission is separate from confirmation for consequential actions, and stopping a task may not undo completed actions.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The guide documents a separate browser profile, persistent cloud sessions, default website permission prompts, a separate confirmation step for important actions, and the warning that Stop does not reverse completed actions. This is a documented trust boundary, not a vulnerability finding. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "fb083b1e13e60f52cb2d13092debcfb8fc380650",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Custom MCP tools can perform write/modify actions; confirmation is based on app permissions and action context, and workspace admins can restrict enabled tools and user access.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "OpenAI documents write/modify tools, context-dependent confirmations, admin tool controls, and RBAC. Publishing controls do not establish that a third-party MCP server is trustworthy; organizations remain responsible for vetting it. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "1660edc746645165363f21f10d7b915550731681",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "Desktop Work may access local files and desktop apps with user permission, and workspace settings can restrict local-file access.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt",
+          "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The agentic tools guide distinguishes cloud tasks on web/mobile from desktop local-file and desktop-app access, which requires permission and remains subject to workspace settings. No local files or desktop permissions were accessed during this review. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "614ccf18c1f3b1a002627eee9f76a3b3989cc2db",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "The hosted ChatGPT service is governed by OpenAI service terms that restrict copying and redistribution; the Apps SDK is a separate open-source project and does not change the hosted service's licensing status.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://openai.com/policies/terms-of-use/",
+          "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The EEA Terms of Use apply to ChatGPT and associated software/services and prohibit modifying, copying, leasing, selling, or distributing the Services. The Apps SDK is separately described as open source. This does not assign an SPDX license to the hosted service. SHA-1 content snapshot fingerprint, not an upstream revision.",
+        "reviewed_revision": "842bc8ef1c526870d38d04abf128d05934fff966",
+        "reviewed_revision_kind": "content-sha1"
+      },
+      {
+        "claim": "OpenAI maintains dated ChatGPT and Enterprise/Edu release notes; the reviewed release notes contain product and administration updates through December 2026.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes",
+          "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "OpenAI official documentation snapshot retrieved 2026-12-19; hosted documentation is mutable and no upstream immutable revision is published for this page.",
+        "verification_method": "documentation-inspection",
+        "notes": "The official release-note pages are actively updated and contain dated entries through December 2026. A hosted product has no single public source commit or semantic release version; these records use the retrieved page-content fingerprint and should be rechecked when the pages change.",
+        "reviewed_revision": "63671e7763f532a1df6a3d73248cc565ba8ad18e",
+        "reviewed_revision_kind": "content-sha1"
+      }
+    ]
   },
   {
     "id": "blender-lab-mcp-server",
