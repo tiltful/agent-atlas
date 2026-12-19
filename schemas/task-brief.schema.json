@@ -95,6 +95,18 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "preferred_integration_form": {
+          "enum": [
+            "project-instructions",
+            "on-demand-skill",
+            "configure-integration",
+            "agent",
+            "plugin",
+            "local-script",
+            "memory",
+            "manual-fallback"
+          ]
         }
       }
     },
