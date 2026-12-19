@@ -3109,7 +3109,7 @@
     "upstream": "https://github.com/github/github-mcp-server",
     "license": "MIT",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "github",
       "mcp",
@@ -3121,10 +3121,10 @@
     "compatibility": {
       "mcp-compatible-clients": {
         "level": "mcp",
-        "notes": "Official hosted Streamable HTTP endpoint and local stdio server are documented. Exact auth and transport support depends on the client.",
+        "notes": "Official docs list remote HTTP and local stdio transports, with host guides for VS Code 1.101+, Claude applications, Codex, Cursor, OpenCode, Windsurf, Zed, and Copilot CLI/IDEs. This confirms documented setup paths, not live host interoperability.",
         "evidence": [
-          "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md",
-          "https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md"
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/remote-server.md"
         ]
       },
       "claude-code": {
@@ -3188,7 +3188,7 @@
     },
     "install": {
       "method": "official-remote-mcp-or-local-binary",
-      "instructions": "https://github.com/github/github-mcp-server#remote-github-mcp-server",
+      "instructions": "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md",
       "prerequisites": [
         "MCP-capable client",
         "GitHub OAuth authorization or a GitHub token with narrowly scoped permissions",
@@ -3196,44 +3196,54 @@
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "The default toolsets include context, issues, pull_requests, repos, and users; these can expose write-capable tools. Configure an explicit minimum toolset/tool allow-list and enable read-only mode when writes are not required. Remote read-only mode is available via /readonly or X-MCP-Readonly; local mode via --read-only or GITHUB_READ_ONLY=1. Read-only mode disables write tools even if explicitly requested. Lockdown mode is only a best-effort prompt-injection content filter, not an authorization boundary. OAuth remote requests can request scopes on demand; classic PAT scopes are filtered, while fine-grained PAT and GitHub App permissions are enforced by the GitHub API. Atlas has not independently audited the source or deployment.",
+      "review_status": "concerns-found",
+      "notes": "The server requires bearer authentication and delegates authorization to GitHub's native permission model. The default toolsets are context, issues, pull_requests, repos, and users; the default is not read-only and includes write-capable operations. Enable strict read-only mode when writes are unnecessary; it overrides other tool selection. Lockdown mode is only a best-effort content filter, not an authorization boundary. Classic PAT scopes are used to hide unavailable tools, but fine-grained PATs and GitHub App tokens may show all tools while GitHub enforces permissions at API call time. Local stdio OAuth tokens are held in memory; the HTTP server requires bearer tokens but binds to all interfaces by default and uses plain HTTP, so remote deployments need a trusted TLS-terminating proxy and explicit listen-host/network controls. OAuth scope challenges can request additional access during tool calls. No anonymous GitHub API access is provided.",
       "permissions": [
-        "Reads repository content, issues, pull requests, users, workflows, and other enabled toolsets within the authenticated GitHub account's access",
-        "May create or modify issues, pull requests, repository contents, workflows, releases, and other resources when write-capable tools are enabled",
-        "Uses GitHub OAuth tokens, Personal Access Tokens, or GitHub App tokens; actual access is bounded by token and organization permissions",
-        "Remote server sends authenticated tool requests to GitHub-hosted infrastructure; local server sends authenticated API requests to GitHub",
-        "Tool outputs include untrusted repository content, issue/PR bodies, comments, commits, and workflow logs that can carry prompt-injection instructions"
+        "Reads repository files, branches, commits, issues, pull requests, discussions, workflow runs/logs, security findings, and organization/user metadata allowed by the authenticated GitHub principal and enabled toolsets.",
+        "Can create, update, merge, or delete GitHub resources when write-capable tools are enabled and the credential grants the required permissions; default toolsets are not read-only.",
+        "Uses a GitHub PAT, OAuth access token, or GitHub App installation token; token permissions and organization policies constrain actual API access.",
+        "The local HTTP command binds to all interfaces unless --listen-host is explicitly set; requests require bearer authentication. The server itself uses plain HTTP and should sit behind a trusted TLS proxy when accessed over a network.",
+        "Repository content, issue/PR bodies, comments, commits, and workflow logs are untrusted data and may contain prompt-injection instructions."
+      ],
+      "permission_classes": [
+        "account-read",
+        "account-write",
+        "credential-access",
+        "network-egress",
+        "external-data-transfer"
       ],
       "data_flows": [
         {
           "direction": "outbound",
-          "data": "Tool arguments, search queries, repository identifiers, and authenticated GitHub API operations",
-          "recipient": "GitHub API via GitHub-hosted remote MCP service or the local MCP server",
-          "purpose": "Read or modify GitHub resources according to enabled tools and token permissions",
+          "data": "Authenticated REST/GraphQL requests, search queries, repository identifiers, file paths, issue/PR content, workflow operations, and requested mutations.",
+          "recipient": "GitHub API at the configured GitHub.com or GitHub Enterprise host; for the remote mode, requests originate from GitHub-hosted MCP infrastructure.",
+          "purpose": "Read and modify GitHub resources using the caller's granted permissions.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "GitHub PAT, OAuth access token, or GitHub App installation token in bearer authorization.",
+          "recipient": "Configured GitHub API host only; the local source restricts bearer-token forwarding to the configured GitHub API/upload/GraphQL/raw hosts.",
+          "purpose": "Authenticate and authorize GitHub API requests.",
           "optional": false
         },
         {
           "direction": "inbound",
-          "data": "Repository files, issues, pull requests, comments, commits, workflow metadata/logs, and other enabled resource data",
-          "recipient": "MCP client and agent context",
-          "purpose": "Provide GitHub context and operation results",
+          "data": "Repository content, issue/PR bodies and comments, commit metadata, workflow logs, user/org metadata, and API operation results.",
+          "recipient": "The connected MCP client and agent context.",
+          "purpose": "Provide GitHub context and operation results; content must be treated as untrusted.",
           "optional": false
         }
       ],
-      "permission_classes": [
-        "network-egress",
-        "credential-access",
-        "account-read",
-        "account-write",
-        "external-data-transfer"
-      ]
+      "reviewed_version": "v2.4.1 (release) / source commit f93e28a5369e3519df8a5edbad0cb7e1df10a76b",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Latest v2.4.1 release and pinned default-branch commit f93e28a5369e3519df8a5edbad0cb7e1df10a76b: README.md, LICENSE, go.mod, docs/server-configuration.md, docs/scope-filtering.md, docs/policies-and-governance.md, docs/remote-server.md, docs/oauth-login.md, cmd/github-mcp-server/main.go, pkg/http/server.go, pkg/http/middleware/token.go, pkg/http/oauth/oauth.go, pkg/http/transport/bearer.go, and internal/ghmcp/server.go. No live OAuth flow or remote deployment test."
     },
     "maintenance": {
-      "latest_release": "2.4.1",
+      "latest_release": "v2.4.1",
       "last_meaningful_update": "2026-12-17",
       "archived": false,
-      "notes": "Latest published release v2.4.1 (2026-12-17). The main branch go.mod declares Go 1.27.4. Remote and local deployment modes are actively documented."
+      "notes": "GitHub latest release v2.4.1 was published 2026-12-17. The release tag's go.mod uses module path github.com/github/github-mcp-server/v2 and Go 1.27.4. Repository metadata reports archived=false."
     },
     "evidence": [
       "https://github.com/github/github-mcp-server",
@@ -3242,11 +3252,155 @@
       "https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md",
       "https://github.com/github/github-mcp-server/blob/main/docs/scope-filtering.md",
       "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md",
-      "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides"
+      "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/LICENSE",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/go.mod",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/server-configuration.md",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/scope-filtering.md",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/policies-and-governance.md",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/remote-server.md",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/oauth-login.md",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/cmd/github-mcp-server/main.go",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/pkg/http/server.go",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/pkg/http/middleware/token.go",
+      "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/pkg/http/transport/bearer.go"
     ],
     "capabilities": [
       "github-automation",
       "workflow-automation"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is github/github-mcp-server, distributed under MIT and using the Go module path github.com/github/github-mcp-server/v2.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/LICENSE",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/go.mod"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository, license, and Go module identity at pinned source revision.",
+        "verification_method": "source-inspection",
+        "notes": "README and go.mod declare the /v2 module path; LICENSE contains MIT terms.",
+        "reviewed_revision": "f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+      },
+      {
+        "claim": "The server exposes GitHub repository, issue, pull request, Actions, user, organization, and selected security/workflow capabilities; the default toolsets are context, issues, pull_requests, repos, and users.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/server-configuration.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/remote-server.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented toolset surface and default tool selection; not every optional tool was individually audited.",
+        "verification_method": "documentation-inspection",
+        "notes": "README and configuration guide list the resource families and default toolsets. Default toolsets include write-capable operations unless read-only mode is enabled.",
+        "reviewed_revision": "f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+      },
+      {
+        "claim": "Official host setup guides cover VS Code 1.101+, Claude applications, Codex, Cursor, OpenCode, Windsurf, Zed, Copilot CLI, and Copilot IDE integrations.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/remote-server.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/installation-guides/install-codex.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/installation-guides/install-claude.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/installation-guides/install-cursor.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Upstream installation documentation; no live client interoperability test.",
+        "verification_method": "documentation-inspection",
+        "notes": "The README links dedicated guides for named clients and documents remote HTTP and local stdio setup. VS Code remote MCP/OAuth requires 1.101 or later.",
+        "reviewed_revision": "f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+      },
+      {
+        "claim": "The official remote endpoint is https://api.githubcopilot.com/mcp/; local setup supports release binaries, containers, and source builds with Go 1.27.4, authenticated by OAuth, PAT, or GitHub App credentials.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/README.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/remote-server.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/oauth-login.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/go.mod"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Official installation and authentication documentation; no install or login executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README documents the hosted endpoint and local distribution modes; oauth-login documents local stdio PKCE and token-in-memory behavior.",
+        "reviewed_revision": "f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+      },
+      {
+        "claim": "The default toolsets are not read-only; strict read-only mode disables every write-capable tool even when explicitly requested, while lockdown mode is only a best-effort content filter and not a security boundary.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/server-configuration.md",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/policies-and-governance.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Security-relevant default configuration and policy behavior from official docs.",
+        "verification_method": "documentation-inspection",
+        "notes": "Configuration guide documents default toolsets, strict read-only filtering, and explicitly says lockdown mode is not a security boundary.",
+        "reviewed_revision": "f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+      },
+      {
+        "claim": "All HTTP operations require bearer authentication; the local HTTP server binds to all interfaces when listen-host is empty and does not provide TLS itself, so remote deployment requires a trusted TLS proxy and network controls.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/cmd/github-mcp-server/main.go",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/pkg/http/server.go",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/pkg/http/middleware/token.go",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/docs/policies-and-governance.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "HTTP bind defaults, token middleware, and security principles inspected in source; no live network deployment test.",
+        "verification_method": "source-inspection",
+        "notes": "main.go defaults listen-host to empty; ServerConfig says empty binds all interfaces. ExtractUserToken returns 401 when Authorization is absent. RunHTTPServer uses net/http without TLS; docs describe HTTPS for hosted mode.",
+        "reviewed_revision": "f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+      },
+      {
+        "claim": "The repository is distributed under the MIT License.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/LICENSE",
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/go.mod"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license at pinned source revision.",
+        "verification_method": "source-inspection",
+        "notes": "LICENSE begins with the MIT License grant.",
+        "reviewed_revision": "f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+      },
+      {
+        "claim": "The latest GitHub release at review time is v2.4.1, published 2026-12-17; the repository was not archived.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/go.mod",
+          "https://github.com/github/github-mcp-server/releases/tag/v2.4.1",
+          "https://github.com/github/github-mcp-server/commit/f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Release and repository metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest-release API resolves to v2.4.1 published 2026-12-17; release go.mod uses the corrected /v2 module path and repository metadata reports archived=false.",
+        "reviewed_revision": "f93e28a5369e3519df8a5edbad0cb7e1df10a76b"
+      }
     ]
   },
   {
@@ -3403,9 +3557,9 @@
     ],
     "summary": "Microsoft-maintained MCP server for browser automation using Playwright and structured accessibility snapshots.",
     "upstream": "https://github.com/microsoft/playwright-mcp",
-    "license": "NOASSERTION",
+    "license": "Apache-2.0",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "playwright",
       "browser",
@@ -3416,36 +3570,266 @@
     "compatibility": {
       "mcp-compatible-clients": {
         "level": "mcp",
-        "notes": "Official README documents an MCP interface, Node.js 20+ requirement, and several MCP-capable clients. Verify exact support for the active host.",
+        "notes": "Pinned README documents setup for VS Code, Claude Code/Desktop, Codex, Cursor, Cline, Goose, Gemini CLI, Copilot, OpenCode and other MCP hosts. These are configuration guides, not live compatibility tests.",
         "evidence": [
-          "https://github.com/microsoft/playwright-mcp"
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md"
         ]
       }
     },
     "install": {
-      "method": "official-upstream-installation",
-      "instructions": "https://github.com/microsoft/playwright-mcp#getting-started",
+      "method": "official-npm-package",
+      "instructions": "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md",
       "prerequisites": [
-        "MCP-capable client or supported local CLI runtime"
+        "Node.js >=20",
+        "MCP-capable client",
+        "Install Playwright browser binaries for the selected browser if not already present"
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "Browser automation can access authenticated sessions, cookies, local network destinations, and page content. Treat page content as untrusted; scope test accounts and network access, and do not expose credentials or personal data."
+      "review_status": "concerns-found",
+      "notes": "High-risk browser-control integration. The default core toolset includes browser_run_code_unsafe, which the implementation and README explicitly describe as arbitrary JavaScript in the Playwright server process and RCE-equivalent; it is not marked skill-only and is included in the default core tool filter. The browser network policy allows all origins by default; allowed/blocked origin lists do not constrain redirects and are explicitly not a security boundary. The HTTP MCP server has no authentication middleware; it binds to localhost by default, but --host 0.0.0.0 exposes it to the network, while allowedHosts is only DNS-rebinding protection. The browser extension can attach to an existing logged-in profile and reuse cookies/session state. WebMCP page-provided tool schemas and results are untrusted and collection is enabled by default. `secrets` and URL-parameter redaction are convenience features, not security controls. Use only in a trusted, isolated environment, pin the package, restrict browser network access externally, and do not expose HTTP mode to untrusted clients.",
+      "permissions": [
+        "Controls browser tabs and pages: navigation, clicks, keyboard input, form submission, screenshots, downloads, uploads, storage/cookies, network inspection, PDF generation, and testing/devtools capabilities.",
+        "Exposes browser_run_code_unsafe by default; arbitrary JavaScript executes in the Playwright server process and is documented as RCE-equivalent, allowing process-level access to files and network.",
+        "Browser requests are allowed to all origins by default, including local and private network destinations; allowedOrigins and blockedOrigins do not apply to redirects and are explicitly not a security boundary.",
+        "Can attach to an existing Chrome/Edge session via the extension or CDP, reusing logged-in browser profiles, cookies, and application sessions.",
+        "Can read/write workspace files for uploads, downloads, generated outputs, traces, and code loaded by browser_run_code_unsafe.",
+        "Optional HTTP mode listens on localhost by default without authentication; binding to 0.0.0.0 exposes the MCP endpoint to the network. allowedHosts only protects against DNS rebinding, not client authorization.",
+        "Collects page-provided WebMCP tools by default; page-provided schemas, descriptions, and results are explicitly treated as untrusted."
+      ],
+      "permission_classes": [
+        "browser-control",
+        "process-execution",
+        "filesystem-read",
+        "filesystem-write",
+        "network-egress",
+        "credential-access",
+        "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "inbound",
+          "data": "MCP requests for navigation, browser actions, page evaluation, screenshots, downloads/uploads, storage, and unsafe Playwright code.",
+          "recipient": "Local Playwright MCP server and controlled browser process.",
+          "purpose": "Execute requested browser automation and return results.",
+          "optional": false
+        },
+        {
+          "direction": "outbound",
+          "data": "Browser navigation, fetch/XHR, page scripts, and requests to URLs, including local/private network destinations; all origins are allowed by default and redirect targets are not constrained by origin lists.",
+          "recipient": "Websites and network services reachable from the browser host.",
+          "purpose": "Load pages and perform browser interactions; may reach internal services unless blocked outside Playwright.",
+          "optional": false
+        },
+        {
+          "direction": "inbound",
+          "data": "DOM/accessibility snapshots, page text, network request/response metadata and bodies, cookies/storage state, screenshots, and downloaded content.",
+          "recipient": "MCP client and agent context.",
+          "purpose": "Provide browser state and page results; content is untrusted and may contain prompt injection or secrets.",
+          "optional": false
+        },
+        {
+          "direction": "local",
+          "data": "Browser profile state, cookies, downloads, screenshots, traces, and generated artifacts.",
+          "recipient": "Configured userDataDir, outputDir, or workspace paths.",
+          "purpose": "Persist browser sessions and automation outputs.",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Arbitrary JavaScript supplied through browser_run_code_unsafe or loaded from a local file.",
+          "recipient": "Playwright server process via Node.js vm context.",
+          "purpose": "Run advanced Playwright automation; the tool is explicitly RCE-equivalent.",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "HTTP MCP requests from clients when HTTP transport is enabled.",
+          "recipient": "Local HTTP server; localhost by default, but can bind to all interfaces without authentication.",
+          "purpose": "Expose browser automation to remote MCP clients; allowedHosts only checks Host headers.",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "@playwright/mcp 0.0.88 / playwright-core 1.67.0-alpha-2026-12-17",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Published npm package @playwright/mcp 0.0.88 gitHead 8725bb0ab6791d126c60561ba9c78b2782fe7779 and its exact playwright-core dependency gitHead d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0: package.json, server.json, README.md, SECURITY.md, config.d.ts, packages/playwright-core/src/tools/mcp/config.ts, packages/playwright-core/src/tools/utils/mcp/http.ts, packages/playwright-core/src/tools/backend/tools.ts, evaluate.ts, runCode.ts, network.ts, webmcp.ts, and extensionContextFactory.ts. No live browser/network test or malicious-site test performed."
     },
     "maintenance": {
-      "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "latest_release": "v0.0.88",
+      "last_meaningful_update": "2026-12-17",
+      "archived": false,
+      "notes": "GitHub latest release v0.0.88 was published 2026-12-17. npm metadata confirms @playwright/mcp 0.0.88 with registry signatures and SLSA provenance; it depends on playwright-core 1.67.0-alpha-2026-12-17, whose published gitHead is pinned in this review. Node.js >=20."
     },
     "evidence": [
       "https://github.com/microsoft/playwright-mcp",
-      "https://github.com/microsoft/playwright-mcp#getting-started"
+      "https://github.com/microsoft/playwright-mcp#getting-started",
+      "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md",
+      "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/SECURITY.md",
+      "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/package.json",
+      "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/server.json",
+      "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/LICENSE",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/mcp/config.d.ts",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/utils/mcp/http.ts",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/tools.ts",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/runCode.ts",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/network.ts",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/webmcp.ts",
+      "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/mcp/extensionContextFactory.ts"
     ],
     "capabilities": [
       "browser-automation",
       "testing"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical package is Microsoft's @playwright/mcp, published as MCP server io.github.microsoft/playwright-mcp under Apache-2.0.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/package.json",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/server.json",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/LICENSE",
+          "https://registry.npmjs.org/@playwright%2fmcp/latest"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published npm package identity, MCP registry metadata, and root license at v0.0.88.",
+        "verification_method": "source-inspection",
+        "notes": "package.json and server.json declare @playwright/mcp, io.github.microsoft/playwright-mcp, Microsoft authorship, version 0.0.88, and Apache-2.0.",
+        "reviewed_revision": "8725bb0ab6791d126c60561ba9c78b2782fe7779"
+      },
+      {
+        "claim": "Playwright MCP provides browser navigation, accessibility snapshots, interaction, evaluation, screenshots, downloads/uploads, network inspection, storage, PDF, testing, and developer-tools capabilities.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/tools.ts",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/network.ts",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/files.ts"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documented tool surface and core tool registration; no live browser test.",
+        "verification_method": "documentation-inspection",
+        "notes": "README describes structured accessibility-based automation and tool catalog; core source registers navigation, evaluate, network, file, storage, PDF, testing, and devtools tools.",
+        "reviewed_revision": "d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0"
+      },
+      {
+        "claim": "The upstream README documents setup for VS Code, Claude Code/Desktop, Codex, Cursor, Cline, Goose, Gemini CLI, Copilot, OpenCode, and other MCP hosts.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Host-specific configuration instructions at pinned v0.0.88 release; no live client interoperability tests.",
+        "verification_method": "documentation-inspection",
+        "notes": "README contains dedicated configuration sections and commands for the named clients. This confirms documented setup, not runtime parity.",
+        "reviewed_revision": "8725bb0ab6791d126c60561ba9c78b2782fe7779"
+      },
+      {
+        "claim": "The documented install is `npx @playwright/mcp@0.0.88`, requires Node.js >=20, and uses Playwright Core 1.67.0-alpha-2026-12-17 as a runtime dependency.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/package.json",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/server.json",
+          "https://registry.npmjs.org/@playwright%2fmcp/latest",
+          "https://registry.npmjs.org/playwright-core/1.67.0-alpha-2026-12-17"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Published package metadata and README at v0.0.88; install not executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README's quick-start uses npx @playwright/mcp@latest; package.json and npm latest record pin version 0.0.88, Node >=20, and Playwright Core alpha dependency. Pin the version for reproducibility.",
+        "reviewed_revision": "8725bb0ab6791d126c60561ba9c78b2782fe7779"
+      },
+      {
+        "claim": "The default core tool filter includes browser_run_code_unsafe, which executes arbitrary JavaScript in the Playwright server process and is explicitly documented as RCE-equivalent.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/tools.ts",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/backend/runCode.ts",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Exact published playwright-core dependency source; no execution test performed.",
+        "verification_method": "source-inspection",
+        "notes": "runCode is in browserTools with capability core and is not skillOnly; filteredTools always includes core tools. The implementation and README explicitly call it unsafe and RCE-equivalent.",
+        "reviewed_revision": "d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0"
+      },
+      {
+        "claim": "The browser network allowlist defaults to all origins; allowedOrigins and blockedOrigins do not constrain redirects and are explicitly not a security boundary.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/mcp/config.d.ts",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/mcp/program.ts",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Configuration and CLI option documentation for the exact Playwright Core dependency.",
+        "verification_method": "source-inspection",
+        "notes": "config.d.ts and CLI help say default allow all and that origin lists do not serve as a security boundary or affect redirects.",
+        "reviewed_revision": "d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0"
+      },
+      {
+        "claim": "The HTTP server has no authentication middleware; it binds to localhost by default, while --host 0.0.0.0 exposes it and allowedHosts only protects against DNS rebinding. Extension mode can attach to existing logged-in browser sessions.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/utils/mcp/http.ts",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/mcp/config.d.ts",
+          "https://github.com/microsoft/playwright/blob/d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0/packages/playwright-core/src/tools/mcp/extensionContextFactory.ts",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/README.md"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "HTTP transport, host binding, and browser extension implementation/docs; no live exposure test.",
+        "verification_method": "source-inspection",
+        "notes": "HTTP transport checks Host against allowedHosts but implements no caller authentication; config docs default to localhost and allow 0.0.0.0; README says extension mode connects to existing tabs and logged-in sessions.",
+        "reviewed_revision": "d4b2d94168e1ccf49a2e1105cef3f2fec7f342a0"
+      },
+      {
+        "claim": "The npm package and MCP server metadata declare Apache License 2.0.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/LICENSE",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/package.json",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/server.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root package license and MCP registry package metadata at pinned release.",
+        "verification_method": "source-inspection",
+        "notes": "LICENSE, package.json, and server.json declare Apache-2.0.",
+        "reviewed_revision": "8725bb0ab6791d126c60561ba9c78b2782fe7779"
+      },
+      {
+        "claim": "The latest GitHub release at review time is v0.0.88, published 2026-12-17; npm metadata includes registry signatures and SLSA provenance.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/package.json",
+          "https://github.com/microsoft/playwright-mcp/blob/8725bb0ab6791d126c60561ba9c78b2782fe7779/server.json",
+          "https://github.com/microsoft/playwright-mcp/releases/tag/v0.0.88",
+          "https://registry.npmjs.org/@playwright%2fmcp/latest",
+          "https://github.com/microsoft/playwright-mcp/commit/8725bb0ab6791d126c60561ba9c78b2782fe7779"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub release and npm metadata snapshot checked 2026-12-19.",
+        "verification_method": "metadata-inspection",
+        "notes": "GitHub latest release API resolves to v0.0.88 published 2026-12-17; npm record has integrity, signatures, SLSA provenance, and gitHead 8725bb0ab6791d126c60561ba9c78b2782fe7779.",
+        "reviewed_revision": "8725bb0ab6791d126c60561ba9c78b2782fe7779"
+      }
     ]
   },
   {
