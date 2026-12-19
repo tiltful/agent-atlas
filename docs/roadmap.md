@@ -15,9 +15,10 @@ The product goal is a portable repository that any AI agent can read and use as 
 - [x] Write a repeatable cross-agent portability acceptance-test specification.
 - [x] Define portable specialist role contracts and task-oriented team patterns, separate from concrete agent products.
 - [x] Define bounded subagent delegation, host capability checks, independent review, and manual fallback when spawning is unavailable.
-- [x] Add an evidence-backed host adapter registry for Claude Code, OpenCode, Gemini CLI, GitHub Copilot, Goose, and Cline, with a discovery CLI and validation.
+- [x] Add an evidence-backed host adapter registry for Claude Code, OpenCode, Gemini CLI, GitHub Copilot, Grok Build, Goose, Codex, ChatGPT, and Cline, with a discovery CLI and validation.
 - [ ] Build safe host-specific role renderers with explicit tool allowlists and target-version checks.
-- [x] Write live agent-team handoff acceptance scenarios.- [ ] Execute agent-team handoff scenarios on hosts with documented subagent support.
+- [x] Write live agent-team handoff acceptance scenarios.
+- [ ] Execute agent-team handoff scenarios on hosts with documented subagent support.
 - [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
 - [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
