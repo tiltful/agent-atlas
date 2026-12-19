@@ -96,6 +96,18 @@ class RegistryTests(unittest.TestCase):
         states = {item["claim"]: item["assessment"] for item in report["claims"]}
         self.assertEqual(states[verified["claim_evidence"][0]["claim"]], "unreviewed")
 
+    def test_claim_review_coverage_is_reported_per_entry_and_dimension(self):
+        from scripts.review_claims import build_report
+        entries = load_json("registry/entries.json")
+        report = build_report(entries, generated_on="2026-12-19")
+        self.assertEqual(report["coverage"]["entry_count"], len(entries))
+        by_class = {item["evidence_class"]: item for item in report["coverage"]["by_evidence_class"]}
+        self.assertEqual(by_class["capability"]["reviewed_claims"], 4)
+        self.assertEqual(by_class["security"]["reviewed_claims"], 0)
+        self.assertEqual(by_class["security"]["entries_without_reviews"], len(entries))
+        self.assertEqual(len(report["coverage"]["by_entry"]), len(entries))
+        self.assertEqual(len(report["coverage"]["by_entry"][0]["dimensions"]), 7)
+
     def test_claim_review_report_matches_schema(self):
         from scripts.review_claims import build_report
         report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
