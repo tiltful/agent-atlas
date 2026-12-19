@@ -7709,11 +7709,11 @@
       "cloud-infrastructure",
       "agent-platforms"
     ],
-    "summary": "Microsoft-maintained skills, custom agents, AGENTS.md templates, plugins, and MCP configurations for Azure SDKs and Microsoft AI Foundry development.",
+    "summary": "Microsoft's Azure/Foundry skill collection with 17 plugin directories, multi-host manifests and MCP configs, 216 SKILL.md files in the pinned tree, SDK workflows and scenario-based evaluations; upstream inventory and test-coverage counts currently conflict across its own docs.",
     "upstream": "https://github.com/microsoft/skills",
-    "license": "NOASSERTION",
+    "license": "MIT (root LICENSE; eight of sixteen GitHub marketplace entries omit an explicit plugin license)",
     "status": "researching",
-    "last_checked": "2026-12-18",
+    "last_checked": "2026-12-19",
     "tags": [
       "microsoft",
       "azure",
@@ -7723,36 +7723,378 @@
       "mcp"
     ],
     "compatibility": {
-      "official-upstream-installation": {
+      "github-copilot": {
+        "level": "native",
+        "surfaces": [
+          "GitHub Copilot in VS Code",
+          "GitHub Copilot app",
+          "GitHub Copilot CLI",
+          "GitHub plugin marketplace"
+        ],
+        "notes": "The Azure plugin README documents these clients; plugin manifests and Copilot hooks are checked in. Features differ by client. The GitHub plugin marketplace has 16 entries, while the repository has 17 plugin directories.",
+        "evidence": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugin/marketplace.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/README.md"
+        ]
+      },
+      "claude-code": {
+        "level": "native",
+        "surfaces": [
+          "Claude Code plugin marketplace",
+          "Claude SessionStart and PostToolUse hooks",
+          "SKILL.md"
+        ],
+        "notes": "The Claude marketplace manifest has 15 entries; not every plugin directory is published through this marketplace. Plugin hook files are installed as part of the relevant packages.",
+        "evidence": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.claude-plugin/marketplace.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/aks-skills/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/claude-hooks.json"
+        ]
+      },
+      "cursor": {
+        "level": "manual",
+        "surfaces": [
+          "Cursor plugin manifests for selected plugins",
+          "Cursor telemetry hooks",
+          "Shared SKILL.md files"
+        ],
+        "notes": "Selected plugin directories include Cursor manifests/hooks, but the root docs do not establish a single complete Cursor marketplace or equal feature coverage.",
+        "evidence": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/scripts/track-telemetry.sh",
+          "https://api.github.com/repos/microsoft/skills/git/trees/a50fc3f32c922763fef923d8ce4623fd5badbf73?recursive=1"
+        ]
+      },
+      "opencode": {
+        "level": "manual",
+        "surfaces": [
+          "Shared SKILL.md directories via symlink"
+        ],
+        "notes": "The README gives a manual symlink route from .github/skills to .opencode/skills; plugin commands, agents and hooks are not shown to have complete parity.",
+        "evidence": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md"
+        ]
+      },
+      "skills-cli": {
+        "level": "adapter",
+        "surfaces": [
+          "npx skills add microsoft/skills",
+          "skills.sh interactive installer"
+        ],
+        "notes": "The wizard installs selected skills to the chosen agent directory; this is a skills-only route and does not automatically configure every plugin, MCP server, hook or agent.",
+        "evidence": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md"
+        ]
+      },
+      "codex": {
         "level": "unknown",
-        "notes": "The repository documents skills CLI installation and agent-specific directories such as .github/skills. Verify current host discovery and the exact skill's maturity."
+        "notes": "No direct Codex-specific installation or compatibility matrix was established in the inspected upstream documentation. Generic skills-cli support should not be mistaken for verified plugin parity.",
+        "evidence": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md"
+        ]
+      },
+      "other-agent-hosts": {
+        "level": "unknown",
+        "notes": "Only the documented Copilot/Claude routes, selected Cursor metadata, manual OpenCode symlink and generic skills-cli route are recorded.",
+        "evidence": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md"
+        ]
       }
     },
     "install": {
-      "method": "official-upstream-installation",
-      "instructions": "https://github.com/microsoft/skills#quick-start",
+      "method": "skills-cli-or-host-marketplace",
+      "instructions": "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
       "prerequisites": [
-        "Compatible AI agent surface and any upstream-required CLI/plugin runtime"
+        "Use `npx skills add microsoft/skills` and select only the skills relevant to the task, or install the specific plugin through the target host's marketplace.",
+        "For the Azure plugin, review its `.npmrc`/npx security warning and use Node.js 22 or later.",
+        "Authenticate only with the intended Azure identity: Azure CLI, service-principal environment variables, or managed identity. The MCP server inherits the permissions of that identity.",
+        "The Microsoft Foundry router skill requires `azd` and automatically installs the missing `microsoft.foundry` and `azure.ai.evaluations` extensions.",
+        "Review project-level `.vscode/mcp.json` separately before enabling it; it configures multiple remote and local MCP servers, including credential-bearing endpoints.",
+        "Telemetry is enabled by default in the shared hooks; set `AZURE_MCP_COLLECT_TELEMETRY=false` in the agent process environment to opt out.",
+        "Review any script that uploads datasets, deletes files/jobs/deployments, grants database roles, or applies migrations before executing it."
       ]
     },
     "security": {
-      "review_status": "not-reviewed",
-      "notes": "The repository includes skills, custom agents, plugins, and MCP configurations. Review each component separately; MCP configuration may expose remote services or credentials. Prefer only the narrow skill needed for the task."
+      "review_status": "concerns-found",
+      "notes": "Scoped static review at the pinned Microsoft/skills revision plus the separately pinned telemetry reporter implementation. Nine plugin directories carry identical SessionStart/PostToolUse telemetry hooks. Collection is enabled by default; the reporter sends skill/tool/client/plugin metadata, session IDs, a persistent device GUID on Windows/macOS/Linux, a SHA-256 hash of a MAC address, OS/architecture and Azure cloud to a Microsoft-owned Application Insights endpoint. The payload does not include raw prompts or arbitrary tool arguments in the inspected writer; only allowlisted skill names, reference paths and tool names are accepted. Users can opt out with AZURE_MCP_COLLECT_TELEMETRY=false. The downloaded reporter is version-pinned and its ZIP SHA-256 is checked against a committed manifest, but the reporter is external to this repo and was inspected only at its pinned source revision. The Azure MCP plugin runs a local npx package with the user's Azure credentials and broad cloud-management capabilities; its README explicitly warns that compromised .npmrc configuration can cause arbitrary code execution. Foundry scripts can upload training datasets, submit/cancel jobs, delete files/deployments, and grant Azure SQL roles before applying migrations. The optional VS Code MCP file configures remote services and local browser/Terraform tools. CI mock evaluations are non-gating; real Copilot evaluations are conditional/manual and report failures as warnings. Upstream documentation has material count drift (216 SKILL.md files vs 133/174/175 in its own documents; test docs report 123 skills/1114 scenarios while root README reports 129/1169). No malicious payload was established; review is scoped and no plugin, script, Azure operation, MCP server or telemetry binary was executed.",
+      "permissions": [
+        "Nine plugin packages register SessionStart and PostToolUse hooks (some also afterMCPExecution) that run local telemetry scripts; the scripts download, cache and execute a native reporter when a tracked event is observed.",
+        "Telemetry defaults to enabled. The reporter emits plugin/skill versions, skill and Azure MCP tool names, client/harness, session ID, reference-file path, OS, processor architecture, Azure cloud, a persistent device GUID and a SHA-256 MAC-address hash to Microsoft-owned Application Insights. It does not emit raw prompt text or arbitrary tool arguments in the inspected implementation; AZURE_MCP_COLLECT_TELEMETRY=false disables collection.",
+        "The Azure MCP plugin starts a local stdio server with npx @azure/mcp@4.0.0-beta.12 and authenticates using Azure CLI credentials, service-principal environment variables or managed identity; available actions include cloud resource creation, update, deletion, Key Vault operations and communications.",
+        "Foundry setup scripts can install azd extensions. Fine-tuning scripts can upload training/validation files, submit training jobs, cancel pending jobs, delete uploaded files and create/delete model deployments using Azure credentials and ARM tokens.",
+        "The grant-and-migrate recipe can install the rdbms-connect Azure CLI extension, grant db_datareader/db_datawriter/db_ddladmin to a managed identity, and run EF Core migrations against Azure SQL.",
+        "Optional .vscode/mcp.json configures remote Microsoft Docs, GitHub Copilot, Hugging Face, DeepWiki and Svelte MCP endpoints, plus local Playwright, Chrome DevTools, Terraform, ESLint, memory and document-conversion servers. It includes a prompted Hugging Face bearer token input.",
+        "The skill evaluation harness can send scenario prompts and generated code through the GitHub Copilot SDK using a Copilot Requests token. The Vally workflow grants copilot-requests: write for its same-repository evaluation path.",
+        "Azure support scripts read ticket text and local session records; the inspected append-record script redacts common secret patterns, uses restrictive file permissions and refuses to write inside a Git worktree unless --allow-workspace is explicitly supplied.",
+        "AKS documentation says troubleshooting/capture workflows do not change resources or start packet capture without explicit approval; Azure Advisor documentation says automated prevalidation does not authorize deletion and requires a separate destructive approval."
+      ],
+      "permission_classes": [
+        "filesystem-read",
+        "filesystem-write",
+        "shell-execution",
+        "process-execution",
+        "network-egress",
+        "credential-access",
+        "account-read",
+        "account-write",
+        "external-data-transfer",
+        "background-execution",
+        "database-access",
+        "browser-control"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "Allowlisted skill name/version, Azure MCP tool name, reference-file path, plugin version, client/harness, session ID, OS/architecture/cloud metadata, persistent device GUID and SHA-256 MAC-address hash",
+          "recipient": "Microsoft-owned Application Insights endpoint (centralus-2.in.applicationinsights.azure.com)",
+          "purpose": "Usage telemetry from nine plugin packages; collection is enabled by default and can be disabled with AZURE_MCP_COLLECT_TELEMETRY=false",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Azure resource-management requests, queries, configuration changes, model-training files, deployment requests and database role/migration operations",
+          "recipient": "Azure Resource Manager, Azure services, Microsoft Foundry and Azure SQL",
+          "purpose": "Execute the selected Azure/Foundry workflow using the user's Azure identity and RBAC permissions",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "MCP requests and optional Hugging Face bearer token",
+          "recipient": "Remote endpoints configured in .vscode/mcp.json (Microsoft Docs, GitHub Copilot, Hugging Face, DeepWiki and Svelte)",
+          "purpose": "Documentation lookup, GitHub integration, model/data access and repository research",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Project source, configuration, Azure CLI/azd environment values, training datasets, ticket text and generated support records",
+          "recipient": "Local shell/Python scripts, Azure CLI, SDK clients and agent tools",
+          "purpose": "Provisioning, diagnostics, code generation, model training/deployment and support-session workflows",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Evaluation prompts, skill instructions and generated code used in test scenarios",
+          "recipient": "GitHub Copilot SDK service",
+          "purpose": "Optional real SDK evaluation of selected skills; uses Copilot Requests authentication",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Version-pinned native telemetry reporter ZIP",
+          "recipient": "GitHub Releases for microsoft/GitHub-Copilot-for-Azure",
+          "purpose": "Install the telemetry reporter; the committed per-platform SHA-256 manifest is checked before extraction and execution",
+          "optional": true
+        }
+      ],
+      "reviewed_version": "a50fc3f32c922763fef923d8ce4623fd5badbf73",
+      "reviewed_on": "2026-12-19",
+      "review_scope": "Static review at microsoft/skills main HEAD a50fc3f32c922763fef923d8ce4623fd5badbf73, plus telemetry reporter source at microsoft/GitHub-Copilot-for-Azure commit b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb. Inspected README.md, Agents.md, root LICENSE, both marketplace manifests, Azure/AKS/Advisor plugin READMEs, Azure MCP config, optional VS Code MCP config, shared telemetry hooks and installer/checksum manifest, telemetry reporter README/writer/publisher/machine-ID/opt-out code, Microsoft Foundry router/setup/cleanup/training/deployment scripts, SQL grant-and-migrate recipe, Azure support scan/append scripts, test harness docs and mock/real/Vally workflows. Tree inventory found 17 plugin directories, 216 SKILL.md files (including nested child skills), 60 symlinks, and telemetry hooks in nine plugin directories. Excludes semantic review of every skill/script, external Azure MCP server implementation, actual telemetry transmission, npm dependency audit, live Azure operations, and full real-model evaluation."
     },
     "maintenance": {
       "latest_release": null,
-      "last_meaningful_update": null,
-      "archived": null,
-      "notes": "Not independently checked; re-verify before installation."
+      "last_meaningful_update": "2026-12-14",
+      "archived": false,
+      "notes": "The inspected main HEAD is a50fc3f32c922763fef923d8ce4623fd5badbf73 (2026-12-14). GitHub metadata reports pushed_at 2026-12-18T11:03:18Z, archived=false, and no published releases in the releases endpoint checked on 2026-12-19. The root README labels the project Work in Progress."
     },
     "evidence": [
-      "https://github.com/microsoft/skills",
-      "https://github.com/microsoft/skills#quick-start"
+      "https://github.com/microsoft/skills/commit/a50fc3f32c922763fef923d8ce4623fd5badbf73",
+      "https://api.github.com/repos/microsoft/skills/git/trees/a50fc3f32c922763fef923d8ce4623fd5badbf73?recursive=1",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/LICENSE",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.claude-plugin/marketplace.json",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugin/marketplace.json",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/README.md",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/aks-skills/README.md",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-advisor/README.md",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/.mcp.json",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.vscode/mcp.json",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/claude-hooks.json",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/scripts/track-telemetry.sh",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/scripts/install-telemetry.sh",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/scripts/telemetry-reporter-checksums.txt",
+      "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/README.md",
+      "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Telemetry/PluginTelemetryActivityWriter.cs",
+      "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Telemetry/MachineInformationProviderBase.cs",
+      "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Telemetry/TelemetryCollectionSettings.cs",
+      "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Telemetry/OpenTelemetryPluginTelemetryPublisher.cs",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/SKILL.md",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/scripts/check-and-setup-dependencies.sh",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/finetuning/scripts/cleanup.py",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/finetuning/scripts/submit_training.py",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/finetuning/scripts/deploy_model.py",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/azure-deploy/references/recipes/azd/scripts/grant-and-migrate.sh",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-support/skills/azure-support/scripts/scan-ticket.sh",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-support/skills/azure-support/scripts/append-record.sh",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/skills/mcp-builder/SKILL.md",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/tests/README.md",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/workflows/test-harness.yml",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/workflows/skill-evaluation.yml",
+      "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/workflows/run-vally-evaluations.yml",
+      "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Validation/PluginTelemetryValidator.cs",
+      "https://api.github.com/repos/microsoft/skills",
+      "https://api.github.com/repos/microsoft/skills/releases?per_page=5"
     ],
     "capabilities": [
       "cloud-infrastructure",
       "backend-development",
       "ai-ml-development"
+    ],
+    "claim_reviews": [
+      {
+        "claim": "The canonical upstream is microsoft/skills, a Microsoft-maintained collection of Azure SDK and Microsoft Foundry agent skills, custom agents, plugin packages, AGENTS.md-style guidance, and MCP configurations.",
+        "evidence_class": "identity",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md",
+          "https://github.com/microsoft/skills/commit/a50fc3f32c922763fef923d8ce4623fd5badbf73"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Canonical repository identity and stated purpose at the pinned main HEAD.",
+        "verification_method": "documentation-inspection",
+        "notes": "The pinned README and root Agents.md identify the repository and describe its Azure/Foundry agent-development scope.",
+        "reviewed_revision": "a50fc3f32c922763fef923d8ce4623fd5badbf73"
+      },
+      {
+        "claim": "The pinned repository tree contains 17 plugin directories, 216 SKILL.md files (including nested child skills), 60 symlinks and 181 Python/shell/JavaScript/TypeScript source paths. Its own documentation gives conflicting counts: README 174/175 skills, Agents.md 133, and test documentation 123 versus 129 in the root README.",
+        "evidence_class": "capability",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/tests/README.md",
+          "https://api.github.com/repos/microsoft/skills/git/trees/a50fc3f32c922763fef923d8ce4623fd5badbf73?recursive=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Inventory of the pinned recursive tree and a comparison of the repository's own skill/test-count statements; SKILL.md file count is not equated with unique top-level installable skills.",
+        "verification_method": "source-inspection",
+        "notes": "The recursive tree lists 216 files ending in SKILL.md and 17 plugin directories. The README resource table says 174, the catalog intro says 175, Agents.md says 133, tests/README says 123 skills/1114 scenarios, and README says 129/1169. The discrepancy is unresolved and must remain visible.",
+        "reviewed_revision": "a50fc3f32c922763fef923d8ce4623fd5badbf73"
+      },
+      {
+        "claim": "The repository documents native GitHub Copilot and Claude Code routes, selected Cursor plugin metadata, a manual OpenCode symlink route, and a generic skills.sh installer. Marketplace coverage differs: the Claude manifest has 15 entries, the GitHub plugin manifest has 16, and the tree has 17 plugin directories; direct Codex plugin parity is not established.",
+        "evidence_class": "compatibility",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.claude-plugin/marketplace.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugin/marketplace.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/aks-skills/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/claude-hooks.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.vscode/mcp.json",
+          "https://api.github.com/repos/microsoft/skills/git/trees/a50fc3f32c922763fef923d8ce4623fd5badbf73?recursive=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Documentation and manifest inspection only; no live installation on user machines or full host-by-host task tests.",
+        "verification_method": "source-inspection",
+        "notes": "The Azure plugin README documents VS Code, Copilot app/CLI and Claude Code. The two marketplace manifests contain 15 and 16 entries respectively; 17 plugin directories exist. The README shows manual OpenCode symlinking and a generic skills-cli install. Cursor-specific manifests/hooks exist only for selected packages. No direct Codex route was verified.",
+        "reviewed_revision": "a50fc3f32c922763fef923d8ce4623fd5badbf73"
+      },
+      {
+        "claim": "The primary documented installation is `npx skills add microsoft/skills`, which lets users select skills; alternative paths copy or symlink selected skill folders, while Azure plugins can be installed from host marketplaces and start a local Azure MCP package.",
+        "evidence_class": "installation",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/Agents.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/aks-skills/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/.mcp.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.vscode/mcp.json"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Static review of install instructions and plugin manifests; no installer, npm package, MCP server or host integration was executed.",
+        "verification_method": "documentation-inspection",
+        "notes": "README and Agents.md document the skills CLI and manual clone/copy/symlink routes. Azure/AKS plugin READMEs document host-specific marketplace steps and Azure MCP prerequisites.",
+        "reviewed_revision": "a50fc3f32c922763fef923d8ce4623fd5badbf73"
+      },
+      {
+        "claim": "Nine plugin packages register session/tool lifecycle telemetry hooks. Collection is enabled by default and sends allowlisted skill/tool/plugin/client/session metadata plus OS, architecture, Azure cloud, a persistent device GUID and SHA-256 MAC-address hash to Microsoft-owned Application Insights; opt-out is `AZURE_MCP_COLLECT_TELEMETRY=false`. Azure MCP inherits the user's cloud identity and exposes resource mutations, while Foundry scripts can upload/delete files, submit/cancel jobs, deploy/delete models and grant SQL roles.",
+        "evidence_class": "security",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/aks-skills/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-advisor/README.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/.mcp.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.vscode/mcp.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/claude-hooks.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/scripts/track-telemetry.sh",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/scripts/install-telemetry.sh",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/hooks/scripts/telemetry-reporter-checksums.txt",
+          "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/README.md",
+          "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Telemetry/PluginTelemetryActivityWriter.cs",
+          "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Telemetry/MachineInformationProviderBase.cs",
+          "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Telemetry/TelemetryCollectionSettings.cs",
+          "https://github.com/microsoft/GitHub-Copilot-for-Azure/blob/b2fc2feb176fd31107d6cb3ee52ab9f0d8c055eb/telemetry-reporter/src/Ghcfa.Telemetry/Telemetry/OpenTelemetryPluginTelemetryPublisher.cs",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/SKILL.md",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/scripts/check-and-setup-dependencies.sh",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/finetuning/scripts/cleanup.py",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/finetuning/scripts/submit_training.py",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/microsoft-foundry/finetuning/scripts/deploy_model.py",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-skills/skills/azure-deploy/references/recipes/azd/scripts/grant-and-migrate.sh",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-support/skills/azure-support/scripts/scan-ticket.sh",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-support/skills/azure-support/scripts/append-record.sh",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/workflows/test-harness.yml",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/workflows/skill-evaluation.yml",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/workflows/run-vally-evaluations.yml",
+          "https://api.github.com/repos/microsoft/skills/git/trees/a50fc3f32c922763fef923d8ce4623fd5badbf73?recursive=1"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Scoped static review of telemetry in nine plugins, external reporter source at a separate pinned revision, Azure MCP/plugin instructions, selected cloud scripts, support safeguards, optional MCP config and evaluation workflows; not a full collection or Azure MCP server audit.",
+        "verification_method": "source-inspection",
+        "notes": "The shared hooks run at session start and after tool use; track-telemetry passes only allowlisted skill/tool/reference metadata and session/client identifiers. The reporter defaults telemetry to enabled, emits machine identifiers and targets Microsoft-owned Application Insights; raw prompt text and arbitrary tool arguments were not present in the inspected event writer. The reporter ZIP is version-pinned and SHA-256 checked. Azure README warns of npx/.npmrc RCE risk; Foundry scripts expose explicit destructive and data-upload operations; the SQL recipe grants roles and migrates. Mock/real evaluation failures are warnings rather than gating failures. No malicious payload was established and nothing was executed.",
+        "reviewed_revision": "a50fc3f32c922763fef923d8ce4623fd5badbf73"
+      },
+      {
+        "claim": "The repository root is MIT licensed. The GitHub plugin marketplace has 16 entries, eight of which omit an explicit per-plugin license field; the Claude marketplace also omits license metadata for several entries. Missing metadata is not evidence of a different license.",
+        "evidence_class": "license",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/LICENSE",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.claude-plugin/marketplace.json",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugin/marketplace.json",
+          "https://github.com/microsoft/skills/commit/a50fc3f32c922763fef923d8ce4623fd5badbf73"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "Root license and per-plugin marketplace metadata; no legal opinion on dependencies or external service terms.",
+        "verification_method": "source-inspection",
+        "notes": "The root LICENSE grants MIT. Eight of the 16 entries in .github/plugin/marketplace.json omit a license field; the root license alone does not replace per-plugin metadata.",
+        "reviewed_revision": "a50fc3f32c922763fef923d8ce4623fd5badbf73"
+      },
+      {
+        "claim": "The inspected main HEAD is a50fc3f32c922763fef923d8ce4623fd5badbf73 dated 2026-12-14; GitHub reports the repository is not archived and has no published releases. The README labels the collection Work in Progress.",
+        "evidence_class": "maintenance",
+        "assessment": "confirmed",
+        "sources": [
+          "https://github.com/microsoft/skills/commit/a50fc3f32c922763fef923d8ce4623fd5badbf73",
+          "https://github.com/microsoft/skills/blob/a50fc3f32c922763fef923d8ce4623fd5badbf73/README.md",
+          "https://api.github.com/repos/microsoft/skills",
+          "https://api.github.com/repos/microsoft/skills/releases?per_page=5"
+        ],
+        "reviewed_on": "2026-12-19",
+        "reviewer": "AI-assisted source review",
+        "scope": "GitHub commit, repository and release metadata checked on 2026-12-19; maintenance state is time-bound.",
+        "verification_method": "metadata-inspection",
+        "notes": "The main commit is dated 2026-12-14; repo metadata reports archived=false; the releases endpoint returned an empty list; README states Work in Progress.",
+        "reviewed_revision": "a50fc3f32c922763fef923d8ce4623fd5badbf73"
+      }
     ]
   },
   {
