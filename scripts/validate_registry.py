@@ -190,6 +190,64 @@ def claim_evidence_errors(entry: object) -> list[str]:
     return errors
 
 
+def claim_review_errors(entry: object) -> list[str]:
+    """Validate semantic review records and enforce confirmed reviews for verified claims."""
+    if not isinstance(entry, dict):
+        return []
+    errors: list[str] = []
+    records = entry.get("claim_reviews", [])
+    if not isinstance(records, list):
+        return ["claim_reviews must be an array"]
+    checked_value = entry.get("last_checked")
+    try:
+        checked_date = date.fromisoformat(checked_value)
+    except (TypeError, ValueError):
+        checked_date = None
+    by_claim: dict[str, dict] = {}
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            errors.append(f"claim_reviews[{index}] must be an object")
+            continue
+        claim = record.get("claim")
+        if not isinstance(claim, str) or not claim.strip():
+            continue
+        normalized = claim.strip().casefold()
+        if normalized in by_claim:
+            errors.append(f"claim_reviews[{index}] duplicates a claim")
+        by_claim[normalized] = record
+        revision = record.get("reviewed_revision")
+        sources = record.get("sources")
+        if isinstance(revision, str) and isinstance(sources, list):
+            if not any(isinstance(source, str) and revision in source for source in sources):
+                errors.append(f"claim_reviews[{index}] has no source URL pinned to reviewed_revision")
+        try:
+            reviewed_date = date.fromisoformat(record.get("reviewed_on"))
+            if checked_date is not None and reviewed_date > checked_date:
+                errors.append(f"claim_reviews[{index}].reviewed_on is later than last_checked")
+        except (TypeError, ValueError):
+            pass
+
+    if entry.get("status") == "verified":
+        evidence_records = entry.get("claim_evidence")
+        if not isinstance(evidence_records, list) or not evidence_records:
+            return errors + ["verified entries require claim_evidence before semantic review"]
+        for index, evidence in enumerate(evidence_records):
+            if not isinstance(evidence, dict) or not isinstance(evidence.get("claim"), str):
+                continue
+            review = by_claim.get(evidence["claim"].strip().casefold())
+            if review is None:
+                errors.append(f"verified claim_evidence[{index}] has no matching claim_reviews record")
+                continue
+            if review.get("assessment") != "confirmed":
+                errors.append(f"verified claim_evidence[{index}] must have assessment=confirmed")
+            if review.get("reviewed_revision") != evidence.get("reviewed_revision"):
+                errors.append(f"verified claim_evidence[{index}] and claim_reviews revision do not match")
+            evidence_sources = evidence.get("sources", [])
+            review_sources = review.get("sources", [])
+            if not set(evidence_sources).issubset(set(review_sources)):
+                errors.append(f"verified claim_evidence[{index}] sources are not covered by claim_reviews")
+    return errors
+
 def load_json(path: Path) -> object:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -273,6 +331,8 @@ def validate_entry_registry() -> int:
         entry_id = entry.get("id")
         for evidence_error in claim_evidence_errors(entry):
             fail(f"{prefix}: {evidence_error}")
+        for review_error in claim_review_errors(entry):
+            fail(f"{prefix}: {review_error}")
         for capability_id in entry.get("capabilities", []) if isinstance(entry.get("capabilities"), list) else []:
             if capability_id not in known_capabilities:
                 fail(f"{prefix}: unknown task capability ID: {capability_id}")
