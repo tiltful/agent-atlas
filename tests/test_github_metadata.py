@@ -1,5 +1,4 @@
 """Tests for repository-level GitHub metadata audits."""
-import hashlib
 import json
 import unittest
 from pathlib import Path
