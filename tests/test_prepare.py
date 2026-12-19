@@ -1,0 +1,264 @@
+"""Tests for host-neutral task briefs and observed environment preparation plans."""
+import json
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+from scripts.prepare import build_preparation_plan, validate_document
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_json(path: str):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+class PreparationPlanTests(unittest.TestCase):
+    def setUp(self):
+        self.entries = load_json("registry/entries.json")
+        self.platforms = load_json("platforms/capabilities.json")
+        self.capabilities = load_json("registry/capabilities.json")
+        self.task = {
+            "format": "agent-atlas-task-brief",
+            "format_version": 1,
+            "task": {
+                "outcome": "Implement a tested backend change",
+                "required_capabilities": [{
+                    "id": "backend-development",
+                    "reason": "The task changes backend behavior.",
+                    "priority": "high",
+                    "acceptance_criteria": ["Relevant tests pass"],
+                }],
+                "constraints": {"project_scope": "project"},
+                "deliverables": ["Code and tests"],
+                "non_goals": [],
+            },
+        }
+        self.environment = {
+            "format": "agent-atlas-environment-inventory",
+            "format_version": 1,
+            "observed_at": "2026-12-19T12:00:00Z",
+            "project": {
+                "name": "sample-service",
+                "stack": ["Go"],
+                "instruction_files": [],
+                "configuration_files": [],
+                "local_scripts": [],
+                "integrations": [],
+            },
+            "host": {
+                "id": "codex",
+                "surface": "CLI",
+                "native_capabilities": [],
+                "available_tools": [],
+            },
+        }
+
+    def build(self, task=None, environment=None, entries=None):
+        return build_preparation_plan(
+            task or self.task,
+            environment or self.environment,
+            self.entries if entries is None else entries,
+            self.platforms,
+            self.capabilities,
+        )
+
+    def validate_plan(self, plan):
+        schema = load_json("schemas/preparation-plan.schema.json")
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(plan)
+
+    def test_examples_match_their_schemas(self):
+        validate_document(load_json("examples/task-brief.example.json"), ROOT / "schemas" / "task-brief.schema.json", "task brief")
+        validate_document(load_json("examples/environment-inventory.example.json"), ROOT / "schemas" / "environment-inventory.schema.json", "environment inventory")
+        self.validate_plan(load_json("examples/preparation-plan.example.json"))
+
+    def test_task_brief_is_host_neutral(self):
+        invalid = json.loads(json.dumps(self.task))
+        invalid["host"] = {"id": "codex"}
+        with self.assertRaisesRegex(ValueError, "additional properties"):
+            validate_document(invalid, ROOT / "schemas" / "task-brief.schema.json", "task brief")
+
+    def test_environment_rejects_unobserved_claims(self):
+        invalid = json.loads(json.dumps(self.environment))
+        invalid["host"]["native_capabilities"] = [{
+            "id": "backend-development",
+            "source": "guessed from product name",
+            "observed": False,
+        }]
+        with self.assertRaisesRegex(ValueError, "observed"):
+            validate_document(invalid, ROOT / "schemas" / "environment-inventory.schema.json", "environment inventory")
+
+    def test_native_coverage_produces_a_valid_no_additions_plan(self):
+        environment = json.loads(json.dumps(self.environment))
+        environment["host"]["native_capabilities"] = [{
+            "id": "backend-development",
+            "source": "Observed active host file and terminal tools",
+            "observed": True,
+        }]
+        plan = self.build(environment=environment)
+        self.validate_plan(plan)
+        self.assertEqual(plan["decision"], "no-additions-needed")
+        self.assertEqual(plan["coverage"]["gaps"], [])
+        self.assertEqual(plan["capability_decisions"][0]["action"], "no-change")
+        self.assertFalse(plan["safety"]["automatic_installation"])
+        self.assertTrue(plan["safety"]["approval_required"])
+
+    def test_same_host_neutral_brief_resolves_differently_for_two_hosts(self):
+        codex_environment = json.loads(json.dumps(self.environment))
+        codex_environment["host"]["native_capabilities"] = [{
+            "id": "backend-development",
+            "source": "Observed Codex CLI tools",
+            "observed": True,
+        }]
+        claude_environment = json.loads(json.dumps(self.environment))
+        claude_environment["host"]["id"] = "claude-code"
+        codex_plan = self.build(environment=codex_environment)
+        claude_plan = self.build(environment=claude_environment)
+        self.assertEqual(codex_plan["task"], claude_plan["task"])
+        self.assertEqual(codex_plan["coverage"]["gaps"], [])
+        self.assertEqual(claude_plan["coverage"]["gaps"], ["backend-development"])
+        self.assertEqual(codex_plan["host"]["id"], "codex")
+        self.assertEqual(claude_plan["host"]["id"], "claude-code")
+
+    def test_project_configuration_and_successful_local_script_are_not_duplicated(self):
+        task = json.loads(json.dumps(self.task))
+        task["task"]["required_capabilities"][0]["id"] = "database-engineering"
+        environment = json.loads(json.dumps(self.environment))
+        environment["project"]["configuration_files"] = [{
+            "path": "migrations/",
+            "kind": "project-manifest",
+            "scope": "project",
+            "capabilities": ["database-engineering"],
+            "observed": True,
+        }]
+        environment["project"]["local_scripts"] = [{
+            "path": "scripts/db/migrate.sh",
+            "description": "Migration and rollback runner",
+            "capabilities": ["database-engineering"],
+            "verification": "executed-successfully",
+            "observed": True,
+        }]
+        plan = self.build(task=task, environment=environment)
+        self.assertEqual(plan["coverage"]["gaps"], [])
+        self.assertEqual(plan["coverage"]["covered_by_project_configuration"], ["database-engineering"])
+        self.assertEqual(plan["coverage"]["covered_by_local_scripts"], ["database-engineering"])
+        self.assertEqual(plan["capability_decisions"][0]["action"], "use-local-script")
+        self.assertEqual(plan["capability_decisions"][0]["candidates"], [])
+
+    def test_unverified_local_script_requires_review_before_duplicate_search(self):
+        task = json.loads(json.dumps(self.task))
+        task["task"]["required_capabilities"][0]["id"] = "database-engineering"
+        environment = json.loads(json.dumps(self.environment))
+        environment["project"]["local_scripts"] = [{
+            "path": "scripts/db/migrate.sh",
+            "description": "Migration runner observed in the project",
+            "capabilities": ["database-engineering"],
+            "verification": "not-tested",
+            "observed": True,
+        }]
+        plan = self.build(task=task, environment=environment)
+        self.assertEqual(plan["coverage"]["gaps"], [])
+        self.assertEqual(plan["coverage"]["unverified_existing"], ["database-engineering"])
+        self.assertEqual(plan["decision"], "research-required")
+        self.assertEqual(plan["capability_decisions"][0]["action"], "review-existing")
+        self.assertEqual(plan["capability_decisions"][0]["candidates"], [])
+
+    def test_installed_atlas_integration_is_reused(self):
+        entry = next(item for item in self.entries if item.get("capabilities"))
+        task = json.loads(json.dumps(self.task))
+        task["task"]["required_capabilities"][0]["id"] = entry["capabilities"][0]
+        environment = json.loads(json.dumps(self.environment))
+        environment["project"]["integrations"] = [{
+            "name": entry["name"],
+            "source": entry["upstream"],
+            "scope": "project",
+            "capabilities": entry["capabilities"],
+            "catalog_entry_id": entry["id"],
+            "version": "observed-version",
+            "verification": "smoke-tested",
+            "observed": True,
+        }]
+        plan = self.build(task=task, environment=environment)
+        self.assertEqual(plan["coverage"]["gaps"], [])
+        self.assertIn(entry["capabilities"][0], plan["coverage"]["covered_by_installed_atlas_entries"])
+        self.assertEqual(plan["capability_decisions"][0]["action"], "reuse-existing")
+
+    def test_failed_local_script_does_not_claim_coverage(self):
+        task = json.loads(json.dumps(self.task))
+        task["task"]["required_capabilities"][0]["id"] = "database-engineering"
+        environment = json.loads(json.dumps(self.environment))
+        environment["project"]["local_scripts"] = [{
+            "path": "scripts/db/migrate.sh",
+            "description": "Migration runner that failed its smoke test",
+            "capabilities": ["database-engineering"],
+            "verification": "failed",
+            "observed": True,
+        }]
+        plan = self.build(task=task, environment=environment, entries=[])
+        self.assertEqual(plan["coverage"]["gaps"], ["database-engineering"])
+        self.assertEqual(plan["capability_decisions"][0]["action"], "manual-fallback")
+
+    def test_offline_constraint_blocks_network_dependent_candidates(self):
+        task = json.loads(json.dumps(self.task))
+        task["task"]["constraints"] = {"offline": True}
+        candidate = {
+            "id": "network-backend-skill",
+            "name": "Network Backend Skill",
+            "type": "skill",
+            "summary": "Backend helper",
+            "status": "researching",
+            "capabilities": ["backend-development"],
+            "last_checked": "2026-12-19",
+            "compatibility": {"codex": {"level": "adapter", "surfaces": ["CLI"]}},
+            "security": {
+                "review_status": "not-reviewed",
+                "permission_classes": ["network-egress"],
+                "data_flows": [{"direction": "outbound", "data": "requests", "recipient": "remote service", "purpose": "API access", "optional": False}],
+            },
+            "license": "MIT",
+            "maintenance": {"archived": False},
+            "upstream": "https://example.test/network-backend-skill",
+            "evidence": ["https://example.test/network-backend-skill/docs"],
+        }
+        plan = self.build(task=task, entries=[candidate])
+        decision = plan["capability_decisions"][0]
+        self.assertEqual(plan["decision"], "all-candidates-blocked")
+        self.assertEqual(decision["action"], "manual-fallback")
+        self.assertTrue(decision["candidates"][0]["blocked_by_constraints"])
+        self.assertTrue(any("offline" in note for note in decision["candidates"][0]["constraint_notes"]))
+        self.assertEqual(plan["selection_plans"], [])
+
+    def test_candidate_target_form_is_derived_from_component_type(self):
+        candidate = {
+            "id": "backend-skill",
+            "name": "Backend Skill",
+            "type": "skill",
+            "summary": "Backend helper",
+            "status": "researching",
+            "capabilities": ["backend-development"],
+            "last_checked": "2026-12-19",
+            "compatibility": {"codex": {"level": "adapter", "surfaces": ["CLI"]}},
+            "security": {"review_status": "not-reviewed", "permission_classes": [], "data_flows": []},
+            "license": "MIT",
+            "maintenance": {"archived": False},
+            "upstream": "https://example.test/backend-skill",
+            "evidence": ["https://example.test/backend-skill/docs"],
+        }
+        plan = self.build(entries=[candidate])
+        decision = plan["capability_decisions"][0]
+        self.assertEqual(decision["action"], "research-candidate")
+        self.assertEqual(decision["target_integration_form"], "on-demand-skill")
+        self.assertEqual(decision["candidates"][0]["target_integration_form"], "on-demand-skill")
+        self.assertEqual(decision["confidence"], "low")
+
+    def test_no_catalog_candidate_is_a_valid_manual_fallback(self):
+        plan = self.build(entries=[])
+        self.assertEqual(plan["decision"], "no-catalog-candidate")
+        self.assertEqual(plan["capability_decisions"][0]["action"], "manual-fallback")
+        self.assertEqual(plan["capability_decisions"][0]["target_integration_form"], "manual-fallback")
+
+
+if __name__ == "__main__":
+    unittest.main()
