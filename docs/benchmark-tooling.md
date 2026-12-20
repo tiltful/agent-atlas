@@ -22,6 +22,38 @@ python scripts/benchmark_snapshot.py workspace benchmark-snapshots/project-a --o
 
 The manifest records the commit, tree, and archive SHA-256 without exposing the source machine's absolute path. Git-archived committed content is included; untracked/local files and submodule contents are not. **Tracked secrets are still included**: inspect the selected commit and keep snapshots private if it contains credentials or other sensitive material. Workspace extraction refuses symlinks and special files, verifies the archive digest first, and never overwrites an existing destination. No project code or hooks are run. Create a separate workspace for each run rather than reusing a modified workspace.
 
+## Execute one agent process in a fresh workspace
+
+The generic process adapter is intentionally not tied to a vendor protocol. Create an operator-reviewed adapter JSON file matching `schemas/benchmark-adapter.schema.json`. Its command is an argv array (never a shell string); supported placeholders are `{workspace}`, `{task_brief}`, `{run_id}`, `{task_id}`, and `{condition}`.
+
+Example adapter:
+
+```json
+{
+  "format": "agent-atlas-benchmark-adapter",
+  "format_version": 1,
+  "adapter_id": "local-agent-cli",
+  "agent_product": "Example local agent CLI",
+  "command": ["/absolute/path/to/agent", "--workspace", "{workspace}", "--task-file", "{task_brief}"],
+  "environment_allowlist": ["HOME", "PATH"],
+  "timeout_seconds": 3600
+}
+```
+
+Preview first (this does not launch a process or consume the workspace):
+
+```sh
+python scripts/benchmark_exec.py --adapter adapter.json --workspace benchmark-workspaces/project-a-control --task-brief examples/task-briefs/backend-api-change.json --output-dir benchmark-evidence/backend-control --run-id backend-control-01 --task-id backend-api-change --condition control
+```
+
+After reviewing the adapter, command, workspace, task brief, and environment allowlist, explicitly launch it with `--execute`. The CLI asks for the exact confirmation `RUN`; `--yes` skips the prompt and should be used only in an explicitly approved automation context:
+
+```sh
+python scripts/benchmark_exec.py --adapter adapter.json --workspace benchmark-workspaces/project-a-control --task-brief examples/task-briefs/backend-api-change.json --output-dir benchmark-evidence/backend-control --run-id backend-control-01 --task-id backend-api-change --condition control --execute
+```
+
+Execution uses no shell, inherits only the allowlisted environment variables plus PATH, writes stdout/stderr and an execution record to a new output directory, and enforces the adapter timeout. It marks the workspace as consumed before launching and refuses to reuse it; create a fresh workspace for every run. On POSIX, timeout termination targets the process group; on Windows, termination is limited to the direct process. Logs can contain secrets or private project data, so keep evidence directories private and inspect them before sharing. Do not put credentials in command arguments; pass only explicitly approved environment variable names. This adapter does not install agents, discover their commands, infer token/cost metrics, or update benchmark records automatically. Use separate reviewed adapter configurations for control and Atlas conditions so the control command cannot access Atlas.
+
 ## Validate a completed record
 
 After filling one record and setting `status` to `completed`:
