@@ -44,6 +44,11 @@
         "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
       }
     },
+    "stdin_task_brief": {
+      "type": "boolean",
+      "default": false,
+      "description": "Pass the captured task brief bytes to the process stdin."
+    },
     "timeout_seconds": {
       "type": "integer",
       "minimum": 1,
