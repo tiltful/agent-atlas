@@ -43,13 +43,13 @@ Example adapter:
 Preview first (this does not launch a process or consume the workspace):
 
 ```sh
-python scripts/benchmark_exec.py --adapter adapter.json --workspace benchmark-workspaces/project-a-control --task-brief examples/task-briefs/backend-api-change.json --output-dir benchmark-evidence/backend-control --run-id backend-control-01 --task-id backend-api-change --condition control
+python scripts/benchmark_exec.py --adapter adapter.json --workspace benchmark-workspaces/project-a-control --task-brief examples/task-briefs/backend.json --output-dir benchmark-evidence/backend-control --run-id backend-control-01 --task-id backend-api-change --condition control
 ```
 
 After reviewing the adapter, command, workspace, task brief, and environment allowlist, explicitly launch it with `--execute`. The CLI asks for the exact confirmation `RUN`; `--yes` skips the prompt and should be used only in an explicitly approved automation context:
 
 ```sh
-python scripts/benchmark_exec.py --adapter adapter.json --workspace benchmark-workspaces/project-a-control --task-brief examples/task-briefs/backend-api-change.json --output-dir benchmark-evidence/backend-control --run-id backend-control-01 --task-id backend-api-change --condition control --execute
+python scripts/benchmark_exec.py --adapter adapter.json --workspace benchmark-workspaces/project-a-control --task-brief examples/task-briefs/backend.json --output-dir benchmark-evidence/backend-control --run-id backend-control-01 --task-id backend-api-change --condition control --execute
 ```
 
 Execution uses no shell, inherits only the allowlisted environment variables plus PATH, writes stdout/stderr and an execution record to a new output directory, and enforces the adapter timeout. It marks the workspace as consumed before launching and refuses to reuse it; create a fresh workspace for every run. On POSIX, timeout termination targets the process group; on Windows, termination is limited to the direct process. Logs can contain secrets or private project data, so keep evidence directories private and inspect them before sharing. Do not put credentials in command arguments; pass only explicitly approved environment variable names. This adapter does not install agents, discover their commands, infer token/cost metrics, or update benchmark records automatically. Use separate reviewed adapter configurations for control and Atlas conditions so the control command cannot access Atlas.
