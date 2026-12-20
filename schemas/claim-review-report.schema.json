@@ -79,7 +79,8 @@
           "reviewer",
           "scope",
           "verification_method",
-          "notes"
+          "notes",
+          "reviewed_revision_kind"
         ],
         "properties": {
           "entry_id": {
@@ -150,6 +151,19 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "reviewed_revision_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "upstream-commit",
+              "upstream-tag",
+              "content-sha1",
+              "unversioned-source",
+              null
             ]
           }
         }

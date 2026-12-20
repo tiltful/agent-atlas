@@ -67,6 +67,21 @@ class RegistryTests(unittest.TestCase):
         missing_kind = {**valid, "claim_reviews": [{key: value for key, value in record.items() if key != "reviewed_revision_kind"}]}
         self.assertTrue(any("recognized reviewed_revision_kind" in error for error in claim_review_errors(missing_kind)))
 
+    def test_claim_review_accepts_semver_upstream_tags_and_rejects_invalid_tags(self):
+        entries = load_json("registry/entries.json")
+        cursor = next(item for item in entries if item["id"] == "cursor")
+        record = dict(
+            cursor["claim_reviews"][0],
+            reviewed_revision="v1.2.3",
+            reviewed_revision_kind="upstream-tag",
+            sources=["https://github.com/example/project/tree/v1.2.3"],
+            assessment="unknown",
+        )
+        valid = {**cursor, "claim_reviews": [record]}
+        self.assertEqual(claim_review_errors(valid), [])
+        invalid = {**valid, "claim_reviews": [dict(record, reviewed_revision="bad tag")]}
+        self.assertTrue(any("valid, non-empty tag identifier" in error for error in claim_review_errors(invalid)))
+
     def test_claim_review_accepts_content_snapshot_revision_kind(self):
         schema = load_json("registry/schema.json")
         entries = load_json("registry/entries.json")
@@ -175,6 +190,18 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(summary["entries_without_reviews"], expected_unreviewed)
         self.assertEqual(len(report["coverage"]["by_entry"]), len(entries))
         self.assertEqual(len(report["coverage"]["by_entry"][0]["dimensions"]), 7)
+
+    def test_claim_review_report_preserves_revision_provenance_kind(self):
+        from scripts.review_claims import build_report
+        report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
+        kinds = {item["reviewed_revision_kind"] for item in report["claims"]}
+        self.assertTrue({"upstream-commit", "content-sha1", "unversioned-source"}.issubset(kinds))
+        unreviewed = build_report([{
+            "id": "unreviewed-entry",
+            "status": "researching",
+            "claim_evidence": [{"claim": "not yet reviewed", "evidence_class": "capability", "sources": []}],
+        }])
+        self.assertIsNone(unreviewed["claims"][0]["reviewed_revision_kind"])
 
     def test_claim_review_report_matches_schema(self):
         from scripts.review_claims import build_report

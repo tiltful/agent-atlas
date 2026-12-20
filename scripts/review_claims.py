@@ -57,6 +57,7 @@ def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
                 "evidence_class": evidence_class, "assessment": assessment if assessment in (*ASSESSMENTS, "unreviewed") else "unknown",
                 "sources": (review or {}).get("sources", item.get("sources", [])),
                 "reviewed_on": (review or {}).get("reviewed_on"), "reviewed_revision": (review or {}).get("reviewed_revision"),
+                "reviewed_revision_kind": (review or {}).get("reviewed_revision_kind"),
                 "reviewer": (review or {}).get("reviewer"), "scope": (review or {}).get("scope", item.get("scope")),
                 "verification_method": (review or {}).get("verification_method", item.get("verification_method")), "notes": (review or {}).get("notes"),
             }
@@ -67,7 +68,7 @@ def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
                     "entry_id": entry_id, "entry_status": entry.get("status", "unknown"), "claim": review.get("claim", ""),
                     "evidence_class": review.get("evidence_class", "unknown"), "assessment": review.get("assessment", "unknown"),
                     "sources": review.get("sources", []), "reviewed_on": review.get("reviewed_on"),
-                    "reviewed_revision": review.get("reviewed_revision"), "reviewer": review.get("reviewer"),
+                    "reviewed_revision": review.get("reviewed_revision"), "reviewed_revision_kind": review.get("reviewed_revision_kind"), "reviewer": review.get("reviewer"),
                     "scope": review.get("scope"), "verification_method": review.get("verification_method"), "notes": review.get("notes"),
                 }
         dimensions = []

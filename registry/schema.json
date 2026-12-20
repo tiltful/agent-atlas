@@ -576,7 +576,7 @@
               "content-sha1",
               "unversioned-source"
             ],
-            "description": "Provenance kind: upstream commit/tag, exact retrieved content SHA-1, or mutable/unversioned source. unversioned-source requires reviewed_revision=null and cannot support confirmed/contradicted assessments."
+            "description": "Provenance kind: immutable upstream commit, immutable upstream tag, exact retrieved content SHA-1, or mutable/unversioned source. unversioned-source requires reviewed_revision=null and cannot support confirmed/contradicted assessments."
           }
         },
         "allOf": [
