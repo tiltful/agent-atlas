@@ -49,6 +49,7 @@ When `--baseline` is supplied, each URL receives one of these states:
 - `unchanged`: the bounded sample hash matches.
 - `sample-changed`: the bounded sample hash differs.
 - `not-comparable`: one report has no sample hash.
+- `redirect-changed`: the final destination differs from the baseline, even if the sampled bytes match.
 - `not-compared`: no baseline was supplied.
 
 A changed fingerprint only says that the sampled bytes differ. It does not say whether a technical claim changed, whether the change is important, or whether the source remains authoritative. Likewise, an unchanged sample does not prove that the rest of the page or a linked release artifact is unchanged.
@@ -56,6 +57,8 @@ A changed fingerprint only says that the sampled bytes differ. It does not say w
 ## Automation and failure policy
 
 The `Upstream source checks` workflow runs weekly and on manual dispatch. It uploads a JSON report artifact and a step summary. It does not run on pull requests, does not gate catalog merges, does not mutate catalog data, and does not automatically downgrade entry statuses. Transient third-party outages therefore cannot make ordinary pull requests flaky or silently change recommendations.
+
+The workflow also builds `source-review-queue.json`. It queues inaccessible/unsafe sources, changed samples, changed redirect destinations, new URLs when a baseline is supplied, and sources whose samples cannot be compared. Each item retains the catalog entry/field references and a suggested manual next step. Queue priority is triage only; it is not a claim assessment.
 
 Review the artifact after a failed or changed source check. Update a catalog record only after inspecting the relevant source and confirming the claim, artifact, license, install route, permissions, and data-flow implications.
 
