@@ -20,9 +20,27 @@ The [adapter registry](../agents/adapters.json) records the current, source-back
 
 The full definition fields, tool-access model, delegation scope, limitations, and canonical evidence URLs are in the machine-readable registry. Do not infer support for Aider or another host merely because it can read Markdown; add an adapter only after official documentation establishes the format and behavior.
 
-## Rendering and installation policy
+## Rendering
 
-This registry is a compatibility reference, not a file generator or installer. Do not write host-specific agent files from the canonical role records until all of the following are known:
+A first review-only renderer is available for Claude Code:
+
+```sh
+python scripts/render_role.py \
+  --platform claude-code \
+  --role code-reviewer \
+  --available-tool Read \
+  --available-tool Grep \
+  --allow-tool Read \
+  --allow-tool Grep
+```
+
+The renderer reads one canonical role, requires a non-empty explicit tool allowlist, and rejects any allowed tool that is not present in the caller-supplied observed host inventory. It emits a Claude Code Markdown subagent definition to stdout by default. To save a draft for review, pass an explicit `--output .claude/agents/code-reviewer.md` path. It refuses to overwrite an existing output file, and it does not install, activate, or validate the current host runtime. Review the generated file and preserve the host's existing permission and sandbox configuration before using it.
+
+Only Claude Code is currently implemented. Other formats remain unsupported by this renderer; do not silently reuse Claude frontmatter or assume equivalent tool semantics on another host.
+
+## Installation policy
+
+The renderer is not an installer. It never writes host configuration unless the caller explicitly supplies an output path, and it never adds MCP servers, credentials, hooks, or extension permissions. Before using a generated definition, confirm:
 
 1. Exact host product, surface, and version.
 2. Current host-specific definition format and loading location.
@@ -31,7 +49,7 @@ This registry is a compatibility reference, not a file generator or installer. D
 5. Whether the host supports isolated subagent execution on that surface.
 6. Whether team patterns can be orchestrated or only invoked one role at a time.
 
-A future renderer should require an explicit target directory and host, emit only the selected roles, use least-privilege tool mappings, preserve existing files, and produce a reviewable diff. It must never silently install definitions or add MCP servers, credentials, hooks, or extension permissions.
+A generated definition is a reviewable draft, not proof that the user's current installation discovers or safely executes it.
 
 ## Evidence maintenance
 

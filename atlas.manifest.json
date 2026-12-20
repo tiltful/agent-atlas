@@ -1,7 +1,7 @@
 {
   "format": "agent-atlas-manifest",
   "format_version": 1,
-  "updated_on": "2026-12-19",
+  "updated_on": "2026-12-20",
   "purpose": "Portable, source-backed knowledge base that lets any AI agent inspect a task and project, identify missing capabilities, verify candidates, and propose or perform approved integrations.",
   "entrypoint": "ATLAS.md",
   "instructions": "AGENTS.md",
@@ -99,5 +99,6 @@
   "task_preparation_guide": "docs/task-preparation.md",
   "task_brief_schema": "schemas/task-brief.schema.json",
   "environment_inventory_schema": "schemas/environment-inventory.schema.json",
-  "preparation_plan_schema": "schemas/preparation-plan.schema.json"
+  "preparation_plan_schema": "schemas/preparation-plan.schema.json",
+  "role_renderer": "scripts/render_role.py"
 }
