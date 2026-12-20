@@ -499,7 +499,8 @@
           "scope",
           "verification_method",
           "notes",
-          "reviewed_revision"
+          "reviewed_revision",
+          "reviewed_revision_kind"
         ],
         "properties": {
           "claim": {
@@ -572,9 +573,10 @@
             "enum": [
               "upstream-commit",
               "upstream-tag",
-              "content-sha1"
+              "content-sha1",
+              "unversioned-source"
             ],
-            "description": "Provenance kind for reviewed_revision. content-sha1 identifies a retrieved mutable documentation snapshot, not an upstream release or commit."
+            "description": "Provenance kind: upstream commit/tag, exact retrieved content SHA-1, or mutable/unversioned source. unversioned-source requires reviewed_revision=null and cannot support confirmed/contradicted assessments."
           }
         },
         "allOf": [

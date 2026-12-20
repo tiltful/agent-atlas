@@ -223,9 +223,21 @@ def claim_review_errors(entry: object) -> list[str]:
                 errors.append(f"claim_reviews[{index}] content-sha1 reviewed_revision must be a 40-character lowercase SHA-1 digest")
             if not isinstance(sources, list) or not sources:
                 errors.append(f"claim_reviews[{index}] content-sha1 review requires at least one source URL")
-        elif isinstance(revision, str) and isinstance(sources, list):
-            if not any(isinstance(source, str) and revision in source for source in sources):
-                errors.append(f"claim_reviews[{index}] has no source URL pinned to reviewed_revision")
+        elif revision_kind in {"upstream-commit", "upstream-tag"}:
+            if not isinstance(revision, str) or re.fullmatch(r"[a-f0-9]{40,64}", revision) is None:
+                errors.append(f"claim_reviews[{index}] {revision_kind} reviewed_revision must be a 40-64 character lowercase hexadecimal identifier")
+            if isinstance(revision, str) and isinstance(sources, list):
+                if not any(isinstance(source, str) and revision in source for source in sources):
+                    errors.append(f"claim_reviews[{index}] has no source URL pinned to reviewed_revision")
+        elif revision_kind == "unversioned-source":
+            if revision is not None:
+                errors.append(f"claim_reviews[{index}] unversioned-source must have reviewed_revision=null")
+            if record.get("assessment") in {"confirmed", "contradicted"}:
+                errors.append(f"claim_reviews[{index}] unversioned-source cannot confirm or contradict a claim")
+            if not isinstance(sources, list) or not sources:
+                errors.append(f"claim_reviews[{index}] unversioned-source requires at least one source URL")
+        else:
+            errors.append(f"claim_reviews[{index}] requires a recognized reviewed_revision_kind")
         try:
             reviewed_date = date.fromisoformat(record.get("reviewed_on"))
             if checked_date is not None and reviewed_date > checked_date:
