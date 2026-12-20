@@ -73,6 +73,8 @@ def validate_workspace(workspace: Path) -> dict[str, Any]:
     if marker.is_symlink() or not marker.is_file():
         raise ValueError("workspace has no safe Atlas snapshot provenance; create it with benchmark_snapshot.py")
     provenance = read_json(marker)
+    if not isinstance(provenance, dict):
+        raise ValueError("workspace provenance must be a JSON object")
     if not re.fullmatch(r"[0-9a-f]{40}", str(provenance.get("snapshot_commit", ""))):
         raise ValueError("workspace provenance has an invalid snapshot commit")
     if not re.fullmatch(r"[0-9a-f]{40}", str(provenance.get("snapshot_tree", ""))):
@@ -188,7 +190,10 @@ def main() -> int:
                     if os.name == "nt":
                         process.kill()
                     else:
-                        os.killpg(process.pid, signal.SIGKILL)
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
                     process.wait()
             except OSError as exc:
                 launch_error = str(exc)
