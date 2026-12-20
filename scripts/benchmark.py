@@ -45,7 +45,7 @@ def validator() -> Draft202012Validator:
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
-def empty_record(task_id: str, pair_id: str, condition: str, planned_order: int, digest: str) -> dict[str, Any]:
+def empty_record(task_id: str, pair_id: str, condition: str, planned_order: int, digest: str, snapshot: dict[str, str] | None = None) -> dict[str, Any]:
     return {
         "format": "agent-atlas-benchmark-run",
         "format_version": 1,
@@ -55,7 +55,7 @@ def empty_record(task_id: str, pair_id: str, condition: str, planned_order: int,
         "condition": condition,
         "planned_order": planned_order,
         "status": "planned",
-        "task_brief_sha256": digest,
+        "task_brief_sha256": digest,\n        "snapshot": snapshot,
         "environment": {
             "agent_product": None, "product_surface": None, "agent_version": None,
             "model": None, "model_settings": None, "operating_system": None,
@@ -77,7 +77,7 @@ def errors_for(data: Any, source: str) -> list[str]:
     ]
     if messages or not isinstance(data, dict):
         return messages
-    if data["status"] == "completed":
+    snapshot = data.get("snapshot")\n    if snapshot is not None and data.get("environment", {}).get("project_commit") != snapshot.get("commit"):\n        messages.append(f"{source}: environment.project_commit must match snapshot.commit")\n    if data["status"] == "completed":
         started, finished = data.get("started_at"), data.get("finished_at")
         if not started or not finished:
             messages.append(f"{source}: completed records require started_at and finished_at")
@@ -116,7 +116,7 @@ def command_init(args: argparse.Namespace) -> int:
         first_condition = "control" if index % 2 == 0 else "atlas"
         for condition in CONDITIONS:
             planned_order = 1 if condition == first_condition else 2
-            records.append((f"{pair_id}-{condition}.json", empty_record(task_id, pair_id, condition, planned_order, digest)))
+            records.append((f"{pair_id}-{condition}.json", empty_record(task_id, pair_id, condition, planned_order, digest, snapshot)))\n            if snapshot is not None:\n                records[-1][1]["environment"]["project_commit"] = snapshot["commit"]
     output.mkdir(parents=True, exist_ok=True)
     for filename, record in records:
         (output / filename).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -234,7 +234,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
     init = subparsers.add_parser("init", help="create paired planned records from task briefs")
-    init.add_argument("--output-dir", required=True)
+    init.add_argument("--output-dir", required=True)\n    init.add_argument("--snapshot-manifest", help="verified snapshot manifest.json to pin every planned run to")
     init.set_defaults(handler=command_init)
     validate = subparsers.add_parser("validate", help="validate one run record")
     validate.add_argument("record")
