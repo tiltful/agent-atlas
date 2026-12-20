@@ -228,10 +228,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         role = load_role(args.role)
-        if args.platform == "claude-code":
+        if args.platform in {"claude-code", "gemini-cli"}:
             if args.available_action or args.allow_permission:
                 raise ValueError("OpenCode permission options cannot be used with --platform claude-code or --platform gemini-cli")
-            rendered = render_claude_role(role, args.allow_tool, args.available_tool)
+            rendered = (render_claude_role(role, args.allow_tool, args.available_tool) if args.platform == "claude-code" else render_gemini_role(role, args.allow_tool, args.available_tool))
         else:
             if args.available_tool or args.allow_tool:
                 raise ValueError("Claude Code/Gemini CLI tool options cannot be used with --platform opencode")
