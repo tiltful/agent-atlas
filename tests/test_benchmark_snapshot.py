@@ -47,6 +47,11 @@ class SnapshotTests(unittest.TestCase):
             ).strip())
             self.assertEqual(hashlib.sha256((snapshot / "source.tar").read_bytes()).hexdigest(),
                              manifest["archive_sha256"])
+            second_snapshot = root / "snapshot-second"
+            second = run_cli("create", "--repository", str(repo), "--commit", manifest["commit"],
+                             "--output", str(second_snapshot))
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertEqual((second_snapshot / "source.tar").read_bytes(), (snapshot / "source.tar").read_bytes())
             workspace = root / "workspace"
             result = run_cli("workspace", str(snapshot), "--output", str(workspace))
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -86,7 +91,7 @@ class SnapshotTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("benchmark_snapshot", SCRIPT)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        for name, kind in (("../escape", tarfile.REGTYPE), ("link", tarfile.SYMTYPE)):
+        for name, kind in (("../escape", tarfile.REGTYPE), ("..\\\\escape", tarfile.REGTYPE), ("link", tarfile.SYMTYPE)):
             buffer = io.BytesIO()
             with tarfile.open(fileobj=buffer, mode="w") as archive:
                 member = tarfile.TarInfo(name)
