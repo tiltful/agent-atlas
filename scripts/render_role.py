@@ -77,6 +77,13 @@ def render_claude_role(role: dict[str, Any], allowed_tools: list[str], available
     return "\n".join(lines)
 
 
+def write_output(path: Path, rendered: str) -> None:
+    if path.exists() or path.is_symlink():
+        raise ValueError(f"refusing to overwrite existing output: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(rendered, encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--role", required=True, help="portable role ID from agents/roles.json")
@@ -89,8 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         role = load_role(args.role)
         rendered = render_claude_role(role, args.allow_tool, args.available_tool)
         if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(rendered, encoding="utf-8")
+            write_output(args.output, rendered)
         else:
             sys.stdout.write(rendered)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
