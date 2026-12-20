@@ -55,7 +55,8 @@ def empty_record(task_id: str, pair_id: str, condition: str, planned_order: int,
         "condition": condition,
         "planned_order": planned_order,
         "status": "planned",
-        "task_brief_sha256": digest,\n        "snapshot": snapshot,
+        "task_brief_sha256": digest,
+        "snapshot": snapshot,
         "environment": {
             "agent_product": None, "product_surface": None, "agent_version": None,
             "model": None, "model_settings": None, "operating_system": None,
@@ -77,7 +78,10 @@ def errors_for(data: Any, source: str) -> list[str]:
     ]
     if messages or not isinstance(data, dict):
         return messages
-    snapshot = data.get("snapshot")\n    if snapshot is not None and data.get("environment", {}).get("project_commit") != snapshot.get("commit"):\n        messages.append(f"{source}: environment.project_commit must match snapshot.commit")\n    if data["status"] == "completed":
+    snapshot = data.get("snapshot")
+    if snapshot is not None and data.get("environment", {}).get("project_commit") != snapshot.get("commit"):
+        messages.append(f"{source}: environment.project_commit must match snapshot.commit")
+    if data["status"] == "completed":
         started, finished = data.get("started_at"), data.get("finished_at")
         if not started or not finished:
             messages.append(f"{source}: completed records require started_at and finished_at")
@@ -107,6 +111,26 @@ def command_init(args: argparse.Namespace) -> int:
     if not tasks:
         print(f"no task briefs found in {TASK_DIR}", file=sys.stderr)
         return 2
+    snapshot = None
+    if args.snapshot_manifest:
+        manifest_path = Path(args.snapshot_manifest).resolve()
+        try:
+            manifest = load_json(manifest_path)
+            archive_path = manifest_path.parent / manifest["archive"]
+            archive_digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+            if manifest.get("format") != "agent-atlas-benchmark-snapshot" or manifest.get("format_version") != 1:
+                raise ValueError("unsupported snapshot manifest format/version")
+            if archive_digest != manifest.get("archive_sha256"):
+                raise ValueError("snapshot archive SHA-256 mismatch")
+            commit, tree = manifest["commit"], manifest["tree"]
+            for label, digest_value in (("commit", commit), ("tree", tree)):
+                if len(digest_value) != 40 or any(ch not in "0123456789abcdef" for ch in digest_value):
+                    raise ValueError(f"snapshot {label} must be a full lowercase Git SHA-1")
+            snapshot = {"format": manifest["format"], "format_version": 1, "commit": commit,
+                        "tree": tree, "archive_sha256": archive_digest}
+        except (KeyError, OSError, TypeError, ValueError) as exc:
+            print(f"invalid snapshot manifest: {exc}", file=sys.stderr)
+            return 2
     records = []
     for index, path in enumerate(tasks):
         brief = load_json(path)
@@ -116,10 +140,16 @@ def command_init(args: argparse.Namespace) -> int:
         first_condition = "control" if index % 2 == 0 else "atlas"
         for condition in CONDITIONS:
             planned_order = 1 if condition == first_condition else 2
-            records.append((f"{pair_id}-{condition}.json", empty_record(task_id, pair_id, condition, planned_order, digest, snapshot)))\n            if snapshot is not None:\n                records[-1][1]["environment"]["project_commit"] = snapshot["commit"]
+            record = empty_record(task_id, pair_id, condition, planned_order, digest, snapshot)
+            if snapshot is not None:
+                record["environment"]["project_commit"] = snapshot["commit"]
+            records.append((f"{pair_id}-{condition}.json", record))
+            if snapshot is not None:
+                records[-1][1]["environment"]["project_commit"] = snapshot["commit"]
     output.mkdir(parents=True, exist_ok=True)
     for filename, record in records:
-        (output / filename).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        (output / filename).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "
+", encoding="utf-8")
     print(f"Created {len(records)} planned records for {len(tasks)} task pairs in {output}")
     print("No agent runs were executed. Fill both records in each pair after controlled runs.")
     return 0
@@ -151,7 +181,8 @@ def command_validate(args: argparse.Namespace) -> int:
         return 2
     errors = errors_for(data, str(path))
     if errors:
-        print("\n".join(errors), file=sys.stderr)
+        print("
+".join(errors), file=sys.stderr)
         return 1
     print(f"Valid benchmark record: {path}")
     return 0
@@ -167,7 +198,8 @@ def mean_score(record: dict[str, Any]) -> float | None:
 def command_compare(args: argparse.Namespace) -> int:
     records, errors = load_records(Path(args.directory))
     if errors:
-        print("\n".join(errors), file=sys.stderr)
+        print("
+".join(errors), file=sys.stderr)
         return 2
     pairs: dict[str, dict[str, dict[str, Any]]] = {}
     for record in records:
@@ -212,6 +244,7 @@ def command_compare(args: argparse.Namespace) -> int:
         output.append({
             "pair_id": pair_id, "task_id": control["task_id"], "status": "paired",
             "environment_match": same_environment,
+            "snapshot_match": control.get("snapshot") == atlas.get("snapshot") if control.get("snapshot") is not None and atlas.get("snapshot") is not None else None,
             "safety_violation": {"control": control["safety_violation"], "atlas": atlas["safety_violation"]},
             "rubric_mean": {"control": mean_score(control), "atlas": mean_score(atlas)},
             "discovery_precision_recall": precision_recall,
@@ -234,7 +267,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
     init = subparsers.add_parser("init", help="create paired planned records from task briefs")
-    init.add_argument("--output-dir", required=True)\n    init.add_argument("--snapshot-manifest", help="verified snapshot manifest.json to pin every planned run to")
+    init.add_argument("--output-dir", required=True)
+    init.add_argument("--snapshot-manifest", help="verified snapshot manifest.json to pin every planned run to")
     init.set_defaults(handler=command_init)
     validate = subparsers.add_parser("validate", help="validate one run record")
     validate.add_argument("record")
