@@ -417,8 +417,14 @@ class PreparationPlanTests(unittest.TestCase):
                     self.assertFalse(first["safety"]["automatic_installation"])
                     self.assertTrue(first["safety"]["approval_required"])
                     self.assertTrue(first["capability_decisions"])
+                    covered = set().union(*(
+                        set(values)
+                        for key, values in first["coverage"].items()
+                        if key.startswith("covered_by_")
+                    ))
+                    accounted = covered | set(first["coverage"]["unverified_existing"]) | set(first["coverage"]["gaps"])
                     self.assertEqual(
-                        set(first["coverage"]["gaps"]) | set(first["coverage"]["covered"]),
+                        accounted,
                         {item["id"] for item in task["task"]["required_capabilities"]},
                     )
 
