@@ -4,7 +4,7 @@
 - `resolve.py` — project-aware capability gap analysis and explicit-selection metadata lockfiles. It does not install, execute, or configure third-party components.
 - `check_sources.py` — checks unique upstream URLs with bounded HTTP reads, records redirects/status and a sample SHA-256 fingerprint, and can compare a prior report. It never changes catalog statuses.
 - `check_github_metadata.py` — audits repository-level GitHub license, archived state, latest release, and push activity; reports review candidates without changing catalog records.
-- `render_role.py` — renders a selected portable role as a review-only Claude Code, OpenCode, Gemini CLI, or GitHub Copilot CLI subagent definition; requires explicit observed tool/action inventories and least-privilege grants, refuses output overwrites, and never installs or activates the result.
+- `render_role.py` — renders a selected portable role as a review-only Claude Code, OpenCode V2, Gemini CLI, GitHub Copilot CLI, or Codex custom-agent definition. It requires explicit observed tool/action inventories where the host format supports an allowlist, rejects unsupported grants (including tool allowlists for Codex, whose custom agents inherit parent permissions), refuses output overwrites, and never installs or activates the result.
 - `validate_registry.py` — validates the catalog, task capability vocabulary, host-native platform capabilities, portable agent roles, task-team patterns, schemas, cross-registry references, and repository consistency.
 
 See the [CLI guide](../docs/cli.md), [resolver guide](../docs/resolver.md), and [evidence model](../docs/evidence-and-verification.md).
