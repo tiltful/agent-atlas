@@ -110,7 +110,8 @@ def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
                 entries_with_reviews[evidence_class].add(entry_id)
         by_entry.append({"entry_id": entry_id, "entry_status": entry.get("status", "unknown"), "dimensions": dimensions})
     claims = sorted(rows.values(), key=lambda row: (row["entry_id"], row["evidence_class"], row["claim"].casefold()))
-    claim_counts = Counter(row["assessment"] for row in claims)
+    evidence_claims = [row for row in claims if row["evidence_present"]]
+    claim_counts = Counter(row["assessment"] for row in evidence_claims)
     coverage_by_class = []
     for evidence_class in EVIDENCE_CLASSES:
         counts = aggregate[evidence_class]
@@ -132,7 +133,8 @@ def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
         "format_version": 2,
         "generated_on": generated_on or date.today().isoformat(),
         "totals": {
-            "claims": len(claims),
+            "claims": len(evidence_claims),
+            "orphaned_reviews": sum(1 for row in claims if not row["evidence_present"]),
             "confirmed": claim_counts["confirmed"],
             "contradicted": claim_counts["contradicted"],
             "changed_but_unassessed": claim_counts["changed-but-unassessed"],
