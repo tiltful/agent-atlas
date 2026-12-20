@@ -134,7 +134,7 @@ def command_create(args: argparse.Namespace) -> int:
     try:
         (temporary / ARCHIVE_NAME).write_bytes(archive)
         (temporary / "manifest.json").write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8"
+            json.dumps(manifest, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8"
         )
         (temporary / ARCHIVE_NAME).chmod(0o444)
         (temporary / "manifest.json").chmod(0o444)
@@ -168,7 +168,7 @@ def command_workspace(args: argparse.Namespace) -> int:
                 "snapshot_commit": manifest["commit"],
                 "snapshot_tree": manifest["tree"],
                 "snapshot_archive_sha256": manifest["archive_sha256"],
-            }, indent=2) + "\\n",
+            }, indent=2) + chr(10),
             encoding="utf-8",
         )
         temporary.rename(destination)
