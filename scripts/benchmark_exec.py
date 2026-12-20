@@ -70,12 +70,15 @@ def validate_workspace(workspace: Path) -> dict[str, Any]:
     if not workspace.is_dir():
         raise ValueError(f"workspace does not exist: {workspace}")
     marker = workspace / PROVENANCE_NAME
-    if not marker.is_file():
-        raise ValueError("workspace has no Atlas snapshot provenance; create it with benchmark_snapshot.py")
+    if marker.is_symlink() or not marker.is_file():
+        raise ValueError("workspace has no safe Atlas snapshot provenance; create it with benchmark_snapshot.py")
     provenance = read_json(marker)
-    required = ("snapshot_commit", "snapshot_tree", "snapshot_archive_sha256")
-    if any(not isinstance(provenance.get(key), str) or not provenance[key] for key in required):
-        raise ValueError("workspace provenance is incomplete")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(provenance.get("snapshot_commit", ""))):
+        raise ValueError("workspace provenance has an invalid snapshot commit")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(provenance.get("snapshot_tree", ""))):
+        raise ValueError("workspace provenance has an invalid snapshot tree")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(provenance.get("snapshot_archive_sha256", ""))):
+        raise ValueError("workspace provenance has an invalid archive digest")
     if (workspace / CONSUMED_NAME).exists():
         raise ValueError("workspace has already been used for an execution; create a fresh workspace")
     return provenance
