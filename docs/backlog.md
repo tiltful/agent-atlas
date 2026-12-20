@@ -34,7 +34,8 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 - Implement claim-aware semantic verification: map each material claim to its exact supporting source, revision, scope, and verification method.
 - Distinguish confirmed, contradicted, changed-but-unassessed, inaccessible, and unknown outcomes. A network failure or changed fingerprint must never be treated as proof that a claim is false.
 - Produce review queues for claims whose source changed, disappeared, moved, or no longer clearly supports the claim.
-- Include claim-review source URLs in scheduled source reachability checks so review-time provenance links are not silently omitted. **Implemented:** `check_sources.py` now collects both `claim_evidence[].sources` and `claim_reviews[].sources`; a regression test verifies the reference path.
+- Include claim-review source URLs in scheduled source reachability checks so review-time provenance links are not silently omitted.
+- Generate a source review queue for unreachable, unsafe, moved, changed, new, and non-comparable sources; retain all affected catalog references and never auto-change claim assessments. **Implemented:** `build_source_review_queue.py` emits a schema-validated queue and the weekly workflow uploads it with the source report. **Implemented:** `check_sources.py` now collects both `claim_evidence[].sources` and `claim_reviews[].sources`; a regression test verifies the reference path.
 - Establish a repeatable manual review checklist for security, permissions, data flows, license, maintenance, compatibility, installation path, and rollback.
 - Track review coverage per record and per dimension. Keep unknowns visible and fail closed for install recommendations.
 - Independently review the highest-value candidates first; do not bulk-promote records to verified.
