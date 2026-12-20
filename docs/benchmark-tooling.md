@@ -1,6 +1,6 @@
 # Benchmark tooling
 
-The paired benchmark protocol is described in [agent-efficiency-benchmark.md](../docs/agent-efficiency-benchmark.md). This tooling creates and compares run records; it does not launch agents, reset projects, or claim that a benchmark was executed.
+The paired benchmark protocol is described in [agent-efficiency-benchmark.md](../docs/agent-efficiency-benchmark.md). The tooling prepares run records and safe project snapshots; it does not launch agents, mutate source repositories, or claim that a benchmark was executed.
 
 ## Create a run matrix
 
@@ -9,6 +9,18 @@ python scripts/benchmark.py init --output-dir benchmark-runs
 ```
 
 This creates control and Atlas templates for each task brief under `examples/task-briefs/`. Each record starts with `status: planned`; templates are not evidence. Use fresh sessions and identical project snapshots, follow the generated counterbalanced `planned_order` values (the six-task matrix assigns three control-first and three Atlas-first pairs), and fill the observed environment, metrics, rubric, safety flag, artifacts, and limitations after each run. Keep both records in a pair tied to the same task-brief digest and project commit.
+
+## Create a commit-pinned project snapshot and workspace
+
+Create a snapshot from a fixed Git commit (the default is the repository's current `HEAD`):
+
+```sh
+python scripts/benchmark_snapshot.py create --repository /path/to/project --commit <commit-sha> --output benchmark-snapshots/project-a
+python scripts/benchmark_snapshot.py verify benchmark-snapshots/project-a
+python scripts/benchmark_snapshot.py workspace benchmark-snapshots/project-a --output benchmark-workspaces/project-a-control
+```
+
+The manifest records the commit, tree, and archive SHA-256. Only committed Git content is included; untracked/local files and submodule contents are not. Workspace extraction refuses symlinks and special files, verifies the archive digest first, and never overwrites an existing destination. No project code or hooks are run. Create a separate workspace for each run rather than reusing a modified workspace.
 
 ## Validate a completed record
 
