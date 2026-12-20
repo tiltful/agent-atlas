@@ -88,8 +88,9 @@ def selected_environment(names: list[str]) -> dict[str, str]:
     allowed = set(names)
     if os.name == "nt":
         allowed_lower = {name.lower() for name in allowed}
+        safe_system = {"path", "systemroot", "windir", "comspec", "pathext", "temp", "tmp"}
         return {key: value for key, value in os.environ.items()
-                if key.lower() in allowed_lower or key.lower() == "path"}
+                if key.lower() in allowed_lower or key.lower() in safe_system}
     allowed.add("PATH")
     return {key: value for key, value in os.environ.items() if key in allowed}
 
@@ -116,6 +117,10 @@ def main() -> int:
         output = Path(args.output_dir).resolve()
         if not task_brief.is_file():
             raise ValueError(f"task brief does not exist: {task_brief}")
+        if task_brief == workspace or workspace in task_brief.parents:
+            raise ValueError("task brief must be outside the mutable benchmark workspace")
+        if output == workspace or workspace in output.parents:
+            raise ValueError("execution evidence must be stored outside the mutable benchmark workspace")
         if output.exists():
             raise ValueError(f"output directory already exists; refusing overwrite: {output}")
         provenance = validate_workspace(workspace)
