@@ -1647,7 +1647,20 @@
         "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
         "reviewed_revision_kind": "upstream-commit"
       }
-    ]
+    ],
+    "upstream_pin": {
+      "kind": "git-commit",
+      "revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+      "version": null,
+      "digest_algorithm": null,
+      "digest": null,
+      "source": "https://github.com/agentskills/agentskills",
+      "evidence": [
+        "https://github.com/agentskills/agentskills/commit/83021e2be457a9b6679148719c1f6074f0ad975e"
+      ],
+      "reviewed_on": "2026-12-19",
+      "limitations": "Pins the documentation/specification source tree at an immutable Git commit. The upstream does not publish a distributable package for this format, so no release-asset checksum or installable artifact is claimed."
+    }
   },
   {
     "id": "skills-cli",
@@ -7531,7 +7544,21 @@
         "reviewed_revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
         "reviewed_revision_kind": "upstream-commit"
       }
-    ]
+    ],
+    "upstream_pin": {
+      "kind": "git-commit",
+      "revision": "4fff315d9cf2fddd9816d54b41f6d5999712f173",
+      "version": "v1.8.41",
+      "digest_algorithm": null,
+      "digest": null,
+      "source": "https://registry.modelcontextprotocol.io/",
+      "evidence": [
+        "https://github.com/modelcontextprotocol/registry/commit/4fff315d9cf2fddd9816d54b41f6d5999712f173",
+        "https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.41"
+      ],
+      "reviewed_on": "2026-12-19",
+      "limitations": "Pins the upstream source revision and release label for provenance only. The registry entry describes a hosted metadata service, not a locally installable artifact; no container/image or release-asset digest is claimed."
+    }
   },
   {
     "id": "github-copilot",
