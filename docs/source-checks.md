@@ -24,7 +24,7 @@ Useful options:
 - `--baseline previous-source-check-report.json`: compare sample fingerprints with an earlier report.
 - `--registry path/to/entries.json`: inspect another catalog JSON file.
 
-The checker deduplicates URLs while retaining every catalog entry and field that references each URL. It includes upstream URLs, general evidence, claim-level evidence sources (including revision-pinned sources), installation instructions, compatibility evidence, and relationship evidence.
+The checker deduplicates URLs while retaining every catalog entry and field that references each URL. It includes upstream URLs, general evidence, claim-level evidence and review sources (including revision-pinned and mutable-source review URLs), installation instructions, compatibility evidence, and relationship evidence.
 
 ## Outcomes
 
