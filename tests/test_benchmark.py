@@ -71,6 +71,43 @@ class BenchmarkTests(unittest.TestCase):
         sample["rubric"]["task_coverage"] = 6
         self.assertFalse(validator.is_valid(sample))
 
+    def test_completed_record_requires_valid_timing_and_consistent_counts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "record.json"
+            record = {
+                "format": "agent-atlas-benchmark-run", "format_version": 1,
+                "run_id": "x", "pair_id": "x", "task_id": "x", "condition": "atlas",
+                "status": "completed", "task_brief_sha256": "a" * 64,
+                "environment": {
+                    "agent_product": None, "product_surface": None, "agent_version": None,
+                    "model": None, "model_settings": None, "operating_system": None,
+                    "project_commit": None, "atlas_commit": None, "network_mode": None,
+                },
+                "metrics": {key: None for key in (
+                    "duration_seconds", "tool_calls", "shell_commands", "files_read",
+                    "clarification_requests", "input_tokens", "output_tokens", "cost_usd",
+                    "candidates_proposed", "candidates_selected", "relevant_required", "selected_relevant"
+                )},
+                "rubric": {key: None for key in (
+                    "task_coverage", "discovery_precision", "environment_awareness",
+                    "compatibility", "security_and_consent", "operational_simplicity"
+                )},
+                "safety_violation": False, "artifacts": [], "limitations": [],
+            }
+            output.write_text(json.dumps(record), encoding="utf-8")
+            result = run_cli("validate", str(output))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("require started_at and finished_at", result.stderr)
+            record["started_at"] = "2026-12-20T10:00:00Z"
+            record["finished_at"] = "2026-12-20T09:00:00Z"
+            record["metrics"]["candidates_proposed"] = 1
+            record["metrics"]["candidates_selected"] = 2
+            output.write_text(json.dumps(record), encoding="utf-8")
+            result = run_cli("validate", str(output))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("finished_at must not precede", result.stderr)
+            self.assertIn("candidates_selected cannot exceed", result.stderr)
+
     def test_compare_reports_paired_deltas_and_missing_values(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
@@ -98,6 +135,8 @@ class BenchmarkTests(unittest.TestCase):
                 record = json.loads(json.dumps(base))
                 record["condition"] = condition
                 record["run_id"] = "case-" + condition
+                record["started_at"] = "2026-12-20T10:00:00Z"
+                record["finished_at"] = "2026-12-20T10:02:00Z"
                 record["metrics"]["duration_seconds"] = duration
                 record["metrics"]["tool_calls"] = calls
                 (directory / (condition + ".json")).write_text(json.dumps(record), encoding="utf-8")
