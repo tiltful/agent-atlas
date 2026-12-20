@@ -18,6 +18,10 @@ Replace every host/project fact with current observations before using the plann
 
 [Six host-neutral task briefs](task-briefs/README.md) cover backend, frontend, DevOps, research, design, and security work. They are schema-validated and map their requirements to the controlled capability vocabulary. They describe task outcomes and constraints only. CI also runs them through the planner with minimal synthetic host inventories and validates the resulting plans; this is a contract test, not an observed project inventory or live host-acceptance result.
 
+## Reusable skills
+
+- [Anti-Slop Design](skills/anti-slop-design/SKILL.md) — a portable design workflow for avoiding generic AI-generated UI patterns while preserving product context, brand intent, accessibility, and implementation constraints.
+
 ## Specialized examples
 
 - [Product opportunity research workflow](workflows/product-opportunity-research.md) — a focused workflow for customer/competitor research and product validation.
