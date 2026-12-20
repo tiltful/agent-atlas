@@ -3,6 +3,12 @@ import io
 import unittest
 from unittest.mock import patch
 
+import yaml
+try:
+    import tomllib
+except ImportError:  # Python 3.10
+    import tomli as tomllib
+
 from scripts import render_role
 
 
@@ -57,6 +63,40 @@ class RoleRendererCliTests(unittest.TestCase):
                 self.assertIn(expected, stdout)
                 self.assertIn("observed host version: fixture-version-1.2.3", stdout)
                 self.assertIn("product surface: CLI", stdout)
+
+    def test_generated_frontmatter_and_toml_parse_with_standard_format_parsers(self):
+        cases = [
+            (["--platform", "claude-code", "--role", "code-reviewer", "--available-tool", "Read", "--allow-tool", "Read"], "claude"),
+            (["--platform", "opencode", "--role", "code-reviewer", "--available-action", "read", "--allow-permission", "read=src/**"], "opencode"),
+            (["--platform", "gemini-cli", "--role", "code-reviewer", "--available-tool", "read_file", "--allow-tool", "read_file"], "gemini"),
+            (["--platform", "github-copilot-cli", "--role", "code-reviewer", "--available-tool", "read", "--allow-tool", "read"], "copilot"),
+            (["--platform", "codex", "--role", "code-reviewer"], "codex"),
+        ]
+        for arguments, kind in cases:
+            with self.subTest(kind=kind):
+                code, output, stderr = self.invoke(arguments)
+                self.assertEqual(code, 0, stderr)
+                if kind == "codex":
+                    parsed = tomllib.loads(output)
+                    self.assertEqual(parsed["name"], "code-reviewer")
+                    self.assertIn("developer_instructions", parsed)
+                    self.assertNotIn("tools", parsed)
+                else:
+                    self.assertTrue(output.startswith("---\\n"))
+                    _, frontmatter, _ = output.split("---", 2)
+                    parsed = yaml.safe_load(frontmatter)
+                    self.assertEqual(parsed.get("name"), "code-reviewer" if kind != "opencode" else None)
+                    if kind == "claude":
+                        self.assertEqual(parsed["tools"], ["Read"])
+                    elif kind == "gemini":
+                        self.assertEqual(parsed["kind"], "local")
+                        self.assertEqual(parsed["tools"], ["read_file"])
+                    elif kind == "copilot":
+                        self.assertEqual(parsed["target"], "github-copilot")
+                        self.assertIs(parsed["strict-tools-list"], True)
+                    elif kind == "opencode":
+                        self.assertEqual(parsed["mode"], "subagent")
+                        self.assertEqual(parsed["permissions"][0]["effect"], "deny")
 
     def test_each_renderer_has_explicit_manual_version_review_policy(self):
         for platform in ("claude-code", "opencode", "gemini-cli", "github-copilot-cli", "codex"):
