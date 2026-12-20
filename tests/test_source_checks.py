@@ -147,6 +147,18 @@ class SourceCheckTests(unittest.TestCase):
         self.assertEqual(request.get_header("Range"), "bytes=0-31")
         self.assertEqual(opener.open.call_args.kwargs["timeout"], 3)
 
+    @patch("scripts.check_sources.assert_public_http_url")
+    @patch("scripts.check_sources.build_opener", side_effect=check_sources.URLError("temporary DNS failure"))
+    def test_transient_network_failure_is_not_treated_as_claim_contradiction(self, _build_opener, _assert_public):
+        result = check_sources.check_one(
+            {"url": "https://example.com/source", "references": [{"entry_id": "alpha", "field": "claim_reviews[0].sources"}]},
+            timeout=1,
+            max_bytes=64,
+        )
+        self.assertEqual(result["outcome"], "network_error")
+        self.assertIn("temporary DNS failure", result["error"])
+        self.assertEqual(result["sample_sha256"], None)
+
     @patch("scripts.check_sources.assert_public_http_url", side_effect=check_sources.UnsafeSourceError("private destination"))
     def test_rejects_unsafe_destination_without_opening_it(self, _assert_public):
         result = check_sources.check_one(
