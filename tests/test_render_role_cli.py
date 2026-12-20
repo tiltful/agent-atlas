@@ -19,6 +19,7 @@ class RoleRendererCliTests(unittest.TestCase):
         }
 
     def invoke(self, arguments):
+        arguments = [*arguments, "--host-version", "fixture-version-1.2.3", "--confirm-version-review"]
         stdout = io.StringIO()
         stderr = io.StringIO()
         with patch.object(render_role, "load_role", return_value=self.role):
@@ -54,6 +55,7 @@ class RoleRendererCliTests(unittest.TestCase):
                 code, stdout, stderr = self.invoke(arguments)
                 self.assertEqual(code, 0, stderr)
                 self.assertIn(expected, stdout)
+                self.assertIn("observed host version: fixture-version-1.2.3", stdout)
 
     def test_rejects_cross_platform_permission_arguments(self):
         cases = [
