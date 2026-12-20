@@ -203,6 +203,31 @@ class RegistryTests(unittest.TestCase):
         }])
         self.assertIsNone(unreviewed["claims"][0]["reviewed_revision_kind"])
 
+    def test_partial_claim_reviews_keep_unreviewed_claims_visible(self):
+        from scripts.review_claims import build_report
+        report = build_report([{
+            "id": "partial-entry",
+            "status": "researching",
+            "claim_evidence": [
+                {"claim": "confirmed feature", "evidence_class": "capability", "sources": ["https://example.com/confirmed"]},
+                {"claim": "unreviewed feature", "evidence_class": "capability", "sources": ["https://example.com/unreviewed"]},
+            ],
+            "claim_reviews": [{
+                "claim": "confirmed feature",
+                "evidence_class": "capability",
+                "assessment": "confirmed",
+                "sources": ["https://example.com/confirmed"],
+                "reviewed_revision": "a" * 40,
+                "reviewed_revision_kind": "upstream-commit",
+            }],
+        }], generated_on="2026-12-20")
+        self.assertEqual(report["totals"]["confirmed"], 1)
+        self.assertEqual(report["totals"]["unreviewed"], 1)
+        capability = next(item for item in report["coverage"]["by_evidence_class"] if item["evidence_class"] == "capability")
+        self.assertEqual(capability["reviewed_claims"], 1)
+        self.assertEqual(capability["unreviewed_evidence_claims"], 1)
+        self.assertEqual({item["assessment"] for item in report["claims"]}, {"confirmed", "unreviewed"})
+
     def test_claim_review_report_matches_schema(self):
         from scripts.review_claims import build_report
         report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
