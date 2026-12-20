@@ -223,9 +223,23 @@ def claim_review_errors(entry: object) -> list[str]:
                 errors.append(f"claim_reviews[{index}] content-sha1 reviewed_revision must be a 40-character lowercase SHA-1 digest")
             if not isinstance(sources, list) or not sources:
                 errors.append(f"claim_reviews[{index}] content-sha1 review requires at least one source URL")
-        elif revision_kind in {"upstream-commit", "upstream-tag"}:
+        elif revision_kind == "upstream-commit":
             if not isinstance(revision, str) or re.fullmatch(r"[a-f0-9]{40,64}", revision) is None:
-                errors.append(f"claim_reviews[{index}] {revision_kind} reviewed_revision must be a 40-64 character lowercase hexadecimal identifier")
+                errors.append(f"claim_reviews[{index}] upstream-commit reviewed_revision must be a 40-64 character lowercase hexadecimal identifier")
+            if isinstance(revision, str) and isinstance(sources, list):
+                if not any(isinstance(source, str) and revision in source for source in sources):
+                    errors.append(f"claim_reviews[{index}] has no source URL pinned to reviewed_revision")
+        elif revision_kind == "upstream-tag":
+            valid_tag = (
+                isinstance(revision, str)
+                and 1 <= len(revision) <= 128
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/+@-]*", revision) is not None
+                and ".." not in revision
+                and "//" not in revision
+                and not revision.endswith(".lock")
+            )
+            if not valid_tag:
+                errors.append(f"claim_reviews[{index}] upstream-tag reviewed_revision must be a valid, non-empty tag identifier of at most 128 characters")
             if isinstance(revision, str) and isinstance(sources, list):
                 if not any(isinstance(source, str) and revision in source for source in sources):
                     errors.append(f"claim_reviews[{index}] has no source URL pinned to reviewed_revision")
