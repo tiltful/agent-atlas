@@ -34,7 +34,7 @@ python scripts/render_role.py \
   --allow-tool Grep
 ```
 
-The renderer reads one canonical role, requires a non-empty explicit tool allowlist, and rejects any allowed tool that is not present in the caller-supplied observed host inventory. It emits a Claude Code Markdown subagent definition to stdout by default. To save a draft for review, pass an explicit `--output .claude/agents/code-reviewer.md` path. It does not install, activate, or validate the current host runtime. Review the generated file and preserve the host's existing permission and sandbox configuration before using it.
+The renderer reads one canonical role, requires a non-empty explicit tool allowlist, and rejects any allowed tool that is not present in the caller-supplied observed host inventory. It emits a Claude Code Markdown subagent definition to stdout by default. To save a draft for review, pass an explicit `--output .claude/agents/code-reviewer.md` path. It refuses to overwrite an existing output file, and it does not install, activate, or validate the current host runtime. Review the generated file and preserve the host's existing permission and sandbox configuration before using it.
 
 Only Claude Code is currently implemented. Other formats remain unsupported by this renderer; do not silently reuse Claude frontmatter or assume equivalent tool semantics on another host.
 
