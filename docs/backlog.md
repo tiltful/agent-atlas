@@ -110,14 +110,14 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 
 ### P4 — Prove the workflow with repeatable evaluations
 
-**Status:** The reusable acceptance-results record and synthetic contract tests are in place. Six schema-validated host-neutral task briefs now cover backend, frontend, DevOps, research, design, and security workflows. CI runs all six through the preparation planner with synthetic minimal host inventories and validates the output schema, full gap accounting, and approval boundary. Matching observed project/host inventories and live execution of these examples remain open; real cross-agent portability and project handoff have not been executed. This remains a release gate, not a claim that can be satisfied by CI alone.
+**Status:** The reusable Markdown acceptance worksheet now has a strict machine-readable JSON Schema and an explicitly unexecuted example; synthetic contract tests are in place. Six schema-validated host-neutral task briefs now cover backend, frontend, DevOps, research, design, and security workflows. CI runs all six through the preparation planner with synthetic minimal host inventories and validates the output schema, full gap accounting, and approval boundary. Matching observed project/host inventories and live execution of these examples remain open; real cross-agent portability and project handoff have not been executed. This remains a release gate, not a claim that can be satisfied by CI alone.
 
 **Problem:** Specifications and synthetic tests exist, but real cross-agent portability and project handoff have not been executed. This remains a release gate, not a claim that can be satisfied by CI alone.
 
 **Work:**
 - Build task fixtures for backend, frontend, DevOps, research, design, and security workflows. **Partially implemented:** six host-neutral task briefs are checked in under `examples/task-briefs/` and CI validates each brief against the schema and controlled capability IDs; synthetic planner contract tests are now implemented; richer project/host inventory fixtures and live end-to-end execution remain open.
 - Add automated contract tests for discovery, plan generation, evidence gates, approval boundaries, and rollback reporting.
-- Record acceptance results with host product, exact surface/version, project type, task, expected outcome, observed outcome, artifacts, and limitations.
+- Record acceptance results with host product, exact surface/version, project type, task, expected outcome, observed outcome, artifacts, and limitations. **Implemented:** `schemas/acceptance-result.schema.json` validates structured records; the checked-in example is explicitly `not-run` and must not be presented as live evidence.
 - After the internal harness is stable, execute the documented live handoff scenarios across at least three unrelated agent products and at least two unrelated project types, including both a general-purpose assistant and coding-agent surfaces.
 - Keep live external tests explicitly separate from simulated or fixture-based tests.
 
