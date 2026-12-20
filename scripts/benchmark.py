@@ -116,7 +116,10 @@ def command_init(args: argparse.Namespace) -> int:
         manifest_path = Path(args.snapshot_manifest).resolve()
         try:
             manifest = load_json(manifest_path)
-            archive_path = manifest_path.parent / manifest["archive"]
+            archive_name = manifest["archive"]
+            if not isinstance(archive_name, str) or Path(archive_name).name != archive_name or archive_name in ("", ".", ".."):
+                raise ValueError("snapshot archive must be a filename inside the manifest directory")
+            archive_path = manifest_path.parent / archive_name
             archive_digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
             if manifest.get("format") != "agent-atlas-benchmark-snapshot" or manifest.get("format_version") != 1:
                 raise ValueError("unsupported snapshot manifest format/version")
