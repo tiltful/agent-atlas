@@ -284,6 +284,7 @@ def assess_candidate(
         "cautions": cautions,
         "upstream": entry.get("upstream"),
         "evidence": entry.get("evidence", []),
+            "upstream_identity": upstream_identity(entry),
     }
 
 
@@ -715,9 +716,9 @@ def command_lock(args: argparse.Namespace) -> int:
             "upstream": entry.get("upstream"),
             "catalog_status": entry.get("status"),
             "catalog_record_sha256": hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
-            "upstream_version": maintenance.get("latest_release"),
-            "immutable_revision": None,
-            "reproducible_upstream_pin": False,
+            "upstream_version": upstream_identity(entry)["source_version"],
+            "immutable_revision": upstream_identity(entry)["source_revision"],
+            "reproducible_upstream_pin": upstream_identity(entry)["artifact_reproducible"],
             "license": entry.get("license", "NOASSERTION"),
             "compatibility": entry.get("compatibility", {}).get(report["host"]["id"], {"level": "unknown"}),
             "security_review": entry.get("security", {}).get("review_status", "not-reviewed"),
