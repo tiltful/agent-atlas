@@ -79,7 +79,7 @@ class RegistryTests(unittest.TestCase):
         )
         valid = {**cursor, "claim_reviews": [record]}
         self.assertEqual(claim_review_errors(valid), [])
-        invalid = {**valid, "claim_reviews": [dict(record, reviewed_revision="bad tag")]} 
+        invalid = {**valid, "claim_reviews": [dict(record, reviewed_revision="bad tag")]}
         self.assertTrue(any("valid, non-empty tag identifier" in error for error in claim_review_errors(invalid)))
 
     def test_claim_review_accepts_content_snapshot_revision_kind(self):
