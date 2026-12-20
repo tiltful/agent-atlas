@@ -97,7 +97,7 @@ Agent Atlas is **not considered fully ready for broad use** until all of the fol
 - A weekly workflow generates date-based catalog and security-review freshness reports. A separate weekly source-check workflow checks unique source URLs with bounded HTTP reads and fingerprints. Neither mechanism verifies semantic changes in upstream sources or whether a source still supports a claim.
 - Cross-agent acceptance scenarios and portable agent-team blueprints are documented, but have not yet been executed across multiple real host products.
 - Team blueprints are role specifications, not executable subagents; actual delegation behavior still requires live acceptance testing on supported hosts.
-- Review-only renderers now emit native role files for Claude Code, OpenCode V2, Gemini CLI, and GitHub Copilot CLI delegated subagents. They do not install or activate files. Target-version compatibility checks and live validation against the corresponding host runtimes remain open.
+- Review-only renderers now emit native role files for Claude Code, OpenCode V2, Gemini CLI, GitHub Copilot CLI delegated subagents, and Codex custom agents. They do not install or activate files. Target-version compatibility checks and live validation against the corresponding host runtimes remain open.
 - Dependency/conflict optimization, immutable upstream pins, broad platform coverage, and a tagged release remain open.
 
 Do not describe the repository as fully release-ready until every gate above is complete. A passing CI run validates repository consistency; it does not prove that every host integration works in a live environment.
