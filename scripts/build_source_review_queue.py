@@ -58,7 +58,7 @@ def build_review_queue(report: dict[str, Any], generated_at: str | None = None) 
             "recommended_action": action,
             "references": source.get("references", []),
         })
-    items.sort(key=lambda item: ({"high": 0, "medium": 1, "low": 2}[item["priority"], item["url"] or ""))
+    items.sort(key=lambda item: ({"high": 0, "medium": 1, "low": 2}[item["priority"]], item["url"] or ""))
     counts = {priority: sum(item["priority"] == priority for item in items) for priority in ("high", "medium", "low")}
     return {
         "format": "agent-atlas-source-review-queue",
