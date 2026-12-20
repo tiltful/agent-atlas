@@ -1,0 +1,10 @@
+{
+  "format": "agent-atlas-benchmark-adapter",
+  "format_version": 1,
+  "adapter_id": "codex-cli",
+  "agent_product": "OpenAI Codex CLI",
+  "command": ["codex", "exec", "--cd", "{workspace}", "--sandbox", "workspace-write", "-"],
+  "environment_allowlist": ["HOME", "PATH"],
+  "stdin_task_brief": true,
+  "timeout_seconds": 3600
+}
