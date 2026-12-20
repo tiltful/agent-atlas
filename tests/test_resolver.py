@@ -432,6 +432,65 @@ class ResolverTests(unittest.TestCase):
             self.assertFalse(lock["entries"][0]["reproducible_upstream_pin"])
             self.validate_contract("metadata-lock.schema.json", lock)
 
+    def test_lock_records_only_consistent_verified_upstream_commit_pins(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = resolver.read_json(root / "registry" / "entries.json")
+        entry = next(item for item in catalog if item["id"] == "agent-skills-specification")
+        entry = json.loads(json.dumps(entry))
+        entry["capabilities"] = ["backend-development"]
+        expected_revision = "83021e2be457a9b6679148719c1f6074f0ad975e"
+        self.assertEqual(resolver.derive_immutable_upstream_revision(entry), expected_revision)
+
+        with tempfile.TemporaryDirectory() as directory:
+            temp_root = Path(directory)
+            registry_path = temp_root / "entries.json"
+            resolution_path = temp_root / "resolution.json"
+            output_path = temp_root / "atlas.lock.json"
+            report = self.lock_resolution([entry])
+            registry_path.write_text(json.dumps([entry]), encoding="utf-8")
+            resolution_path.write_text(json.dumps(report), encoding="utf-8")
+            original_registry = resolver.REGISTRY
+            resolver.REGISTRY = registry_path
+            try:
+                args = SimpleNamespace(
+                    resolution=str(resolution_path),
+                    select=["agent-skills-specification"],
+                    output=str(output_path),
+                    force=False,
+                )
+                self.assertEqual(resolver.command_lock(args), 0)
+            finally:
+                resolver.REGISTRY = original_registry
+
+            lock = json.loads(output_path.read_text(encoding="utf-8"))
+            pinned = lock["entries"][0]
+            self.assertEqual(pinned["immutable_revision"], expected_revision)
+            self.assertTrue(pinned["reproducible_upstream_pin"])
+            self.assertFalse(pinned["installable"])
+            self.validate_contract("metadata-lock.schema.json", lock)
+
+        changed = json.loads(json.dumps(entry))
+        changed["claim_evidence"][0]["reviewed_revision"] = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        self.assertIsNone(resolver.derive_immutable_upstream_revision(changed))
+
+    def test_lock_keeps_non_github_or_unpinned_upstreams_explicitly_unpinned(self):
+        entry = {
+            "id": "hosted-registry",
+            "upstream": "https://registry.example.test/",
+            "claim_evidence": [{
+                "claim": "Hosted registry metadata exists",
+                "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+                "sources": ["https://github.com/example/registry/tree/83021e2be457a9b6679148719c1f6074f0ad975e"],
+            }],
+            "claim_reviews": [{
+                "claim": "Hosted registry metadata exists",
+                "assessment": "confirmed",
+                "reviewed_revision": "83021e2be457a9b6679148719c1f6074f0ad975e",
+                "reviewed_revision_kind": "upstream-commit",
+            }],
+        }
+        self.assertIsNone(resolver.derive_immutable_upstream_revision(entry))
+
     def test_lock_rejects_unresolved_dependencies(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
