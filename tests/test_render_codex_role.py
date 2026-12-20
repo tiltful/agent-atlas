@@ -56,6 +56,15 @@ class CodexRoleRendererTests(unittest.TestCase):
             self.assertIn(expected, stderr.getvalue())
             self.assertEqual(stdout.getvalue(), "")
 
+    def test_cli_requires_exact_product_surface(self):
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = render_role.main(["--platform", "codex", "--role", "code-reviewer", "--host-version", "1.2.3", "--confirm-version-review"])
+        self.assertEqual(code, 2)
+        self.assertIn("--host-surface", stderr.getvalue())
+        self.assertEqual(stdout.getvalue(), "")
+
     def test_cli_rejects_whitespace_padded_host_version(self):
         stdout = io.StringIO()
         stderr = io.StringIO()
