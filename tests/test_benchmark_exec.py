@@ -1,11 +1,14 @@
 """Tests for explicit, one-shot benchmark process execution."""
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "benchmark_exec.py"
@@ -45,6 +48,21 @@ class BenchmarkExecutionTests(unittest.TestCase):
                 "--task-brief", str(task), "--output-dir", str(output),
                 "--run-id", "fixture-run", "--task-id", "fixture-task",
                 "--condition", "control")
+
+    def test_published_adapter_examples_validate_against_schema(self):
+        schema = json.loads((ROOT / "schemas" / "benchmark-adapter.schema.json").read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema)
+        examples = sorted((ROOT / "examples" / "benchmark-adapters").glob("*.json"))
+        self.assertGreaterEqual(len(examples), 3)
+        supported_placeholders = {"workspace", "task_brief", "run_id", "task_id", "condition"}
+        for path in examples:
+            with self.subTest(adapter=path.name):
+                adapter = json.loads(path.read_text(encoding="utf-8"))
+                errors = list(validator.iter_errors(adapter))
+                self.assertEqual(errors, [], "; ".join(error.message for error in errors))
+                for token in adapter["command"]:
+                    placeholders = set(re.findall(r"\\{([^{}]+)\\}", token))
+                    self.assertLessEqual(placeholders, supported_placeholders)
 
     def test_preview_does_not_launch_or_consume_workspace(self):
         with tempfile.TemporaryDirectory() as temporary:
