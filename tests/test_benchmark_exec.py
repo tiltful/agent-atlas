@@ -74,6 +74,21 @@ class BenchmarkExecutionTests(unittest.TestCase):
             self.assertEqual(again.returncode, 2)
             self.assertIn("already been used", again.stderr)
 
+    def test_task_brief_can_be_passed_to_stdin_without_shell(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            workspace, task, adapter = self.make_inputs(root)
+            config = json.loads(adapter.read_text(encoding="utf-8"))
+            config["command"] = [sys.executable, "-c", "import sys; print(sys.stdin.read())"]
+            config["stdin_task_brief"] = True
+            adapter.write_text(json.dumps(config), encoding="utf-8")
+            output = root / "evidence"
+            result = run_cli(*self.arguments(workspace, task, adapter, output), "--execute", "--yes")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('{"task":"fixture"}', (output / "stdout.log").read_text(encoding="utf-8"))
+            record = json.loads((output / "execution.json").read_text(encoding="utf-8"))
+            self.assertTrue(record["stdin_task_brief"])
+
     def test_modified_workspace_is_rejected_before_launch(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
