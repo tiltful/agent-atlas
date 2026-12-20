@@ -605,6 +605,76 @@
           }
         ]
       }
+    },
+    "upstream_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "revision",
+        "version",
+        "digest_algorithm",
+        "digest",
+        "source",
+        "evidence",
+        "reviewed_on",
+        "limitations"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "git-commit",
+            "release-tag",
+            "package-version",
+            "container-digest",
+            "mutable-reference",
+            "unknown"
+          ]
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest_algorithm": {
+          "enum": [
+            "sha256",
+            null
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "format": "uri"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "reviewed_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   },
   "allOf": [
