@@ -255,6 +255,41 @@
         2
       ],
       "description": "Counterbalanced run order within this task pair."
+    },
+    "snapshot": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "format_version",
+        "commit",
+        "tree",
+        "archive_sha256"
+      ],
+      "properties": {
+        "format": {
+          "const": "agent-atlas-benchmark-snapshot"
+        },
+        "format_version": {
+          "const": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "archive_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "description": "Optional immutable source snapshot provenance. When present, environment.project_commit must equal commit."
     }
   },
   "$defs": {
