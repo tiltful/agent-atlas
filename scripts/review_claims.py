@@ -129,7 +129,7 @@ def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
             "entries_without_reviews": len(entries) - with_reviews,
         })
     return {
-        "format_version": 1,
+        "format_version": 2,
         "generated_on": generated_on or date.today().isoformat(),
         "totals": {
             "claims": len(claims),

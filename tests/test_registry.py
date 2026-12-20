@@ -265,6 +265,7 @@ class RegistryTests(unittest.TestCase):
         report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
         schema = load_json("schemas/claim-review-report.schema.json")
         validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(report["format_version"], 2)
         self.assertEqual(list(validator.iter_errors(report)), [])
 
     def test_catalog_evidence_urls_are_unique_per_entry(self):
