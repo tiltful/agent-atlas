@@ -50,6 +50,7 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.
 - [x] Add a federated source map so agents know where to search beyond Atlas without mirroring every marketplace.
 - [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
+- [x] Prioritize independent second-pass review of high-impact catalog entries with exact artifact pins and reviewer sign-off criteria.
 - [ ] Independently inspect high-value entries, install paths, and security surfaces.
 - [ ] Record immutable upstream artifact pins and reproducible provenance for installation candidates.
 
