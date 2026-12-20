@@ -57,6 +57,14 @@ class RoleRendererCliTests(unittest.TestCase):
                 self.assertIn(expected, stdout)
                 self.assertIn("observed host version: fixture-version-1.2.3", stdout)
 
+    def test_each_renderer_has_explicit_manual_version_review_policy(self):
+        for platform in ("claude-code", "opencode", "gemini-cli", "github-copilot-cli", "codex"):
+            with self.subTest(platform=platform):
+                policy = render_role.load_version_policy(platform)
+                self.assertEqual(policy["mode"], "manual-review-required")
+                self.assertIsNone(policy["minimum"])
+                self.assertIsNone(policy["maximum"])
+
     def test_rejects_cross_platform_permission_arguments(self):
         cases = [
             ["--platform", "claude-code", "--role", "code-reviewer",
