@@ -370,5 +370,66 @@ class PreparationPlanTests(unittest.TestCase):
         self.assertEqual(plan["capability_decisions"][0]["target_integration_form"], "manual-fallback")
 
 
+    def test_six_task_briefs_run_across_three_synthetic_host_profiles(self):
+        """Contract matrix only: these inventories are fixtures, not live host observations."""
+        task_paths = sorted((ROOT / "examples" / "task-briefs").glob("*.json"))
+        self.assertEqual(
+            {path.stem for path in task_paths},
+            {"backend", "design", "devops", "frontend", "research", "security"},
+        )
+        host_profiles = (
+            ("codex", "CLI"),
+            ("claude-code", "CLI"),
+            ("gemini-cli", "CLI"),
+        )
+        for task_path in task_paths:
+            task = json.loads(task_path.read_text(encoding="utf-8"))
+            for host_id, surface in host_profiles:
+                with self.subTest(task=task_path.stem, host=host_id):
+                    environment = {
+                        "format": "agent-atlas-environment-inventory",
+                        "format_version": 1,
+                        "observed_at": "2026-12-19T12:00:00Z",
+                        "project": {
+                            "name": f"synthetic-{task_path.stem}-project",
+                            "stack": ["synthetic fixture"],
+                            "instruction_files": [],
+                            "configuration_files": [],
+                            "local_scripts": [],
+                            "integrations": [],
+                        },
+                        "host": {
+                            "id": host_id,
+                            "surface": surface,
+                            "native_capabilities": [],
+                            "available_tools": [],
+                        },
+                    }
+                    first = self.build(task=task, environment=environment)
+                    second = self.build(task=task, environment=environment)
+                    self.validate_plan(first)
+                    first.pop("generated_at")
+                    second.pop("generated_at")
+                    self.assertEqual(first, second, "preparation plans must be deterministic apart from timestamps")
+                    self.assertEqual(first["host"]["id"], host_id)
+                    self.assertEqual(
+                        {item["id"] for item in first["task"]["required_capabilities"]},
+                        {item["id"] for item in task["task"]["required_capabilities"]},
+                    )
+                    self.assertFalse(first["safety"]["automatic_installation"])
+                    self.assertTrue(first["safety"]["approval_required"])
+                    self.assertTrue(first["capability_decisions"])
+                    covered = set().union(*(
+                        set(values)
+                        for key, values in first["coverage"].items()
+                        if key.startswith("covered_by_")
+                    ))
+                    accounted = covered | set(first["coverage"]["unverified_existing"]) | set(first["coverage"]["gaps"])
+                    self.assertEqual(
+                        accounted,
+                        {item["id"] for item in task["task"]["required_capabilities"]},
+                    )
+
+
 if __name__ == "__main__":
     unittest.main()
