@@ -193,6 +193,9 @@ class SourceCheckTests(unittest.TestCase):
         })
         self.assertTrue(all(item["review_required"] for item in queue["items"]))
         self.assertTrue(all("assessment" not in item for item in queue["items"]))
+        schema = json.loads((Path(__file__).resolve().parents[1] / "schemas/source-review-queue.schema.json").read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(list(validator.iter_errors(queue)), [])
 
     def test_baseline_comparison_marks_new_unchanged_changed_and_unknown(self):
         results = [
