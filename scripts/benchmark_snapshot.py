@@ -91,7 +91,7 @@ def snapshot_manifest(repo: Path, commit: str, archive: bytes) -> dict[str, Any]
     return {
         "format": FORMAT,
         "format_version": VERSION,
-        "source": str(repo),
+        "source": "local Git repository; absolute path intentionally omitted",
         "commit": commit,
         "tree": tree,
         "archive": ARCHIVE_NAME,
