@@ -11,6 +11,7 @@
     "pair_id",
     "task_id",
     "condition",
+    "planned_order",
     "status",
     "task_brief_sha256",
     "environment",
@@ -246,6 +247,14 @@
       "items": {
         "type": "string"
       }
+    },
+    "planned_order": {
+      "type": "integer",
+      "enum": [
+        1,
+        2
+      ],
+      "description": "Counterbalanced run order within this task pair."
     }
   },
   "$defs": {
