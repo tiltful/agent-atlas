@@ -91,12 +91,14 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 
 ### P3 — Make candidate selection reproducible and relationship-aware
 
+**Status:** Resolver and metadata lockfiles are substantially improved. A narrow source-tree pin is now derived when every claim-evidence record for a canonical GitHub upstream is confirmed at the same immutable commit and cites that exact repository revision; the verified Agent Skills specification record exercises this path. This is not a packaged-artifact checksum or an installation lock. The catalog still has no evidence-backed real relationship edges, and other entries remain unpinned unless they satisfy the strict provenance rule.
+
 **Problem:** Resolver and metadata lockfiles are substantially improved, but the catalog currently has no evidence-backed real relationship edges, and selected catalog metadata is not the same as a reproducible upstream artifact.
 
 **Work:**
 - Add real dependency/conflict/overlap relationships only when relation-specific evidence exists.
 - Keep unsupported relationships absent; never manufacture graph density to make optimization appear useful.
-- Extend selection snapshots toward immutable upstream artifact identity, version/commit, checksums, and provenance when the upstream distribution supports them.
+- Extend selection snapshots toward immutable upstream artifact identity, version/commit, checksums, and provenance when the upstream distribution supports them. **Partially implemented:** metadata locks derive a source-tree commit pin only when all verified claim-evidence rows share one confirmed upstream commit and cite it in the canonical GitHub repository. Packaged release checksums and other distribution-specific pins remain open.
 - Make unavailable integrity metadata explicit rather than inventing checksums or treating mutable refs as immutable.
 - Validate resolver behavior against curated real relationships once evidence exists.
 
