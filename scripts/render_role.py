@@ -90,11 +90,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--platform", required=True, choices=["claude-code", "opencode"])
     parser.add_argument("--available-tool", action="append", default=[], help="tool observed in the target host session; repeat as needed")
     parser.add_argument("--allow-tool", action="append", default=[], help="tool to include in the generated explicit allowlist; repeat as needed")
-    parser.add_argument("--available-action", action="append", default=[], help="OpenCode permission action observed in the target host session; repeat as needed")\n    parser.add_argument("--allow-permission", action="append", default=[], help="OpenCode read-oriented permission in ACTION=RESOURCE form; repeat as needed")\n    parser.add_argument("--output", type=Path, help="optional output path; omitted means stdout")
+    parser.add_argument("--available-action", action="append", default=[], help="OpenCode permission action observed in the target host session; repeat as needed")
+    parser.add_argument("--allow-permission", action="append", default=[], help="OpenCode read-oriented permission in ACTION=RESOURCE form; repeat as needed")
+    parser.add_argument("--output", type=Path, help="optional output path; omitted means stdout")
     args = parser.parse_args(argv)
     try:
         role = load_role(args.role)
-        if args.platform == "claude-code":\n            if args.available_action or args.allow_permission:\n                raise ValueError("OpenCode permission options cannot be used with --platform claude-code")\n            rendered = render_claude_role(role, args.allow_tool, args.available_tool)\n        else:\n            if args.available_tool or args.allow_tool:\n                raise ValueError("Claude Code tool options cannot be used with --platform opencode")\n            rendered = render_opencode_role(role, args.allow_permission, args.available_action)
+        if args.platform == "claude-code":
+            if args.available_action or args.allow_permission:
+                raise ValueError("OpenCode permission options cannot be used with --platform claude-code")
+            rendered = render_claude_role(role, args.allow_tool, args.available_tool)
+        else:
+            if args.available_tool or args.allow_tool:
+                raise ValueError("Claude Code tool options cannot be used with --platform opencode")
+            rendered = render_opencode_role(role, args.allow_permission, args.available_action)
         if args.output:
             write_output(args.output, rendered)
         else:
