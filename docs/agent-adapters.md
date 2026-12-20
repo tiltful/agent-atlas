@@ -22,7 +22,7 @@ The full definition fields, tool-access model, delegation scope, limitations, an
 
 ## Rendering
 
-A first review-only renderer is available for Claude Code:
+Review-only renderers are available for Claude Code and OpenCode:
 
 ```sh
 python scripts/render_role.py \
@@ -36,7 +36,7 @@ python scripts/render_role.py \
 
 The renderer reads one canonical role, requires a non-empty explicit tool allowlist, and rejects any allowed tool that is not present in the caller-supplied observed host inventory. It emits a Claude Code Markdown subagent definition to stdout by default. To save a draft for review, pass an explicit `--output .claude/agents/code-reviewer.md` path. It refuses to overwrite an existing output file, and it does not install, activate, or validate the current host runtime. Review the generated file and preserve the host's existing permission and sandbox configuration before using it.
 
-Only Claude Code is currently implemented. Other formats remain unsupported by this renderer; do not silently reuse Claude frontmatter or assume equivalent tool semantics on another host.
+Claude Code uses an explicit tool-name allowlist. OpenCode uses its V2 ordered permission model, not a `tools` field: its renderer starts with deny-all and permits only scoped project-local `read`, `glob`, and `grep` rules. Other host formats remain unsupported; do not silently reuse either format or assume equivalent tool semantics on another host.
 
 ## Installation policy
 
