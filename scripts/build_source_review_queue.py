@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("source-check report must be a JSON object")
         queue = build_review_queue(report)
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(queue, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        args.output.write_text(json.dumps(queue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"source review queue failed: {exc}", file=sys.stderr)
         return 2
