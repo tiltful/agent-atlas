@@ -11,7 +11,7 @@ The [adapter registry](../agents/adapters.json) records the current, source-back
 | Claude Code | Native subagent definitions | `.claude/agents/*.md`; user-level `~/.claude/agents/*.md` | Always set an explicit `tools` allowlist; host permission rules further filter tools. |
 | OpenCode | Native custom agents | `.opencode/agents/*.md`; user-level `~/.config/opencode/agents/*.md` | Use current V2 fields and explicit permission rules; V1 frontmatter is deprecated. |
 | Gemini CLI | Native custom subagents | `.gemini/agents/*.md`; user-level `~/.gemini/agents/*.md` | Omitting `tools` inherits all parent tools; always emit an explicit allowlist. |
-| GitHub Copilot | Custom agent profiles | `.github/agents/*.agent.md` | Omitting `tools` enables all available tools; profile behavior varies by surface. |
+| GitHub Copilot | Custom agent profiles | `.github/agents/*.agent.md` | Omitting `tools` enables all available tools; Copilot CLI delegated subagents need `strict-tools-list: true` to suppress default tool additions. |
 | Grok Build | Native subagent definitions | Agents Window: `.cursor/agents/*.md`; Terminal UI: `.grok/agents/*.md` | Discovery paths, built-ins, and home-directory behavior differ between surfaces. |
 | Goose | Native custom-agent definitions | `.agents/agents/*.md`; user-level `~/.agents/agents/*.md` | Role files do not define a separate tool allowlist; recipes are a distinct workflow format. Subagent availability depends on delegation tools and permission mode. |
 | OpenAI Codex | Native subagent workflows and TOML custom agents | `.codex/agents/*.toml`; user-level `~/.codex/agents/*.toml` | Subagents inherit parent sandbox/approval permissions; custom agent files are not a separate security boundary. |
@@ -22,7 +22,7 @@ The full definition fields, tool-access model, delegation scope, limitations, an
 
 ## Rendering
 
-Review-only renderers are available for Claude Code, OpenCode, and Gemini CLI:
+Review-only renderers are available for Claude Code, OpenCode, Gemini CLI, and GitHub Copilot CLI:
 
 ```sh
 python scripts/render_role.py \
@@ -50,11 +50,22 @@ python scripts/render_role.py \
   --available-tool grep_search \
   --allow-tool read_file \
   --allow-tool grep_search
+
+# GitHub Copilot CLI: strict delegated-subagent tool list
+python scripts/render_role.py \
+  --platform github-copilot-cli \
+  --role code-reviewer \
+  --available-tool read \
+  --available-tool search \
+  --allow-tool read \
+  --allow-tool search
 ```
 
 The renderer reads one canonical role and rejects permissions not present in the caller-supplied observed host inventory. Claude Code and Gemini CLI require non-empty explicit tool-name allowlists; wildcard grants are rejected. Gemini CLI output sets `kind: local` and never configures inline MCP servers. OpenCode uses V2 ordered permission rules: deny all, then allow only explicitly scoped `read`, `glob`, and `grep` actions for project-relative paths. It does not emit shell/edit permissions, global wildcard grants, or URL/path-traversal scopes. All formats write to stdout by default, refuse to overwrite existing output files, and do not install, activate, or validate the current host runtime. Review generated definitions and preserve the host's existing permission and sandbox configuration before use.
 
-Only Claude Code, OpenCode, and Gemini CLI are implemented. Other host formats remain unsupported; do not silently reuse these formats or assume equivalent tool semantics on another host.
+Claude Code and Gemini CLI use explicit tool-name allowlists. GitHub Copilot support is limited to CLI delegated subagents and emits `strict-tools-list: true` to suppress CLI default tool additions. OpenCode uses V2 ordered permission rules: deny all, then allow only explicitly scoped `read`, `glob`, and `grep` actions for project-relative paths. It does not emit shell/edit permissions, global wildcard grants, or URL/path-traversal scopes. All formats write to stdout by default, refuse to overwrite existing output files, and do not install, activate, or validate the current host runtime. Review generated definitions and preserve host and enterprise permission settings before use.
+
+Only Claude Code, OpenCode, Gemini CLI, and GitHub Copilot CLI are implemented. Other host formats remain unsupported; do not silently reuse these formats or assume equivalent tool semantics on another host.
 
 ## Installation policy
 
