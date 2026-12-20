@@ -13,6 +13,7 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -92,6 +93,69 @@ def canonicalize_capabilities(values: list[str], aliases: dict[str, str], field:
 def registry_digest(value: Any) -> str:
     payload = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
+
+
+
+def derive_immutable_upstream_revision(entry: dict[str, Any]) -> str | None:
+    """Return a Git commit pin only when every verified claim shares it and cites that repo."""
+    upstream = entry.get("upstream")
+    if not isinstance(upstream, str):
+        return None
+    parsed_upstream = urlparse(upstream)
+    if parsed_upstream.scheme != "https" or parsed_upstream.hostname != "github.com":
+        return None
+    repo_parts = parsed_upstream.path.strip("/").removesuffix(".git").split("/")
+    if len(repo_parts) != 2 or not all(repo_parts):
+        return None
+    owner, repository = repo_parts
+
+    evidence = entry.get("claim_evidence")
+    reviews = entry.get("claim_reviews")
+    if not isinstance(evidence, list) or not evidence or not isinstance(reviews, list):
+        return None
+    review_by_claim = {
+        item.get("claim", "").strip().casefold(): item
+        for item in reviews
+        if isinstance(item, dict) and isinstance(item.get("claim"), str)
+    }
+    revisions: set[str] = set()
+    for record in evidence:
+        if not isinstance(record, dict) or not isinstance(record.get("claim"), str):
+            return None
+        revision = record.get("reviewed_revision")
+        if not isinstance(revision, str) or re.fullmatch(r"[a-f0-9]{40,64}", revision) is None:
+            return None
+        revisions.add(revision)
+        review = review_by_claim.get(record["claim"].strip().casefold())
+        if (
+            review is None
+            or review.get("assessment") != "confirmed"
+            or review.get("reviewed_revision_kind") != "upstream-commit"
+            or review.get("reviewed_revision") != revision
+        ):
+            return None
+        sources = record.get("sources")
+        if not isinstance(sources, list):
+            return None
+        matching_source = False
+        for source in sources:
+            if not isinstance(source, str):
+                continue
+            parsed_source = urlparse(source)
+            segments = parsed_source.path.strip("/").split("/")
+            if (
+                parsed_source.scheme == "https"
+                and parsed_source.hostname == "github.com"
+                and len(segments) >= 3
+                and segments[0] == owner
+                and segments[1] == repository
+                and revision in segments[2:]
+            ):
+                matching_source = True
+                break
+        if not matching_source:
+            return None
+    return next(iter(revisions)) if len(revisions) == 1 else None
 
 
 def inventory_errors(data: Any) -> list[str]:
@@ -672,8 +736,8 @@ def command_lock(args: argparse.Namespace) -> int:
             "catalog_status": entry.get("status"),
             "catalog_record_sha256": hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
             "upstream_version": maintenance.get("latest_release"),
-            "immutable_revision": None,
-            "reproducible_upstream_pin": False,
+            "immutable_revision": derive_immutable_upstream_revision(entry),
+            "reproducible_upstream_pin": derive_immutable_upstream_revision(entry) is not None,
             "license": entry.get("license", "NOASSERTION"),
             "compatibility": entry.get("compatibility", {}).get(report["host"]["id"], {"level": "unknown"}),
             "security_review": entry.get("security", {}).get("review_status", "not-reviewed"),
@@ -697,7 +761,7 @@ def command_lock(args: argparse.Namespace) -> int:
         "selection_source": "explicit-human-selection",
         "entries": locked,
         "warnings": warnings,
-        "notice": "This is a metadata snapshot, not a package-manager lockfile. Upstream versions may be null or mutable; verify and pin exact artifacts before installation.",
+        "notice": "This is a metadata snapshot, not a package-manager lockfile. immutable_revision is populated only when every claim_evidence record is confirmed at the same pinned GitHub commit in the canonical upstream repository. This pins a source tree, not a packaged release or its build dependencies; no artifact checksum or installation authorization is implied. Other upstream identities remain unpinned until separately verified.",
     }
     write_json(Path(args.output).expanduser(), lock, args.force)
     print(f"Wrote metadata lockfile to {args.output}")
