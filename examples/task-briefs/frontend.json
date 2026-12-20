@@ -1,0 +1,68 @@
+{
+  "format": "agent-atlas-task-brief",
+  "format_version": 1,
+  "task": {
+    "id": "frontend-feature",
+    "outcome": "Implement an accessible responsive interface for an existing web application, preserving its design system and performance budget.",
+    "required_capabilities": [
+      {
+        "id": "frontend-engineering",
+        "reason": "The feature must integrate with the existing framework and state/data boundaries.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Existing navigation and routes remain functional",
+          "Responsive layout works at mobile and desktop widths"
+        ]
+      },
+      {
+        "id": "ui-design",
+        "reason": "The implementation must preserve hierarchy, component consistency, and accessibility.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Keyboard navigation and focus states are usable",
+          "Existing tokens and components are reused where possible"
+        ]
+      },
+      {
+        "id": "web-performance",
+        "reason": "The new interface must not introduce avoidable loading or rendering regressions.",
+        "priority": "medium",
+        "acceptance_criteria": [
+          "No unnecessary large dependencies",
+          "Core interaction remains responsive"
+        ]
+      },
+      {
+        "id": "testing",
+        "reason": "The UI needs deterministic interaction and regression coverage.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Critical interaction has automated coverage"
+        ]
+      }
+    ],
+    "constraints": {
+      "offline": false,
+      "allowed_licenses": [
+        "MIT",
+        "Apache-2.0"
+      ],
+      "disallowed_permission_classes": [
+        "credential-write",
+        "production-write"
+      ],
+      "project_scope": "project",
+      "privacy": "normal",
+      "budget": "Prefer the existing component library and build tooling."
+    },
+    "deliverables": [
+      "Responsive UI implementation",
+      "Accessibility and interaction tests",
+      "Updated component documentation"
+    ],
+    "non_goals": [
+      "No redesign of unrelated pages",
+      "No production deployment"
+    ]
+  }
+}
