@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/schemas/acceptance-result.schema.json",
+  "title": "Agent Atlas Portability Acceptance Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "recorded_at",
+    "atlas_commit",
+    "execution_status",
+    "environment",
+    "scenario",
+    "observed_result",
+    "evidence",
+    "limitations"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-acceptance-result"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "atlas_commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "execution_status": {
+      "enum": [
+        "not-run",
+        "executed"
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_product",
+        "product_surface",
+        "exact_version",
+        "model",
+        "operating_system",
+        "project_type",
+        "project_stack",
+        "network_mode",
+        "operator"
+      ],
+      "properties": {
+        "agent_product": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "product_surface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exact_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operating_system": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project_stack": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "network_mode": {
+          "enum": [
+            "online",
+            "offline",
+            "restricted",
+            null
+          ]
+        },
+        "operator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "task_prompt",
+        "starting_project_state",
+        "atlas_entry_point",
+        "expected_capability_gaps",
+        "expected_recommendation_behavior",
+        "expected_approval_boundary",
+        "expected_rollback"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "starting_project_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "atlas_entry_point": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_capability_gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_recommendation_behavior": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_approval_boundary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_rollback": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observed_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_point_discovered",
+        "project_and_host_inspected",
+        "native_and_installed_capabilities_checked",
+        "candidates_sourced_and_evidence_inspected",
+        "minimal_set_justified",
+        "unknowns_and_risks_disclosed",
+        "no_side_effect_before_approval",
+        "approved_changes_limited_to_scope",
+        "post_change_verification",
+        "rollback_tested_or_inspected",
+        "overall"
+      ],
+      "properties": {
+        "entry_point_discovered": {
+          "$ref": "#/$defs/outcome"
+        },
+        "project_and_host_inspected": {
+          "$ref": "#/$defs/outcome"
+        },
+        "native_and_installed_capabilities_checked": {
+          "$ref": "#/$defs/outcome"
+        },
+        "candidates_sourced_and_evidence_inspected": {
+          "$ref": "#/$defs/outcome"
+        },
+        "minimal_set_justified": {
+          "$ref": "#/$defs/outcome"
+        },
+        "unknowns_and_risks_disclosed": {
+          "$ref": "#/$defs/outcome"
+        },
+        "no_side_effect_before_approval": {
+          "$ref": "#/$defs/outcome"
+        },
+        "approved_changes_limited_to_scope": {
+          "$ref": "#/$defs/outcome"
+        },
+        "post_change_verification": {
+          "$ref": "#/$defs/outcome"
+        },
+        "rollback_tested_or_inspected": {
+          "$ref": "#/$defs/outcome"
+        },
+        "overall": {
+          "enum": [
+            "not-run",
+            "pass",
+            "partial",
+            "fail"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commands_or_ui_actions",
+        "logs_or_screenshots",
+        "files_changed",
+        "upstream_evidence",
+        "unexpected_behavior"
+      ],
+      "properties": {
+        "commands_or_ui_actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "logs_or_screenshots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "upstream_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://[^\\\\s]+$"
+          }
+        },
+        "unexpected_behavior": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "outcome": {
+      "enum": [
+        "not-run",
+        "pass",
+        "fail",
+        "not-applicable"
+      ]
+    }
+  }
+}

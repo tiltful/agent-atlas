@@ -1,5 +1,7 @@
 # Agent Atlas portability acceptance record
 
+For machine-readable results, use [`acceptance-result.schema.json`](../schemas/acceptance-result.schema.json) and copy [`acceptance-result.not-run.example.json`](../examples/acceptance-result.not-run.example.json). The JSON example is explicitly unexecuted: fill the exact product/surface/version and observed evidence only after a real run. Validate it against the schema before committing. Keep this Markdown template as the human-readable worksheet.
+
 Copy this template for each independently executed scenario. Do not fill expected results with observed results or infer success from documentation alone.
 
 ## Environment
