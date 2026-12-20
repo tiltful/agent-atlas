@@ -309,6 +309,18 @@ def write_output(path: Path, rendered: str) -> None:
     path.write_text(rendered, encoding="utf-8")
 
 
+def load_version_policy(platform: str, registry_path: Path = ROOT / "agents" / "adapters.json") -> dict[str, Any]:
+    adapter_id = "github-copilot" if platform == "github-copilot-cli" else platform
+    data = json.loads(registry_path.read_text(encoding="utf-8"))
+    matches = [adapter for adapter in data.get("adapters", []) if isinstance(adapter, dict) and adapter.get("id") == adapter_id]
+    if len(matches) != 1:
+        raise ValueError(f"expected exactly one adapter for {platform!r}; found {len(matches)}")
+    policy = matches[0].get("version_policy")
+    if not isinstance(policy, dict) or policy.get("mode") != "manual-review-required":
+        raise ValueError(f"no explicit version review policy is defined for {platform!r}")
+    return policy
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--role", required=True, help="portable role ID from agents/roles.json")
@@ -317,9 +329,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-tool", action="append", default=[], help="tool to include in the explicit host tool allowlist; repeat as needed")
     parser.add_argument("--available-action", action="append", default=[], help="OpenCode permission action observed in the target host session; repeat as needed")
     parser.add_argument("--allow-permission", action="append", default=[], help="OpenCode read-only permission in ACTION=RESOURCE form; repeat as needed")
+    parser.add_argument("--host-version", help="exact installed host version, as reported by the target product")
+    parser.add_argument("--confirm-version-review", action="store_true", help="confirm manual review of this exact version and surface against adapter evidence")
     parser.add_argument("--output", type=Path, help="optional output path; omitted means stdout")
     args = parser.parse_args(argv)
     try:
+        if not args.host_version or args.host_version.strip() != args.host_version or any(ord(ch) < 32 for ch in args.host_version):
+            raise ValueError("--host-version must contain the exact, non-empty version string reported by the host")
+        if not args.confirm_version_review:
+            raise ValueError("version compatibility is not machine-established; inspect official adapter evidence for this exact version and surface, then pass --confirm-version-review")
+        load_version_policy(args.platform)
         role = load_role(args.role)
         if args.platform in {"claude-code", "gemini-cli", "github-copilot-cli"}:
             if args.available_action or args.allow_permission:
@@ -333,6 +352,14 @@ def main(argv: list[str] | None = None) -> int:
             if args.available_tool or args.allow_tool or args.available_action or args.allow_permission:
                 raise ValueError("Codex custom agents inherit parent permissions and do not support renderer tool-allowlist options")
             rendered = render_codex_role(role)
+        version_note = (
+            f"Atlas renderer target: {args.platform}; observed host version: {args.host_version}; "
+            "operator-confirmed documentation review (not runtime validation)."
+        )
+        if args.platform == "codex":
+            rendered = f"# {version_note}\\n" + rendered
+        else:
+            rendered = rendered.replace("\\n---\\n", f"\\n---\\n\\n<!-- {version_note} -->\\n", 1)
         if args.output:
             write_output(args.output, rendered)
         else:
