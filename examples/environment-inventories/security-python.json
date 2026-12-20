@@ -1,0 +1,98 @@
+{
+  "format": "agent-atlas-environment-inventory",
+  "format_version": 1,
+  "observed_at": "2026-12-19T12:00:00Z",
+  "project": {
+    "name": "synthetic-security-target",
+    "stack": [
+      "Python",
+      "FastAPI",
+      "pytest"
+    ],
+    "instruction_files": [
+      {
+        "path": "AGENTS.md",
+        "kind": "AGENTS.md",
+        "scope": "project",
+        "capabilities": [
+          "security-review",
+          "secure-coding"
+        ],
+        "observed": true
+      }
+    ],
+    "configuration_files": [
+      {
+        "path": "pyproject.toml",
+        "kind": "project-manifest",
+        "scope": "project",
+        "capabilities": [
+          "backend-development",
+          "testing"
+        ],
+        "observed": true
+      },
+      {
+        "path": "pytest.ini",
+        "kind": "test-config",
+        "scope": "project",
+        "capabilities": [
+          "testing"
+        ],
+        "observed": true
+      }
+    ],
+    "local_scripts": [
+      {
+        "path": "scripts/static-check.sh",
+        "description": "Offline static checks against local source",
+        "capabilities": [
+          "security-review",
+          "code-quality"
+        ],
+        "verification": "inspected",
+        "observed": true,
+        "permission_classes": [
+          "filesystem-read",
+          "process-execution"
+        ],
+        "data_flows": [
+          {
+            "direction": "local",
+            "data": "source files",
+            "recipient": "local static analysis process",
+            "purpose": "inspect source without network access",
+            "optional": false
+          }
+        ]
+      }
+    ],
+    "integrations": []
+  },
+  "host": {
+    "id": "gemini-cli",
+    "version": "synthetic-fixture-version",
+    "surface": "CLI",
+    "os": "Linux",
+    "native_capabilities": [
+      {
+        "id": "testing",
+        "source": "Synthetic fixture: local test execution",
+        "observed": true
+      }
+    ],
+    "available_tools": [
+      {
+        "name": "read_file",
+        "source": "Synthetic fixture: active-session tool inventory",
+        "capabilities": [
+          "code-quality"
+        ],
+        "observed": true,
+        "permission_classes": [
+          "filesystem-read"
+        ]
+      }
+    ]
+  }
+}
