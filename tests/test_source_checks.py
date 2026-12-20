@@ -157,17 +157,54 @@ class SourceCheckTests(unittest.TestCase):
         self.assertEqual(result["outcome"], "unsafe_url")
         self.assertIn("private destination", result["error"])
 
+    def test_baseline_comparison_detects_redirect_changes(self):
+        results = [{
+            "url": "https://example.com/old",
+            "final_url": "https://example.com/new",
+            "sample_sha256": "same",
+        }]
+        baseline = {"sources": [{
+            "url": "https://example.com/old",
+            "final_url": "https://example.com/old",
+            "sample_sha256": "same",
+        }]}
+        check_sources.compare_baseline(results, baseline)
+        self.assertEqual(results[0]["baseline_state"], "redirect-changed")
+
+    def test_source_review_queue_flags_only_sources_needing_attention(self):
+        from scripts.build_source_review_queue import build_review_queue
+        report = {
+            "format": "agent-atlas-source-check-report",
+            "format_version": 1,
+            "generated_at": "2026-12-20T00:00:00+00:00",
+            "sources": [
+                {"url": "https://example.com/ok", "final_url": "https://example.com/ok", "outcome": "reachable", "status_code": 200, "baseline_state": "unchanged", "references": [{"entry_id": "alpha", "field": "claim_reviews[0].sources"}]},
+                {"url": "https://example.com/changed", "final_url": "https://example.com/changed", "outcome": "reachable", "status_code": 200, "baseline_state": "sample-changed", "references": [{"entry_id": "beta", "field": "claim_evidence[0].sources"}]},
+                {"url": "https://example.com/moved", "final_url": "https://example.com/new", "outcome": "reachable", "status_code": 200, "baseline_state": "redirect-changed", "references": [{"entry_id": "gamma", "field": "upstream"}]},
+                {"url": "https://example.com/missing", "final_url": "https://example.com/missing", "outcome": "not_found", "status_code": 404, "baseline_state": "not-compared", "references": [{"entry_id": "delta", "field": "evidence"}]},
+                {"url": "https://example.com/unsafe", "final_url": None, "outcome": "unsafe_url", "status_code": None, "baseline_state": "not-compared", "references": [{"entry_id": "epsilon", "field": "install.instructions"}]},
+            ],
+        }
+        queue = build_review_queue(report, generated_at="2026-12-20T00:01:00+00:00")
+        self.assertEqual(queue["summary"], {"total": 4, "high": 2, "medium": 2, "low": 0})
+        self.assertEqual({item["url"] for item in queue["items"]}, {
+            "https://example.com/changed", "https://example.com/moved",
+            "https://example.com/missing", "https://example.com/unsafe",
+        })
+        self.assertTrue(all(item["review_required"] for item in queue["items"]))
+        self.assertTrue(all("assessment" not in item for item in queue["items"]))
+
     def test_baseline_comparison_marks_new_unchanged_changed_and_unknown(self):
         results = [
-            {"url": "https://example.com/a", "sample_sha256": "same"},
-            {"url": "https://example.com/b", "sample_sha256": "new"},
-            {"url": "https://example.com/c", "sample_sha256": None},
+            {"url": "https://example.com/a", "final_url": "https://example.com/a", "sample_sha256": "same"},
+            {"url": "https://example.com/b", "final_url": "https://example.com/b", "sample_sha256": "new"},
+            {"url": "https://example.com/c", "final_url": "https://example.com/c", "sample_sha256": None},
         ]
         baseline = {
             "sources": [
-                {"url": "https://example.com/a", "sample_sha256": "same"},
-                {"url": "https://example.com/b", "sample_sha256": "old"},
-                {"url": "https://example.com/c", "sample_sha256": "old"},
+                {"url": "https://example.com/a", "final_url": "https://example.com/a", "sample_sha256": "same"},
+                {"url": "https://example.com/b", "final_url": "https://example.com/b", "sample_sha256": "old"},
+                {"url": "https://example.com/c", "final_url": "https://example.com/c", "sample_sha256": "old"},
             ]
         }
         check_sources.compare_baseline(results, baseline)
