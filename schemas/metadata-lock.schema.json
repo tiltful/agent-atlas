@@ -21,7 +21,7 @@
       "const": "agent-atlas-lock"
     },
     "format_version": {
-      "const": 1
+      "const": 2
     },
     "generated_at": {
       "type": "string",
@@ -90,7 +90,8 @@
           "installable",
           "installable_reason",
           "dependency_only",
-          "required_for"
+          "required_for",
+          "upstream_identity"
         ],
         "properties": {
           "id": {
@@ -134,7 +135,7 @@
             ]
           },
           "reproducible_upstream_pin": {
-            "const": false
+            "type": "boolean"
           },
           "license": {
             "type": "string"
@@ -165,6 +166,90 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "upstream_identity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_kind",
+              "source_revision",
+              "source_version",
+              "source_url",
+              "source_evidence",
+              "source_revision_immutable",
+              "artifact_digest_algorithm",
+              "artifact_digest",
+              "artifact_evidence",
+              "artifact_reproducible",
+              "limitations"
+            ],
+            "properties": {
+              "source_kind": {
+                "enum": [
+                  "git-commit",
+                  "release-tag",
+                  "package-version",
+                  "container-digest",
+                  "mutable-reference",
+                  "unknown"
+                ]
+              },
+              "source_revision": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri"
+              },
+              "source_evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "source_revision_immutable": {
+                "type": "boolean"
+              },
+              "artifact_digest_algorithm": {
+                "enum": [
+                  "sha256",
+                  null
+                ]
+              },
+              "artifact_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "artifact_evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "artifact_reproducible": {
+                "type": "boolean"
+              },
+              "limitations": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }
