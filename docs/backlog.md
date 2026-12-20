@@ -168,6 +168,8 @@ Two optional skills are available under `examples/skills/`:
 - `anti-slop-design` helps agents audit and improve interfaces without defaulting to generic AI-generated visual patterns.
 - `clear-technical-communication` applies ASD-STE100-inspired plain-language principles when the task involves procedures, team instructions, customer/vendor emails, handoffs, or technical documentation. Its default is a natural, approximately 80%-intensity style; it is not a claim of formal ASD-STE100 compliance.
 
+`docs/contextual-skill-selection.md` defines how agents select optional skills by task fit, material benefit, and scope. It prevents skill instructions from becoming global mandates and defines conflict handling. Live cross-agent selection behavior remains untested.
+
 These examples do not change the universal core or apply to every task. Agents should activate them only when the task context benefits from them. Live cross-agent behavior remains to be evaluated.
 
 ## Execution rules
