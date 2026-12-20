@@ -20,7 +20,7 @@ python scripts/benchmark_snapshot.py verify benchmark-snapshots/project-a
 python scripts/benchmark_snapshot.py workspace benchmark-snapshots/project-a --output benchmark-workspaces/project-a-control
 ```
 
-The manifest records the commit, tree, and archive SHA-256. Only committed Git content is included; untracked/local files and submodule contents are not. Workspace extraction refuses symlinks and special files, verifies the archive digest first, and never overwrites an existing destination. No project code or hooks are run. Create a separate workspace for each run rather than reusing a modified workspace.
+The manifest records the commit, tree, and archive SHA-256 without exposing the source machine's absolute path. Git-archived committed content is included; untracked/local files and submodule contents are not. **Tracked secrets are still included**: inspect the selected commit and keep snapshots private if it contains credentials or other sensitive material. Workspace extraction refuses symlinks and special files, verifies the archive digest first, and never overwrites an existing destination. No project code or hooks are run. Create a separate workspace for each run rather than reusing a modified workspace.
 
 ## Validate a completed record
 
