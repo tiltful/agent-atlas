@@ -195,6 +195,8 @@ def compare_baseline(results: list[dict[str, Any]], baseline: dict[str, Any] | N
         old = previous.get(item["url"])
         if old is None:
             item["baseline_state"] = "new"
+        elif item.get("final_url") and old.get("final_url") and item["final_url"] != old["final_url"]:
+            item["baseline_state"] = "redirect-changed"
         elif not item["sample_sha256"] or not old.get("sample_sha256"):
             item["baseline_state"] = "not-comparable"
         elif item["sample_sha256"] == old["sample_sha256"]:

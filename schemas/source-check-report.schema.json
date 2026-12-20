@@ -63,7 +63,7 @@
               }
             }
           },
-          "baseline_state": {"enum": ["not-compared", "new", "unchanged", "sample-changed", "not-comparable"]}
+          "baseline_state": {"enum": ["not-compared", "new", "unchanged", "sample-changed", "redirect-changed", "not-comparable"]}
         }
       }
     }
