@@ -151,6 +151,62 @@ def relationship_errors(entries: list[object]) -> list[str]:
     return errors
 
 
+
+def upstream_pin_errors(entry: object) -> list[str]:
+    """Validate structured immutable upstream identity without implying artifact safety."""
+    if not isinstance(entry, dict) or entry.get("upstream_pin") is None:
+        return []
+    pin = entry.get("upstream_pin")
+    if not isinstance(pin, dict):
+        return ["upstream_pin must be an object"]
+    errors: list[str] = []
+    kind = pin.get("kind")
+    revision = pin.get("revision")
+    version = pin.get("version")
+    digest_algorithm = pin.get("digest_algorithm")
+    digest = pin.get("digest")
+    source = pin.get("source")
+    evidence = pin.get("evidence")
+    if not valid_http_url(source):
+        errors.append("upstream_pin.source must be an HTTP(S) URL")
+    if not isinstance(evidence, list) or not evidence or any(not valid_http_url(item) for item in evidence):
+        errors.append("upstream_pin.evidence must contain at least one valid HTTP(S) URL")
+        evidence = []
+    if digest is None:
+        if digest_algorithm is not None:
+            errors.append("upstream_pin.digest_algorithm must be null when digest is null")
+    elif digest_algorithm != "sha256" or not isinstance(digest, str) or re.fullmatch(r"[a-f0-9]{64}", digest) is None:
+        errors.append("upstream_pin digest requires digest_algorithm=sha256 and a 64-character lowercase SHA-256 value")
+    if kind == "git-commit":
+        if not isinstance(revision, str) or re.fullmatch(r"[a-f0-9]{40,64}", revision) is None:
+            errors.append("upstream_pin git-commit requires a 40-64 character lowercase hexadecimal revision")
+        elif not any(revision in url for url in evidence):
+            errors.append("upstream_pin git-commit evidence must identify the exact revision")
+        if source != entry.get("upstream"):
+            errors.append("upstream_pin git-commit source must match the catalog upstream repository")
+    elif kind in {"release-tag", "package-version"}:
+        if not isinstance(version, str) or not version.strip():
+            errors.append(f"upstream_pin {kind} requires a non-empty version")
+    elif kind == "container-digest":
+        if digest_algorithm != "sha256" or not isinstance(digest, str):
+            errors.append("upstream_pin container-digest requires a SHA-256 digest")
+    elif kind in {"mutable-reference", "unknown"}:
+        if revision is not None or digest is not None:
+            errors.append(f"upstream_pin {kind} cannot claim an immutable revision or digest")
+    else:
+        errors.append("upstream_pin.kind must be a recognized identity kind")
+    try:
+        reviewed_on = date.fromisoformat(pin.get("reviewed_on"))
+        checked_on = date.fromisoformat(entry.get("last_checked"))
+        if reviewed_on > checked_on:
+            errors.append("upstream_pin.reviewed_on is later than last_checked")
+    except (TypeError, ValueError):
+        errors.append("upstream_pin.reviewed_on and last_checked must be valid dates")
+    if not isinstance(pin.get("limitations"), str) or not pin["limitations"].strip():
+        errors.append("upstream_pin.limitations must explain scope and remaining gaps")
+    return errors
+
+
 def claim_evidence_errors(entry: object) -> list[str]:
     """Validate revision pinning and date consistency for verified claims."""
     if not isinstance(entry, dict) or entry.get("status") != "verified":
