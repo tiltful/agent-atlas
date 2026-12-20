@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/schemas/claim-review-diff.schema.json",
+  "title": "Agent Atlas Claim Review Diff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "generated_on",
+    "baseline_generated_on",
+    "current_generated_on",
+    "summary",
+    "changes",
+    "limitations"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-claim-review-diff"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "generated_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "baseline_generated_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "current_generated_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "claim-added",
+        "claim-updated",
+        "claim-removed"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claim-added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claim-updated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claim-removed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entry_id",
+          "claim",
+          "change_type",
+          "changed_fields",
+          "previous",
+          "current",
+          "review_required",
+          "recommended_action"
+        ],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "change_type": {
+            "enum": [
+              "claim-added",
+              "claim-updated",
+              "claim-removed"
+            ]
+          },
+          "changed_fields": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "previous": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "current": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "review_required": {
+            "const": true
+          },
+          "recommended_action": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
