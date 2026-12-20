@@ -91,8 +91,8 @@ No new installations were made. These scores are subjective expert ratings, not 
 
 ## Immediate follow-up
 
-1. Convert the six task briefs into paired, resettable benchmark cases with fixed project snapshots and expected outcomes.
-2. Add a lightweight run-record format for condition, host/model, project revision, Atlas revision, raw timings, tool counts, token/cost data, rubric scores, and artifacts.
+1. **Partially done:** the six task briefs now generate paired control/Atlas run templates with counterbalanced order and a shared brief digest. Fixed project snapshots and safe reset automation remain open.
+2. **Done:** `schemas/benchmark-run.schema.json` and `scripts/benchmark.py` provide machine-readable run records, validation, and descriptive pair comparison. Unknown measurements remain null; completed records require valid timestamps and consistent candidate counts.
 3. ~~Add a one-page quick-start path~~ **Done:** [quick start](quick-start.md) now gives agents a six-step route and defers deeper references until needed.
 4. Measure the direct-entry protocol separately from optional CLI usage; do not assume the CLI is beneficial.
 5. Repeat the same cases across at least three unrelated agent products and two real project types before making portability claims.
