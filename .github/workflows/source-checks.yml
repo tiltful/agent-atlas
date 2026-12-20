@@ -54,6 +54,18 @@ jobs:
           Path("source-check-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("\n".join(lines))
           PY
+      - name: Build source review queue
+        run: |
+          python scripts/build_source_review_queue.py --report source-check-report.json --output source-review-queue.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+          report = json.loads(Path("source-review-queue.json").read_text(encoding="utf-8"))
+          schema = json.loads(Path("schemas/source-review-queue.schema.json").read_text(encoding="utf-8"))
+          Draft202012Validator(schema, format_checker=FormatChecker()).validate(report)
+          print(f"Queued {report['summary']['total']} source reviews.")
+          PY
       - name: Upload source check report
         uses: actions/upload-artifact@v6
         with:
@@ -61,5 +73,6 @@ jobs:
           path: |
             source-check-report.json
             source-check-summary.md
+            source-review-queue.json
           if-no-files-found: error
           retention-days: 30
