@@ -32,11 +32,20 @@ python scripts/render_role.py \
   --available-tool Grep \
   --allow-tool Read \
   --allow-tool Grep
+
+# OpenCode V2: scope permissions to project-relative paths
+python scripts/render_role.py \
+  --platform opencode \
+  --role code-reviewer \
+  --available-action read \
+  --available-action grep \
+  --allow-permission 'read=src/**' \
+  --allow-permission 'grep=src/**'
 ```
 
-The renderer reads one canonical role, requires a non-empty explicit tool allowlist, and rejects any allowed tool that is not present in the caller-supplied observed host inventory. It emits a Claude Code Markdown subagent definition to stdout by default. To save a draft for review, pass an explicit `--output .claude/agents/code-reviewer.md` path. It refuses to overwrite an existing output file, and it does not install, activate, or validate the current host runtime. Review the generated file and preserve the host's existing permission and sandbox configuration before using it.
+The renderer reads one canonical role and rejects permissions not present in the caller-supplied observed host inventory. Claude Code requires a non-empty explicit tool-name allowlist. OpenCode uses V2 ordered permission rules: deny all, then allow only explicitly scoped `read`, `glob`, and `grep` actions for project-relative paths. It does not emit shell/edit permissions, global wildcard grants, or URL/path-traversal scopes. Both formats write to stdout by default, refuse to overwrite existing output files, and do not install, activate, or validate the current host runtime. Review generated definitions and preserve the host's existing permission and sandbox configuration before use.
 
-Claude Code uses an explicit tool-name allowlist. OpenCode uses its V2 ordered permission model, not a `tools` field: its renderer starts with deny-all and permits only scoped project-local `read`, `glob`, and `grep` rules. Other host formats remain unsupported; do not silently reuse either format or assume equivalent tool semantics on another host.
+Claude Code and OpenCode are the only implemented targets. Other host formats remain unsupported; do not silently reuse either format or assume equivalent tool semantics on another host.
 
 ## Installation policy
 
