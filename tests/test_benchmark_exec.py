@@ -1,4 +1,5 @@
 """Tests for explicit, one-shot benchmark process execution."""
+import hashlib
 import json
 import subprocess
 import sys
@@ -23,6 +24,7 @@ class BenchmarkExecutionTests(unittest.TestCase):
             "snapshot_commit": "a" * 40,
             "snapshot_tree": "b" * 40,
             "snapshot_archive_sha256": "c" * 64,
+            "workspace_sha256": hashlib.sha256().hexdigest(),
         }), encoding="utf-8")
         task = root / "task.json"
         task.write_text('{"task":"fixture"}', encoding="utf-8")
@@ -71,6 +73,18 @@ class BenchmarkExecutionTests(unittest.TestCase):
             again = run_cli(*self.arguments(workspace, task, adapter, root / "second"), "--execute", "--yes")
             self.assertEqual(again.returncode, 2)
             self.assertIn("already been used", again.stderr)
+
+    def test_modified_workspace_is_rejected_before_launch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            workspace, task, adapter = self.make_inputs(root)
+            (workspace / "changed.txt").write_text("modified", encoding="utf-8")
+            output = root / "evidence"
+            result = run_cli(*self.arguments(workspace, task, adapter, output), "--execute", "--yes")
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("differs from its pristine snapshot", result.stderr)
+            self.assertFalse(output.exists())
+            self.assertFalse((workspace / ".atlas-benchmark-execution-started.json").exists())
 
     def test_unknown_command_placeholder_is_rejected_without_execution(self):
         with tempfile.TemporaryDirectory() as temporary:
