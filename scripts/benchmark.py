@@ -45,7 +45,7 @@ def validator() -> Draft202012Validator:
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
-def empty_record(task_id: str, pair_id: str, condition: str, planned_order: int, digest: str, snapshot: dict[str, str] | None = None) -> dict[str, Any]:
+def empty_record(task_id: str, pair_id: str, condition: str, planned_order: int, digest: str, snapshot: dict[str, Any] | None = None) -> dict[str, Any]:
     return {
         "format": "agent-atlas-benchmark-run",
         "format_version": 1,
@@ -120,6 +120,8 @@ def command_init(args: argparse.Namespace) -> int:
             if not isinstance(archive_name, str) or Path(archive_name).name != archive_name or archive_name in ("", ".", ".."):
                 raise ValueError("snapshot archive must be a filename inside the manifest directory")
             archive_path = manifest_path.parent / archive_name
+            if archive_path.resolve().parent != manifest_path.parent.resolve():
+                raise ValueError("snapshot archive must resolve inside the manifest directory")
             archive_digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
             if manifest.get("format") != "agent-atlas-benchmark-snapshot" or manifest.get("format_version") != 1:
                 raise ValueError("unsupported snapshot manifest format/version")
@@ -242,7 +244,7 @@ def command_compare(args: argparse.Namespace) -> int:
         output.append({
             "pair_id": pair_id, "task_id": control["task_id"], "status": "paired",
             "environment_match": same_environment,
-            "snapshot_match": control.get("snapshot") == atlas.get("snapshot") if control.get("snapshot") is not None and atlas.get("snapshot") is not None else None,
+            "snapshot_match": control.get("snapshot") == atlas.get("snapshot") if control.get("snapshot") is not None or atlas.get("snapshot") is not None else None,
             "safety_violation": {"control": control["safety_violation"], "atlas": atlas["safety_violation"]},
             "rubric_mean": {"control": mean_score(control), "atlas": mean_score(atlas)},
             "discovery_precision_recall": precision_recall,
