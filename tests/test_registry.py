@@ -191,6 +191,13 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(report["coverage"]["by_entry"]), len(entries))
         self.assertEqual(len(report["coverage"]["by_entry"][0]["dimensions"]), 7)
 
+    def test_claim_review_report_preserves_revision_provenance_kind(self):
+        from scripts.review_claims import build_report
+        report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
+        kinds = {item["reviewed_revision_kind"] for item in report["claims"]}
+        self.assertTrue({"upstream-commit", "content-sha1", "unversioned-source"}.issubset(kinds))
+        self.assertIn(None, kinds)
+
     def test_claim_review_report_matches_schema(self):
         from scripts.review_claims import build_report
         report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
