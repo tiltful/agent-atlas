@@ -15,26 +15,29 @@ ASSESSMENTS = ("confirmed", "contradicted", "changed-but-unassessed", "inaccessi
 
 
 def _dimension_counts(entry: dict, evidence_class: str) -> dict:
+    """Count only reviews that match evidence claims in this exact dimension."""
     reviews = [item for item in entry.get("claim_reviews", []) if isinstance(item, dict) and item.get("evidence_class") == evidence_class]
     evidence = [item for item in entry.get("claim_evidence", []) if isinstance(item, dict) and item.get("evidence_class") == evidence_class]
-    reviewed_claims = {item.get("claim", "").strip().casefold() for item in reviews}
-    unreviewed_evidence = sum(1 for item in evidence if item.get("claim", "").strip().casefold() not in reviewed_claims)
-    counts = Counter(item.get("assessment", "unknown") for item in reviews)
+    evidence_claims = {item["claim"].strip().casefold() for item in evidence if isinstance(item.get("claim"), str)}
+    matched_reviews = [item for item in reviews if isinstance(item.get("claim"), str) and item["claim"].strip().casefold() in evidence_claims]
+    reviewed_claims = {item["claim"].strip().casefold() for item in matched_reviews}
+    counts = Counter(item.get("assessment", "unknown") for item in matched_reviews)
     return {
         "evidence_class": evidence_class,
-        "reviewed_claims": len(reviews),
+        "reviewed_claims": len(matched_reviews),
         "confirmed": counts["confirmed"],
         "contradicted": counts["contradicted"],
         "changed_but_unassessed": counts["changed-but-unassessed"],
         "inaccessible": counts["inaccessible"],
         "unknown": counts["unknown"],
-        "unreviewed_evidence_claims": unreviewed_evidence,
+        "unreviewed_evidence_claims": len(evidence_claims - reviewed_claims),
+        "orphaned_reviews": len(reviews) - len(matched_reviews),
     }
 
 
 def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
-    """Return claim rows and explicit review coverage by evidence class and catalog entry."""
-    rows: dict[tuple[str, str], dict] = {}
+    """Return evidence-backed claim rows and coverage without counting orphan reviews."""
+    rows: dict[tuple[str, str, str], dict] = {}
     by_entry = []
     aggregate = {name: Counter() for name in EVIDENCE_CLASSES}
     entries_with_reviews = {name: set() for name in EVIDENCE_CLASSES}
@@ -42,35 +45,60 @@ def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
         entry_id = entry.get("id", "unknown")
         raw_reviews = entry.get("claim_reviews", [])
         reviews_list = raw_reviews if isinstance(raw_reviews, list) else []
-        reviews = {item.get("claim", "").strip().casefold(): item for item in reviews_list if isinstance(item, dict) and isinstance(item.get("claim"), str)}
+        reviews = {
+            (item.get("evidence_class", "unknown"), item["claim"].strip().casefold()): item
+            for item in reviews_list
+            if isinstance(item, dict) and isinstance(item.get("claim"), str)
+        }
         evidence = entry.get("claim_evidence", [])
         evidence_list = evidence if isinstance(evidence, list) else []
+        evidence_keys: set[tuple[str, str]] = set()
         for item in evidence_list:
             if not isinstance(item, dict) or not isinstance(item.get("claim"), str):
                 continue
             claim = item["claim"]
-            review = reviews.get(claim.strip().casefold())
-            assessment = review.get("assessment") if review else "unreviewed"
             evidence_class = item.get("evidence_class", "unknown")
-            rows[(entry_id, claim.strip().casefold())] = {
-                "entry_id": entry_id, "entry_status": entry.get("status", "unknown"), "claim": claim,
-                "evidence_class": evidence_class, "assessment": assessment if assessment in (*ASSESSMENTS, "unreviewed") else "unknown",
+            claim_key = claim.strip().casefold()
+            key = (evidence_class, claim_key)
+            evidence_keys.add(key)
+            review = reviews.get(key)
+            assessment = review.get("assessment") if review else "unreviewed"
+            rows[(entry_id, evidence_class, claim_key)] = {
+                "entry_id": entry_id,
+                "entry_status": entry.get("status", "unknown"),
+                "claim": claim,
+                "evidence_class": evidence_class,
+                "assessment": assessment if assessment in (*ASSESSMENTS, "unreviewed") else "unknown",
+                "evidence_present": True,
                 "sources": (review or {}).get("sources", item.get("sources", [])),
-                "reviewed_on": (review or {}).get("reviewed_on"), "reviewed_revision": (review or {}).get("reviewed_revision"),
+                "reviewed_on": (review or {}).get("reviewed_on"),
+                "reviewed_revision": (review or {}).get("reviewed_revision"),
                 "reviewed_revision_kind": (review or {}).get("reviewed_revision_kind"),
-                "reviewer": (review or {}).get("reviewer"), "scope": (review or {}).get("scope", item.get("scope")),
-                "verification_method": (review or {}).get("verification_method", item.get("verification_method")), "notes": (review or {}).get("notes"),
+                "reviewer": (review or {}).get("reviewer"),
+                "scope": (review or {}).get("scope", item.get("scope")),
+                "verification_method": (review or {}).get("verification_method", item.get("verification_method")),
+                "notes": (review or {}).get("notes"),
             }
-        for claim_key, review in reviews.items():
-            key = (entry_id, claim_key)
-            if key not in rows:
-                rows[key] = {
-                    "entry_id": entry_id, "entry_status": entry.get("status", "unknown"), "claim": review.get("claim", ""),
-                    "evidence_class": review.get("evidence_class", "unknown"), "assessment": review.get("assessment", "unknown"),
-                    "sources": review.get("sources", []), "reviewed_on": review.get("reviewed_on"),
-                    "reviewed_revision": review.get("reviewed_revision"), "reviewed_revision_kind": review.get("reviewed_revision_kind"), "reviewer": review.get("reviewer"),
-                    "scope": review.get("scope"), "verification_method": review.get("verification_method"), "notes": review.get("notes"),
-                }
+        for key, review in reviews.items():
+            if key in evidence_keys:
+                continue
+            evidence_class, claim_key = key
+            rows[(entry_id, evidence_class, claim_key)] = {
+                "entry_id": entry_id,
+                "entry_status": entry.get("status", "unknown"),
+                "claim": review.get("claim", ""),
+                "evidence_class": evidence_class,
+                "assessment": review.get("assessment", "unknown"),
+                "evidence_present": False,
+                "sources": review.get("sources", []),
+                "reviewed_on": review.get("reviewed_on"),
+                "reviewed_revision": review.get("reviewed_revision"),
+                "reviewed_revision_kind": review.get("reviewed_revision_kind"),
+                "reviewer": review.get("reviewer"),
+                "scope": review.get("scope"),
+                "verification_method": review.get("verification_method"),
+                "notes": review.get("notes"),
+            }
         dimensions = []
         for evidence_class in EVIDENCE_CLASSES:
             counts = _dimension_counts(entry, evidence_class)
@@ -81,24 +109,37 @@ def build_report(entries: list[dict], generated_on: str | None = None) -> dict:
             if counts["reviewed_claims"]:
                 entries_with_reviews[evidence_class].add(entry_id)
         by_entry.append({"entry_id": entry_id, "entry_status": entry.get("status", "unknown"), "dimensions": dimensions})
-    claims = sorted(rows.values(), key=lambda row: (row["entry_id"], row["claim"].casefold()))
+    claims = sorted(rows.values(), key=lambda row: (row["entry_id"], row["evidence_class"], row["claim"].casefold()))
     claim_counts = Counter(row["assessment"] for row in claims)
     coverage_by_class = []
     for evidence_class in EVIDENCE_CLASSES:
         counts = aggregate[evidence_class]
         with_reviews = len(entries_with_reviews[evidence_class])
         coverage_by_class.append({
-            "evidence_class": evidence_class, "reviewed_claims": counts["reviewed_claims"],
-            "confirmed": counts["confirmed"], "contradicted": counts["contradicted"],
-            "changed_but_unassessed": counts["changed_but_unassessed"], "inaccessible": counts["inaccessible"],
-            "unknown": counts["unknown"], "unreviewed_evidence_claims": counts["unreviewed_evidence_claims"],
-            "entries_with_reviews": with_reviews, "entries_without_reviews": len(entries) - with_reviews,
+            "evidence_class": evidence_class,
+            "reviewed_claims": counts["reviewed_claims"],
+            "confirmed": counts["confirmed"],
+            "contradicted": counts["contradicted"],
+            "changed_but_unassessed": counts["changed_but_unassessed"],
+            "inaccessible": counts["inaccessible"],
+            "unknown": counts["unknown"],
+            "unreviewed_evidence_claims": counts["unreviewed_evidence_claims"],
+            "orphaned_reviews": counts["orphaned_reviews"],
+            "entries_with_reviews": with_reviews,
+            "entries_without_reviews": len(entries) - with_reviews,
         })
     return {
-        "format_version": 1, "generated_on": generated_on or date.today().isoformat(),
-        "totals": {"claims": len(claims), "confirmed": claim_counts["confirmed"], "contradicted": claim_counts["contradicted"],
-                   "changed_but_unassessed": claim_counts["changed-but-unassessed"], "inaccessible": claim_counts["inaccessible"],
-                   "unknown": claim_counts["unknown"], "unreviewed": claim_counts["unreviewed"]},
+        "format_version": 1,
+        "generated_on": generated_on or date.today().isoformat(),
+        "totals": {
+            "claims": len(claims),
+            "confirmed": claim_counts["confirmed"],
+            "contradicted": claim_counts["contradicted"],
+            "changed_but_unassessed": claim_counts["changed-but-unassessed"],
+            "inaccessible": claim_counts["inaccessible"],
+            "unknown": claim_counts["unknown"],
+            "unreviewed": claim_counts["unreviewed"],
+        },
         "claims": claims,
         "coverage": {"entry_count": len(entries), "by_evidence_class": coverage_by_class, "by_entry": by_entry},
     }

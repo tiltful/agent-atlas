@@ -228,6 +228,38 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(capability["unreviewed_evidence_claims"], 1)
         self.assertEqual({item["assessment"] for item in report["claims"]}, {"confirmed", "unreviewed"})
 
+
+    def test_orphaned_or_wrong_dimension_reviews_do_not_inflate_coverage(self):
+        from scripts.review_claims import build_report
+
+        entry = {
+            "id": "partial-entry",
+            "status": "researching",
+            "claim_evidence": [
+                {"claim": "browser automation", "evidence_class": "capability", "sources": ["https://example.com/capability"]}
+            ],
+            "claim_reviews": [
+                {
+                    "claim": "browser automation",
+                    "evidence_class": "security",
+                    "assessment": "confirmed",
+                    "sources": ["https://example.com/security"],
+                    "reviewed_revision": "a" * 40,
+                    "reviewed_revision_kind": "upstream-commit",
+                }
+            ],
+        }
+        report = build_report([entry], generated_on="2026-12-20")
+        by_class = {item["evidence_class"]: item for item in report["coverage"]["by_evidence_class"]}
+        self.assertEqual(by_class["capability"]["reviewed_claims"], 0)
+        self.assertEqual(by_class["capability"]["unreviewed_evidence_claims"], 1)
+        self.assertEqual(by_class["capability"]["orphaned_reviews"], 0)
+        self.assertEqual(by_class["security"]["reviewed_claims"], 0)
+        self.assertEqual(by_class["security"]["orphaned_reviews"], 1)
+        orphan = next(item for item in report["claims"] if not item["evidence_present"])
+        self.assertEqual(orphan["evidence_class"], "security")
+        self.assertEqual(orphan["assessment"], "confirmed")
+
     def test_claim_review_report_matches_schema(self):
         from scripts.review_claims import build_report
         report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
