@@ -1,6 +1,8 @@
 name: Claim review snapshot diff
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "23 10 * * 3"
