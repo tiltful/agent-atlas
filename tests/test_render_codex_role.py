@@ -38,8 +38,9 @@ class CodexRoleRendererTests(unittest.TestCase):
         stderr = io.StringIO()
         with patch.object(render_role, "load_role", return_value=self.role):
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                code = render_role.main(["--platform", "codex", "--role", "code-reviewer"])
+                code = render_role.main(["--platform", "codex", "--role", "code-reviewer", "--host-version", "0.1.0", "--confirm-version-review"])
         self.assertEqual(code, 0, stderr.getvalue())
+        self.assertIn("observed host version: 0.1.0", stdout.getvalue())
         self.assertIn('name = "code-reviewer"', stdout.getvalue())
         self.assertIn("developer_instructions =", stdout.getvalue())
 
@@ -51,6 +52,7 @@ class CodexRoleRendererTests(unittest.TestCase):
                 code = render_role.main([
                     "--platform", "codex", "--role", "code-reviewer",
                     "--available-tool", "read", "--allow-tool", "read",
+                    "--host-version", "0.1.0", "--confirm-version-review",
                 ])
         self.assertEqual(code, 2)
         self.assertIn("inherit parent permissions", stderr.getvalue())
