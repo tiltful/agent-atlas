@@ -41,6 +41,12 @@ class OpenCodeRoleRendererTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "narrower than a global wildcard"):
             render_opencode_role(self.role(), ["read=*"], ["read"])
 
+    def test_rejects_path_traversal_and_external_resources(self):
+        for resource in ("../secrets/**", "/etc/**", "~/.ssh/**", "https://example.com/**"):
+            with self.subTest(resource=resource):
+                with self.assertRaisesRegex(ValueError, "project-relative"):
+                    render_opencode_role(self.role(), [f"read={resource}"], ["read"])
+
     def test_rejects_actions_not_in_observed_inventory(self):
         with self.assertRaisesRegex(ValueError, "not observed"):
             render_opencode_role(self.role(), ["read=src/**"], ["grep"])
