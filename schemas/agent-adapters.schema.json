@@ -44,8 +44,7 @@
           "tool_defaults",
           "delegation_scope",
           "limitations",
-          "evidence",
-          "version_policy"
+          "evidence"
         ],
         "properties": {
           "id": {
