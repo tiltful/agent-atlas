@@ -357,9 +357,9 @@ def main(argv: list[str] | None = None) -> int:
             "operator-confirmed documentation review (not runtime validation)."
         )
         if args.platform == "codex":
-            rendered = f"# {version_note}\\n" + rendered
+            rendered = f"# {version_note}\n" + rendered
         else:
-            rendered = rendered.replace("\\n---\\n", f"\\n---\\n\\n<!-- {version_note} -->\\n", 1)
+            rendered = rendered.replace("\n---\n", f"\n---\n\n<!-- {version_note} -->\n", 1)
         if args.output:
             write_output(args.output, rendered)
         else:
