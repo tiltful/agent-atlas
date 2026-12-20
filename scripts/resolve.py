@@ -596,6 +596,50 @@ def command_resolve(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def upstream_identity(entry: dict[str, Any]) -> dict[str, Any]:
+    """Return explicit source identity and artifact-integrity status without guessing."""
+    pin = entry.get("upstream_pin")
+    maintenance = entry.get("maintenance") or {}
+    if isinstance(pin, dict):
+        kind = pin["kind"]
+        revision = pin.get("revision")
+        version = pin.get("version") or maintenance.get("latest_release")
+        source_url = pin.get("source") or entry.get("upstream")
+        source_evidence = list(pin.get("evidence", []))
+        digest_algorithm = pin.get("digest_algorithm")
+        digest = pin.get("digest")
+        artifact_evidence = source_evidence if digest is not None else []
+        artifact_reproducible = digest_algorithm == "sha256" and isinstance(digest, str) and bool(artifact_evidence)
+        limitations = pin["limitations"]
+    else:
+        version = maintenance.get("latest_release")
+        kind = "release-tag" if version else ("mutable-reference" if entry.get("upstream") else "unknown")
+        revision = None
+        source_url = entry.get("upstream")
+        source_evidence = []
+        digest_algorithm = None
+        digest = None
+        artifact_evidence = []
+        artifact_reproducible = False
+        limitations = (
+            "No structured immutable upstream pin is recorded. A release label or mutable repository URL is discovery metadata only; no source revision or artifact checksum is asserted."
+        )
+    return {
+        "source_kind": kind,
+        "source_revision": revision,
+        "source_version": version,
+        "source_url": source_url,
+        "source_evidence": source_evidence,
+        "source_revision_immutable": kind in {"git-commit", "container-digest"} and bool(revision or digest),
+        "artifact_digest_algorithm": digest_algorithm,
+        "artifact_digest": digest,
+        "artifact_evidence": artifact_evidence,
+        "artifact_reproducible": artifact_reproducible,
+        "limitations": limitations,
+    }
+
+
 def command_lock(args: argparse.Namespace) -> int:
     report = read_json(Path(args.resolution).expanduser())
     schema = read_json(ROOT / "schemas" / "resolution.schema.json")
@@ -697,7 +741,7 @@ def command_lock(args: argparse.Namespace) -> int:
         "selection_source": "explicit-human-selection",
         "entries": locked,
         "warnings": warnings,
-        "notice": "This is a metadata snapshot, not a package-manager lockfile. Upstream versions may be null or mutable; verify and pin exact artifacts before installation.",
+        "notice": "This is a metadata snapshot, not a package-manager lockfile. Immutable source revisions and artifact digests are recorded separately. A Git commit pin does not prove that a distributable artifact is reproducible; verify an exact artifact checksum and provenance before installation."
     }
     write_json(Path(args.output).expanduser(), lock, args.force)
     print(f"Wrote metadata lockfile to {args.output}")
