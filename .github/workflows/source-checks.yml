@@ -6,6 +6,7 @@ on:
     - cron: "41 9 * * 2"
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -26,8 +27,38 @@ jobs:
           python-version: "3.13"
       - name: Install report validation dependency
         run: python -m pip install -r requirements-dev.txt
+      - name: Find previous successful source-check run
+        id: previous-run
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "source-checks.yml",
+              status: "success",
+              per_page: 20,
+            });
+            const previous = data.workflow_runs.find(run =>
+              run.id < context.runId && run.head_branch === "main"
+            );
+            core.setOutput("run_id", previous ? String(previous.id) : "");
+      - name: Download previous source-check baseline
+        if: steps.previous-run.outputs.run_id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous-run.outputs.run_id }}
+          name: atlas-upstream-source-check
+          path: previous-source-check
       - name: Check upstream source URLs
-        run: python scripts/check_sources.py --output source-check-report.json --timeout 12 --max-bytes 65536 --workers 6
+        run: |
+          if [ -f previous-source-check/source-check-report.json ]; then
+            python scripts/check_sources.py --output source-check-report.json --baseline previous-source-check/source-check-report.json --timeout 12 --max-bytes 65536 --workers 6
+          else
+            python scripts/check_sources.py --output source-check-report.json --timeout 12 --max-bytes 65536 --workers 6
+          fi
       - name: Validate report schema and summarize
         run: |
           python - <<'PY'
