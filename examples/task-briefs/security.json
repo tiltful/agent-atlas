@@ -1,0 +1,70 @@
+{
+  "format": "agent-atlas-task-brief",
+  "format_version": 1,
+  "task": {
+    "id": "application-security-review",
+    "outcome": "Perform a scoped security review of an application change, identify exploitable trust-boundary risks, and produce reproducible findings with remediation guidance.",
+    "required_capabilities": [
+      {
+        "id": "security-review",
+        "reason": "Inspect authentication, authorization, input handling, data flows, and deployment boundaries.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Every finding identifies affected code and preconditions",
+          "Unverified concerns are labeled as hypotheses"
+        ]
+      },
+      {
+        "id": "secure-coding",
+        "reason": "Remediation must follow secure implementation patterns.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Fixes address root causes without broadening permissions"
+        ]
+      },
+      {
+        "id": "code-quality",
+        "reason": "Review findings need traceable code context and regression protection.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Findings include reproducible evidence",
+          "Regression tests cover confirmed defects"
+        ]
+      },
+      {
+        "id": "testing",
+        "reason": "Validate fixes and distinguish static concerns from demonstrated behavior.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Tests run in an isolated non-production environment"
+        ]
+      }
+    ],
+    "constraints": {
+      "offline": true,
+      "allowed_licenses": [
+        "MIT",
+        "Apache-2.0"
+      ],
+      "disallowed_permission_classes": [
+        "credential-read",
+        "credential-write",
+        "production-write",
+        "external-data-egress"
+      ],
+      "project_scope": "project",
+      "privacy": "sensitive",
+      "budget": "Use local source and test fixtures only; do not access production systems or real user data."
+    },
+    "deliverables": [
+      "Scoped security report",
+      "Prioritized remediation plan",
+      "Regression tests for confirmed issues"
+    ],
+    "non_goals": [
+      "No production probing",
+      "No exploitation against third-party systems",
+      "No secrets extraction or credential testing"
+    ]
+  }
+}
