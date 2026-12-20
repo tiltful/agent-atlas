@@ -730,7 +730,7 @@ def command_lock(args: argparse.Namespace) -> int:
         })
     lock = {
         "format": "agent-atlas-lock",
-        "format_version": 1,
+        "format_version": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "atlas": {
             "repository": "https://github.com/tiltful/agent-atlas",
