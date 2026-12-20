@@ -73,6 +73,29 @@ A reviewed Codex CLI adapter can use the documented non-interactive `codex exec`
 
 This adapter deliberately uses the documented `workspace-write` sandbox rather than bypassing approvals and sandboxing. Authentication/configuration still comes from the operator's local Codex setup. Review the installed CLI version and configuration before execution; the generic runner does not isolate the process from the rest of the user's account.
 
+### Gemini CLI adapter
+
+Gemini CLI documents headless execution with `--prompt` and supports piping context through stdin. This adapter sends the captured task brief on stdin and gives Gemini an explicit instruction to operate in the current benchmark workspace:
+
+```json
+{
+  "format": "agent-atlas-benchmark-adapter",
+  "format_version": 1,
+  "adapter_id": "gemini-cli",
+  "agent_product": "Google Gemini CLI",
+  "command": [
+    "gemini",
+    "--prompt",
+    "Follow the task specification supplied on stdin and make the requested changes in the current workspace."
+  ],
+  "environment_allowlist": ["HOME", "PATH"],
+  "stdin_task_brief": true,
+  "timeout_seconds": 3600
+}
+```
+
+As with Codex, review the installed CLI version, local settings, authentication, and safety configuration before execution. These examples validate documented invocation shapes, not a live run against a particular installed version. Keep control and Atlas adapter configurations separate.
+
 ## Validate a completed record
 
 After filling one record and setting `status` to `completed`:
