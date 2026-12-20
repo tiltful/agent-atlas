@@ -28,6 +28,7 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
 - [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
+- [x] Add a reusable Anti-Slop Design skill covering product-grounded visual direction, generic AI-design anti-patterns, restrained implementation, and responsive/accessibility verification; live cross-agent behavior remains untested.
 
 ## Knowledge quality and coverage
 
