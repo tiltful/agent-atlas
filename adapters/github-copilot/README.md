@@ -6,6 +6,7 @@ Official documentation:
 - [Agent skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills)
 - [Custom agents](https://docs.github.com/en/copilot/concepts/customizations/custom-agents)
 - [Custom agent configuration reference](https://docs.github.com/en/copilot/reference/custom-agents-configuration)
+- [Copilot CLI custom agents](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
 - [Hooks](https://docs.github.com/en/copilot/concepts/agents/hooks)
 
 ## Project context and customizations
@@ -17,6 +18,22 @@ Official documentation:
 - Skills: `.github/skills/<name>/SKILL.md`, `.claude/skills/<name>/SKILL.md`, or `.agents/skills/<name>/SKILL.md`, depending on surface.
 - Hooks: `.github/hooks/*.json`.
 - MCP: host/IDE-specific `mcp.json` or GitHub-hosted settings.
+
+## Atlas role rendering for Copilot CLI
+
+Generate a review-only custom agent definition for Copilot CLI delegated subagents:
+
+```sh
+python scripts/render_role.py \\
+  --platform github-copilot-cli \\
+  --role code-reviewer \\
+  --available-tool read \\
+  --available-tool search \\
+  --allow-tool read \\
+  --allow-tool search
+```
+
+The output uses `.github/agents/<role>.agent.md`, `target: github-copilot`, an explicit `tools` list, and `strict-tools-list: true`. The latter suppresses Copilot CLI's default tool additions for delegated subagents. This is CLI-specific: do not assume the field is honored by IDE, cloud-agent, or app surfaces. The renderer does not add MCP servers or change repository/enterprise policy, and it does not install or activate the file. The tool list is not an OS sandbox.
 
 ## Safety and surface differences
 
