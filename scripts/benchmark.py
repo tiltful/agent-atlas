@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import statistics
+from datetime import datetime
 import sys
 from pathlib import Path
 from typing import Any
@@ -69,16 +70,37 @@ def empty_record(task_id: str, pair_id: str, condition: str, digest: str) -> dic
 
 def errors_for(data: Any, source: str) -> list[str]:
     errors = sorted(validator().iter_errors(data), key=lambda error: list(error.absolute_path))
-    return [
+    messages = [
         f"{source}: {'/'.join(str(part) for part in error.absolute_path) or '<root>'}: {error.message}"
         for error in errors
     ]
+    if messages or not isinstance(data, dict):
+        return messages
+    if data["status"] == "completed":
+        started, finished = data.get("started_at"), data.get("finished_at")
+        if not started or not finished:
+            messages.append(f"{source}: completed records require started_at and finished_at")
+        else:
+            start_time = datetime.fromisoformat(started.replace("Z", "+00:00"))
+            finish_time = datetime.fromisoformat(finished.replace("Z", "+00:00"))
+            if finish_time < start_time:
+                messages.append(f"{source}: finished_at must not precede started_at")
+        metrics = data["metrics"]
+        proposed, selected = metrics["candidates_proposed"], metrics["candidates_selected"]
+        relevant, selected_relevant = metrics["relevant_required"], metrics["selected_relevant"]
+        if proposed is not None and selected is not None and selected > proposed:
+            messages.append(f"{source}: candidates_selected cannot exceed candidates_proposed")
+        if selected_relevant is not None and selected is not None and selected_relevant > selected:
+            messages.append(f"{source}: selected_relevant cannot exceed candidates_selected")
+        if selected_relevant is not None and relevant is not None and selected_relevant > relevant:
+            messages.append(f"{source}: selected_relevant cannot exceed relevant_required")
+    return messages
 
 
 def command_init(args: argparse.Namespace) -> int:
     output = Path(args.output_dir).resolve()
-    if output.exists() and any(output.iterdir()):
-        print(f"output directory is not empty: {output}", file=sys.stderr)
+    if output.exists() and (not output.is_dir() or any(output.iterdir())):
+        print(f"output path must be a missing or empty directory: {output}", file=sys.stderr)
         return 2
     tasks = sorted(TASK_DIR.glob("*.json"))
     if not tasks:
