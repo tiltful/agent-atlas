@@ -8,7 +8,7 @@ The paired benchmark protocol is described in [agent-efficiency-benchmark.md](..
 python scripts/benchmark.py init --output-dir benchmark-runs
 ```
 
-This creates control and Atlas templates for each task brief under `examples/task-briefs/`. Each record starts with `status: planned`; templates are not evidence. Use fresh sessions and identical project snapshots, counterbalance condition order, and fill the observed environment, metrics, rubric, safety flag, artifacts, and limitations after each run. Keep both records in a pair tied to the same task-brief digest and project commit.
+This creates control and Atlas templates for each task brief under `examples/task-briefs/`. Each record starts with `status: planned`; templates are not evidence. Use fresh sessions and identical project snapshots, follow the generated counterbalanced `planned_order` values (the six-task matrix assigns three control-first and three Atlas-first pairs), and fill the observed environment, metrics, rubric, safety flag, artifacts, and limitations after each run. Keep both records in a pair tied to the same task-brief digest and project commit.
 
 ## Validate a completed record
 
