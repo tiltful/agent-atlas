@@ -111,7 +111,7 @@
         "user-invocable",
         "mcp-servers",
         "metadata",
-        "strict-tools-list (Copilot CLI subagents only)"
+        "strict-tools-list"
       ],
       "tool_access_model": "explicit-tool-allowlist",
       "tool_defaults": "Always emit an explicit tools list. Omitting tools enables all available tools. Copilot CLI may add default tools to a restricted list for delegated subagents; strict-tools-list: true suppresses those defaults in Copilot CLI. This field is CLI-specific and must not be assumed to have equivalent behavior in IDE, cloud, or app surfaces.",
