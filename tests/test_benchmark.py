@@ -57,7 +57,7 @@ class BenchmarkTests(unittest.TestCase):
     def test_schema_rejects_invalid_score_and_missing_environment(self):
         sample = {
             "format": "agent-atlas-benchmark-run", "format_version": 1,
-            "run_id": "x", "pair_id": "x", "task_id": "x", "condition": "atlas",
+            "run_id": "x", "pair_id": "x", "task_id": "x", "condition": "atlas", "planned_order": 1,
             "status": "planned", "task_brief_sha256": "a" * 64,
             "environment": {
                 "agent_product": None, "product_surface": None, "agent_version": None,
@@ -85,7 +85,7 @@ class BenchmarkTests(unittest.TestCase):
             output = Path(temporary) / "record.json"
             record = {
                 "format": "agent-atlas-benchmark-run", "format_version": 1,
-                "run_id": "x", "pair_id": "x", "task_id": "x", "condition": "atlas",
+                "run_id": "x", "pair_id": "x", "task_id": "x", "condition": "atlas", "planned_order": 1,
                 "status": "completed", "task_brief_sha256": "a" * 64,
                 "environment": {
                     "agent_product": None, "product_surface": None, "agent_version": None,
