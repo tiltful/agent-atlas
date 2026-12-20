@@ -1,9 +1,8 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.render_role import load_role, render_claude_role
+from scripts.render_role import load_role, render_claude_role, write_output
 
 
 class ClaudeRoleRendererTests(unittest.TestCase):
@@ -40,6 +39,20 @@ class ClaudeRoleRendererTests(unittest.TestCase):
             render_claude_role(self.role(), ["Read", "Read"], ["Read"])
         with self.assertRaisesRegex(ValueError, "tool names"):
             render_claude_role(self.role(), ["Read;Bash"], ["Read;Bash"])
+
+    def test_output_refuses_to_overwrite_existing_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "role.md"
+            target.write_text("existing", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "refusing to overwrite"):
+                write_output(target, "replacement")
+            self.assertEqual(target.read_text(encoding="utf-8"), "existing")
+
+    def test_output_creates_parent_only_for_explicit_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "drafts" / "role.md"
+            write_output(target, "draft")
+            self.assertEqual(target.read_text(encoding="utf-8"), "draft")
 
     def test_loads_a_real_portable_role(self):
         role = load_role("code-reviewer")
