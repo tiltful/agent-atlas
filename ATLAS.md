@@ -2,6 +2,10 @@
 
 Use this repository when a user asks you to assess an AI agent's capabilities, discover missing extensions, or plan an integration for a project.
 
+## Fast path
+
+For most tasks, start with the [six-step quick start](docs/quick-start.md). Read deeper references only when the task needs them; do not browse the entire catalog or run every CLI command by default.
+
 ## Mission
 
 Inspect the user's actual task, project, and active agent environment. Identify capability gaps, prefer what is already available, discover relevant solutions inside and outside Atlas, and recommend the smallest useful set.
