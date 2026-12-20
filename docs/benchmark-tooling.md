@@ -96,6 +96,37 @@ Gemini CLI documents headless execution with `--prompt` and supports piping cont
 
 As with Codex, review the installed CLI version, local settings, authentication, and safety configuration before execution. These examples validate documented invocation shapes, not a live run against a particular installed version. Keep control and Atlas adapter configurations separate.
 
+### Claude Code CLI adapter
+
+Claude Code documents `-p` as non-interactive print mode and supports piped context. This adapter passes the task brief on stdin, gives Claude an explicit instruction to use it as the task specification, and uses `dontAsk` with a narrow read/edit/write allowlist. Tool calls outside that allowlist are denied rather than prompting or silently escalating:
+
+```json
+{
+  "format": "agent-atlas-benchmark-adapter",
+  "format_version": 1,
+  "adapter_id": "claude-code",
+  "agent_product": "Anthropic Claude Code",
+  "command": [
+    "claude",
+    "-p",
+    "Implement the task specification supplied on stdin in the current working directory. Read the project instructions first. Do not use tools outside the pre-approved read, edit, and write set.",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Read",
+    "Edit",
+    "Write",
+    "--output-format",
+    "json"
+  ],
+  "environment_allowlist": ["HOME", "PATH"],
+  "stdin_task_brief": true,
+  "timeout_seconds": 3600
+}
+```
+
+This deliberately does not enable broad shell access or `bypassPermissions`; it is therefore a constrained file-editing profile, not a full terminal-agent parity profile. The exact Claude Code version, local settings, authentication, and installed configuration can affect behavior. Review them before execution. Print mode is a distinct non-interactive execution surface, so do not treat its results as equivalent to an interactive TUI session without separate validation.
+
 ## Validate a completed record
 
 After filling one record and setting `status` to `completed`:
