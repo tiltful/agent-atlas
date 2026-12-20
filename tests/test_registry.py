@@ -56,6 +56,17 @@ class RegistryTests(unittest.TestCase):
         errors = claim_review_errors(invalid)
         self.assertTrue(any("content-sha1 reviewed_revision" in error for error in errors))
 
+    def test_claim_review_requires_explicit_revision_kind_and_keeps_unversioned_sources_unconfirmed(self):
+        entries = load_json("registry/entries.json")
+        cursor = next(item for item in entries if item["id"] == "cursor")
+        record = dict(cursor["claim_reviews"][0], reviewed_revision=None, reviewed_revision_kind="unversioned-source", assessment="unknown")
+        valid = {**cursor, "claim_reviews": [record]}
+        self.assertEqual(claim_review_errors(valid), [])
+        confirmed = {**valid, "claim_reviews": [dict(record, assessment="confirmed")]}
+        self.assertTrue(any("cannot confirm or contradict" in error for error in claim_review_errors(confirmed)))
+        missing_kind = {**valid, "claim_reviews": [{key: value for key, value in record.items() if key != "reviewed_revision_kind"}]}
+        self.assertTrue(any("recognized reviewed_revision_kind" in error for error in claim_review_errors(missing_kind)))
+
     def test_claim_review_accepts_content_snapshot_revision_kind(self):
         schema = load_json("registry/schema.json")
         entries = load_json("registry/entries.json")
