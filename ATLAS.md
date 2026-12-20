@@ -50,6 +50,7 @@ Use [the orchestration guide](docs/agent-teams.md) and [role registry](agents/ro
 - [Compatibility policy](docs/compatibility.md)
 - [Security model](docs/security-model.md)
 - [Project context and instruction-file discovery](docs/project-context-discovery.md)
+- [Contextual skill selection](docs/contextual-skill-selection.md) — activate optional skills only when their scope materially fits the task.
 - [Optional history-informed capability discovery](docs/history-informed-capability-discovery.md)
 - [Platform adapters](adapters/README.md)
 
