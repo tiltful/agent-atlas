@@ -234,7 +234,7 @@ def main() -> int:
         finished_at = now()
         result = {
             **plan,
-            "execution": "completed" if not timed_out and launch_error is None else "failed",
+            "execution": "completed" if not timed_out and launch_error is None and return_code == 0 else "failed",
             "started_at": started_at,
             "finished_at": finished_at,
             "return_code": return_code,
