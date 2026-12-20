@@ -75,10 +75,11 @@ jobs:
           schema = json.loads(Path("schemas/claim-review-diff.schema.json").read_text(encoding="utf-8"))
           Draft202012Validator(schema, format_checker=FormatChecker()).validate(report)
           summary = report["summary"]
+          baseline_mode = "previous-successful-run" if Path("previous-claim-review/claim-review-report.json").is_file() else "initialized-no-prior-artifact"
           lines = [
               "## Claim review snapshot diff",
               "",
-              f"- Baseline: ${{BASELINE_MODE}}",
+              f"- Baseline: {baseline_mode}",
               f"- Review tasks: {summary['total']}",
               f"- Added claims: {summary['claim-added']}",
               f"- Updated claims: {summary['claim-updated']}",
@@ -89,8 +90,6 @@ jobs:
           Path("claim-review-diff-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("\n".join(lines))
           PY
-        env:
-          BASELINE_MODE: ${{ steps.compare.outputs.baseline_mode }}
       - name: Upload current snapshot and review queue
         uses: actions/upload-artifact@v6
         with:
