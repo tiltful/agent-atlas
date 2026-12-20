@@ -21,6 +21,9 @@ class SourceCollectionTests(unittest.TestCase):
                 "claim_evidence": [
                     {"claim": "Capability claim", "sources": ["https://example.com/claim"]}
                 ],
+                "claim_reviews": [
+                    {"claim": "Reviewed claim", "sources": ["https://example.com/review", "https://example.com/docs"]}
+                ],
                 "compatibility": {"host-a": {"evidence": ["https://example.com/docs"]}},
             },
             {
@@ -33,10 +36,22 @@ class SourceCollectionTests(unittest.TestCase):
         ]
         result = check_sources.collect_sources(entries)
         by_url = {item["url"]: item for item in result}
-        self.assertEqual(len(result), 5)
+        self.assertEqual(len(result), 6)
         self.assertEqual(
             by_url["https://example.com/claim"]["references"],
             [{"entry_id": "alpha", "field": "claim_evidence[0].sources"}],
+        )
+        self.assertEqual(
+            by_url["https://example.com/review"]["references"],
+            [{"entry_id": "alpha", "field": "claim_reviews[0].sources"}],
+        )
+        self.assertEqual(
+            by_url["https://example.com/docs"]["references"],
+            [
+                {"entry_id": "alpha", "field": "claim_reviews[0].sources"},
+                {"entry_id": "alpha", "field": "compatibility.host-a.evidence"},
+                {"entry_id": "alpha", "field": "evidence"},
+            ],
         )
         self.assertEqual(
             by_url["https://example.com/project"]["references"],
@@ -44,13 +59,6 @@ class SourceCollectionTests(unittest.TestCase):
                 {"entry_id": "alpha", "field": "evidence"},
                 {"entry_id": "alpha", "field": "upstream"},
                 {"entry_id": "beta", "field": "upstream"},
-            ],
-        )
-        self.assertEqual(
-            by_url["https://example.com/docs"]["references"],
-            [
-                {"entry_id": "alpha", "field": "compatibility.host-a.evidence"},
-                {"entry_id": "alpha", "field": "evidence"},
             ],
         )
 
