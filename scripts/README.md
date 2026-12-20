@@ -1,6 +1,7 @@
 # Scripts
 
 - `benchmark.py` — creates paired control/Atlas run templates from the task corpus, validates completed records, and reports descriptive paired deltas; it never launches agents or mutates projects.
+- `benchmark_snapshot.py` — creates commit-pinned Git archives, verifies their SHA-256 integrity, and creates fresh isolated workspaces without executing project code. It includes tracked files only, refuses symlinks/special files during extraction, and never overwrites an existing destination.
 - `atlas.py` — optional read-only CLI for catalog discovery, review-only plans, task-to-team recommendations, and evidence-backed host adapter discovery. The `teams` command does not spawn agents; the `adapters` command does not generate or install files.
 - `resolve.py` — project-aware capability gap analysis and explicit-selection metadata lockfiles. It does not install, execute, or configure third-party components.
 - `check_sources.py` — checks unique upstream URLs with bounded HTTP reads, records redirects/status and a sample SHA-256 fingerprint, and can compare a prior report. It never changes catalog statuses.
