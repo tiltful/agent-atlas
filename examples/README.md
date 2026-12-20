@@ -21,6 +21,7 @@ Replace every host/project fact with current observations before using the plann
 ## Reusable skills
 
 - [Anti-Slop Design](skills/anti-slop-design/SKILL.md) — a portable design workflow for avoiding generic AI-generated UI patterns while preserving product context, brand intent, accessibility, and implementation constraints.
+- [Clear Technical Communication](skills/clear-technical-communication/SKILL.md) — an ASD-STE100-inspired, context-aware writing method for procedures, team instructions, customer emails, and technical documentation. Uses a natural 80%-intensity default; it does not claim formal standard compliance.
 
 ## Specialized examples
 
