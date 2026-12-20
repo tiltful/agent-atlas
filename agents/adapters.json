@@ -1,7 +1,7 @@
 {
   "format": "agent-atlas-agent-adapters",
   "format_version": 1,
-  "updated_on": "2026-12-19",
+  "updated_on": "2026-12-20",
   "description": "Evidence-backed mapping from portable Agent Atlas role contracts to host-specific custom-agent or subagent definition mechanisms. A format mapping is not a generated file or proof of runtime availability.",
   "adapters": [
     {
@@ -110,19 +110,22 @@
         "disable-model-invocation",
         "user-invocable",
         "mcp-servers",
-        "metadata"
+        "metadata",
+        "strict-tools-list"
       ],
       "tool_access_model": "explicit-tool-allowlist",
-      "tool_defaults": "Always emit an explicit tools list. Omitting tools enables all available tools. Tool aliases and supported frontmatter properties vary by Copilot environment.",
+      "tool_defaults": "Always emit an explicit tools list. Omitting tools enables all available tools. Copilot CLI may add default tools to a restricted list for delegated subagents; strict-tools-list: true suppresses those defaults in Copilot CLI. This field is CLI-specific and must not be assumed to have equivalent behavior in IDE, cloud, or app surfaces.",
       "delegation_scope": "Custom-agent profiles are available across multiple Copilot environments, but delegated subagent invocation is a Copilot CLI capability; do not infer identical behavior across IDE, cloud, and app surfaces.",
       "limitations": [
         "Custom-agent properties can behave differently or be ignored between environments.",
         "JetBrains, Eclipse, and Xcode support is documented as public preview in the current reference.",
-        "MCP server configuration is not used by VS Code and other IDE custom agents."
+        "MCP server configuration is not used by VS Code and other IDE custom agents.",
+        "The renderer targets Copilot CLI delegated subagents only; strict-tools-list is not generalized to IDE, cloud-agent, or app surfaces."
       ],
       "evidence": [
         "https://docs.github.com/en/copilot/concepts/customizations/custom-agents",
-        "https://docs.github.com/en/copilot/reference/custom-agents-configuration"
+        "https://docs.github.com/en/copilot/reference/custom-agents-configuration",
+        "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference"
       ]
     },
     {
