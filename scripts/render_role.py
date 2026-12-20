@@ -330,12 +330,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--available-action", action="append", default=[], help="OpenCode permission action observed in the target host session; repeat as needed")
     parser.add_argument("--allow-permission", action="append", default=[], help="OpenCode read-only permission in ACTION=RESOURCE form; repeat as needed")
     parser.add_argument("--host-version", help="exact installed host version, as reported by the target product")
+    parser.add_argument("--host-surface", help="exact product surface being targeted, such as CLI, IDE, desktop, or cloud")
     parser.add_argument("--confirm-version-review", action="store_true", help="confirm manual review of this exact version and surface against adapter evidence")
     parser.add_argument("--output", type=Path, help="optional output path; omitted means stdout")
     args = parser.parse_args(argv)
     try:
         if not args.host_version or args.host_version.strip() != args.host_version or any(ord(ch) < 32 for ch in args.host_version):
             raise ValueError("--host-version must contain the exact, non-empty version string reported by the host")
+        if not args.host_surface or args.host_surface.strip() != args.host_surface or any(ord(ch) < 32 for ch in args.host_surface):
+            raise ValueError("--host-surface must contain the exact, non-empty product surface being targeted")
         if not args.confirm_version_review:
             raise ValueError("version compatibility is not machine-established; inspect official adapter evidence for this exact version and surface, then pass --confirm-version-review")
         load_version_policy(args.platform)
@@ -354,6 +357,7 @@ def main(argv: list[str] | None = None) -> int:
             rendered = render_codex_role(role)
         version_note = (
             f"Atlas renderer target: {args.platform}; observed host version: {args.host_version}; "
+            f"product surface: {args.host_surface}; "
             "operator-confirmed documentation review (not runtime validation)."
         )
         if args.platform == "codex":
