@@ -14,6 +14,10 @@ These JSON files are schema examples for the primary task-to-agent handoff, not 
 
 Replace every host/project fact with current observations before using the planner. The examples contain no credentials or private project data.
 
+## Task-domain fixtures
+
+[Six host-neutral task briefs](task-briefs/README.md) cover backend, frontend, DevOps, research, design, and security work. They are schema-validated and map their requirements to the controlled capability vocabulary. They describe task outcomes and constraints only; they are not observed project inventories or live host-acceptance results.
+
 ## Specialized examples
 
 - [Product opportunity research workflow](workflows/product-opportunity-research.md) — a focused workflow for customer/competitor research and product validation.
