@@ -27,7 +27,8 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [ ] Execute agent-team handoff scenarios on hosts with documented subagent support.
 - [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
 - [x] Define a paired Atlas-versus-no-Atlas efficiency benchmark with raw metrics, blind scoring guidance, safety limits, and an explicitly exploratory baseline.
-- [ ] Build a resettable benchmark harness and collect repeated paired runs; keep CLI and direct-entry conditions distinguishable.
+- [x] Add paired benchmark record schema, task-matrix generation, record validation, and descriptive pair comparison; keep execution explicitly manual and evidence-backed.
+- [ ] Build an agent execution adapter and safe immutable project reset mechanism; collect repeated paired runs and keep CLI/direct-entry conditions distinguishable.
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
 - [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
 
