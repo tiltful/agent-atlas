@@ -70,7 +70,9 @@ python scripts/render_role.py \
 # Codex: native TOML custom agent (inherits parent permissions)
 python scripts/render_role.py \
   --platform codex \
-  --role code-reviewer
+  --role code-reviewer \
+  --host-version '<exact-installed-version>' \
+  --confirm-version-review
 ```
 
 
