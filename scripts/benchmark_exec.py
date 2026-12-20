@@ -140,6 +140,7 @@ def main() -> int:
         command = build_command(adapter, values)
         plan = {
             "adapter_id": adapter["adapter_id"],
+            "adapter_sha256": adapter_sha256,
             "agent_product": adapter["agent_product"],
             "condition": args.condition,
             "workspace": str(workspace),
@@ -208,7 +209,6 @@ def main() -> int:
             "launch_error": launch_error,
             "stdout": "stdout.log",
             "stderr": "stderr.log",
-            "adapter_sha256": adapter_sha256,
         }
         (output / "execution.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(json.dumps(result, indent=2, ensure_ascii=False))
