@@ -5,10 +5,10 @@ The paired benchmark protocol is described in [agent-efficiency-benchmark.md](..
 ## Create a run matrix
 
 ```sh
-python scripts/benchmark.py init --output-dir benchmark-runs
+python scripts/benchmark.py init --output-dir benchmark-runs --snapshot-manifest benchmark-snapshots/project-a/manifest.json
 ```
 
-This creates control and Atlas templates for each task brief under `examples/task-briefs/`. Each record starts with `status: planned`; templates are not evidence. Use fresh sessions and identical project snapshots, follow the generated counterbalanced `planned_order` values (the six-task matrix assigns three control-first and three Atlas-first pairs), and fill the observed environment, metrics, rubric, safety flag, artifacts, and limitations after each run. Keep both records in a pair tied to the same task-brief digest and project commit.
+This creates control and Atlas templates for each task brief under `examples/task-briefs/`. Supplying `--snapshot-manifest` verifies the archive digest and pins every record to the same snapshot commit, tree, and archive digest; it also pre-fills `environment.project_commit`. The manifest archive must be a filename beside the manifest. Each record starts with `status: planned`; templates are not evidence. Use fresh workspaces from the same snapshot, follow the generated counterbalanced `planned_order` values (the six-task matrix assigns three control-first and three Atlas-first pairs), and fill the observed environment, metrics, rubric, safety flag, artifacts, and limitations after each run. Keep both records in a pair tied to the same task-brief digest and project snapshot.
 
 ## Create a commit-pinned project snapshot and workspace
 
@@ -38,6 +38,6 @@ The JSON Schema is `schemas/benchmark-run.schema.json`. Unknown measurements sho
 python scripts/benchmark.py compare benchmark-runs
 ```
 
-The report contains descriptive Atlas-minus-control deltas, rubric means when all dimensions are scored, and precision/recall when denominators are available. Negative duration/tool-count deltas indicate fewer seconds/actions in the Atlas condition; they are not automatically proof of better outcomes. Safety violations are surfaced separately and must be treated as hard failures. Environment mismatches are flagged rather than silently normalized.
+The report contains descriptive Atlas-minus-control deltas, rubric means when all dimensions are scored, and precision/recall when denominators are available. Negative duration/tool-count deltas indicate fewer seconds/actions in the Atlas condition; they are not automatically proof of better outcomes. Safety violations are surfaced separately and must be treated as hard failures. Environment mismatches are flagged rather than silently normalized. When both records carry snapshot provenance, `snapshot_match` is true only when the complete snapshot identity (commit, tree, and archive digest) matches; a mismatch is explicitly reported. Legacy records without snapshot metadata report `null` rather than claiming provenance.
 
 The comparator deliberately does not calculate significance, causal effects, or a single blended score. Small or incomplete samples remain descriptive only.
