@@ -154,6 +154,27 @@ def command_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def workspace_digest(root: Path) -> str:
+    hasher = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError(f"workspace contains an unexpected symlink: {path}")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError(f"workspace contains an unsupported file: {path}")
+        relative = path.relative_to(root).as_posix()
+        if relative == ".atlas-benchmark-provenance.json":
+            continue
+        hasher.update(relative.encode("utf-8"))
+        hasher.update(b"\\0")
+        hasher.update(f"{path.stat().st_mode & 0o777:o}".encode("ascii"))
+        hasher.update(b"\\0")
+        hasher.update(path.read_bytes())
+        hasher.update(b"\\0")
+    return hasher.hexdigest()
+
 def command_workspace(args: argparse.Namespace) -> int:
     manifest, archive = read_verified(Path(args.snapshot).resolve())
     destination = Path(args.output).resolve()
@@ -163,11 +184,13 @@ def command_workspace(args: argparse.Namespace) -> int:
     temporary = Path(tempfile.mkdtemp(prefix=f".{destination.name}.", dir=destination.parent))
     try:
         extract_archive(archive, temporary)
+        workspace_sha256 = workspace_digest(temporary)
         (temporary / ".atlas-benchmark-provenance.json").write_text(
             json.dumps({
                 "snapshot_commit": manifest["commit"],
                 "snapshot_tree": manifest["tree"],
                 "snapshot_archive_sha256": manifest["archive_sha256"],
+                "workspace_sha256": workspace_sha256,
             }, indent=2) + chr(10),
             encoding="utf-8",
         )
