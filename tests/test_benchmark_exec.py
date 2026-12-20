@@ -92,6 +92,37 @@ class BenchmarkExecutionTests(unittest.TestCase):
             self.assertEqual(again.returncode, 2)
             self.assertIn("already been used", again.stderr)
 
+    def test_nonzero_agent_exit_is_recorded_as_failed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            workspace, task, adapter = self.make_inputs(root)
+            config = json.loads(adapter.read_text(encoding="utf-8"))
+            config["command"] = [sys.executable, "-c", "raise SystemExit(7)"]
+            adapter.write_text(json.dumps(config), encoding="utf-8")
+            output = root / "evidence"
+            result = run_cli(*self.arguments(workspace, task, adapter, output), "--execute", "--yes")
+            self.assertEqual(result.returncode, 1)
+            record = json.loads((output / "execution.json").read_text(encoding="utf-8"))
+            self.assertEqual(record["execution"], "failed")
+            self.assertEqual(record["return_code"], 7)
+            self.assertFalse(record["timed_out"])
+
+    def test_timeout_is_recorded_as_failed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            workspace, task, adapter = self.make_inputs(root)
+            config = json.loads(adapter.read_text(encoding="utf-8"))
+            config["command"] = [sys.executable, "-c", "import time; time.sleep(3)"]
+            config["timeout_seconds"] = 1
+            adapter.write_text(json.dumps(config), encoding="utf-8")
+            output = root / "evidence"
+            result = run_cli(*self.arguments(workspace, task, adapter, output), "--execute", "--yes")
+            self.assertEqual(result.returncode, 1)
+            record = json.loads((output / "execution.json").read_text(encoding="utf-8"))
+            self.assertEqual(record["execution"], "failed")
+            self.assertTrue(record["timed_out"])
+            self.assertIsNone(record["return_code"])
+
     def test_task_brief_can_be_passed_to_stdin_without_shell(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
