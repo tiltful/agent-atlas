@@ -61,7 +61,7 @@ class BenchmarkExecutionTests(unittest.TestCase):
                 errors = list(validator.iter_errors(adapter))
                 self.assertEqual(errors, [], "; ".join(error.message for error in errors))
                 for token in adapter["command"]:
-                    placeholders = set(re.findall(r"\\{([^{}]+)\\}", token))
+                    placeholders = set(re.findall(r"\{([^{}]+)\}", token))
                     self.assertLessEqual(placeholders, supported_placeholders)
 
     def test_preview_does_not_launch_or_consume_workspace(self):
