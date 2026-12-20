@@ -11,4 +11,4 @@ These host-neutral task briefs are reusable inputs for Agent Atlas task preparat
 
 The fixtures are validated against `schemas/task-brief.schema.json`, and every required capability ID is checked against `registry/capabilities.json` in CI.
 
-They are task briefs, not claims about a real project or agent environment. Pair each with a freshly observed environment inventory before running `scripts/prepare.py`. Do not reuse the example backend inventory for another task without replacing its project and host facts. No live agent-host handoff is implied by these fixtures.
+They are task briefs, not claims about a real project or agent environment. The test suite runs each through the preparation planner using a minimal synthetic host inventory and checks the resulting plan schema, capability gaps, and approval boundary. Those synthetic host IDs are coverage inputs, not evidence that the corresponding host was exercised. Pair each brief with a freshly observed environment inventory before running `scripts/prepare.py`; no live agent-host handoff is implied.

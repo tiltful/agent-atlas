@@ -16,7 +16,7 @@ Replace every host/project fact with current observations before using the plann
 
 ## Task-domain fixtures
 
-[Six host-neutral task briefs](task-briefs/README.md) cover backend, frontend, DevOps, research, design, and security work. They are schema-validated and map their requirements to the controlled capability vocabulary. They describe task outcomes and constraints only; they are not observed project inventories or live host-acceptance results.
+[Six host-neutral task briefs](task-briefs/README.md) cover backend, frontend, DevOps, research, design, and security work. They are schema-validated and map their requirements to the controlled capability vocabulary. They describe task outcomes and constraints only. CI also runs them through the planner with minimal synthetic host inventories and validates the resulting plans; this is a contract test, not an observed project inventory or live host-acceptance result.
 
 ## Specialized examples
 
