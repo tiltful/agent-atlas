@@ -177,12 +177,22 @@ class RegistryTests(unittest.TestCase):
                 for entry in entries
                 for review in entry.get("claim_reviews", [])
                 if review["evidence_class"] == evidence_class
+                and any(
+                    evidence["evidence_class"] == evidence_class
+                    and evidence["claim"].strip().casefold() == review["claim"].strip().casefold()
+                    for evidence in entry.get("claim_evidence", [])
+                )
             )
             expected_unreviewed = sum(
                 1
                 for entry in entries
                 if not any(
                     review["evidence_class"] == evidence_class
+                    and any(
+                        evidence["evidence_class"] == evidence_class
+                        and evidence["claim"].strip().casefold() == review["claim"].strip().casefold()
+                        for evidence in entry.get("claim_evidence", [])
+                    )
                     for review in entry.get("claim_reviews", [])
                 )
             )
