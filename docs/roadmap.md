@@ -19,7 +19,9 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [x] Define portable specialist role contracts and task-oriented team patterns, separate from concrete agent products.
 - [x] Define bounded subagent delegation, host capability checks, independent review, and manual fallback when spawning is unavailable.
 - [x] Add an evidence-backed host adapter registry for Claude Code, OpenCode, Gemini CLI, GitHub Copilot, Grok Build, Goose, Codex, ChatGPT, and Cline, with a discovery CLI and validation.
-- [ ] Build safe host-specific role renderers with explicit tool allowlists and target-version checks.
+- [x] Build review-only host-specific role renderers for Claude Code, OpenCode, Gemini CLI, GitHub Copilot CLI, and Codex with host-specific permission semantics and explicit tool/action constraints where enforceable.
+- [x] Require exact target host version and product surface plus an explicit operator confirmation of documentation review; record both values in generated drafts.
+- [ ] Enforce source-backed compatibility bounds automatically and validate generated definitions in the corresponding native host runtimes.
 - [x] Write live agent-team handoff acceptance scenarios.
 - [ ] Execute agent-team handoff scenarios on hosts with documented subagent support.
 - [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
