@@ -167,12 +167,14 @@ def workspace_digest(root: Path) -> str:
         relative = path.relative_to(root).as_posix()
         if relative == ".atlas-benchmark-provenance.json":
             continue
-        hasher.update(relative.encode("utf-8"))
-        hasher.update(b"\\0")
-        hasher.update(f"{path.stat().st_mode & 0o777:o}".encode("ascii"))
-        hasher.update(b"\\0")
-        hasher.update(path.read_bytes())
-        hasher.update(b"\\0")
+        entries = (
+            relative.encode("utf-8"),
+            f"{path.stat().st_mode & 0o777:o}".encode("ascii"),
+            path.read_bytes(),
+        )
+        for entry in entries:
+            hasher.update(len(entry).to_bytes(8, "big"))
+            hasher.update(entry)
     return hasher.hexdigest()
 
 def command_workspace(args: argparse.Namespace) -> int:
