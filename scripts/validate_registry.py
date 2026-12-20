@@ -27,6 +27,8 @@ AGENT_TEAM_SCHEMA = ROOT / "schemas" / "agent-teams.schema.json"
 AGENT_TEAM_RECOMMENDATION_SCHEMA = ROOT / "schemas" / "agent-team-recommendation.schema.json"
 AGENT_ADAPTER_REGISTRY = ROOT / "agents" / "adapters.json"
 AGENT_ADAPTER_SCHEMA = ROOT / "schemas" / "agent-adapters.schema.json"
+TASK_BRIEF_SCHEMA = ROOT / "schemas" / "task-brief.schema.json"
+TASK_BRIEF_EXAMPLES = ROOT / "examples" / "task-briefs"
 ERRORS: list[str] = []
 WARNINGS: list[str] = []
 
@@ -671,11 +673,52 @@ def validate_manifest() -> bool:
     return True
 
 
+
+def validate_task_brief_examples() -> int:
+    """Validate reusable task-domain fixtures against the host-neutral brief contract."""
+    schema = load_json(TASK_BRIEF_SCHEMA)
+    validator = validate_schema_document(schema, "schemas/task-brief.schema.json")
+    capability_data = load_json(CAPABILITY_REGISTRY)
+    known_capabilities = {
+        item.get("id") for item in capability_data.get("capabilities", [])
+        if isinstance(item, dict)
+    } if isinstance(capability_data, dict) else set()
+    if not TASK_BRIEF_EXAMPLES.is_dir():
+        fail("examples/task-briefs directory is missing")
+        return 0
+    files = sorted(TASK_BRIEF_EXAMPLES.glob("*.json"))
+    if not files:
+        fail("examples/task-briefs must contain at least one JSON task fixture")
+        return 0
+    task_ids: set[str] = set()
+    for path in files:
+        data = load_json(path)
+        if not isinstance(data, dict):
+            continue
+        if validator is not None:
+            for error in validator.iter_errors(data):
+                location = ".".join(str(part) for part in error.absolute_path)
+                fail(f"{path.relative_to(ROOT)}{'.' + location if location else ''}: {error.message}")
+        task = data.get("task")
+        if not isinstance(task, dict):
+            continue
+        task_id = task.get("id")
+        if isinstance(task_id, str):
+            if task_id in task_ids:
+                fail(f"examples/task-briefs contains duplicate task ID: {task_id}")
+            task_ids.add(task_id)
+        for requirement in task.get("required_capabilities", []):
+            if isinstance(requirement, dict) and requirement.get("id") not in known_capabilities:
+                fail(f"{path.relative_to(ROOT)}: unknown required capability ID {requirement.get('id')}")
+    return len(files)
+
+
 def main() -> int:
     entry_count = validate_entry_registry()
     platform_count, dimension_count = validate_platform_registry()
     role_count, team_count = validate_agent_team_registries()
     adapter_count = validate_agent_adapter_registry()
+    task_fixture_count = validate_task_brief_examples()
     validate_manifest()
     if ERRORS:
         print("Agent Atlas validation failed:")
@@ -686,7 +729,7 @@ def main() -> int:
         print(f"WARNING: {warning}")
     print(
         f"Validated {entry_count} catalog entries, {platform_count} platforms "
-        f"across {dimension_count} capability dimensions, {role_count} agent roles, {team_count} team patterns, {adapter_count} host adapters, manifest references, schemas, and local catalog links."
+        f"across {dimension_count} capability dimensions, {role_count} agent roles, {team_count} team patterns, {adapter_count} host adapters, {task_fixture_count} task fixtures, manifest references, schemas, and local catalog links."
     )
     return 0
 

@@ -1,0 +1,59 @@
+{
+  "format": "agent-atlas-task-brief",
+  "format_version": 1,
+  "task": {
+    "id": "backend-api-change",
+    "outcome": "Add a backward-compatible endpoint to an existing backend service, including persistence, validation, tests, and an operational rollback path.",
+    "required_capabilities": [
+      {
+        "id": "backend-development",
+        "reason": "The change must follow the existing service architecture and API conventions.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Existing API behavior remains backward-compatible",
+          "New endpoint has request and response validation"
+        ]
+      },
+      {
+        "id": "database-engineering",
+        "reason": "The endpoint persists data without corrupting existing records.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Migration is tested against a disposable database",
+          "Rollback procedure is documented"
+        ]
+      },
+      {
+        "id": "testing",
+        "reason": "Behavior and failure paths need reproducible automated coverage.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Unit and integration tests cover success and failure paths"
+        ]
+      }
+    ],
+    "constraints": {
+      "offline": false,
+      "allowed_licenses": [
+        "MIT",
+        "Apache-2.0"
+      ],
+      "disallowed_permission_classes": [
+        "credential-write",
+        "production-write"
+      ],
+      "project_scope": "project",
+      "privacy": "restricted",
+      "budget": "Prefer existing project dependencies and local test services."
+    },
+    "deliverables": [
+      "Implementation and migration",
+      "Automated tests",
+      "API and rollback documentation"
+    ],
+    "non_goals": [
+      "No production deployment",
+      "No credential rotation"
+    ]
+  }
+}

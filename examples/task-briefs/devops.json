@@ -1,0 +1,69 @@
+{
+  "format": "agent-atlas-task-brief",
+  "format_version": 1,
+  "task": {
+    "id": "delivery-pipeline-hardening",
+    "outcome": "Harden a project's CI/CD pipeline with reproducible builds, least-privilege deployment credentials, observability, and a tested rollback procedure.",
+    "required_capabilities": [
+      {
+        "id": "cloud-infrastructure",
+        "reason": "Pipeline changes must fit the current hosting and infrastructure model.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Infrastructure changes are reviewable and repeatable"
+        ]
+      },
+      {
+        "id": "workflow-automation",
+        "reason": "Build, test, and deployment stages must be automated without hidden side effects.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Pipeline stages and triggers are explicit",
+          "Pull-request checks do not deploy production"
+        ]
+      },
+      {
+        "id": "observability",
+        "reason": "Deployment health and failures need actionable signals.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Deployment outcome and health checks are visible"
+        ]
+      },
+      {
+        "id": "security-review",
+        "reason": "Secrets and deployment permissions must be constrained.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "No credentials are exposed in logs",
+          "Deployment identity has minimum required permissions"
+        ]
+      }
+    ],
+    "constraints": {
+      "offline": false,
+      "allowed_licenses": [
+        "MIT",
+        "Apache-2.0",
+        "Apache-2.0 WITH LLVM-exception"
+      ],
+      "disallowed_permission_classes": [
+        "credential-read",
+        "credential-write",
+        "production-write"
+      ],
+      "project_scope": "project",
+      "privacy": "restricted",
+      "budget": "Use existing CI and hosting services unless a documented gap requires an addition."
+    },
+    "deliverables": [
+      "Pipeline configuration changes",
+      "Least-privilege permission plan",
+      "Rollback and verification notes"
+    ],
+    "non_goals": [
+      "No live production deployment",
+      "No secret rotation or credential disclosure"
+    ]
+  }
+}

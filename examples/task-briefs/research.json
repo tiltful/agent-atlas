@@ -1,0 +1,69 @@
+{
+  "format": "agent-atlas-task-brief",
+  "format_version": 1,
+  "task": {
+    "id": "evidence-backed-market-research",
+    "outcome": "Produce an evidence-backed market and competitor assessment with source provenance, uncertainty, and decision-ready findings.",
+    "required_capabilities": [
+      {
+        "id": "web-research",
+        "reason": "Find primary sources and current market information.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Material claims cite primary sources where available",
+          "Source dates and access limitations are recorded"
+        ]
+      },
+      {
+        "id": "data-extraction",
+        "reason": "Extract comparable facts from heterogeneous public sources.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Comparisons use consistent definitions"
+        ]
+      },
+      {
+        "id": "competitive-intelligence",
+        "reason": "Compare competitors by capabilities, positioning, and evidence-backed differentiation.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Competitor claims are separated from independently supported facts"
+        ]
+      },
+      {
+        "id": "decision-support",
+        "reason": "Translate research into explicit options, trade-offs, and confidence.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Recommendations identify assumptions and unknowns"
+        ]
+      }
+    ],
+    "constraints": {
+      "offline": false,
+      "allowed_licenses": [
+        "CC0-1.0",
+        "CC-BY-4.0",
+        "MIT",
+        "Apache-2.0"
+      ],
+      "disallowed_permission_classes": [
+        "credential-write",
+        "private-data-read",
+        "production-write"
+      ],
+      "project_scope": "project",
+      "privacy": "normal",
+      "budget": "Use public sources and existing research tools; do not purchase data or contact people."
+    },
+    "deliverables": [
+      "Research brief",
+      "Source and claim ledger",
+      "Comparison matrix and decision options"
+    ],
+    "non_goals": [
+      "No outreach or account creation",
+      "No unsupported market-size estimates"
+    ]
+  }
+}

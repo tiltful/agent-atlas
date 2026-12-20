@@ -1,0 +1,60 @@
+{
+  "format": "agent-atlas-task-brief",
+  "format_version": 1,
+  "task": {
+    "id": "design-system-refresh",
+    "outcome": "Improve a product interface's visual consistency by auditing its design system and proposing a small, implementable set of component and token changes.",
+    "required_capabilities": [
+      {
+        "id": "ui-design",
+        "reason": "Evaluate layout, typography, color, accessibility, and reusable design patterns.",
+        "priority": "critical",
+        "acceptance_criteria": [
+          "Changes follow a coherent visual rationale",
+          "Accessibility contrast and focus states are considered"
+        ]
+      },
+      {
+        "id": "frontend-engineering",
+        "reason": "Recommendations must map to existing components and implementation constraints.",
+        "priority": "high",
+        "acceptance_criteria": [
+          "Each proposal maps to a component or token",
+          "No unrelated implementation rewrite is required"
+        ]
+      },
+      {
+        "id": "writing-editing",
+        "reason": "Design rationale and usage guidance must be understandable by maintainers.",
+        "priority": "medium",
+        "acceptance_criteria": [
+          "Component guidance includes examples and constraints"
+        ]
+      }
+    ],
+    "constraints": {
+      "offline": true,
+      "allowed_licenses": [
+        "MIT",
+        "Apache-2.0"
+      ],
+      "disallowed_permission_classes": [
+        "credential-write",
+        "external-data-egress",
+        "production-write"
+      ],
+      "project_scope": "project",
+      "privacy": "restricted",
+      "budget": "Use existing local assets and dependencies; no hosted design service."
+    },
+    "deliverables": [
+      "Design audit",
+      "Token and component change proposal",
+      "Implementation-ready usage notes"
+    ],
+    "non_goals": [
+      "No external asset upload",
+      "No broad redesign outside the agreed scope"
+    ]
+  }
+}
