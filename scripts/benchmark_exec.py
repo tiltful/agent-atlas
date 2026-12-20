@@ -7,6 +7,7 @@ supplies an exact argv adapter for the chosen agent CLI. No shell is used.
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -180,6 +181,7 @@ def main() -> int:
             "argument_count": len(command) - 1,
             "command_sha256": digest(json.dumps(command, ensure_ascii=False).encode("utf-8")),
             "timeout_seconds": adapter["timeout_seconds"],
+            "stdin_task_brief": adapter.get("stdin_task_brief", False),
             "environment_variable_names": sorted(adapter["environment_allowlist"]),
             "execution": "not-started",
         }
@@ -207,11 +209,13 @@ def main() -> int:
         launch_error = None
         env = selected_environment(adapter["environment_allowlist"])
         creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
-        with (output / "stdout.log").open("wb") as stdout_file, (output / "stderr.log").open("wb") as stderr_file:
+        stdin_context = captured_task_brief.open("rb") if adapter.get("stdin_task_brief", False) else nullcontext(None)
+        with (output / "stdout.log").open("wb") as stdout_file, (output / "stderr.log").open("wb") as stderr_file, stdin_context as stdin_file:
             try:
                 process = subprocess.Popen(
-                    command, cwd=workspace, env=env, stdout=stdout_file, stderr=stderr_file,
-                    shell=False, start_new_session=(os.name != "nt"), creationflags=creationflags,
+                    command, cwd=workspace, env=env, stdin=stdin_file,
+                    stdout=stdout_file, stderr=stderr_file, shell=False,
+                    start_new_session=(os.name != "nt"), creationflags=creationflags,
                 )
                 try:
                     return_code = process.wait(timeout=adapter["timeout_seconds"])
