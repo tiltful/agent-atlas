@@ -29,7 +29,8 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [x] Define a paired Atlas-versus-no-Atlas efficiency benchmark with raw metrics, blind scoring guidance, safety limits, and an explicitly exploratory baseline.
 - [x] Add paired benchmark record schema, task-matrix generation, record validation, and descriptive pair comparison; keep execution explicitly manual and evidence-backed.
 - [x] Add commit-pinned benchmark project snapshots, SHA-256 integrity verification, and fresh isolated workspaces with safe extraction and no-overwrite behavior. This is a safe reset primitive, not an agent execution adapter.
-- [ ] Add vendor-specific agent execution adapters and validate their native invocation semantics. A generic explicit argv runner now exists; collect repeated paired runs and keep CLI/direct-entry conditions distinguishable.
+- [x] Add source-backed vendor-specific execution adapter examples for Codex CLI, Gemini CLI, and Claude Code, including their documented non-interactive entry points and permission constraints. A generic explicit argv runner now exists; examples are not yet native-runtime validated.
+- [ ] Validate the vendor-specific adapters in their native runtimes, then collect repeated paired runs and keep CLI/direct-entry conditions distinguishable.
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
 - [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
 
