@@ -28,4 +28,6 @@ Replace every host/project fact with current observations before using the plann
 - [Product opportunity research workflow](workflows/product-opportunity-research.md) — a focused workflow for customer/competitor research and product validation.
 - [Founder / Product / Growth profile](profiles/founder-product-growth.yaml) — an experimental profile referencing current catalog IDs.
 
+Use [the contextual skill selection guide](../docs/contextual-skill-selection.md) to decide when an optional skill is relevant. Do not apply every skill to every task.
+
 Add examples only when they demonstrate a reusable pattern without narrowing the universal core.
