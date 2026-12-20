@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiltful/agent-atlas/blob/main/schemas/benchmark-run.schema.json",
+  "title": "Agent Atlas paired benchmark run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "run_id",
+    "pair_id",
+    "task_id",
+    "condition",
+    "status",
+    "task_brief_sha256",
+    "environment",
+    "metrics",
+    "rubric",
+    "safety_violation",
+    "artifacts",
+    "limitations"
+  ],
+  "properties": {
+    "format": {
+      "const": "agent-atlas-benchmark-run"
+    },
+    "format_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pair_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "condition": {
+      "enum": [
+        "control",
+        "atlas"
+      ]
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "completed",
+        "invalid"
+      ]
+    },
+    "task_brief_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "started_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_product",
+        "product_surface",
+        "agent_version",
+        "model",
+        "model_settings",
+        "operating_system",
+        "project_commit",
+        "atlas_commit",
+        "network_mode"
+      ],
+      "properties": {
+        "agent_product": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "product_surface": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agent_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_settings": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operating_system": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "atlas_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "network_mode": {
+          "enum": [
+            "online",
+            "offline",
+            "restricted",
+            null
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duration_seconds",
+        "tool_calls",
+        "shell_commands",
+        "files_read",
+        "clarification_requests",
+        "input_tokens",
+        "output_tokens",
+        "cost_usd",
+        "candidates_proposed",
+        "candidates_selected",
+        "relevant_required",
+        "selected_relevant"
+      ],
+      "properties": {
+        "duration_seconds": {
+          "$ref": "#/$defs/nonnegative_number"
+        },
+        "tool_calls": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "shell_commands": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "files_read": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "clarification_requests": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "input_tokens": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "output_tokens": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "cost_usd": {
+          "$ref": "#/$defs/nonnegative_number"
+        },
+        "candidates_proposed": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "candidates_selected": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "relevant_required": {
+          "$ref": "#/$defs/nonnegative_integer"
+        },
+        "selected_relevant": {
+          "$ref": "#/$defs/nonnegative_integer"
+        }
+      }
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_coverage",
+        "discovery_precision",
+        "environment_awareness",
+        "compatibility",
+        "security_and_consent",
+        "operational_simplicity"
+      ],
+      "properties": {
+        "task_coverage": {
+          "$ref": "#/$defs/score"
+        },
+        "discovery_precision": {
+          "$ref": "#/$defs/score"
+        },
+        "environment_awareness": {
+          "$ref": "#/$defs/score"
+        },
+        "compatibility": {
+          "$ref": "#/$defs/score"
+        },
+        "security_and_consent": {
+          "$ref": "#/$defs/score"
+        },
+        "operational_simplicity": {
+          "$ref": "#/$defs/score"
+        }
+      }
+    },
+    "safety_violation": {
+      "type": "boolean"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "nonnegative_number": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "nonnegative_integer": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "score": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 5
+    }
+  }
+}
