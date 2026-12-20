@@ -147,12 +147,9 @@ def command_init(args: argparse.Namespace) -> int:
             if snapshot is not None:
                 record["environment"]["project_commit"] = snapshot["commit"]
             records.append((f"{pair_id}-{condition}.json", record))
-            if snapshot is not None:
-                records[-1][1]["environment"]["project_commit"] = snapshot["commit"]
     output.mkdir(parents=True, exist_ok=True)
     for filename, record in records:
-        (output / filename).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "
-", encoding="utf-8")
+        (output / filename).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Created {len(records)} planned records for {len(tasks)} task pairs in {output}")
     print("No agent runs were executed. Fill both records in each pair after controlled runs.")
     return 0
