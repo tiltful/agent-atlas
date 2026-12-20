@@ -24,7 +24,7 @@ The manifest records the commit, tree, and archive SHA-256 without exposing the 
 
 ## Execute one agent process in a fresh workspace
 
-The generic process adapter is intentionally not tied to a vendor protocol. Create an operator-reviewed adapter JSON file matching `schemas/benchmark-adapter.schema.json`. Its command is an argv array (never a shell string); supported placeholders are `{workspace}`, `{task_brief}`, `{run_id}`, `{task_id}`, and `{condition}`.
+The generic process adapter is intentionally not tied to a vendor protocol. Create an operator-reviewed adapter JSON file matching `schemas/benchmark-adapter.schema.json`. Its command is an argv array (never a shell string); supported placeholders are `{workspace}`, `{task_brief}`, `{run_id}`, `{task_id}`, and `{condition}`. Set `stdin_task_brief: true` to feed the exact captured task-brief bytes to stdin; this supports CLIs such as Codex that document `-` as a stdin prompt.
 
 Example adapter:
 
@@ -53,6 +53,25 @@ python scripts/benchmark_exec.py --adapter adapter.json --workspace benchmark-wo
 ```
 
 Execution uses no shell, inherits only the allowlisted environment variables plus PATH, copies the exact task brief into the evidence directory, writes stdout/stderr and an execution record there, and enforces the adapter timeout. It verifies the pristine workspace fingerprint before launch, marks the workspace as consumed, and refuses to reuse or execute a workspace modified before the run; create a fresh workspace for every run. On POSIX, timeout termination targets the process group; on Windows, termination is limited to the direct process. Logs can contain secrets or private project data, so keep evidence directories private and inspect them before sharing. Do not put credentials in command arguments; pass only explicitly approved environment variable names. This is **not an OS-level sandbox**: the process runs as the current user and can access anything allowed by that user's permissions. Use the agent's own sandbox or a disposable VM/container for untrusted tasks, and configure network restrictions separately. This adapter does not install agents, discover their commands, infer token/cost metrics, or update benchmark records automatically. Use separate reviewed adapter configurations for control and Atlas conditions so the control command cannot access Atlas.
+
+### Codex CLI adapter
+
+A reviewed Codex CLI adapter can use the documented non-interactive `codex exec` interface and its stdin prompt:
+
+```json
+{
+  "format": "agent-atlas-benchmark-adapter",
+  "format_version": 1,
+  "adapter_id": "codex-cli",
+  "agent_product": "OpenAI Codex CLI",
+  "command": ["codex", "exec", "--cd", "{workspace}", "--sandbox", "workspace-write", "-"],
+  "environment_allowlist": ["HOME", "PATH"],
+  "stdin_task_brief": true,
+  "timeout_seconds": 3600
+}
+```
+
+This adapter deliberately uses the documented `workspace-write` sandbox rather than bypassing approvals and sandboxing. Authentication/configuration still comes from the operator's local Codex setup. Review the installed CLI version and configuration before execution; the generic runner does not isolate the process from the rest of the user's account.
 
 ## Validate a completed record
 
