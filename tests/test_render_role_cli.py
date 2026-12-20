@@ -82,7 +82,7 @@ class RoleRendererCliTests(unittest.TestCase):
                     self.assertIn("developer_instructions", parsed)
                     self.assertNotIn("tools", parsed)
                 else:
-                    self.assertTrue(output.startswith("---\\n"))
+                    self.assertTrue(output.startswith("---\n"))
                     _, frontmatter, _ = output.split("---", 2)
                     parsed = yaml.safe_load(frontmatter)
                     self.assertEqual(parsed.get("name"), "code-reviewer" if kind != "opencode" else None)
