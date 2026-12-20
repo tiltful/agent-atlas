@@ -56,9 +56,9 @@ A changed fingerprint only says that the sampled bytes differ. It does not say w
 
 ## Automation and failure policy
 
-The `Upstream source checks` workflow runs weekly and on manual dispatch. It uploads a JSON report artifact and a step summary. It does not run on pull requests, does not gate catalog merges, does not mutate catalog data, and does not automatically downgrade entry statuses. Transient third-party outages therefore cannot make ordinary pull requests flaky or silently change recommendations.
+The `Upstream source checks` workflow runs weekly and on manual dispatch. It downloads the most recent prior successful report when available, uploads the new report and review queue as a JSON artifact, and publishes a step summary. It does not run on pull requests, does not gate catalog merges, does not mutate catalog data, and does not automatically downgrade entry statuses. Transient third-party outages therefore cannot make ordinary pull requests flaky or silently change recommendations.
 
-The workflow also builds `source-review-queue.json`. It queues inaccessible/unsafe sources, changed samples, changed redirect destinations, new URLs when a baseline is supplied, and sources whose samples cannot be compared. Each item retains the catalog entry/field references and a suggested manual next step. Queue priority is triage only; it is not a claim assessment.
+The workflow automatically downloads the latest prior successful source-check artifact from the main branch when it is still available, then compares the new report against it. The first run, or a run without a retained prior artifact, has no baseline. The workflow also builds `source-review-queue.json`. It queues inaccessible/unsafe sources, changed samples, changed redirect destinations, new URLs when a baseline is supplied, and sources whose samples cannot be compared. Each item retains the catalog entry/field references and a suggested manual next step. Queue priority is triage only; it is not a claim assessment.
 
 Review the artifact after a failed or changed source check. Update a catalog record only after inspecting the relevant source and confirming the claim, artifact, license, install route, permissions, and data-flow implications.
 
