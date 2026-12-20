@@ -431,5 +431,37 @@ class PreparationPlanTests(unittest.TestCase):
                     )
 
 
+    def test_richer_synthetic_environment_fixtures_match_schema_and_run_all_briefs(self):
+        inventory_paths = sorted((ROOT / "examples" / "environment-inventories").glob("*.json"))
+        self.assertEqual(
+            {path.stem for path in inventory_paths},
+            {"backend-go", "frontend-web", "security-python"},
+        )
+        task_paths = sorted((ROOT / "examples" / "task-briefs").glob("*.json"))
+        for inventory_path in inventory_paths:
+            environment = load_json(str(inventory_path.relative_to(ROOT)))
+            validate_document(
+                environment,
+                ROOT / "schemas" / "environment-inventory.schema.json",
+                "environment inventory",
+            )
+            self.assertIn("synthetic-", environment["project"]["name"])
+            for task_path in task_paths:
+                task = load_json(str(task_path.relative_to(ROOT)))
+                with self.subTest(inventory=inventory_path.stem, task=task_path.stem):
+                    plan = self.build(task=task, environment=environment)
+                    self.validate_plan(plan)
+                    required = {item["id"] for item in task["task"]["required_capabilities"]}
+                    covered = set().union(*(
+                        set(values)
+                        for key, values in plan["coverage"].items()
+                        if key.startswith("covered_by_")
+                    ))
+                    accounted = covered | set(plan["coverage"]["unverified_existing"]) | set(plan["coverage"]["gaps"])
+                    self.assertEqual(accounted, required)
+                    self.assertFalse(plan["safety"]["automatic_installation"])
+                    self.assertTrue(plan["safety"]["approval_required"])
+
+
 if __name__ == "__main__":
     unittest.main()
