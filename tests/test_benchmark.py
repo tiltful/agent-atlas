@@ -34,6 +34,15 @@ class BenchmarkTests(unittest.TestCase):
                 validator.validate(record)
                 self.assertEqual(record["status"], "planned")
             self.assertEqual({record["condition"] for record in loaded}, {"control", "atlas"})
+            for pair_id in {record["pair_id"] for record in loaded}:
+                pair = [record for record in loaded if record["pair_id"] == pair_id]
+                self.assertEqual({record["planned_order"] for record in pair}, {1, 2})
+            first_conditions = [
+                next(record["condition"] for record in loaded if record["pair_id"] == pair_id and record["planned_order"] == 1)
+                for pair_id in sorted({record["pair_id"] for record in loaded})
+            ]
+            self.assertEqual(first_conditions.count("control"), 3)
+            self.assertEqual(first_conditions.count("atlas"), 3)
 
     def test_init_refuses_to_overwrite_existing_files(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -114,7 +123,7 @@ class BenchmarkTests(unittest.TestCase):
             base = {
                 "format": "agent-atlas-benchmark-run", "format_version": 1,
                 "run_id": "", "pair_id": "case", "task_id": "case",
-                "condition": "", "status": "completed", "task_brief_sha256": "b" * 64,
+                "condition": "", "planned_order": 1, "status": "completed", "task_brief_sha256": "b" * 64,
                 "environment": {
                     "agent_product": "Example", "product_surface": "CLI", "agent_version": "1",
                     "model": "model-x", "model_settings": "default", "operating_system": "Linux",
@@ -134,6 +143,7 @@ class BenchmarkTests(unittest.TestCase):
             for condition, duration, calls in (("control", 120, 10), ("atlas", 90, 8)):
                 record = json.loads(json.dumps(base))
                 record["condition"] = condition
+                record["planned_order"] = 1 if condition == "control" else 2
                 record["run_id"] = "case-" + condition
                 record["started_at"] = "2026-12-20T10:00:00Z"
                 record["finished_at"] = "2026-12-20T10:02:00Z"
