@@ -56,6 +56,8 @@ class SnapshotTests(unittest.TestCase):
             result = run_cli("workspace", str(snapshot), "--output", str(workspace))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((workspace / "tracked.txt").read_text(encoding="utf-8"), "committed\n")
+            provenance = json.loads((workspace / ".atlas-benchmark-provenance.json").read_text(encoding="utf-8"))
+            self.assertRegex(provenance["workspace_sha256"], r"^[0-9a-f]{64}$")
             self.assertFalse((workspace / "untracked-secret.txt").exists())
 
     def test_existing_destinations_are_never_overwritten(self):
