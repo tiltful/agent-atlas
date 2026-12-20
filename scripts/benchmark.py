@@ -181,8 +181,7 @@ def command_validate(args: argparse.Namespace) -> int:
         return 2
     errors = errors_for(data, str(path))
     if errors:
-        print("
-".join(errors), file=sys.stderr)
+        print("\n".join(errors), file=sys.stderr)
         return 1
     print(f"Valid benchmark record: {path}")
     return 0
@@ -198,8 +197,7 @@ def mean_score(record: dict[str, Any]) -> float | None:
 def command_compare(args: argparse.Namespace) -> int:
     records, errors = load_records(Path(args.directory))
     if errors:
-        print("
-".join(errors), file=sys.stderr)
+        print("\n".join(errors), file=sys.stderr)
         return 2
     pairs: dict[str, dict[str, dict[str, Any]]] = {}
     for record in records:
