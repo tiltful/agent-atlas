@@ -46,7 +46,7 @@ class CodexRoleRendererTests(unittest.TestCase):
         self.assertIn("developer_instructions =", stdout.getvalue())
 
     def test_cli_requires_exact_host_version_and_manual_review_confirmation(self):
-        for extra_args, expected in (([], "--host-version"), (["--host-version", "0.1.0"], "--confirm-version-review")):
+        for extra_args, expected in (([], "--host-version"), (["--host-version", "0.1.0", "--host-surface", "CLI"], "--confirm-version-review")):
             stdout = io.StringIO()
             stderr = io.StringIO()
             with patch.object(render_role, "load_role", return_value=self.role):
