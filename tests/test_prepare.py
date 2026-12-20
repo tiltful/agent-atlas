@@ -408,7 +408,9 @@ class PreparationPlanTests(unittest.TestCase):
                     first = self.build(task=task, environment=environment)
                     second = self.build(task=task, environment=environment)
                     self.validate_plan(first)
-                    self.assertEqual(first, second, "preparation plans must be deterministic")
+                    first.pop("generated_at")
+                    second.pop("generated_at")
+                    self.assertEqual(first, second, "preparation plans must be deterministic apart from timestamps")
                     self.assertEqual(first["host"]["id"], host_id)
                     self.assertEqual(
                         {item["id"] for item in first["task"]["required_capabilities"]},
