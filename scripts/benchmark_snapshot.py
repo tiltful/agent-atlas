@@ -10,14 +10,12 @@ import argparse
 import hashlib
 import io
 import json
-import os
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
 from pathlib import Path, PurePosixPath
-from typing import Any
 
 FORMAT = "agent-atlas-benchmark-snapshot"
 VERSION = 1
@@ -58,7 +56,7 @@ def validate_archive(data: bytes) -> list[tarfile.TarInfo]:
     for member in members:
         name = member.name
         path = PurePosixPath(name)
-        if not name or path.is_absolute() or "\\\\" in name or any(part in ("", ".", "..") for part in path.parts):
+        if not name or path.is_absolute() or chr(92) in name or any(part in ("", ".", "..") for part in path.parts):
             raise ValueError(f"unsafe archive path: {name!r}")
         if not (member.isdir() or member.isfile()):
             raise ValueError(f"unsupported archive entry type for {name!r}; symlinks and special files are refused")
