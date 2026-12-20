@@ -19,7 +19,7 @@ class RoleRendererCliTests(unittest.TestCase):
         }
 
     def invoke(self, arguments):
-        arguments = [*arguments, "--host-version", "fixture-version-1.2.3", "--confirm-version-review"]
+        arguments = [*arguments, "--host-version", "fixture-version-1.2.3", "--host-surface", "CLI", "--confirm-version-review"]
         stdout = io.StringIO()
         stderr = io.StringIO()
         with patch.object(render_role, "load_role", return_value=self.role):
@@ -56,6 +56,7 @@ class RoleRendererCliTests(unittest.TestCase):
                 self.assertEqual(code, 0, stderr)
                 self.assertIn(expected, stdout)
                 self.assertIn("observed host version: fixture-version-1.2.3", stdout)
+                self.assertIn("product surface: CLI", stdout)
 
     def test_each_renderer_has_explicit_manual_version_review_policy(self):
         for platform in ("claude-code", "opencode", "gemini-cli", "github-copilot-cli", "codex"):
