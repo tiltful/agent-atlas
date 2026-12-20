@@ -93,7 +93,7 @@ No new installations were made. These scores are subjective expert ratings, not 
 
 1. Convert the six task briefs into paired, resettable benchmark cases with fixed project snapshots and expected outcomes.
 2. Add a lightweight run-record format for condition, host/model, project revision, Atlas revision, raw timings, tool counts, token/cost data, rubric scores, and artifacts.
-3. Add a one-page quick-start path that gives an agent the shortest useful route through Atlas without requiring broad repository reading.
+3. ~~Add a one-page quick-start path~~ **Done:** [quick start](quick-start.md) now gives agents a six-step route and defers deeper references until needed.
 4. Measure the direct-entry protocol separately from optional CLI usage; do not assume the CLI is beneficial.
 5. Repeat the same cases across at least three unrelated agent products and two real project types before making portability claims.
 6. Use benchmark failures to reprioritize the backlog. In particular, reduce tool-selection and navigation overhead before expanding catalog breadth.
