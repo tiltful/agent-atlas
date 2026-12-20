@@ -40,6 +40,7 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [x] Use capability aliases in the optional CLI to improve task-to-candidate retrieval.
 - [x] Add optional structured inbound/outbound/local data-flow metadata.
 - [x] Define claim-scoped evidence classes, verification states, invalidation triggers, and security-review boundaries.
+- [x] Require explicit permission and data-flow assessments for both `reviewed` and `concerns-found` security outcomes.
 - [x] Require revision-pinned, claim-level provenance records for catalog entries marked verified; keep unreviewed compatibility/security claims explicitly scoped.
 - [x] Add a weekly date-based freshness report for catalog records and scoped security reviews.
 - [x] Add scheduled source reachability checks with bounded content fingerprints, redirect visibility, safe-public-destination enforcement, and optional baseline comparison.

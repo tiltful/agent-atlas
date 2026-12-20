@@ -284,7 +284,10 @@
           "if": {
             "properties": {
               "review_status": {
-                "const": "reviewed"
+                "enum": [
+                  "reviewed",
+                  "concerns-found"
+                ]
               }
             },
             "required": [

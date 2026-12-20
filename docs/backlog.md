@@ -40,6 +40,7 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 - Establish a repeatable manual review checklist for security, permissions, data flows, license, maintenance, compatibility, installation path, and rollback.
 - Publish and maintain a prioritized independent second-pass queue for high-impact records, with exact artifact pins, review focus, and explicit sign-off criteria. **Implemented:** [independent catalog review queue](independent-review-queue.md) prioritizes eight high-impact entries; all are still awaiting a different reviewer, and the queue is not counted as completed independent review.
 - Track review coverage per record and per dimension. Keep unknowns visible and fail closed for install recommendations.
+- Require complete permission and data-flow metadata for every completed security review, including `concerns-found`; empty arrays must be explicit. **Implemented:** the registry schema now enforces this for both completed outcomes, and the Firecrawl record includes its previously missing data-flow assessment.
 - Independently review the highest-value candidates first; do not bulk-promote records to verified.
 
 **Acceptance criteria:**

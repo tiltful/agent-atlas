@@ -60,7 +60,7 @@ Follow [the security review model](security-model.md) and inspect the exact pinn
 - [ ] Supply chain: inspect dependencies, lockfiles, release provenance, signatures, and package ownership.
 - [ ] Removal: determine whether uninstalling the component also removes hooks, credentials, data, and background processes.
 
-For a completed `reviewed` security status, record `reviewed_version`, `reviewed_on`, `review_scope`, `permissions`, `permission_classes`, and `data_flows`. Empty arrays mean the scoped inspection found no items in that category. Use `unknown` when the access surface cannot be determined. Use `concerns-found` when material risks or unclear behavior remain. Use `not-applicable` only with a written rationale for genuinely non-executable metadata-only records.
+For a completed `reviewed` or `concerns-found` security status, record `reviewed_version`, `reviewed_on`, `review_scope`, `permissions`, `permission_classes`, and `data_flows`. Empty arrays mean the scoped inspection found no items in that category. Use `unknown` when the access surface cannot be determined. Use `concerns-found` when material risks or unclear behavior remain. Use `not-applicable` only with a written rationale for genuinely non-executable metadata-only records.
 
 Record supported security claims under `security`; do not label a component safe, audited, or low-risk merely because no issue was immediately visible.
 
