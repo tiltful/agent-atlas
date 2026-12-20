@@ -424,6 +424,8 @@ def validate_entry_registry() -> int:
             location = ".".join(str(part) for part in error.absolute_path)
             fail(f"{prefix}{'.' + location if location else ''}: {error.message}")
         entry_id = entry.get("id")
+        for pin_error in upstream_pin_errors(entry):
+            fail(f"{prefix}: {pin_error}")
         for evidence_error in claim_evidence_errors(entry):
             fail(f"{prefix}: {evidence_error}")
         for review_error in claim_review_errors(entry):
