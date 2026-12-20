@@ -23,7 +23,7 @@ class CodexRoleRendererTests(unittest.TestCase):
         rendered = render_role.render_codex_role(self.role)
         values = {
             line.split("=", 1)[0].strip(): json.loads(line.split("=", 1)[1].strip())
-            for line in rendered.splitlines()
+            for line in rendered.splitlines() if "=" in line
         }
         self.assertEqual(values["name"], "code-reviewer")
         self.assertIn("Code reviewer", values["description"])
