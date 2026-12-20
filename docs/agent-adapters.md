@@ -61,8 +61,6 @@ python scripts/render_role.py \
   --allow-tool search
 ```
 
-The renderer reads one canonical role and rejects permissions not present in the caller-supplied observed host inventory. Claude Code and Gemini CLI require non-empty explicit tool-name allowlists; wildcard grants are rejected. Gemini CLI output sets `kind: local` and never configures inline MCP servers. OpenCode uses V2 ordered permission rules: deny all, then allow only explicitly scoped `read`, `glob`, and `grep` actions for project-relative paths. It does not emit shell/edit permissions, global wildcard grants, or URL/path-traversal scopes. All formats write to stdout by default, refuse to overwrite existing output files, and do not install, activate, or validate the current host runtime. Review generated definitions and preserve the host's existing permission and sandbox configuration before use.
-
 Claude Code and Gemini CLI use explicit tool-name allowlists. GitHub Copilot support is limited to CLI delegated subagents and emits `strict-tools-list: true` to suppress CLI default tool additions. OpenCode uses V2 ordered permission rules: deny all, then allow only explicitly scoped `read`, `glob`, and `grep` actions for project-relative paths. It does not emit shell/edit permissions, global wildcard grants, or URL/path-traversal scopes. All formats write to stdout by default, refuse to overwrite existing output files, and do not install, activate, or validate the current host runtime. Review generated definitions and preserve host and enterprise permission settings before use.
 
 Only Claude Code, OpenCode, Gemini CLI, and GitHub Copilot CLI are implemented. Other host formats remain unsupported; do not silently reuse these formats or assume equivalent tool semantics on another host.
