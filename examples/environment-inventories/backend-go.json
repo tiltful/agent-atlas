@@ -1,0 +1,104 @@
+{
+  "format": "agent-atlas-environment-inventory",
+  "format_version": 1,
+  "observed_at": "2026-12-19T12:00:00Z",
+  "project": {
+    "name": "synthetic-backend-service",
+    "stack": [
+      "Go",
+      "PostgreSQL",
+      "gRPC"
+    ],
+    "instruction_files": [
+      {
+        "path": "AGENTS.md",
+        "kind": "AGENTS.md",
+        "scope": "project",
+        "capabilities": [
+          "backend-development",
+          "testing"
+        ],
+        "observed": true
+      }
+    ],
+    "configuration_files": [
+      {
+        "path": "go.mod",
+        "kind": "project-manifest",
+        "scope": "project",
+        "capabilities": [
+          "backend-development"
+        ],
+        "observed": true
+      },
+      {
+        "path": "compose.yaml",
+        "kind": "build-config",
+        "scope": "project",
+        "capabilities": [
+          "database-engineering",
+          "testing"
+        ],
+        "observed": true
+      }
+    ],
+    "local_scripts": [
+      {
+        "path": "scripts/db/migrate.sh",
+        "description": "Disposable database migration and rollback runner",
+        "capabilities": [
+          "database-engineering"
+        ],
+        "verification": "inspected",
+        "observed": true,
+        "permission_classes": [
+          "filesystem-read",
+          "filesystem-write",
+          "process-execution"
+        ]
+      }
+    ],
+    "integrations": [
+      {
+        "name": "Local PostgreSQL test service",
+        "source": "compose.yaml",
+        "scope": "project",
+        "capabilities": [
+          "database-engineering",
+          "testing"
+        ],
+        "verification": "smoke-tested",
+        "observed": true,
+        "permission_classes": [
+          "process-execution"
+        ]
+      }
+    ]
+  },
+  "host": {
+    "id": "codex",
+    "version": "synthetic-fixture-version",
+    "surface": "CLI",
+    "os": "Linux",
+    "native_capabilities": [
+      {
+        "id": "testing",
+        "source": "Synthetic fixture: terminal test runner",
+        "observed": true
+      }
+    ],
+    "available_tools": [
+      {
+        "name": "terminal",
+        "source": "Synthetic fixture: active-session tool inventory",
+        "capabilities": [
+          "testing"
+        ],
+        "observed": true,
+        "permission_classes": [
+          "process-execution"
+        ]
+      }
+    ]
+  }
+}
