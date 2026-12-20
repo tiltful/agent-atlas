@@ -125,9 +125,11 @@ def main() -> int:
             raise ValueError(f"output directory already exists; refusing overwrite: {output}")
         provenance = validate_workspace(workspace)
         adapter, adapter_sha256 = load_adapter(adapter_path)
+        task_brief_sha256 = digest(task_brief.read_bytes())
+        captured_task_brief = output / "task-brief.json"
         values = {
             "workspace": str(workspace),
-            "task_brief": str(task_brief),
+            "task_brief": str(captured_task_brief),
             "run_id": args.run_id,
             "task_id": args.task_id,
             "condition": args.condition,
@@ -139,7 +141,8 @@ def main() -> int:
             "condition": args.condition,
             "workspace": str(workspace),
             "snapshot_commit": provenance["snapshot_commit"],
-            "task_brief_sha256": digest(task_brief.read_bytes()),
+            "task_brief_sha256": task_brief_sha256,
+            "task_brief_copy": "task-brief.json",
             "command_executable": Path(command[0]).name,
             "argument_count": len(command) - 1,
             "command_sha256": digest(json.dumps(command, ensure_ascii=False).encode("utf-8")),
@@ -164,6 +167,7 @@ def main() -> int:
         with workspace_marker.open("x", encoding="utf-8") as marker_file:
             marker_file.write(json.dumps({"run_id": args.run_id, "started_at": now()}, indent=2) + "\n")
         output.mkdir()
+        captured_task_brief.write_bytes(task_brief.read_bytes())
         started_at = now()
         timed_out = False
         return_code = None
