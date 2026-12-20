@@ -29,6 +29,7 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
 - [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
 - [x] Add a reusable Anti-Slop Design skill covering product-grounded visual direction, generic AI-design anti-patterns, restrained implementation, and responsive/accessibility verification; live cross-agent behavior remains untested.
+- [x] Add a reusable ASD-STE100-inspired clear-communication skill with situational activation, a natural 80%-intensity default, and stricter procedural guidance when requested; formal standard compliance and live cross-agent behavior are not claimed.
 
 ## Knowledge quality and coverage
 
