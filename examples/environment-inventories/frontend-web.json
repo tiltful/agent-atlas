@@ -1,0 +1,103 @@
+{
+  "format": "agent-atlas-environment-inventory",
+  "format_version": 1,
+  "observed_at": "2026-12-19T12:00:00Z",
+  "project": {
+    "name": "synthetic-frontend-web",
+    "stack": [
+      "TypeScript",
+      "React",
+      "Vite",
+      "Playwright"
+    ],
+    "instruction_files": [
+      {
+        "path": "AGENTS.md",
+        "kind": "AGENTS.md",
+        "scope": "project",
+        "capabilities": [
+          "frontend-engineering",
+          "testing"
+        ],
+        "observed": true
+      }
+    ],
+    "configuration_files": [
+      {
+        "path": "package.json",
+        "kind": "project-manifest",
+        "scope": "project",
+        "capabilities": [
+          "frontend-engineering"
+        ],
+        "observed": true
+      },
+      {
+        "path": "playwright.config.ts",
+        "kind": "test-config",
+        "scope": "project",
+        "capabilities": [
+          "testing"
+        ],
+        "observed": true
+      }
+    ],
+    "local_scripts": [
+      {
+        "path": "scripts/check-accessibility.ts",
+        "description": "Local accessibility smoke checks",
+        "capabilities": [
+          "accessibility-audit",
+          "testing"
+        ],
+        "verification": "not-tested",
+        "observed": true,
+        "permission_classes": [
+          "filesystem-read",
+          "process-execution"
+        ]
+      }
+    ],
+    "integrations": [
+      {
+        "name": "Playwright browser test setup",
+        "source": "playwright.config.ts",
+        "scope": "project",
+        "capabilities": [
+          "testing"
+        ],
+        "verification": "version-checked",
+        "observed": true,
+        "permission_classes": [
+          "process-execution"
+        ]
+      }
+    ]
+  },
+  "host": {
+    "id": "claude-code",
+    "version": "synthetic-fixture-version",
+    "surface": "CLI",
+    "os": "Linux",
+    "native_capabilities": [
+      {
+        "id": "code-quality",
+        "source": "Synthetic fixture: host review capability",
+        "observed": true
+      }
+    ],
+    "available_tools": [
+      {
+        "name": "read-project-files",
+        "source": "Synthetic fixture: active-session tool inventory",
+        "capabilities": [
+          "frontend-engineering"
+        ],
+        "observed": true,
+        "permission_classes": [
+          "filesystem-read"
+        ]
+      }
+    ]
+  }
+}
