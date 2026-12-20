@@ -44,6 +44,49 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(first_conditions.count("control"), 3)
             self.assertEqual(first_conditions.count("atlas"), 3)
 
+    def test_init_pins_records_to_verified_snapshot_manifest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "source.tar"
+            archive.write_bytes(b"deterministic snapshot archive bytes")
+            import hashlib
+            manifest = {
+                "format": "agent-atlas-benchmark-snapshot", "format_version": 1,
+                "commit": "a" * 40, "tree": "b" * 40, "archive": "source.tar",
+                "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+            }
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            output = root / "runs"
+            result = run_cli("init", "--output-dir", str(output), "--snapshot-manifest", str(manifest_path))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            records = [json.loads(path.read_text(encoding="utf-8")) for path in output.glob("*.json")]
+            self.assertEqual(len(records), 12)
+            for record in records:
+                self.assertEqual(record["snapshot"]["commit"], "a" * 40)
+                self.assertEqual(record["snapshot"]["tree"], "b" * 40)
+                self.assertEqual(record["environment"]["project_commit"], "a" * 40)
+
+    def test_init_rejects_tampered_snapshot_archive(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "source.tar"
+            archive.write_bytes(b"original")
+            import hashlib
+            manifest = {
+                "format": "agent-atlas-benchmark-snapshot", "format_version": 1,
+                "commit": "a" * 40, "tree": "b" * 40, "archive": "source.tar",
+                "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+            }
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            archive.write_bytes(b"tampered")
+            output = root / "runs"
+            result = run_cli("init", "--output-dir", str(output), "--snapshot-manifest", str(manifest_path))
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("SHA-256 mismatch", result.stderr)
+            self.assertFalse(output.exists())
+
     def test_init_refuses_to_overwrite_existing_files(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "runs"
@@ -147,6 +190,8 @@ class BenchmarkTests(unittest.TestCase):
                 record["run_id"] = "case-" + condition
                 record["started_at"] = "2026-12-20T10:00:00Z"
                 record["finished_at"] = "2026-12-20T10:02:00Z"
+                record["snapshot"] = {"format": "agent-atlas-benchmark-snapshot", "format_version": 1, "commit": "e" * 40, "tree": "f" * 40, "archive_sha256": "1" * 64}
+                record["environment"]["project_commit"] = "e" * 40
                 record["metrics"]["duration_seconds"] = duration
                 record["metrics"]["tool_calls"] = calls
                 (directory / (condition + ".json")).write_text(json.dumps(record), encoding="utf-8")
@@ -159,6 +204,15 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(pair["atlas_minus_control"]["tool_calls"], -2)
             self.assertIsNone(pair["atlas_minus_control"]["cost_usd"])
             self.assertTrue(pair["environment_match"])
+            self.assertTrue(pair["snapshot_match"])
+            atlas_path = directory / "atlas.json"
+            atlas_record = json.loads(atlas_path.read_text(encoding="utf-8"))
+            atlas_record["snapshot"]["archive_sha256"] = "2" * 64
+            atlas_path.write_text(json.dumps(atlas_record), encoding="utf-8")
+            mismatch = run_cli("compare", str(directory))
+            self.assertEqual(mismatch.returncode, 0, mismatch.stderr)
+            mismatch_pair = json.loads(mismatch.stdout)["pairs"][0]
+            self.assertFalse(mismatch_pair["snapshot_match"])
 
 
 if __name__ == "__main__":
