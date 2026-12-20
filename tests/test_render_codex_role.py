@@ -38,10 +38,30 @@ class CodexRoleRendererTests(unittest.TestCase):
         stderr = io.StringIO()
         with patch.object(render_role, "load_role", return_value=self.role):
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                code = render_role.main(["--platform", "codex", "--role", "code-reviewer"])
+                code = render_role.main(["--platform", "codex", "--role", "code-reviewer", "--host-version", "0.1.0", "--confirm-version-review"])
         self.assertEqual(code, 0, stderr.getvalue())
+        self.assertIn("observed host version: 0.1.0", stdout.getvalue())
         self.assertIn('name = "code-reviewer"', stdout.getvalue())
         self.assertIn("developer_instructions =", stdout.getvalue())
+
+    def test_cli_requires_exact_host_version_and_manual_review_confirmation(self):
+        for extra_args, expected in (([], "--host-version"), (["--host-version", "0.1.0"], "--confirm-version-review")):
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with patch.object(render_role, "load_role", return_value=self.role):
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    code = render_role.main(["--platform", "codex", "--role", "code-reviewer", *extra_args])
+            self.assertEqual(code, 2)
+            self.assertIn(expected, stderr.getvalue())
+            self.assertEqual(stdout.getvalue(), "")
+
+    def test_cli_rejects_whitespace_padded_host_version(self):
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = render_role.main(["--platform", "codex", "--role", "code-reviewer", "--host-version", " 1.2 ", "--confirm-version-review"])
+        self.assertEqual(code, 2)
+        self.assertIn("exact, non-empty version", stderr.getvalue())
 
     def test_cli_rejects_tool_allowlist_that_codex_cannot_enforce(self):
         stdout = io.StringIO()
@@ -51,6 +71,7 @@ class CodexRoleRendererTests(unittest.TestCase):
                 code = render_role.main([
                     "--platform", "codex", "--role", "code-reviewer",
                     "--available-tool", "read", "--allow-tool", "read",
+                    "--host-version", "0.1.0", "--confirm-version-review",
                 ])
         self.assertEqual(code, 2)
         self.assertIn("inherit parent permissions", stderr.getvalue())

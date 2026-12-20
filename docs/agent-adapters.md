@@ -28,6 +28,8 @@ Review-only renderers are available for Claude Code, OpenCode, Gemini CLI, GitHu
 python scripts/render_role.py \
   --platform claude-code \
   --role code-reviewer \
+  --host-version '<exact-installed-version>' \
+  --confirm-version-review \
   --available-tool Read \
   --available-tool Grep \
   --allow-tool Read \
@@ -37,6 +39,8 @@ python scripts/render_role.py \
 python scripts/render_role.py \
   --platform opencode \
   --role code-reviewer \
+  --host-version '<exact-installed-version>' \
+  --confirm-version-review \
   --available-action read \
   --available-action grep \
   --allow-permission 'read=src/**' \
@@ -46,6 +50,8 @@ python scripts/render_role.py \
 python scripts/render_role.py \
   --platform gemini-cli \
   --role code-reviewer \
+  --host-version '<exact-installed-version>' \
+  --confirm-version-review \
   --available-tool read_file \
   --available-tool grep_search \
   --allow-tool read_file \
@@ -55,6 +61,8 @@ python scripts/render_role.py \
 python scripts/render_role.py \
   --platform github-copilot-cli \
   --role code-reviewer \
+  --host-version '<exact-installed-version>' \
+  --confirm-version-review \
   --available-tool read \
   --available-tool search \
   --allow-tool read \
@@ -62,8 +70,13 @@ python scripts/render_role.py \
 # Codex: native TOML custom agent (inherits parent permissions)
 python scripts/render_role.py \
   --platform codex \
-  --role code-reviewer
+  --role code-reviewer \
+  --host-version '<exact-installed-version>' \
+  --confirm-version-review
 ```
+
+
+Every renderer invocation now requires `--host-version` and `--confirm-version-review`. The adapter registry deliberately records `manual-review-required` with no fabricated minimum/maximum: official feature docs do not establish stable version bounds for these contracts. Before confirming, inspect the linked official documentation for the exact installed version **and product surface**. The generated file records the supplied version and explicitly says this is an operator-confirmed documentation review, not runtime validation. This gate prevents accidental omission of version review; it does not prove runtime compatibility.
 
 Claude Code, Gemini CLI, and GitHub Copilot CLI use explicit tool-name allowlists. GitHub Copilot support is limited to CLI delegated subagents and emits `strict-tools-list: true`. OpenCode uses V2 ordered permission rules: deny all, then allow only explicitly scoped `read`, `glob`, and `grep` actions for project-relative paths. Codex emits native TOML with `name`, `description`, and `developer_instructions`; custom agents inherit parent permissions and do not have an independent tool allowlist. All formats write to stdout by default, refuse to overwrite existing output files, and do not install or activate the result. Review generated definitions and preserve host and enterprise permission settings before use.
 
