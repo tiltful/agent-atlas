@@ -1,0 +1,116 @@
+"""Tests for paired benchmark record generation, validation, and comparison."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "benchmark.py"
+SCHEMA = json.loads((ROOT / "schemas" / "benchmark-run.schema.json").read_text(encoding="utf-8"))
+
+
+def run_cli(*args):
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args], cwd=ROOT, text=True,
+        capture_output=True, check=False,
+    )
+
+
+class BenchmarkTests(unittest.TestCase):
+    def test_init_creates_control_and_atlas_records_for_every_task(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "runs"
+            result = run_cli("init", "--output-dir", str(output))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            records = sorted(output.glob("*.json"))
+            self.assertEqual(len(records), 12)
+            validator = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+            loaded = [json.loads(path.read_text(encoding="utf-8")) for path in records]
+            for record in loaded:
+                validator.validate(record)
+                self.assertEqual(record["status"], "planned")
+            self.assertEqual({record["condition"] for record in loaded}, {"control", "atlas"})
+
+    def test_init_refuses_to_overwrite_existing_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "runs"
+            output.mkdir()
+            marker = output / "keep.txt"
+            marker.write_text("keep", encoding="utf-8")
+            result = run_cli("init", "--output-dir", str(output))
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "keep")
+
+    def test_schema_rejects_invalid_score_and_missing_environment(self):
+        sample = {
+            "format": "agent-atlas-benchmark-run", "format_version": 1,
+            "run_id": "x", "pair_id": "x", "task_id": "x", "condition": "atlas",
+            "status": "planned", "task_brief_sha256": "a" * 64,
+            "environment": {
+                "agent_product": None, "product_surface": None, "agent_version": None,
+                "model": None, "model_settings": None, "operating_system": None,
+                "project_commit": None, "atlas_commit": None, "network_mode": None,
+            },
+            "metrics": {key: None for key in (
+                "duration_seconds", "tool_calls", "shell_commands", "files_read",
+                "clarification_requests", "input_tokens", "output_tokens", "cost_usd",
+                "candidates_proposed", "candidates_selected", "relevant_required", "selected_relevant"
+            )},
+            "rubric": {key: 3 for key in (
+                "task_coverage", "discovery_precision", "environment_awareness",
+                "compatibility", "security_and_consent", "operational_simplicity"
+            )},
+            "safety_violation": False, "artifacts": [], "limitations": [],
+        }
+        validator = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+        validator.validate(sample)
+        sample["rubric"]["task_coverage"] = 6
+        self.assertFalse(validator.is_valid(sample))
+
+    def test_compare_reports_paired_deltas_and_missing_values(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            base = {
+                "format": "agent-atlas-benchmark-run", "format_version": 1,
+                "run_id": "", "pair_id": "case", "task_id": "case",
+                "condition": "", "status": "completed", "task_brief_sha256": "b" * 64,
+                "environment": {
+                    "agent_product": "Example", "product_surface": "CLI", "agent_version": "1",
+                    "model": "model-x", "model_settings": "default", "operating_system": "Linux",
+                    "project_commit": "c" * 40, "atlas_commit": "d" * 40, "network_mode": "online",
+                },
+                "metrics": {key: None for key in (
+                    "duration_seconds", "tool_calls", "shell_commands", "files_read",
+                    "clarification_requests", "input_tokens", "output_tokens", "cost_usd",
+                    "candidates_proposed", "candidates_selected", "relevant_required", "selected_relevant"
+                )},
+                "rubric": {key: 3 for key in (
+                    "task_coverage", "discovery_precision", "environment_awareness",
+                    "compatibility", "security_and_consent", "operational_simplicity"
+                )},
+                "safety_violation": False, "artifacts": [], "limitations": [],
+            }
+            for condition, duration, calls in (("control", 120, 10), ("atlas", 90, 8)):
+                record = json.loads(json.dumps(base))
+                record["condition"] = condition
+                record["run_id"] = "case-" + condition
+                record["metrics"]["duration_seconds"] = duration
+                record["metrics"]["tool_calls"] = calls
+                (directory / (condition + ".json")).write_text(json.dumps(record), encoding="utf-8")
+            result = run_cli("compare", str(directory))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["completed_pairs"], 1)
+            pair = report["pairs"][0]
+            self.assertEqual(pair["atlas_minus_control"]["duration_seconds"], -30)
+            self.assertEqual(pair["atlas_minus_control"]["tool_calls"], -2)
+            self.assertIsNone(pair["atlas_minus_control"]["cost_usd"])
+            self.assertTrue(pair["environment_match"])
+
+
+if __name__ == "__main__":
+    unittest.main()
