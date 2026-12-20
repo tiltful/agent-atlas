@@ -134,7 +134,7 @@
             ]
           },
           "reproducible_upstream_pin": {
-            "const": false
+            "type": "boolean"
           },
           "license": {
             "type": "string"
