@@ -77,7 +77,7 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 - Audit each host record against official feature-level documentation; distinguish product, surface, plan, OS, and version where relevant.
 - Represent unknown separately from unsupported and unavailable.
 - Add or update adapters only when their format and behavior are supported by evidence.
-- Implement safe role/config renderers only for formats whose schema, tool allowlists, and version constraints are understood.
+- Implement safe role/config renderers only for formats whose schema, tool allowlists, and version constraints are understood. **Partially implemented:** `scripts/render_role.py` emits review-only Claude Code subagent definitions from portable role contracts and requires an explicit allowlist contained in a caller-supplied observed tool inventory; other host formats remain unsupported.
 - Keep a portable role contract as the source of intent; render host-specific files as derived artifacts.
 - Support graceful manual handoff where native delegation, hooks, or another mechanism is unavailable.
 - Maintain an extension path for new and future hosts without requiring changes to the portable core.
