@@ -44,7 +44,8 @@
           "tool_defaults",
           "delegation_scope",
           "limitations",
-          "evidence"
+          "evidence",
+          "version_policy"
         ],
         "properties": {
           "id": {
@@ -130,6 +131,40 @@
             "uniqueItems": true,
             "items": {
               "type": "string"
+            }
+          },
+          "version_policy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "minimum",
+              "maximum",
+              "reason"
+            ],
+            "properties": {
+              "mode": {
+                "enum": [
+                  "manual-review-required",
+                  "bounded"
+                ]
+              },
+              "minimum": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "maximum": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }
