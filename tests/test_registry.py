@@ -196,7 +196,12 @@ class RegistryTests(unittest.TestCase):
         report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
         kinds = {item["reviewed_revision_kind"] for item in report["claims"]}
         self.assertTrue({"upstream-commit", "content-sha1", "unversioned-source"}.issubset(kinds))
-        self.assertIn(None, kinds)
+        unreviewed = build_report([{
+            "id": "unreviewed-entry",
+            "status": "researching",
+            "claim_evidence": [{"claim": "not yet reviewed", "evidence_class": "capability", "sources": []}],
+        }])
+        self.assertIsNone(unreviewed["claims"][0]["reviewed_revision_kind"])
 
     def test_claim_review_report_matches_schema(self):
         from scripts.review_claims import build_report
