@@ -45,7 +45,7 @@ def validator() -> Draft202012Validator:
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
-def empty_record(task_id: str, pair_id: str, condition: str, digest: str) -> dict[str, Any]:
+def empty_record(task_id: str, pair_id: str, condition: str, planned_order: int, digest: str) -> dict[str, Any]:
     return {
         "format": "agent-atlas-benchmark-run",
         "format_version": 1,
@@ -53,6 +53,7 @@ def empty_record(task_id: str, pair_id: str, condition: str, digest: str) -> dic
         "pair_id": pair_id,
         "task_id": task_id,
         "condition": condition,
+        "planned_order": planned_order,
         "status": "planned",
         "task_brief_sha256": digest,
         "environment": {
@@ -107,13 +108,15 @@ def command_init(args: argparse.Namespace) -> int:
         print(f"no task briefs found in {TASK_DIR}", file=sys.stderr)
         return 2
     records = []
-    for path in tasks:
+    for index, path in enumerate(tasks):
         brief = load_json(path)
         task_id = brief["task"]["id"]
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         pair_id = task_id
+        first_condition = "control" if index % 2 == 0 else "atlas"
         for condition in CONDITIONS:
-            records.append((f"{pair_id}-{condition}.json", empty_record(task_id, pair_id, condition, digest)))
+            planned_order = 1 if condition == first_condition else 2
+            records.append((f"{pair_id}-{condition}.json", empty_record(task_id, pair_id, condition, planned_order, digest)))
     output.mkdir(parents=True, exist_ok=True)
     for filename, record in records:
         (output / filename).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
