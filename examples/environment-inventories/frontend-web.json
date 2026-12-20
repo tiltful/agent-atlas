@@ -47,7 +47,7 @@
         "path": "scripts/check-accessibility.ts",
         "description": "Local accessibility smoke checks",
         "capabilities": [
-          "accessibility-audit",
+          "ui-design",
           "testing"
         ],
         "verification": "not-tested",
