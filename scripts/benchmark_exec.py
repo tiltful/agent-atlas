@@ -66,6 +66,30 @@ def build_command(adapter: dict[str, Any], values: dict[str, str]) -> list[str]:
     return command
 
 
+
+def workspace_digest(root: Path) -> str:
+    hasher = hashlib.sha256()
+    excluded = {PROVENANCE_NAME, CONSUMED_NAME}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError(f"workspace contains an unexpected symlink: {path}")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError(f"workspace contains an unsupported file: {path}")
+        relative = path.relative_to(root).as_posix()
+        if relative in excluded:
+            continue
+        entries = (
+            relative.encode("utf-8"),
+            f"{path.stat().st_mode & 0o777:o}".encode("ascii"),
+            path.read_bytes(),
+        )
+        for entry in entries:
+            hasher.update(len(entry).to_bytes(8, "big"))
+            hasher.update(entry)
+    return hasher.hexdigest()
+
 def validate_workspace(workspace: Path) -> dict[str, Any]:
     if not workspace.is_dir():
         raise ValueError(f"workspace does not exist: {workspace}")
@@ -81,6 +105,11 @@ def validate_workspace(workspace: Path) -> dict[str, Any]:
         raise ValueError("workspace provenance has an invalid snapshot tree")
     if not re.fullmatch(r"[0-9a-f]{64}", str(provenance.get("snapshot_archive_sha256", ""))):
         raise ValueError("workspace provenance has an invalid archive digest")
+    expected_workspace_digest = provenance.get("workspace_sha256")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(expected_workspace_digest or "")):
+        raise ValueError("workspace provenance has an invalid workspace digest")
+    if workspace_digest(workspace) != expected_workspace_digest:
+        raise ValueError("workspace content differs from its pristine snapshot; create a fresh workspace")
     if (workspace / CONSUMED_NAME).exists():
         raise ValueError("workspace has already been used for an execution; create a fresh workspace")
     return provenance
