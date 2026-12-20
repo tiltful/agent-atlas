@@ -12,7 +12,7 @@ It is a repository of knowledge and decision guidance, not a required runtime, h
 
 ## Use Atlas
 
-Give the agent this repository and ask it to assess a project and task. Start with [ATLAS.md](ATLAS.md); the detailed process is in [the consumption protocol](docs/agent-consumption-protocol.md).
+Give the agent this repository and ask it to assess a project and task. Start with the [six-step quick start](docs/quick-start.md), then use [ATLAS.md](ATLAS.md) and [the detailed consumption protocol](docs/agent-consumption-protocol.md) only as needed.
 
 Suggested request:
 
