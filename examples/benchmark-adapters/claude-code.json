@@ -1,0 +1,25 @@
+{
+  "format": "agent-atlas-benchmark-adapter",
+  "format_version": 1,
+  "adapter_id": "claude-code",
+  "agent_product": "Anthropic Claude Code",
+  "command": [
+    "claude",
+    "-p",
+    "Implement the task specification supplied on stdin in the current working directory. Read the project instructions first. Do not use tools outside the pre-approved read, edit, and write set.",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Read",
+    "Edit",
+    "Write",
+    "--output-format",
+    "json"
+  ],
+  "environment_allowlist": [
+    "HOME",
+    "PATH"
+  ],
+  "stdin_task_brief": true,
+  "timeout_seconds": 3600
+}

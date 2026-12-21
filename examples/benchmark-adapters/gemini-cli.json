@@ -1,0 +1,14 @@
+{
+  "format": "agent-atlas-benchmark-adapter",
+  "format_version": 1,
+  "adapter_id": "gemini-cli",
+  "agent_product": "Google Gemini CLI",
+  "command": [
+    "gemini",
+    "--prompt",
+    "Follow the task specification supplied on stdin and make the requested changes in the current workspace."
+  ],
+  "environment_allowlist": ["HOME", "PATH"],
+  "stdin_task_brief": true,
+  "timeout_seconds": 3600
+}
