@@ -28,6 +28,9 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [x] Add a reusable acceptance-results record with product surface, exact version, project type, outcomes, and artifacts.
 - [ ] Execute the handoff tests against at least three unrelated agent products and two real project types.
 - [ ] Add and execute concise task-specific examples for backend, frontend, DevOps, research, design, and security workflows.
+- [x] Add a reusable Anti-Slop Design skill covering product-grounded visual direction, generic AI-design anti-patterns, restrained implementation, and responsive/accessibility verification; live cross-agent behavior remains untested.
+- [x] Add a reusable ASD-STE100-inspired clear-communication skill with situational activation, a natural 80%-intensity default, and stricter procedural guidance when requested; formal standard compliance and live cross-agent behavior are not claimed.
+- [x] Define contextual skill selection, conflict handling, proportional activation, and examples so optional skills are not applied as global mandates; live cross-agent behavior remains untested.
 
 ## Knowledge quality and coverage
 
@@ -37,6 +40,7 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [x] Use capability aliases in the optional CLI to improve task-to-candidate retrieval.
 - [x] Add optional structured inbound/outbound/local data-flow metadata.
 - [x] Define claim-scoped evidence classes, verification states, invalidation triggers, and security-review boundaries.
+- [x] Require explicit permission and data-flow assessments for both `reviewed` and `concerns-found` security outcomes.
 - [x] Require revision-pinned, claim-level provenance records for catalog entries marked verified; keep unreviewed compatibility/security claims explicitly scoped.
 - [x] Add a weekly date-based freshness report for catalog records and scoped security reviews.
 - [x] Add scheduled source reachability checks with bounded content fingerprints, redirect visibility, safe-public-destination enforcement, and optional baseline comparison.
@@ -47,6 +51,7 @@ The prioritized execution order and acceptance criteria for all remaining gaps l
 - [x] Split project-instruction support from persistent-memory support in the host capability matrix.
 - [x] Add a federated source map so agents know where to search beyond Atlas without mirroring every marketplace.
 - [ ] Expand catalog coverage across the taxonomy without sacrificing source quality.
+- [x] Prioritize independent second-pass review of high-impact catalog entries with exact artifact pins and reviewer sign-off criteria.
 - [ ] Independently inspect high-value entries, install paths, and security surfaces.
 - [ ] Record immutable upstream artifact pins and reproducible provenance for installation candidates.
 

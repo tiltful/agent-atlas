@@ -12255,6 +12255,50 @@
         "credential-access",
         "browser-control",
         "external-data-transfer"
+      ],
+      "data_flows": [
+        {
+          "direction": "outbound",
+          "data": "User-provided search queries, URLs, scrape/parse options, and selected document content",
+          "recipient": "Firecrawl services and external websites fetched by Firecrawl",
+          "purpose": "Search, scrape, crawl, parse, and return external content",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Firecrawl API key or OAuth credential",
+          "recipient": "Firecrawl API",
+          "purpose": "Authenticate local and hosted API requests",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Local documents selected for hosted parsing",
+          "recipient": "Firecrawl hosted parsing service",
+          "purpose": "Upload documents through the hosted two-phase parse flow",
+          "optional": true
+        },
+        {
+          "direction": "inbound",
+          "data": "Search results, scraped page content, parsed documents, and remote browser results",
+          "recipient": "Agent host",
+          "purpose": "Provide retrieved and processed content to the requesting workflow",
+          "optional": true
+        },
+        {
+          "direction": "outbound",
+          "data": "Remote browser navigation, click, form-input, and code-execution instructions; optional saved browser profile selection",
+          "recipient": "Firecrawl-hosted browser and target websites",
+          "purpose": "Run browser interaction tasks; target-site form submissions may cause external side effects",
+          "optional": true
+        },
+        {
+          "direction": "local",
+          "data": "Local documents supplied to firecrawl_parse in local file-access mode",
+          "recipient": "Local MCP process and configured filesystem",
+          "purpose": "Parse files without using the hosted upload flow",
+          "optional": true
+        }
       ]
     },
     "maintenance": {

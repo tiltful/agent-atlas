@@ -177,12 +177,22 @@ class RegistryTests(unittest.TestCase):
                 for entry in entries
                 for review in entry.get("claim_reviews", [])
                 if review["evidence_class"] == evidence_class
+                and any(
+                    evidence["evidence_class"] == evidence_class
+                    and evidence["claim"].strip().casefold() == review["claim"].strip().casefold()
+                    for evidence in entry.get("claim_evidence", [])
+                )
             )
             expected_unreviewed = sum(
                 1
                 for entry in entries
                 if not any(
                     review["evidence_class"] == evidence_class
+                    and any(
+                        evidence["evidence_class"] == evidence_class
+                        and evidence["claim"].strip().casefold() == review["claim"].strip().casefold()
+                        for evidence in entry.get("claim_evidence", [])
+                    )
                     for review in entry.get("claim_reviews", [])
                 )
             )
@@ -228,11 +238,47 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(capability["unreviewed_evidence_claims"], 1)
         self.assertEqual({item["assessment"] for item in report["claims"]}, {"confirmed", "unreviewed"})
 
+
+    def test_orphaned_or_wrong_dimension_reviews_do_not_inflate_coverage(self):
+        from scripts.review_claims import build_report
+
+        entry = {
+            "id": "partial-entry",
+            "status": "researching",
+            "claim_evidence": [
+                {"claim": "browser automation", "evidence_class": "capability", "sources": ["https://example.com/capability"]}
+            ],
+            "claim_reviews": [
+                {
+                    "claim": "browser automation",
+                    "evidence_class": "security",
+                    "assessment": "confirmed",
+                    "sources": ["https://example.com/security"],
+                    "reviewed_revision": "a" * 40,
+                    "reviewed_revision_kind": "upstream-commit",
+                }
+            ],
+        }
+        report = build_report([entry], generated_on="2026-12-20")
+        by_class = {item["evidence_class"]: item for item in report["coverage"]["by_evidence_class"]}
+        self.assertEqual(by_class["capability"]["reviewed_claims"], 0)
+        self.assertEqual(by_class["capability"]["unreviewed_evidence_claims"], 1)
+        self.assertEqual(by_class["capability"]["orphaned_reviews"], 0)
+        self.assertEqual(by_class["security"]["reviewed_claims"], 0)
+        self.assertEqual(by_class["security"]["orphaned_reviews"], 1)
+        self.assertEqual(report["totals"]["claims"], 1)
+        self.assertEqual(report["totals"]["confirmed"], 0)
+        self.assertEqual(report["totals"]["orphaned_reviews"], 1)
+        orphan = next(item for item in report["claims"] if not item["evidence_present"])
+        self.assertEqual(orphan["evidence_class"], "security")
+        self.assertEqual(orphan["assessment"], "confirmed")
+
     def test_claim_review_report_matches_schema(self):
         from scripts.review_claims import build_report
         report = build_report(load_json("registry/entries.json"), generated_on="2026-12-19")
         schema = load_json("schemas/claim-review-report.schema.json")
         validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.assertEqual(report["format_version"], 2)
         self.assertEqual(list(validator.iter_errors(report)), [])
 
     def test_catalog_evidence_urls_are_unique_per_entry(self):
@@ -241,34 +287,36 @@ class RegistryTests(unittest.TestCase):
             evidence = entry.get("evidence", [])
             self.assertEqual(len(evidence), len(set(evidence)), entry["id"])
 
-    def test_completed_security_review_requires_explicit_permission_and_data_flow_assessment(self):
+    def test_completed_security_reviews_require_explicit_permission_and_data_flow_assessment(self):
         schema = load_json("registry/schema.json")
         validator = Draft202012Validator(schema, format_checker=FormatChecker())
         entry = next(item for item in load_json("registry/entries.json") if item["security"]["review_status"] == "not-reviewed")
-        reviewed = {
-            **entry,
-            "security": {
-                "review_status": "reviewed",
-                "notes": "Scoped review found no additional permissions or data flows.",
-                "reviewed_version": "v1.2.3",
-                "reviewed_on": "2026-12-19",
-                "review_scope": "Inspected the pinned release, install scripts, runtime permissions, and documented data handling.",
-            },
-        }
-        errors = list(validator.iter_errors(reviewed))
-        self.assertTrue(any("permissions" in error.message for error in errors))
-        self.assertTrue(any("permission_classes" in error.message for error in errors))
-        self.assertTrue(any("data_flows" in error.message for error in errors))
 
-        reviewed["security"].update({
-            "permissions": [],
-            "permission_classes": [],
-            "data_flows": [],
-        })
-        self.assertEqual(list(validator.iter_errors(reviewed)), [])
+        for status in ("reviewed", "concerns-found"):
+            with self.subTest(review_status=status):
+                candidate = {
+                    **entry,
+                    "security": {
+                        "review_status": status,
+                        "reviewed_version": "v1.2.3",
+                        "reviewed_on": "2026-12-19",
+                        "review_scope": "Inspected the pinned release, install scripts, runtime permissions, and documented data handling.",
+                    },
+                }
+                errors = list(validator.iter_errors(candidate))
+                for field in ("notes", "permissions", "permission_classes", "data_flows"):
+                    self.assertTrue(any(field in error.message for error in errors), field)
 
-        reviewed["security"]["permission_classes"] = ["unknown"]
-        self.assertEqual(list(validator.iter_errors(reviewed)), [])
+                candidate["security"].update({
+                    "notes": "Scoped review found no additional permissions or data flows.",
+                    "permissions": [],
+                    "permission_classes": [],
+                    "data_flows": [],
+                })
+                self.assertEqual(list(validator.iter_errors(candidate)), [])
+
+                candidate["security"]["permission_classes"] = ["unknown"]
+                self.assertEqual(list(validator.iter_errors(candidate)), [])
 
     def test_not_applicable_security_review_requires_a_nonempty_rationale(self):
         schema = load_json("registry/schema.json")

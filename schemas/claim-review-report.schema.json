@@ -13,7 +13,7 @@
   ],
   "properties": {
     "format_version": {
-      "const": 1
+      "const": 2
     },
     "generated_on": {
       "type": "string",
@@ -29,7 +29,8 @@
         "changed_but_unassessed",
         "inaccessible",
         "unknown",
-        "unreviewed"
+        "unreviewed",
+        "orphaned_reviews"
       ],
       "properties": {
         "claims": {
@@ -59,6 +60,10 @@
         "unreviewed": {
           "type": "integer",
           "minimum": 0
+        },
+        "orphaned_reviews": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -80,7 +85,8 @@
           "scope",
           "verification_method",
           "notes",
-          "reviewed_revision_kind"
+          "reviewed_revision_kind",
+          "evidence_present"
         ],
         "properties": {
           "entry_id": {
@@ -165,6 +171,9 @@
               "unversioned-source",
               null
             ]
+          },
+          "evidence_present": {
+            "type": "boolean"
           }
         }
       }
@@ -197,7 +206,8 @@
               "unknown",
               "unreviewed_evidence_claims",
               "entries_with_reviews",
-              "entries_without_reviews"
+              "entries_without_reviews",
+              "orphaned_reviews"
             ],
             "properties": {
               "evidence_class": {
@@ -246,6 +256,10 @@
               "entries_without_reviews": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "orphaned_reviews": {
+                "type": "integer",
+                "minimum": 0
               }
             }
           }
@@ -282,7 +296,8 @@
                     "changed_but_unassessed",
                     "inaccessible",
                     "unknown",
-                    "unreviewed_evidence_claims"
+                    "unreviewed_evidence_claims",
+                    "orphaned_reviews"
                   ],
                   "properties": {
                     "evidence_class": {
@@ -321,6 +336,10 @@
                       "minimum": 0
                     },
                     "unreviewed_evidence_claims": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "orphaned_reviews": {
                       "type": "integer",
                       "minimum": 0
                     }
