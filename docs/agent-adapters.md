@@ -10,7 +10,8 @@ The [adapter registry](../agents/adapters.json) records the current, source-back
 | --- | --- | --- | --- |
 | Claude Code | Native subagent definitions | `.claude/agents/*.md`; user-level `~/.claude/agents/*.md` | Always set an explicit `tools` allowlist; host permission rules further filter tools. |
 | OpenCode | Native custom agents | `.opencode/agents/*.md`; user-level `~/.config/opencode/agents/*.md` | Use current V2 fields and explicit permission rules; V1 frontmatter is deprecated. |
-| Gemini CLI | Native custom subagents | `.gemini/agents/*.md`; user-level `~/.gemini/agents/*.md` | Omitting `tools` inherits all parent tools; always emit an explicit allowlist. |
+| Gemini CLI (legacy transition) | Native custom subagents | `.gemini/agents/*.md`; user-level `~/.gemini/agents/*.md` | Legacy reference during migration to Antigravity; omitting `tools` inherits all parent tools. |
+| Google Antigravity | Native custom subagents | `.agents/agents/*.md`; user-level `~/.gemini/config/agents/*.md` | Set `excludeDefaultComponents: true`, include an explicit tool list and `send_message`, and preserve the parent sandbox policy. |
 | GitHub Copilot | Custom agent profiles | `.github/agents/*.agent.md` | Omitting `tools` enables all available tools; Copilot CLI delegated subagents need `strict-tools-list: true` to suppress default tool additions. |
 | Grok Build | Native subagent definitions | Agents Window: `.cursor/agents/*.md`; Terminal UI: `.grok/agents/*.md` | Discovery paths, built-ins, and home-directory behavior differ between surfaces. |
 | Goose | Native custom-agent definitions | `.agents/agents/*.md`; user-level `~/.agents/agents/*.md` | Role files do not define a separate tool allowlist; recipes are a distinct workflow format. Subagent availability depends on delegation tools and permission mode. |
@@ -22,7 +23,7 @@ The full definition fields, tool-access model, delegation scope, limitations, an
 
 ## Rendering
 
-Review-only renderers are available for Claude Code, OpenCode, Gemini CLI, GitHub Copilot CLI, and Codex:
+Review-only renderers are available for Google Antigravity, Claude Code, OpenCode, Gemini CLI (legacy), GitHub Copilot CLI, and Codex:
 
 ```sh
 python scripts/render_role.py \
@@ -60,6 +61,18 @@ python scripts/render_role.py \
   --allow-tool read_file \
   --allow-tool grep_search
 
+# Antigravity: explicit tools only; include send_message for parent result delivery
+python scripts/render_role.py \
+  --platform antigravity \
+  --role code-reviewer \
+  --host-version '<exact-installed-version>' \
+  --host-surface 'Antigravity CLI' \
+  --confirm-version-review \
+  --available-tool read_file \
+  --available-tool send_message \
+  --allow-tool read_file \
+  --allow-tool send_message
+
 # GitHub Copilot CLI: strict delegated-subagent tool list
 python scripts/render_role.py \
   --platform github-copilot-cli \
@@ -83,9 +96,9 @@ python scripts/render_role.py \
 
 Every renderer invocation now requires `--host-version`, `--host-surface`, and `--confirm-version-review`. The adapter registry deliberately records `manual-review-required` with no fabricated minimum/maximum: official feature docs do not establish stable version bounds for these contracts. Before confirming, inspect the linked official documentation for the exact installed version **and product surface**. The generated file records the supplied version and surface and explicitly says this is an operator-confirmed documentation review, not runtime validation. This gate prevents accidental omission of version review; it does not prove runtime compatibility.
 
-Claude Code, Gemini CLI, and GitHub Copilot CLI use explicit tool-name allowlists. GitHub Copilot support is limited to CLI delegated subagents and emits `strict-tools-list: true`. OpenCode uses V2 ordered permission rules: deny all, then allow only explicitly scoped `read`, `glob`, and `grep` actions for project-relative paths. Codex emits native TOML with `name`, `description`, and `developer_instructions`; custom agents inherit parent permissions and do not have an independent tool allowlist. All formats write to stdout by default, refuse to overwrite existing output files, and do not install or activate the result. Review generated definitions and preserve host and enterprise permission settings before use.
+Antigravity, Claude Code, Gemini CLI, and GitHub Copilot CLI use explicit tool-name allowlists. Antigravity output sets excludeDefaultComponents: true, mainAgent: false, subagent: true, model: inherit, and commandExecutionPolicy: sandbox; the renderer requires an observed send_message tool because default components are removed. GitHub Copilot support is limited to CLI delegated subagents and emits `strict-tools-list: true`. OpenCode uses V2 ordered permission rules: deny all, then allow only explicitly scoped `read`, `glob`, and `grep` actions for project-relative paths. Codex emits native TOML with `name`, `description`, and `developer_instructions`; custom agents inherit parent permissions and do not have an independent tool allowlist. All formats write to stdout by default, refuse to overwrite existing output files, and do not install or activate the result. Review generated definitions and preserve host and enterprise permission settings before use.
 
-Only Claude Code, OpenCode, Gemini CLI, GitHub Copilot CLI, and Codex are implemented. Other host formats remain unsupported; do not silently reuse these formats or assume equivalent tool semantics on another host.
+Antigravity, Claude Code, OpenCode, Gemini CLI (legacy), GitHub Copilot CLI, and Codex renderers are implemented. Other host formats remain unsupported; do not silently reuse these formats or assume equivalent tool semantics on another host.
 
 ## Installation policy
 
