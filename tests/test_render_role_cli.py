@@ -55,6 +55,12 @@ class RoleRendererCliTests(unittest.TestCase):
                  "--available-tool", "read", "--allow-tool", "read"],
                 "strict-tools-list: true",
             ),
+            (
+                ["--platform", "antigravity", "--role", "code-reviewer",
+                 "--available-tool", "read_file",
+                 "--allow-tool", "read_file"],
+                "excludeDefaultComponents: false",
+            ),
         ]
         for arguments, expected in cases:
             with self.subTest(platform=arguments[1]):
@@ -70,6 +76,7 @@ class RoleRendererCliTests(unittest.TestCase):
             (["--platform", "opencode", "--role", "code-reviewer", "--available-action", "read", "--allow-permission", "read=src/**"], "opencode"),
             (["--platform", "gemini-cli", "--role", "code-reviewer", "--available-tool", "read_file", "--allow-tool", "read_file"], "gemini"),
             (["--platform", "github-copilot-cli", "--role", "code-reviewer", "--available-tool", "read", "--allow-tool", "read"], "copilot"),
+            (["--platform", "antigravity", "--role", "code-reviewer", "--available-tool", "read_file", "--allow-tool", "read_file"], "antigravity"),
             (["--platform", "codex", "--role", "code-reviewer"], "codex"),
         ]
         for arguments, kind in cases:
@@ -94,12 +101,19 @@ class RoleRendererCliTests(unittest.TestCase):
                     elif kind == "copilot":
                         self.assertEqual(parsed["target"], "github-copilot")
                         self.assertIs(parsed["strict-tools-list"], True)
+                    elif kind == "antigravity":
+                        self.assertEqual(parsed["tools"], ["read_file"])
+                        self.assertIs(parsed["excludeDefaultComponents"], False)
+                        self.assertIs(parsed["mainAgent"], False)
+                        self.assertIs(parsed["subagent"], True)
+                        self.assertEqual(parsed["model"], "inherit")
+                        self.assertEqual(parsed["commandExecutionPolicy"], "sandbox")
                     elif kind == "opencode":
                         self.assertEqual(parsed["mode"], "subagent")
                         self.assertEqual(parsed["permissions"][0]["effect"], "deny")
 
     def test_each_renderer_has_explicit_manual_version_review_policy(self):
-        for platform in ("claude-code", "opencode", "gemini-cli", "github-copilot-cli", "codex"):
+        for platform in ("claude-code", "opencode", "gemini-cli", "github-copilot-cli", "antigravity", "codex"):
             with self.subTest(platform=platform):
                 policy = render_role.load_version_policy(platform)
                 self.assertEqual(policy["mode"], "manual-review-required")
@@ -112,6 +126,8 @@ class RoleRendererCliTests(unittest.TestCase):
              "--available-action", "read", "--allow-permission", "read=src/**"],
             ["--platform", "opencode", "--role", "code-reviewer",
              "--available-tool", "Read", "--allow-tool", "Read"],
+            ["--platform", "antigravity", "--role", "code-reviewer",
+             "--available-action", "read", "--allow-permission", "read=src/**"],
         ]
         for arguments in cases:
             with self.subTest(arguments=arguments):
@@ -119,6 +135,29 @@ class RoleRendererCliTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertIn("cannot be used", stderr)
                 self.assertEqual(stdout, "")
+
+    def test_antigravity_preserves_default_prompt_and_message_tool(self):
+        code, stdout, stderr = self.invoke([
+            "--platform", "antigravity", "--role", "code-reviewer",
+            "--available-tool", "read_file", "--allow-tool", "read_file",
+        ])
+        self.assertEqual(code, 0, stderr)
+        _, frontmatter, body = stdout.split("---", 2)
+        parsed = yaml.safe_load(frontmatter)
+        self.assertEqual(parsed["tools"], ["read_file"])
+        self.assertIs(parsed["excludeDefaultComponents"], False)
+        self.assertIn("auto-provisioned send_message", body)
+
+    def test_antigravity_rejects_unobserved_non_message_tools(self):
+        code, stdout, stderr = self.invoke([
+            "--platform", "antigravity", "--role", "code-reviewer",
+            "--available-tool", "read_file",
+            "--allow-tool", "read_file", "--allow-tool", "write_file",
+            "--allow-tool", "send_message",
+        ])
+        self.assertEqual(code, 2)
+        self.assertIn("not observed", stderr)
+        self.assertEqual(stdout, "")
 
     def test_cli_refuses_existing_output_without_mutating_it(self):
         import tempfile
