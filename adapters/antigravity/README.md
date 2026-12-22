@@ -42,7 +42,7 @@ The renderer writes a reviewable Markdown definition. It does not install or act
 - The explicit tool list is not an OS sandbox or IAM policy. The child inherits parent workspace trust, permission settings, approval rules, and sandbox behavior.
 - The renderer sets commandExecutionPolicy: sandbox, but this does not create an independent sandbox. Do not grant run_command unless the task needs it and the parent sandbox/approval policy is appropriate.
 - Project-level custom agents are blocked until the workspace is trusted.
-- The renderer does not add MCP servers, credentials, hooks, skills, plugin permissions, or other executable customizations.
+- The renderer does not add MCP servers, credentials, hooks, skills, plugin permissions, or other executable customizations. Parent MCP/customization inheritance is not disabled by this workspace-file contract; verify it on the target host before assuming isolation.
 - This is documentation-format validation only. No Antigravity runtime was launched, so discovery and execution still require a harmless host smoke test.
 
 ## Manual review
