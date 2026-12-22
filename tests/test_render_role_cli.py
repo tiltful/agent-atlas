@@ -57,7 +57,7 @@ class RoleRendererCliTests(unittest.TestCase):
             ),
             (
                 ["--platform", "antigravity", "--role", "code-reviewer",
-                 "--available-tool", "read_file", "--available-tool", "send_message",
+                 "--available-tool", "read_file",
                  "--allow-tool", "read_file", "--allow-tool", "send_message"],
                 "excludeDefaultComponents: true",
             ),
@@ -76,7 +76,7 @@ class RoleRendererCliTests(unittest.TestCase):
             (["--platform", "opencode", "--role", "code-reviewer", "--available-action", "read", "--allow-permission", "read=src/**"], "opencode"),
             (["--platform", "gemini-cli", "--role", "code-reviewer", "--available-tool", "read_file", "--allow-tool", "read_file"], "gemini"),
             (["--platform", "github-copilot-cli", "--role", "code-reviewer", "--available-tool", "read", "--allow-tool", "read"], "copilot"),
-            (["--platform", "antigravity", "--role", "code-reviewer", "--available-tool", "read_file", "--available-tool", "send_message", "--allow-tool", "read_file", "--allow-tool", "send_message"], "antigravity"),
+            (["--platform", "antigravity", "--role", "code-reviewer", "--available-tool", "read_file", "--allow-tool", "read_file", "--allow-tool", "send_message"], "antigravity"),
             (["--platform", "codex", "--role", "code-reviewer"], "codex"),
         ]
         for arguments, kind in cases:
@@ -143,6 +143,17 @@ class RoleRendererCliTests(unittest.TestCase):
         ])
         self.assertEqual(code, 2)
         self.assertIn("send_message", stderr)
+        self.assertEqual(stdout, "")
+
+    def test_antigravity_rejects_unobserved_non_message_tools(self):
+        code, stdout, stderr = self.invoke([
+            "--platform", "antigravity", "--role", "code-reviewer",
+            "--available-tool", "read_file",
+            "--allow-tool", "read_file", "--allow-tool", "write_file",
+            "--allow-tool", "send_message",
+        ])
+        self.assertEqual(code, 2)
+        self.assertIn("not observed", stderr)
         self.assertEqual(stdout, "")
 
     def test_cli_refuses_existing_output_without_mutating_it(self):
