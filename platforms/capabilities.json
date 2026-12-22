@@ -374,8 +374,7 @@
           ],
           "surfaces": [
             "Antigravity App",
-            "Antigravity CLI",
-            "IDE extensions"
+            "Antigravity CLI"
           ]
         }
       }
