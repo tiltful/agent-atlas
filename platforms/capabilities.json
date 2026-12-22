@@ -1,7 +1,7 @@
 {
   "format": "agent-atlas-platform-capabilities",
   "format_version": 1,
-  "checked_on": "2026-12-19",
+  "checked_on": "2026-12-22",
   "capability_dimensions": [
     "skills",
     "subagents",
@@ -158,11 +158,11 @@
         "Apps SDK"
       ],
       "documentation": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
-      "checked_on": "2026-12-18",
+      "checked_on": "2026-12-22",
       "capabilities": {
         "skills": {
           "support": "native",
-          "details": "Reusable Skills are available through the Plugin Directory for Enterprise and Edu users. Availability for other plans, workspace roles, and surfaces is not established by the current official release note; do not assume every ChatGPT user can install or run Skills.",
+          "details": "Skills are reusable workflows with instructions and supporting resources. In ChatGPT they are available to eligible Business, Enterprise, Healthcare, and Edu users, subject to workspace settings. Skills are also supported in Codex and other OpenAI products, but availability, installation, and syncing differ by product and surface; do not infer access from Plugin Directory visibility alone.",
           "scope": "surface-specific",
           "surfaces": [
             "Web",
@@ -170,6 +170,8 @@
           ],
           "minimum_version": null,
           "evidence": [
+            "https://help.openai.com/en/articles/20001066-skills-in-chatgpt",
+            "https://developers.openai.com/plugins/concepts/skills",
             "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
           ]
         },
@@ -184,7 +186,7 @@
         },
         "mcp": {
           "support": "native",
-          "details": "Custom MCP servers can be connected as plugins/apps. Business workspace admins/owners can create and publish them; Enterprise/Edu admins and authorized developers can test and publish with role-based access controls. MCP tools may expose read and write/modify actions; review tool metadata and permissions before publishing.",
+          "details": "Remote custom MCP connections can be created, tested, and published by workspace admins/authorized developers in supported Business and Enterprise/Edu workspaces; local MCP apps can run in ChatGPT Desktop. MCP tools may expose read and write/modify actions. Availability and publishing rights depend on plan, workspace role, region, and surface; review tool metadata and permissions before publishing.",
           "scope": "surface-specific",
           "surfaces": [
             "Web",
@@ -193,7 +195,8 @@
           "minimum_version": null,
           "evidence": [
             "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
-            "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
+            "https://developers.openai.com/plugins/concepts/plugins",
+            "https://developers.openai.com/plugins/build/plugins"
           ]
         },
         "plugins_extensions": {
@@ -213,13 +216,16 @@
           ]
         },
         "hooks": {
-          "support": "unknown",
-          "details": "No general-purpose user-configurable lifecycle hook system for ChatGPT conversations or Work tasks is established in the cited official documentation.",
+          "support": "native",
+          "details": "Plugin lifecycle hooks run at configured points in the Codex runtime, including ChatGPT and Codex. Hook scripts must exist in the execution environment; installing a plugin on the web does not deploy its scripts. Plugin-bundled hooks are non-managed hooks and are skipped until the user reviews and trusts the current hook definition. This is a local/desktop runtime capability, not a general hook system for every cloud conversation.",
           "scope": "surface-specific",
+          "surfaces": [
+            "Desktop app (Windows/macOS)"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
-            "https://help.openai.com/en/articles/12515353-building-with-the-apps-sdk"
+            "https://developers.openai.com/plugins/concepts/plugins",
+            "https://developers.openai.com/plugins/build/plugins"
           ]
         },
         "custom_commands": {
