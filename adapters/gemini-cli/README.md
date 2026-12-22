@@ -1,5 +1,7 @@
 # Gemini CLI adapter
 
+> **Legacy transition:** Google states that Gemini CLI is being replaced by Antigravity. Keep this adapter for existing Enterprise Code Assist and paid API-key environments during the transition; new Google-agent integrations should use the [Antigravity adapter](../antigravity/README.md).
+
 Official documentation:
 - [GEMINI.md context files](https://geminicli.com/docs/cli/gemini-md/)
 - [Memory files](https://geminicli.com/docs/tools/memory/)
