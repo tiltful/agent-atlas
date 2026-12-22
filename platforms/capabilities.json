@@ -360,11 +360,17 @@
         "VS Code extension",
         "JetBrains extension",
         "Desktop",
+        "Web (claude.ai/code)",
+        "Mobile app (Claude app)",
+        "Remote Control",
         "Cloud sessions",
+        "Cloud scheduled tasks",
+        "Chrome extension",
+        "CI/CD",
         "SDK/headless"
       ],
       "documentation": "https://code.claude.com/docs/en/overview",
-      "checked_on": "2026-12-18",
+      "checked_on": "2026-12-22",
       "capabilities": {
         "skills": {
           "support": "native",
@@ -404,11 +410,23 @@
         },
         "hooks": {
           "support": "native",
-          "details": "Lifecycle hooks include command, HTTP, MCP tool, prompt and agent handlers; handlers have distinct permission implications.",
-          "scope": "platform",
+          "details": "Native lifecycle hooks support command, HTTP, MCP tool, prompt, and agent handlers. Hooks can be defined in user, project, local, managed, plugin, skill, and subagent scopes, and configured hooks also run inside subagents. Cloud sessions do not read the user's local ~/.claude/settings.json; project/plugin hooks and server/runner-managed hooks apply according to cloud settings resolution. Browser and mobile surfaces control cloud sessions; hooks execute in the cloud runner, not in the browser or phone.",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://code.claude.com/docs/en/hooks"
+            "https://code.claude.com/docs/en/hooks",
+            "https://code.claude.com/docs/en/hooks-guide",
+            "https://code.claude.com/docs/en/claude-code-on-the-web",
+            "https://code.claude.com/docs/en/overview"
+          ],
+          "surfaces": [
+            "CLI",
+            "VS Code extension",
+            "JetBrains extension",
+            "Desktop",
+            "Cloud sessions",
+            "Cloud scheduled tasks",
+            "SDK/headless"
           ]
         },
         "custom_commands": {
@@ -450,11 +468,13 @@
         },
         "surfaces": {
           "support": "native",
-          "details": "Official overview describes terminal, IDE, desktop and cloud execution surfaces; feature parity differs by surface.",
+          "details": "Official documentation describes Claude Code in the terminal, VS Code, JetBrains, Desktop, web (claude.ai/code), mobile, Remote Control, cloud sessions, cloud scheduled tasks, Chrome extension, CI/CD, and Agent SDK/headless workflows. These are access/execution surfaces, not proof of feature parity; cloud sessions run in a separate cloud or self-hosted environment.",
           "scope": "platform",
           "minimum_version": null,
           "evidence": [
-            "https://code.claude.com/docs/en/overview"
+            "https://code.claude.com/docs/en/overview",
+            "https://code.claude.com/docs/en/claude-code-on-the-web",
+            "https://code.claude.com/docs/en/features-overview"
           ]
         },
         "parallel_execution": {
