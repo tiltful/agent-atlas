@@ -32,6 +32,8 @@ Codex subagents are now documented for the Codex app, CLI, and IDE extension, wi
 
 ChatGPT plugin hooks are a local/desktop runtime capability: hook scripts must exist in the execution environment and users must review and trust the current hook definition; installing a plugin on the web does not deploy its scripts. ChatGPT Skills are available to eligible Business, Enterprise, Healthcare, and Edu users, subject to workspace settings. See [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), [plugin architecture](https://developers.openai.com/plugins/concepts/plugins), and [package your plugin](https://developers.openai.com/plugins/build/plugins).
 
+Claude Code hooks can be defined in user, project, local, managed, plugin, skill, and subagent scopes, and configured hooks also run in subagents. Cloud sessions do not read the user's local `~/.claude/settings.json`; project/plugin hooks and runner/server-managed hooks apply according to cloud settings resolution. Browser and mobile are control surfaces for cloud sessions, not local hook execution environments. See [Hooks reference](https://code.claude.com/docs/en/hooks) and [Claude Code in the cloud](https://code.claude.com/docs/en/claude-code-on-the-web).
+
 Cline's subagent capability is limited to CLI and Desktop; subagents do not receive MCP tools, and approving spawn_agent authorizes their later tool calls. Cline CLI currently documents auto-approval as enabled by default. Its plugin and hook authoring surfaces are SDK-related, not equivalent to IDE extension support. Goose's permission modes include autonomous operation by default; neither platform's tool approval controls should be mistaken for OS-level sandboxing.
 
 ## Evidence and details
