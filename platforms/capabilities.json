@@ -695,7 +695,7 @@
         "ChatGPT surfaces"
       ],
       "documentation": "https://developers.openai.com/codex",
-      "checked_on": "2026-12-18",
+      "checked_on": "2026-12-22",
       "capabilities": {
         "skills": {
           "support": "native",
@@ -723,29 +723,54 @@
         },
         "mcp": {
           "support": "native",
-          "details": "Codex CLI and IDE extension can connect to MCP servers; configuration is shared between those surfaces.",
-          "scope": "platform",
+          "details": "Codex CLI and IDE extension share MCP configuration. Plugin-scoped MCP servers can be enabled/disabled and assigned default and per-tool approval modes plus explicit enabled-tool lists. Tool approval settings are separate from server authentication/authorization and do not replace the remote server's own access controls.",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
+            "https://developers.openai.com/codex/config-basic",
+            "https://developers.openai.com/plugins/build/plugins",
             "https://developers.openai.com/learn/docs-mcp"
+          ],
+          "surfaces": [
+            "CLI",
+            "IDE extension",
+            "Codex app",
+            "Plugin runtime"
           ]
         },
         "plugins_extensions": {
           "support": "native",
-          "details": "Plugins package skills, MCP server dependencies and optional resources; some capabilities are surface-specific.",
-          "scope": "platform",
+          "details": "Plugins package skills, MCP server dependencies, optional UI resources, and optional lifecycle hooks. Codex loads plugin hooks alongside user/project/managed hooks, but plugin scripts must exist in the execution environment and users must review/trust the current hook definition. Public plugin directory submissions cannot include lifecycle hooks; hook-dependent packages are distributed for manual Codex desktop installation. Per-plugin MCP servers can be enabled/disabled and configured with default and per-tool approval modes.",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://developers.openai.com/plugins/concepts/plugins"
+            "https://developers.openai.com/plugins/concepts/plugins",
+            "https://developers.openai.com/plugins/build/plugins",
+            "https://developers.openai.com/plugins/deploy/submission"
+          ],
+          "surfaces": [
+            "Codex app",
+            "CLI",
+            "IDE extension",
+            "Plugin runtime"
           ]
         },
         "hooks": {
           "support": "native",
-          "details": "Plugin architecture documents lifecycle hooks in the Codex runtime; execution availability depends on the surface.",
-          "scope": "platform",
+          "details": "Stable lifecycle hooks are enabled by default and can be configured from user, trusted-project, system, managed requirements, and plugin sources. Project hooks load only when the project is trusted. Non-managed hooks must be reviewed and trusted against the current hook-definition hash; changed hooks are skipped until re-trusted. Managed hooks from system, MDM, cloud, or requirements are trusted by policy and cannot be disabled in the user hook browser. Matching hooks from multiple sources are combined. Work Cloud orchestration is narrower: with managed policy and local computer access it supports Global MCP hooks only, not command/prompt/agent handlers, local or plugin hooks, environment-scoped hooks, or SessionEnd. Errors, timeouts, or malformed responses from a Work Cloud PreToolUse MCP hook can allow the tool to run, so that path is not a complete enforcement/audit boundary.",
+          "scope": "surface-specific",
+          "surfaces": [
+            "CLI",
+            "IDE extension",
+            "Codex app",
+            "Plugin runtime",
+            "Work Cloud (limited Global MCP hooks)"
+          ],
           "minimum_version": null,
           "evidence": [
-            "https://developers.openai.com/plugins/concepts/plugins"
+            "https://developers.openai.com/codex/hooks",
+            "https://developers.openai.com/plugins/build/plugins",
+            "https://developers.openai.com/codex/config-basic"
           ]
         },
         "custom_commands": {
