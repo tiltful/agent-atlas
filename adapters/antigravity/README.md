@@ -12,14 +12,14 @@ Antigravity custom subagents use Markdown with YAML frontmatter.
 - Project location: .agents/agents/<name>.md
 - User location: ~/.gemini/config/agents/<name>.md
 - The tools field is an explicit list of tool names.
-- excludeDefaultComponents: true removes default components and the default tool set.
-- With default components excluded, send_message must be included explicitly if the subagent needs to return a result to its parent.
+- The renderer sets excludeDefaultComponents: false so the host's standard system prompt and auto-provisioned send_message tool remain available.
+- The explicit tools list still limits task tools to the names approved for the role. Do not switch excludeDefaultComponents to true unless you intend to remove the standard prompt and send_message as well.
 - mainAgent: false and subagent: true mark the definition as a child agent.
 - commandExecutionPolicy: sandbox keeps shell execution under the host's sandbox policy.
 
 ## Atlas rendering
 
-The renderer requires an exact observed inventory for all task tools. The documented send_message subagent built-in must be explicitly allowed but does not need to appear in the parent session inventory. It refuses wildcard names, duplicate tools, unobserved task tools, and tool lists that omit send_message.
+The renderer requires an exact observed inventory for all task tools. The host-provided send_message remains available because default components are preserved. It refuses wildcard names, duplicate tools, and unobserved task tools.
 
 ~~~sh
 python scripts/render_role.py \
