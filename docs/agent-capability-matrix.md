@@ -9,6 +9,8 @@ This file is a human-readable view of `platforms/capabilities.json`. The JSON re
 - **Unknown** — Agent Atlas has not established the claim from sufficient evidence. It does not mean unsupported.
 - **No** — documented incompatibility; use only with direct evidence.
 
+**Google platform transition:** the official Gemini CLI site now says Gemini CLI is being replaced by Antigravity; legacy docs remain available during the transition for Enterprise Code Assist and paid API-key users. New Google-agent integrations should target the Antigravity record. Antigravity's user/workspace hooks fail open on execution errors, while organization-required hooks are fail-closed; terminal sandboxing is off by default, and `/learn` persists user-approved Rules/Skills rather than implicit conversation memory. See [Gemini CLI transition notice](https://geminicli.com/), [Antigravity hooks](https://antigravity.google/docs/hooks/), [guardrails](https://antigravity.google/docs/learn/verification-and-guardrails/), and [learn command](https://antigravity.google/docs/commands/learn/).
+
 A positive claim must link to official documentation. A changelog or product page can establish that a feature exists, but does not automatically establish version coverage, availability on every surface, or parity across products. Exact versions are left unset until an explicit minimum version is documented.
 
 ## Snapshot (checked 2026-12-22)
@@ -16,13 +18,14 @@ A positive claim must link to official documentation. A changelog or product pag
 | Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project instructions | Persistent memory | Sandbox / permissions | Parallel execution | Worktree isolation | SDK / programmatic | Configuration | Surfaces |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aider | unknown | unknown | unknown | unknown | unknown | unknown | native | unknown | unknown | unknown | unknown | unknown | native | native |
+| Antigravity | native | native | native | native | native | native | native | no | native | native | native | native | native | native |
 | Cline | native | native | native | native | native | native | native | unknown | native | native | unknown | native | native | native |
 | Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native | native |
 | OpenAI Codex | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | Goose | native | native | native | native | native | native | native | native | native | native | unknown | unknown | native | native |
 | OpenCode | native | native | native | native | unknown | native | native | unknown | native | native | unknown | native | native | native |
 | Grok Build (legacy ID: cursor) | native | native | native | unknown | native | native | native | native* | native | native | unknown | native | native | native |
-| Gemini CLI | native | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
+| Gemini CLI (legacy transition) | native | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 | GitHub Copilot | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | ChatGPT | native | native | native | native | native | unknown | native | native | native | native | unknown | unknown | native | native |
 

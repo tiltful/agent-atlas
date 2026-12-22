@@ -142,6 +142,244 @@
       }
     },
     {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "aliases": [
+        "Antigravity",
+        "Antigravity App",
+        "Antigravity CLI"
+      ],
+      "product_surfaces": [
+        "Antigravity App",
+        "Antigravity CLI",
+        "Antigravity IDE",
+        "IDE extensions",
+        "Antigravity Mobile",
+        "Antigravity Web",
+        "Remote Agents",
+        "Python SDK"
+      ],
+      "documentation": "https://antigravity.google/docs/features/",
+      "checked_on": "2026-12-22",
+      "capabilities": {
+        "skills": {
+          "support": "native",
+          "details": "Open Agent Skills format: each skill is a folder with `SKILL.md`, optional scripts and references. Skills can be invoked automatically or as `/<skill-name>`. App, CLI, IDE, Mobile, Web and Remote Agents can load skills from their supported cloud/repository/plugin locations; machine-local skills do not automatically transfer to remote sessions.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/skills/",
+            "https://antigravity.google/docs/features/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "Antigravity IDE",
+            "IDE extensions",
+            "Antigravity Mobile",
+            "Antigravity Web",
+            "Remote Agents"
+          ]
+        },
+        "subagents": {
+          "support": "native",
+          "details": "Built-in and custom subagents support isolated child sessions and parallel delegation. Subagent workspace can inherit the parent workspace, create an isolated Git worktree (`branch`), or share directory storage. The documented primary surfaces are App, CLI and IDE extensions; plan availability differs for advanced orchestration patterns.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/subagents/",
+            "https://antigravity.google/docs/learn/how-agents-work/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "IDE extensions"
+          ]
+        },
+        "mcp": {
+          "support": "native",
+          "details": "Supports local stdio and remote HTTPS MCP servers. Plugins can bundle MCP servers and OAuth/user-prompted credential variables. MCP Apps provide interactive HTML views in the App; the CLI exposes the same tools as plain text. Remote Agents support supported Marketplace plugins, but local-only stdio or interactive-login plugins are not carried into remote sessions.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/features/",
+            "https://antigravity.google/docs/plugins/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "Antigravity IDE",
+            "IDE extensions",
+            "Remote Agents"
+          ]
+        },
+        "plugins_extensions": {
+          "support": "native",
+          "details": "Versioned plugins can bundle skills, MCP servers, custom agents/subagents, rules and lifecycle hooks; install from Marketplace, GitHub or local directories. Mobile can manage supported remote plugins and paired computers. Remote Agents carry supported Marketplace plugins only; local-only plugins are not carried over. Sidecars are App-only and global-plugin-only; plugins with declared agent permissions/arguments require a separate permission review before enablement.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/plugins/",
+            "https://antigravity.google/docs/build-plugins/",
+            "https://antigravity.google/docs/features/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "Antigravity IDE",
+            "IDE extensions",
+            "Antigravity Mobile",
+            "Remote Agents"
+          ]
+        },
+        "hooks": {
+          "support": "native",
+          "details": "JSON lifecycle hooks can run shell commands before/after tool calls and at invocation/stop stages. User/workspace hook execution failures (missing binary, non-zero exit, timeout, invalid JSON or unrecognized decision) fail open and are ignored; organization-required PreToolUse hooks remain fail-closed. Default handler timeout is 30 seconds. Safety gates must emit a valid deny decision with exit code 0; a non-zero exit is not a reliable block.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/hooks/",
+            "https://antigravity.google/docs/build-plugins/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "Antigravity IDE",
+            "IDE extensions"
+          ]
+        },
+        "custom_commands": {
+          "support": "native",
+          "details": "Built-in slash commands are available by surface. User-defined skill names also become `/<skill-name>` commands unless `disable-slash-command: true`; no separate arbitrary custom-command file format is documented, so use Skills for reusable custom slash entry points.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/slash-commands/",
+            "https://antigravity.google/docs/skills/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "IDE extensions"
+          ]
+        },
+        "project_instructions": {
+          "support": "native",
+          "details": "Persistent instructions are provided through Rules and workspace context files, including `AGENTS.md`, `GEMINI.md`, and `.agents/rules/*.md`. Rules can be always-on or scoped by file globs; global and workspace locations vary by surface.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/rules/",
+            "https://antigravity.google/docs/features/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "Antigravity IDE",
+            "IDE extensions"
+          ]
+        },
+        "persistent_memory": {
+          "support": "no",
+          "details": "Antigravity documentation states that agents do not remember conversations automatically. `/learn` can propose durable Rules or Skills from session corrections, but the user reviews and approves those file-based customizations; this is not implicit cross-session personal memory.",
+          "scope": "product-level",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/commands/learn/",
+            "https://antigravity.google/docs/learn/how-agents-work/"
+          ]
+        },
+        "sandbox_permissions": {
+          "support": "native",
+          "details": "Permission presets and rules use Deny > Ask > Allow. The terminal sandbox is off by default and can be enabled in settings or with `--sandbox`; Auto mode enables it automatically. The sandbox uses OS-level isolation (Linux namespaces, macOS sandbox-exec, Windows process security on Windows 11 24H2+), blocks outbound network by default and protects sensitive paths such as `~/.ssh` and `.env`. Workspace trust blocks repository-defined hooks, MCP servers, custom agents, Python workflows and executable plugin components until the user trusts the project.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/learn/verification-and-guardrails/",
+            "https://antigravity.google/docs/learn/permissions-and-unattended-runs/",
+            "https://antigravity.google/docs/workspace-trust/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI"
+          ]
+        },
+        "sdk_programmatic": {
+          "support": "native",
+          "details": "Open-source Python SDK package `google-antigravity` provides an async local agent runtime with custom tools, hooks, policies, triggers, session management and subagent delegation. The documented PyPI release is in the 0.1.x Alpha series and requires Python 3.10+; beta workflow APIs are explicitly preview.",
+          "scope": "surface-specific",
+          "minimum_version": "google-antigravity 0.1.x (Alpha)",
+          "evidence": [
+            "https://antigravity.google/docs/sdk/overview/",
+            "https://antigravity.google/docs/sdk/quickstart/",
+            "https://antigravity.google/docs/sdk/workflows/"
+          ],
+          "surfaces": [
+            "Python SDK"
+          ]
+        },
+        "configuration": {
+          "support": "native",
+          "details": "Global and project-scoped settings configure permissions, sandboxing, hooks, MCP, workspace access and UI preferences. Configuration and available controls vary across App, CLI and IDE surfaces.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/settings/",
+            "https://antigravity.google/docs/features/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "Antigravity IDE",
+            "IDE extensions"
+          ]
+        },
+        "surfaces": {
+          "support": "native",
+          "details": "Google documents Antigravity App, CLI, standalone IDE, IDE extensions, Mobile, Web, Remote Agents and the Python SDK. Feature parity is not uniform: MCP Apps and sidecars are App-only; some plugins are not carried to remote sessions; hook execution is documented for App/CLI/IDE.",
+          "scope": "product-level",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/features/",
+            "https://antigravity.google/docs/plugins/",
+            "https://antigravity.google/docs/sdk/overview/"
+          ]
+        },
+        "parallel_execution": {
+          "support": "native",
+          "details": "Parallel execution is available through concurrent subagents and orchestration patterns. Subagents are available across App/CLI/IDE; `/swarm` is Preview and supports App, CLI, Web and Remote Agents; dynamic Python workflows are in the beta SDK namespace; Boost/Teamwork and orchestrator patterns have plan restrictions.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/learn/how-agents-work/",
+            "https://antigravity.google/docs/sdk/workflows/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI",
+            "IDE extensions",
+            "Antigravity Web",
+            "Remote Agents",
+            "Python SDK"
+          ]
+        },
+        "worktree_isolation": {
+          "support": "native",
+          "details": "The App supports Git worktrees for isolated background work. Custom subagents can select `workspace: branch` to create an isolated Git worktree, or choose `inherit`/`share`; verify the exact behavior and cleanup on each surface before automating.",
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "evidence": [
+            "https://antigravity.google/docs/features/",
+            "https://antigravity.google/docs/subagents/"
+          ],
+          "surfaces": [
+            "Antigravity App",
+            "Antigravity CLI"
+          ]
+        }
+      }
+    },
+    {
       "id": "chatgpt",
       "name": "ChatGPT",
       "aliases": [
@@ -1082,13 +1320,13 @@
     },
     {
       "id": "gemini-cli",
-      "name": "Gemini CLI",
+      "name": "Gemini CLI (legacy transition)",
       "product_surfaces": [
         "CLI",
         "Extensions"
       ],
-      "documentation": "https://geminicli.com/docs/",
-      "checked_on": "2026-12-18",
+      "documentation": "https://geminicli.com/",
+      "checked_on": "2026-12-22",
       "capabilities": {
         "skills": {
           "support": "native",
@@ -1175,11 +1413,12 @@
         },
         "surfaces": {
           "support": "native",
-          "details": "This record covers the Gemini CLI and its extension ecosystem, not the Gemini web app.",
+          "details": "The official Gemini CLI homepage states that Gemini CLI is being replaced by Antigravity. Legacy reference documentation remains available during the transition for Enterprise Code Assist and paid API-key users. Treat this entry as a legacy compatibility reference; new Google-agent integrations should target the Antigravity platform record.",
           "scope": "platform",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/"
+            "https://geminicli.com/",
+            "https://antigravity.google/docs/features/"
           ]
         },
         "parallel_execution": {
@@ -1217,7 +1456,10 @@
             "https://geminicli.com/docs/cli/gemini-md/"
           ]
         }
-      }
+      },
+      "aliases": [
+        "Gemini CLI"
+      ]
     },
     {
       "id": "github-copilot",
