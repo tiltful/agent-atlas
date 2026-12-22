@@ -73,6 +73,8 @@ Items are ordered by dependency and expected impact. Close them in order unless 
 
 ### P2 — Complete agent-neutral host capability and adapter coverage
 
+**Status:** In progress. First feature-level audit completed for ChatGPT on 2026-12-22: Skills availability is scoped to eligible Business, Enterprise, Healthcare, and Edu users; plugin lifecycle hooks are native only in the local/desktop runtime when scripts are present and the user trusts the hook definition. Remote MCP connections and local MCP apps have different surfaces. This is one host update, not a complete platform audit; remaining host records still need feature-level surface review.
+
 **Problem:** The adapter registry describes several hosts, but feature-level evidence, exact product surfaces, version boundaries, and rendered configuration support remain incomplete.
 
 **Work:**
