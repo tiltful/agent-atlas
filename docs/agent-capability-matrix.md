@@ -17,15 +17,15 @@ A positive claim must link to official documentation. A changelog or product pag
 
 | Platform | Skills | Subagents | MCP | Plugins / extensions | Hooks | Commands | Project instructions | Persistent memory | Sandbox / permissions | Parallel execution | Worktree isolation | SDK / programmatic | Configuration | Surfaces |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Antigravity | native | native | native | native | native | native | native | no | native | native | native | native | native | native |
 | Aider | unknown | unknown | unknown | unknown | unknown | unknown | native | unknown | unknown | unknown | unknown | unknown | native | native |
+| Antigravity | native | native | native | native | native | native | native | no | native | native | native | native | native | native |
 | Cline | native | native | native | native | native | native | native | unknown | native | native | unknown | native | native | native |
 | Claude Code | native | native | native | native | native | native | native | native | native | native | native | native | native | native |
 | OpenAI Codex | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | Goose | native | native | native | native | native | native | native | native | native | native | unknown | unknown | native | native |
 | OpenCode | native | native | native | native | unknown | native | native | unknown | native | native | unknown | native | native | native |
 | Grok Build (legacy ID: cursor) | native | native | native | unknown | native | native | native | native* | native | native | unknown | native | native | native |
-| Gemini CLI (legacy) | native | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
+| Gemini CLI (legacy transition) | native | native | native | native | native | native | native | native | native | native | unknown | native | native | native |
 | GitHub Copilot | native | native | native | native | native | unknown | native | unknown | native | native | native | native | native | native |
 | ChatGPT | native | native | native | native | native | unknown | native | native | native | native | unknown | unknown | native | native |
 
