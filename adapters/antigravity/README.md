@@ -19,7 +19,7 @@ Antigravity custom subagents use Markdown with YAML frontmatter.
 
 ## Atlas rendering
 
-The renderer requires the exact tools observed in the target Antigravity session. It refuses wildcard names, duplicate tools, tools absent from the supplied inventory, and tool lists that omit send_message.
+The renderer requires an exact observed inventory for all task tools. The documented send_message subagent built-in must be explicitly allowed but does not need to appear in the parent session inventory. It refuses wildcard names, duplicate tools, unobserved task tools, and tool lists that omit send_message.
 
 ~~~sh
 python scripts/render_role.py \
