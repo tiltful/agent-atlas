@@ -29,7 +29,6 @@ python scripts/render_role.py \
   --host-surface 'Antigravity CLI' \
   --confirm-version-review \
   --available-tool read_file \
-  --available-tool send_message \
   --allow-tool read_file \
   --allow-tool send_message \
   --output .agents/agents/code-reviewer.md
