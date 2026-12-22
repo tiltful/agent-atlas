@@ -146,10 +146,7 @@ def render_antigravity_role(
         raise ValueError("allowed tools were not observed in the supplied host inventory: " + ", ".join(unavailable))
     if any(not re.fullmatch(r"[A-Za-z0-9_.:-]+", tool) for tool in allowed_tools + available_tools):
         raise ValueError("tool names must use only letters, digits, underscore, dot, colon, or hyphen")
-    if "send_message" not in allowed_tools:
-        raise ValueError("Antigravity roles must explicitly allow the documented send_message subagent tool")
-    if not any(tool != "send_message" for tool in allowed_tools):
-        raise ValueError("at least one observed task tool besides send_message is required")
+
 
     description = f'{role["name"]}: {role["purpose"]}'
     lines = [
@@ -158,7 +155,7 @@ def render_antigravity_role(
         f"description: {json.dumps(description, ensure_ascii=False)}",
         "tools:",
         *[f"  - {json.dumps(tool)}" for tool in allowed_tools],
-        "excludeDefaultComponents: true",
+        "excludeDefaultComponents: false",
         "mainAgent: false",
         "subagent: true",
         "model: inherit",
@@ -183,8 +180,8 @@ def render_antigravity_role(
         *[f"- {item}" for item in role["constraints"]],
         "",
         "## Execution boundary",
-        "- excludeDefaultComponents: true removes default tools and the auto-provisioned send_message tool; only the explicit tools list is retained.",
-        "- send_message is a documented subagent built-in and is explicitly included so the subagent can report its result to the parent; it does not need to appear in the parent session inventory.",
+        "- excludeDefaultComponents: false preserves the host's standard system prompt and auto-provisioned send_message tool.",
+        "- The explicit tools list limits task tools to the approved names observed in the target session; the host-provided send_message remains available for parent result delivery.",
         "- commandExecutionPolicy: sandbox preserves the host sandbox policy for shell execution; it is not an independent OS sandbox or IAM boundary.",
         "- Parent permissions, workspace trust, approval rules, and the available host tool inventory remain authoritative.",
         "- No MCP servers, credentials, hooks, skills, or plugin permissions are added by this renderer. Parent MCP/customization inheritance is not disabled by this workspace-file contract; verify it on the target host before assuming isolation.",
