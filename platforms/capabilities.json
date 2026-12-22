@@ -1085,136 +1085,193 @@
       "name": "Gemini CLI",
       "product_surfaces": [
         "CLI",
-        "Extensions"
+        "Extensions",
+        "IDE integration (ACP mode)"
       ],
       "documentation": "https://geminicli.com/docs/",
-      "checked_on": "2026-12-18",
+      "checked_on": "2026-12-22",
       "capabilities": {
         "skills": {
           "support": "native",
           "details": "Agent Skills use the Agent Skills open standard and are discovered from documented locations.",
-          "scope": "platform",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/cli/skills/"
+            "https://geminicli.com/docs/skills/",
+            "https://geminicli.com/docs/extensions/reference/"
+          ],
+          "surfaces": [
+            "CLI",
+            "Extensions"
           ]
         },
         "subagents": {
           "support": "native",
-          "details": "Subagents are documented; the extension reference marks the feature as preview in that context.",
-          "scope": "platform",
+          "details": "Core Gemini CLI includes built-in and custom subagents; custom agent definitions live in project `.gemini/agents/` or user `~/.gemini/agents/`. Extension-defined subagents are explicitly a preview feature. The built-in browser agent is disabled by default; when enabled it uses a persistent Chrome profile by default, can attach to an existing browser, and displays first-run consent. Form filling always requires confirmation; file-upload and script-evaluation confirmation is optional.",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/core/subagents/",
             "https://geminicli.com/docs/extensions/reference/"
+          ],
+          "surfaces": [
+            "CLI",
+            "Extensions"
           ]
         },
         "mcp": {
           "support": "native",
           "details": "Gemini CLI supports MCP servers through its configuration and extension model.",
-          "scope": "platform",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/extensions/"
+            "https://geminicli.com/docs/mcp/",
+            "https://geminicli.com/docs/extensions/reference/"
+          ],
+          "surfaces": [
+            "CLI",
+            "Extensions"
           ]
         },
         "plugins_extensions": {
           "support": "native",
-          "details": "Extensions package prompts, MCP servers, commands, themes, hooks, subagents and skills.",
-          "scope": "platform",
+          "details": "Extensions can bundle MCP servers, context files, skills, hooks, custom commands, policy rules and subagents (subagents are preview). Extensions are enabled globally by default after installation. Install prompts for consent unless `--consent` is used; that flag skips the prompt and does not show the details of what the extension adds. Updates prompt again when hooks, context, skills, subagents, commands, policies, MCP entries or other files change, but a version-only manifest change does not trigger a new prompt. Sensitive environment variables are filtered unless explicitly declared in extension settings.",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/extensions/"
+            "https://geminicli.com/docs/extensions/reference/",
+            "https://geminicli.com/docs/extensions/user-guide/"
+          ],
+          "surfaces": [
+            "CLI",
+            "Extensions"
           ]
         },
         "hooks": {
           "support": "native",
-          "details": "Lifecycle hooks execute scripts/programs at documented agent-loop events.",
-          "scope": "platform",
+          "details": "Hooks execute synchronously in the agent loop and can intercept prompt/model/tool events. They are configured at project, user, system and extension levels. Project hooks are fingerprinted; changed hook names/commands are treated as new and trigger a trust warning. A hook's non-JSON stdout defaults to Allow (and becomes a system message); exit code 2 blocks, while other nonzero codes show a warning and let the interaction proceed. Hooks execute arbitrary code with the user's privileges, so project/extension hook trust is a real execution boundary.",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/hooks/"
+            "https://geminicli.com/docs/hooks/",
+            "https://geminicli.com/docs/extensions/reference/"
+          ],
+          "surfaces": [
+            "CLI",
+            "Extensions"
           ]
         },
         "custom_commands": {
           "support": "native",
           "details": "Extensions can bundle custom commands in a commands directory.",
-          "scope": "platform",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
+            "https://geminicli.com/docs/configuration/custom-commands/",
             "https://geminicli.com/docs/extensions/reference/"
+          ],
+          "surfaces": [
+            "CLI",
+            "Extensions"
           ]
         },
         "sandbox_permissions": {
           "support": "native",
-          "details": "Sandboxing can be enabled for command execution; it is disabled by default according to current configuration docs.",
-          "scope": "platform",
+          "details": "Sandboxing is disabled by default; enable it with `--sandbox`, `GEMINI_SANDBOX`, or settings. `--yolo`/`--approval-mode=yolo` enables sandboxing by default. The default container image runs as non-root `node`; sandbox network access defaults false. macOS Seatbelt's default `permissive-open` profile confines writes but allows broad file reads and network access; stricter profiles have different read/network trade-offs. Windows native sandbox can leave low-integrity ACL changes on files after exit. Custom project sandbox files apply only in trusted folders.",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
+            "https://geminicli.com/docs/cli/sandbox/",
             "https://geminicli.com/docs/reference/configuration/"
+          ],
+          "surfaces": [
+            "CLI"
           ]
         },
         "sdk_programmatic": {
           "support": "native",
           "details": "Headless mode provides a documented programmatic and scripting interface; this is a CLI automation surface, not a general-purpose SDK claim.",
-          "scope": "platform",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/cli/headless/"
+            "https://geminicli.com/docs/features/headless/"
+          ],
+          "surfaces": [
+            "CLI"
           ]
         },
         "configuration": {
           "support": "native",
           "details": "settings.json and extension configuration are documented.",
-          "scope": "platform",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/reference/configuration/",
             "https://geminicli.com/docs/extensions/reference/"
+          ],
+          "surfaces": [
+            "CLI",
+            "Extensions"
           ]
         },
         "surfaces": {
           "support": "native",
-          "details": "This record covers the Gemini CLI and its extension ecosystem, not the Gemini web app.",
+          "details": "The product is primarily a terminal CLI, with an IDE integration path through the Agent Client Protocol (ACP). Extensions are installed and managed through the CLI; they are not a separate graphical desktop application.",
           "scope": "platform",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/"
+            "https://geminicli.com/docs/ide-integration/",
+            "https://geminicli.com/docs/extensions/overview/"
           ]
         },
         "parallel_execution": {
           "support": "native",
           "details": "Parallel execution/delegation is documented. This does not imply Git worktree isolation.",
-          "scope": "platform",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
             "https://geminicli.com/docs/core/subagents/"
+          ],
+          "surfaces": [
+            "CLI"
           ]
         },
         "worktree_isolation": {
           "support": "unknown",
-          "details": "No built-in Git worktree isolation claim is established by the sources reviewed.",
-          "evidence": [],
-          "scope": "platform",
-          "minimum_version": null
+          "details": "Git worktrees are available as an experimental feature and must be enabled with `experimental.worktrees`. `gemini --worktree` creates a separate directory and branch for a session. Exiting preserves the worktree and branch; cleanup is manual, including uncommitted changes.",
+          "evidence": [
+            "https://geminicli.com/docs/cli/git-worktrees/"
+          ],
+          "scope": "surface-specific",
+          "minimum_version": null,
+          "surfaces": [
+            "CLI"
+          ]
         },
         "project_instructions": {
           "support": "native",
           "details": "GEMINI.md is loaded hierarchically from global, workspace, and just-in-time directory scopes. context.fileName can be configured to include AGENTS.md or other filenames; @file imports are supported.",
-          "scope": "platform",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/cli/gemini-md/"
+            "https://geminicli.com/docs/configuration/project-context/",
+            "https://geminicli.com/docs/extensions/reference/"
+          ],
+          "surfaces": [
+            "CLI",
+            "Extensions"
           ]
         },
         "persistent_memory": {
           "support": "native",
           "details": "The memory tool persists durable facts in project-private and global Markdown memory tiers, which are loaded through the context hierarchy. Distinguish shared project instructions from private per-project notes and personal preferences.",
-          "scope": "platform",
+          "scope": "surface-specific",
           "minimum_version": null,
           "evidence": [
-            "https://geminicli.com/docs/tools/memory/",
-            "https://geminicli.com/docs/cli/gemini-md/"
+            "https://geminicli.com/docs/features/auto-memory/"
+          ],
+          "surfaces": [
+            "CLI"
           ]
         }
       }
