@@ -1,7 +1,7 @@
 {
   "format": "agent-atlas-agent-adapters",
   "format_version": 1,
-  "updated_on": "2026-12-20",
+  "updated_on": "2026-12-22",
   "description": "Evidence-backed mapping from portable Agent Atlas role contracts to host-specific custom-agent or subagent definition mechanisms. A format mapping is not a generated file or proof of runtime availability.",
   "adapters": [
     {
@@ -109,6 +109,52 @@
         "minimum": null,
         "maximum": null,
         "reason": "Official feature documentation does not establish a stable minimum/maximum version for this renderer contract; the operator must verify the exact installed version and surface against the linked evidence before rendering."
+      }
+    },
+    {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "support": "native",
+      "file_format": "markdown-yaml-frontmatter",
+      "project_location": ".agents/agents/",
+      "user_location": "~/.gemini/config/agents/",
+      "file_pattern": "*.md",
+      "frontmatter_fields": [
+        "name",
+        "description",
+        "tools",
+        "excludeDefaultComponents",
+        "mainAgent",
+        "subagent",
+        "model",
+        "commandExecutionPolicy",
+        "mcpServers",
+        "skills",
+        "plugins",
+        "rules",
+        "agents",
+        "hooks"
+      ],
+      "tool_access_model": "explicit-tool-allowlist",
+      "tool_defaults": "Always emit an explicit tools array with excludeDefaultComponents: true so the subagent receives no default tool set. Include send_message explicitly because excludeDefaultComponents also removes its auto-provisioned instance. Only use tool names observed in the exact target session; a misspelled or unmapped tool name can hang the subagent.",
+      "delegation_scope": "Custom subagents are discovered from workspace .agents/agents/ or user ~/.gemini/config/agents/ files and invoked by the parent through invoke_subagent. They run asynchronously in the background. Mobile can monitor/stop subagents; custom definitions are authored on desktop/CLI and can run on paired hosts.",
+      "limitations": [
+        "The official documentation warns that an unmapped or misspelled tool name may cause the subagent process to hang; verify exact tool names in the target session.",
+        "excludeDefaultComponents: true removes default tools and the auto-provisioned send_message tool; this renderer requires send_message in the explicit allowlist so the parent can receive results.",
+        "The explicit tool list and commandExecutionPolicy: sandbox do not create an independent OS sandbox or IAM boundary; subagents inherit parent safety configuration.",
+        "Workspace customizations, including custom agents, are blocked until the project is trusted.",
+        "This renderer does not add MCP servers, credentials, hooks, skills, plugin permissions, or other executable customizations."
+      ],
+      "evidence": [
+        "https://antigravity.google/docs/subagents/",
+        "https://antigravity.google/docs/workspace-trust/",
+        "https://antigravity.google/docs/learn/permissions-and-unattended-runs/"
+      ],
+      "version_policy": {
+        "mode": "manual-review-required",
+        "minimum": null,
+        "maximum": null,
+        "reason": "Official feature documentation does not establish a stable minimum/maximum version for this renderer contract; the operator must verify the exact installed Antigravity version and product surface against the linked evidence before rendering."
       }
     },
     {
