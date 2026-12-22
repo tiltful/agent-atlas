@@ -35,7 +35,7 @@ def render_claude_role(role: dict[str, Any], allowed_tools: list[str], available
         raise ValueError("duplicate --allow-tool values are not allowed")
     if len(set(available_tools)) != len(available_tools):
         raise ValueError("duplicate --available-tool values are not allowed")
-    unavailable = sorted(set(allowed_tools) - set(available_tools))
+    unavailable = sorted(set(allowed_tools) - set(available_tools) - {"send_message"})
     if unavailable:
         raise ValueError("allowed tools were not observed in the supplied host inventory: " + ", ".join(unavailable))
     if any(not re.fullmatch(r"[A-Za-z0-9_.:-]+", tool) for tool in allowed_tools + available_tools):
@@ -146,8 +146,10 @@ def render_antigravity_role(
         raise ValueError("allowed tools were not observed in the supplied host inventory: " + ", ".join(unavailable))
     if any(not re.fullmatch(r"[A-Za-z0-9_.:-]+", tool) for tool in allowed_tools + available_tools):
         raise ValueError("tool names must use only letters, digits, underscore, dot, colon, or hyphen")
-    if "send_message" not in available_tools or "send_message" not in allowed_tools:
-        raise ValueError("Antigravity roles require an explicitly observed and allowed send_message tool")
+    if "send_message" not in allowed_tools:
+        raise ValueError("Antigravity roles must explicitly allow the documented send_message subagent tool")
+    if not any(tool != "send_message" for tool in allowed_tools):
+        raise ValueError("at least one observed task tool besides send_message is required")
 
     description = f'{role["name"]}: {role["purpose"]}'
     lines = [
@@ -182,7 +184,7 @@ def render_antigravity_role(
         "",
         "## Execution boundary",
         "- excludeDefaultComponents: true removes default tools and the auto-provisioned send_message tool; only the explicit tools list is retained.",
-        "- send_message is explicitly included so the subagent can report its result to the parent.",
+        "- send_message is a documented subagent built-in and is explicitly included so the subagent can report its result to the parent; it does not need to appear in the parent session inventory.",
         "- commandExecutionPolicy: sandbox preserves the host sandbox policy for shell execution; it is not an independent OS sandbox or IAM boundary.",
         "- Parent permissions, workspace trust, approval rules, and the available host tool inventory remain authoritative.",
         "- No MCP servers, credentials, hooks, skills, or plugin permissions are added by this renderer.",
