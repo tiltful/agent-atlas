@@ -692,7 +692,8 @@
         "IDE extension",
         "Codex app",
         "Cloud",
-        "ChatGPT surfaces"
+        "ChatGPT surfaces",
+        "Plugin runtime"
       ],
       "documentation": "https://developers.openai.com/codex",
       "checked_on": "2026-12-22",
@@ -763,8 +764,8 @@
             "CLI",
             "IDE extension",
             "Codex app",
-            "Plugin runtime",
-            "Work Cloud (limited Global MCP hooks)"
+            "Cloud",
+            "Plugin runtime"
           ],
           "minimum_version": null,
           "evidence": [
