@@ -6,6 +6,7 @@
 
 - Upstream: [github/github-mcp-server](https://github.com/github/github-mcp-server)
 - Release: `v2.4.1`, published 2026-12-17 and marked immutable by GitHub
+- Annotated tag object `bb22a46b3b3734ba99571b463b4f9a89d290cf92` points to the pinned source commit below; GitHub's tag verification reports `verified: false`, reason `unsigned`. Release immutability is not a cryptographic tag signature.
 - Pinned source commit: `f93e28a5369e3519df8a5edbad0cb7e1df10a76b`
 - [Pinned source tree](https://github.com/github/github-mcp-server/tree/f93e28a5369e3519df8a5edbad0cb7e1df10a76b)
 - Relevant local entrypoints: `cmd/github-mcp-server/main.go`, `internal/ghmcp/server.go`, `pkg/http/server.go`, `pkg/http/handler.go`
