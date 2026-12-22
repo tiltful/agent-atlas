@@ -58,8 +58,8 @@ class RoleRendererCliTests(unittest.TestCase):
             (
                 ["--platform", "antigravity", "--role", "code-reviewer",
                  "--available-tool", "read_file",
-                 "--allow-tool", "read_file", "--allow-tool", "send_message"],
-                "excludeDefaultComponents: true",
+                 "--allow-tool", "read_file"],
+                "excludeDefaultComponents: false",
             ),
         ]
         for arguments, expected in cases:
@@ -76,7 +76,7 @@ class RoleRendererCliTests(unittest.TestCase):
             (["--platform", "opencode", "--role", "code-reviewer", "--available-action", "read", "--allow-permission", "read=src/**"], "opencode"),
             (["--platform", "gemini-cli", "--role", "code-reviewer", "--available-tool", "read_file", "--allow-tool", "read_file"], "gemini"),
             (["--platform", "github-copilot-cli", "--role", "code-reviewer", "--available-tool", "read", "--allow-tool", "read"], "copilot"),
-            (["--platform", "antigravity", "--role", "code-reviewer", "--available-tool", "read_file", "--allow-tool", "read_file", "--allow-tool", "send_message"], "antigravity"),
+            (["--platform", "antigravity", "--role", "code-reviewer", "--available-tool", "read_file", "--allow-tool", "read_file"], "antigravity"),
             (["--platform", "codex", "--role", "code-reviewer"], "codex"),
         ]
         for arguments, kind in cases:
@@ -102,8 +102,8 @@ class RoleRendererCliTests(unittest.TestCase):
                         self.assertEqual(parsed["target"], "github-copilot")
                         self.assertIs(parsed["strict-tools-list"], True)
                     elif kind == "antigravity":
-                        self.assertEqual(parsed["tools"], ["read_file", "send_message"])
-                        self.assertIs(parsed["excludeDefaultComponents"], True)
+                        self.assertEqual(parsed["tools"], ["read_file"])
+                        self.assertIs(parsed["excludeDefaultComponents"], False)
                         self.assertIs(parsed["mainAgent"], False)
                         self.assertIs(parsed["subagent"], True)
                         self.assertEqual(parsed["model"], "inherit")
@@ -136,14 +136,17 @@ class RoleRendererCliTests(unittest.TestCase):
                 self.assertIn("cannot be used", stderr)
                 self.assertEqual(stdout, "")
 
-    def test_antigravity_requires_explicit_send_message_tool(self):
+    def test_antigravity_preserves_default_prompt_and_message_tool(self):
         code, stdout, stderr = self.invoke([
             "--platform", "antigravity", "--role", "code-reviewer",
             "--available-tool", "read_file", "--allow-tool", "read_file",
         ])
-        self.assertEqual(code, 2)
-        self.assertIn("send_message", stderr)
-        self.assertEqual(stdout, "")
+        self.assertEqual(code, 0, stderr)
+        _, frontmatter, body = stdout.split("---", 2)
+        parsed = yaml.safe_load(frontmatter)
+        self.assertEqual(parsed["tools"], ["read_file"])
+        self.assertIs(parsed["excludeDefaultComponents"], False)
+        self.assertIn("auto-provisioned send_message", body)
 
     def test_antigravity_rejects_unobserved_non_message_tools(self):
         code, stdout, stderr = self.invoke([
