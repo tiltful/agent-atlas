@@ -1,0 +1,51 @@
+# Google Antigravity adapter
+
+Official documentation:
+- [Custom subagents](https://antigravity.google/docs/subagents/)
+- [Workspace trust](https://antigravity.google/docs/workspace-trust/)
+- [Permissions and unattended runs](https://antigravity.google/docs/learn/permissions-and-unattended-runs/)
+
+## Native definition format
+
+Antigravity custom subagents use Markdown with YAML frontmatter.
+
+- Project location: .agents/agents/<name>.md
+- User location: ~/.gemini/config/agents/<name>.md
+- The tools field is an explicit list of tool names.
+- excludeDefaultComponents: true removes default components and the default tool set.
+- With default components excluded, send_message must be included explicitly if the subagent needs to return a result to its parent.
+- mainAgent: false and subagent: true mark the definition as a child agent.
+- commandExecutionPolicy: sandbox keeps shell execution under the host's sandbox policy.
+
+## Atlas rendering
+
+The renderer requires the exact tools observed in the target Antigravity session. It refuses wildcard names, duplicate tools, tools absent from the supplied inventory, and tool lists that omit send_message.
+
+~~~sh
+python scripts/render_role.py \
+  --platform antigravity \
+  --role code-reviewer \
+  --host-version '<exact-installed-version>' \
+  --host-surface 'Antigravity CLI' \
+  --confirm-version-review \
+  --available-tool read_file \
+  --available-tool send_message \
+  --allow-tool read_file \
+  --allow-tool send_message \
+  --output .agents/agents/code-reviewer.md
+~~~
+
+The renderer writes a reviewable Markdown definition. It does not install or activate it. Existing output files are never overwritten. Inspect the generated diff before use.
+
+## Security and compatibility boundaries
+
+- A misspelled or unmapped tool name can cause a subagent to hang. Verify tool names against the actual host session.
+- The explicit tool list is not an OS sandbox or IAM policy. The child inherits parent workspace trust, permission settings, approval rules, and sandbox behavior.
+- The renderer sets commandExecutionPolicy: sandbox, but this does not create an independent sandbox. Do not grant run_command unless the task needs it and the parent sandbox/approval policy is appropriate.
+- Project-level custom agents are blocked until the workspace is trusted.
+- The renderer does not add MCP servers, credentials, hooks, skills, plugin permissions, or other executable customizations.
+- This is documentation-format validation only. No Antigravity runtime was launched, so discovery and execution still require a harmless host smoke test.
+
+## Manual review
+
+The adapter registry intentionally requires manual version review. Confirm the exact installed version and product surface against the official documentation before rendering. Antigravity surfaces differ: MCP Apps and sidecars are App-only, and local-only plugins do not automatically carry into Remote Agents.
