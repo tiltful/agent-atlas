@@ -33,7 +33,7 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Find previous successful claim-review run
         id: previous-run
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const { data } = await github.rest.actions.listWorkflowRuns({
