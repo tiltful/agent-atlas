@@ -93,7 +93,7 @@ jobs:
           print("\n".join(lines))
           PY
       - name: Upload current snapshot and review queue
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: atlas-claim-review-snapshot
           path: |
